@@ -85,15 +85,22 @@ export default function RecentPage() {
                         <p className="text-sm font-bold text-gray-900">
                           {formatProductPrice(product)}
                         </p>
-                        <div className="flex items-center gap-4 mt-1 text-xs">
-                          <span className="flex items-center text-gray-900 font-bold">
-                            <Icon name="star" width={16} height={16} className="text-yellow-400" />
-                            {product.averageRating}
-                          </span>
-                          <span className="relative text-gray-500 after:content-[''] after:absolute after:top-1/2 after:left-[-8px] after:w-[1px] after:h-[8px] after:bg-gray-300 after:transform after:translate-y-[-50%]">
-                            후기 {product.totalReviewCount}개
-                          </span>
-                        </div>
+                        {product.totalReviewCount > 0 && (
+                          <div className="flex items-center gap-4 mt-1 text-xs">
+                            <span className="flex items-center text-gray-900 font-bold">
+                              <Icon
+                                name="star"
+                                width={16}
+                                height={16}
+                                className="text-yellow-400"
+                              />
+                              {product.averageRating}
+                            </span>
+                            <span className="relative text-gray-500 after:content-[''] after:absolute after:top-1/2 after:left-[-8px] after:w-[1px] after:h-[8px] after:bg-gray-300 after:transform after:translate-y-[-50%]">
+                              후기 {product.totalReviewCount}개
+                            </span>
+                          </div>
+                        )}
                         <div className="inline-flex items-center gap-1 mt-2.5 py-1 px-2 text-[11px] font-bold text-gray-700 bg-gray-50 rounded-full max-w-full">
                           <span className="truncate">
                             {formatAddress(product.pickupAddress)} · {product.storeName}

@@ -74,12 +74,13 @@ export function DesignMagazineSection({
       <div
         ref={scrollRef}
         onScroll={onScroll}
-        className="scrollbar-hide mt-[16px] flex snap-x snap-mandatory gap-[12px] overflow-x-auto px-[14vw] pb-[10px] pt-[4px] sm:px-5"
+        // 첫 카드는 제목과 같은 왼쪽 20px에서 시작하고 다음 카드가 오른쪽에 보인다(2026-11-29: 가운데 맞춤이라 첫 카드 왼쪽이 비어 제목과 어긋나던 것)
+        className="scrollbar-hide mt-[16px] flex snap-x snap-mandatory scroll-px-5 gap-[12px] overflow-x-auto px-5 pb-[10px] pt-[4px]"
       >
         {designs.map((d, i) => (
           <div
             key={d.id}
-            className="relative aspect-[5/7] w-[72vw] max-w-[300px] shrink-0 snap-center overflow-hidden rounded-2xl bg-gray-50 shadow-[0_6px_18px_rgba(0,0,0,0.12)] sm:snap-start"
+            className="relative aspect-[5/7] w-[max(72vw,248px)] max-w-[300px] shrink-0 snap-start overflow-hidden rounded-2xl bg-gray-50 shadow-[0_6px_18px_rgba(0,0,0,0.12)]"
           >
             <Link href={designDetailHref(d.id, "home")} className="absolute inset-0">
               <FadeInImage
@@ -124,7 +125,7 @@ export function DesignMagazineSection({
           </div>
         ))}
         {tail && (
-          <div className="relative aspect-[5/7] w-[72vw] max-w-[300px] shrink-0 snap-center overflow-hidden rounded-2xl shadow-[0_6px_18px_rgba(0,0,0,0.12)] sm:snap-start">
+          <div className="relative aspect-[5/7] w-[max(72vw,248px)] max-w-[300px] shrink-0 snap-start overflow-hidden rounded-2xl shadow-[0_6px_18px_rgba(0,0,0,0.12)]">
             {tail}
           </div>
         )}

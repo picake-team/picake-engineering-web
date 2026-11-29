@@ -1,6 +1,7 @@
 "use client";
 
 import { InfoNotice } from "@/apps/web-user/common/components/notice/InfoNotice";
+import { BUSINESS_INFO } from "@/apps/web-user/common/constants/site.constants";
 import { LabeledInput } from "@/apps/web-user/common/components/inputs/LabeledInput";
 import { Checkbox } from "@/apps/web-user/common/components/inputs/Checkbox";
 import { fromAutofillPhone } from "@/apps/web-user/common/utils/phone-input.util";
@@ -114,6 +115,15 @@ export function ReservationContactAgreements({
         </div>
 
         <div className="flex flex-col gap-5 mt-6 p-4 bg-gray-50 rounded-lg">
+          {/* 통신판매중개자 고지(전자상거래법 제20조 ①, 시행규칙 제11조의2 ①3: 청약 확인 절차에서 알림,
+              ②: 글씨는 계약 당사자(가게 이름 14px)보다 작지 않게 — 2026-11-29 운영자 결정) */}
+          <div>
+            <h3 className="text-2sm font-bold text-gray-900 mb-1">거래 당사자</h3>
+            <p className="text-sm text-gray-900">
+              {BUSINESS_INFO.name}는 통신판매중개자로서 통신판매의 당사자가 아니에요. 예약한
+              케이크와 거래에 대한 책임은 가게에 있어요.
+            </p>
+          </div>
           <div>
             <h3 className="text-2sm font-bold text-gray-900 mb-1">결제 안내</h3>
             <p className="text-2sm text-gray-900">

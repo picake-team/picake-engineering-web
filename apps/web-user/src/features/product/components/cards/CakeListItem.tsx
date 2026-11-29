@@ -107,15 +107,17 @@ export function CakeListItem({ product, href }: CakeListItemProps) {
           <p>{product.name}</p>
           <p className="font-bold">{formatProductPrice(product)}</p>
         </div>
-        <div className="flex items-center gap-4 text-xs">
-          <span className="flex items-center gap-[2px] text-gray-900 font-bold">
-            <Icon name="star" width={16} height={16} className="text-yellow-400" />
-            {product.averageRating}
-          </span>
-          <span className="relative text-gray-500 after:content-[''] after:absolute after:top-1/2 after:left-[-8px] after:w-[1px] after:h-[8px] after:bg-gray-300 after:transform after:translate-y-[-50%]">
-            {product.totalReviewCount}개 후기
-          </span>
-        </div>
+        {product.totalReviewCount > 0 && (
+          <div className="flex items-center gap-4 text-xs">
+            <span className="flex items-center gap-[2px] text-gray-900 font-bold">
+              <Icon name="star" width={16} height={16} className="text-yellow-400" />
+              {product.averageRating}
+            </span>
+            <span className="relative text-gray-500 after:content-[''] after:absolute after:top-1/2 after:left-[-8px] after:w-[1px] after:h-[8px] after:bg-gray-300 after:transform after:translate-y-[-50%]">
+              {product.totalReviewCount}개 후기
+            </span>
+          </div>
+        )}
       </div>
       <button
         type="button"

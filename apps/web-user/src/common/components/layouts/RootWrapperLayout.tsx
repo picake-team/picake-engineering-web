@@ -1,5 +1,6 @@
 "use client";
 
+import { RegionController } from "@/apps/web-user/common/components/region/RegionController";
 import { ReactNode } from "react";
 import dynamic from "next/dynamic";
 import { useAppPathname } from "@/apps/web-user/common/hooks/useAppPathname";
@@ -102,6 +103,8 @@ export default function RootWrapperLayout({ children }: RootWrapperLayoutProps) 
         className="w-full sm:w-[640px] h-screen mx-auto sm:border-x border-gray-200 overflow-y-auto overflow-x-hidden scrollbar-hide"
       >
         <Header variant={headerVariant} title={headerTitle} backFallbackPath={backFallbackPath} />
+        {/* 동네(고른 동네·위치로 잡힌 동네)와 동네 고르기 창은 앱 전체에 하나(홈·검색이 같이 쓴다) */}
+        <RegionController />
         <div>{children}</div>
         <Alert />
         <LoginBottomSheet />

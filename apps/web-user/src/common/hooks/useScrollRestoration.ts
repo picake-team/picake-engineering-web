@@ -20,6 +20,11 @@ if (typeof window !== "undefined") {
   });
 }
 
+/** 뒤로·앞으로 가기로 막 돌아온 화면인지(홈 위 탭처럼 보던 상태를 되돌릴 때) */
+export function cameBackRecently(): boolean {
+  return Date.now() - lastPopStateAt < POPSTATE_WINDOW_MS;
+}
+
 /** SSR 환경에서 useLayoutEffect 경고를 피하기 위한 분기 */
 const useIsomorphicLayoutEffect = typeof window !== "undefined" ? useLayoutEffect : useEffect;
 

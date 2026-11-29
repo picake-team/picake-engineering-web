@@ -61,6 +61,8 @@ export const PRODUCT_CATEGORY_GROUPS: readonly {
       { value: ProductCategoryType.PHOTO, label: "사진" },
       { value: ProductCategoryType.CHARACTER, label: "캐릭터" },
       { value: ProductCategoryType.FLOWER, label: "꽃" },
+      { value: ProductCategoryType.NUMBER, label: "숫자", hint: "숫자 모양·숫자 토퍼" },
+      { value: ProductCategoryType.FRESH_FLOWER, label: "생화", hint: "진짜 꽃을 올림" },
       { value: ProductCategoryType.RIBBON, label: "리본" },
       { value: ProductCategoryType.FRUIT, label: "과일" },
       { value: ProductCategoryType.HEART, label: "하트" },

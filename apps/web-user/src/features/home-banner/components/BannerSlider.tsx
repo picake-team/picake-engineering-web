@@ -12,6 +12,7 @@ import type {
 } from "@/apps/web-user/features/home-banner/types/home-banner.type";
 import { Skeleton } from "@/apps/web-user/common/components/skeleton/Skeleton";
 import { resolveBannerLink } from "@/apps/web-user/features/home-banner/utils/banner-link.util";
+import { trackEvent } from "@/apps/web-user/common/utils/analytics.util";
 
 /** 정렬값 → object-position (이미지가 화면보다 넓을 때 잘리는 방향 제어) */
 const ALIGN_OBJECT_POSITION: Record<HomeBannerImageAlign, string> = {
@@ -102,6 +103,9 @@ export default function BannerSlider({ initialBanners }: { initialBanners?: Home
           updateBullets(bullets as unknown as HTMLElement[], swiper.realIndex);
         }}
         onAfterInit={(swiper) => {
+          // "동작 줄이기"를 켠 사람에게는 저절로 넘기지 않는다(디자인 기준 "동작 줄이기면 fade만", 2026-11-28 결정 6-10)
+          if (window.matchMedia("(prefers-reduced-motion: reduce)").matches)
+            swiper.autoplay?.stop();
           const bullets = swiper.pagination.bullets;
           if (!bullets) return;
           updateBullets(bullets as unknown as HTMLElement[], swiper.realIndex);
@@ -119,6 +123,9 @@ export default function BannerSlider({ initialBanners }: { initialBanners?: Home
           );
 
           const link = banner.linkUrl ? resolveBannerLink(banner.linkUrl) : null;
+          // 배너 누름 기록(2026-11-28 결정 25번)
+          const onBannerClick = () =>
+            trackEvent("engage_home_banner", { banner_id: String(banner.id), position: idx });
 
           return (
             <SwiperSlide key={banner.id}>
@@ -126,6 +133,7 @@ export default function BannerSlider({ initialBanners }: { initialBanners?: Home
                 link.kind === "external" ? (
                   <a
                     href={link.href}
+                    onClick={onBannerClick}
                     className="relative block h-full w-full"
                     target="_blank"
                     rel="noopener noreferrer"
@@ -134,11 +142,19 @@ export default function BannerSlider({ initialBanners }: { initialBanners?: Home
                   </a>
                 ) : link.kind === "page" ? (
                   // 우리 사이트 주소는 같은 창에서(손님 앱 웹뷰 밖으로 나가지 않게) — resolveBannerLink
-                  <a href={link.href} className="relative block h-full w-full">
+                  <a
+                    href={link.href}
+                    onClick={onBannerClick}
+                    className="relative block h-full w-full"
+                  >
                     {slideContent}
                   </a>
                 ) : (
-                  <Link href={link.href} className="relative block h-full w-full">
+                  <Link
+                    href={link.href}
+                    onClick={onBannerClick}
+                    className="relative block h-full w-full"
+                  >
                     {slideContent}
                   </Link>
                 )

@@ -64,6 +64,11 @@ describe("recommendedSearchKeywords", () => {
     ]);
   });
 
+  it("12/26~31에는 연말을 권하지 않는다(크리스마스 디자인이 12/25 뒤 안 보여 결과가 없음, 2026-11-28 결정 8번)", () => {
+    expect(recommendedSearchKeywords(new Date("2026-12-27T03:00:00Z"))).not.toContain("연말");
+    expect(recommendedSearchKeywords(new Date("2026-12-25T03:00:00Z"))).toContain("연말");
+  });
+
   it("한국 날짜로 바뀐다(UTC 4월 30일 밤 = 한국 5월 1일)", () => {
     expect(recommendedSearchKeywords(new Date("2026-04-30T16:00:00Z")).slice(0, 2)).toEqual([
       "어버이날",

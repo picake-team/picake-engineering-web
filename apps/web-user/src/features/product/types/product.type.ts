@@ -53,6 +53,8 @@ export enum ProductCategoryType {
   PHOTO = "PHOTO", // 사진
   CHARACTER = "CHARACTER", // 캐릭터
   FLOWER = "FLOWER", // 꽃
+  NUMBER = "NUMBER", // 숫자(2026-11-29 홈 아이콘, 서버 #195)
+  FRESH_FLOWER = "FRESH_FLOWER", // 생화(2026-11-29 홈 아이콘, 서버 #195)
   RIBBON = "RIBBON", // 리본
   FRUIT = "FRUIT", // 과일
   HEART = "HEART", // 하트

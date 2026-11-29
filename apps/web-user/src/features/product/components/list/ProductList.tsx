@@ -144,13 +144,17 @@ function ProductItem({ product, likeDisabled, priority }: ProductItemProps) {
         </div>
 
         {/* 별점 & 후기 */}
-        <div className="flex items-center">
-          <Icon name="star" width={16} height={16} className="text-yellow-400" />
-          <span className="ml-[2px] text-xs text-gray-900 font-bold">{product.averageRating}</span>
-          <span className="relative ml-4 text-xs text-gray-500 after:content-[''] after:absolute after:top-1/2 after:left-[-8px] after:w-[1px] after:h-[8px] after:bg-gray-300 after:transform after:translate-y-[-50%]">
-            후기 {product.totalReviewCount}
-          </span>
-        </div>
+        {product.totalReviewCount > 0 && (
+          <div className="flex items-center">
+            <Icon name="star" width={16} height={16} className="text-yellow-400" />
+            <span className="ml-[2px] text-xs text-gray-900 font-bold">
+              {product.averageRating}
+            </span>
+            <span className="relative ml-4 text-xs text-gray-500 after:content-[''] after:absolute after:top-1/2 after:left-[-8px] after:w-[1px] after:h-[8px] after:bg-gray-300 after:transform after:translate-y-[-50%]">
+              후기 {product.totalReviewCount}
+            </span>
+          </div>
+        )}
       </div>
     </div>
   );

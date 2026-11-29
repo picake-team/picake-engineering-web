@@ -31,4 +31,8 @@ export const BUSINESS_INFO = {
   address: "전북특별자치도 김제시 금구면 봉두4길 40, 104동 1902호",
   phone: "010-3007-5647",
   email: "picakeee@gmail.com",
+  /** 호스팅서비스 제공자 상호(전자상거래법 시행령 제11조의4): 화면은 Vercel, 서버·사진은 AWS */
+  hosting: "Vercel Inc. · Amazon Web Services, Inc.",
+  /** 공정거래위원회 사업자정보 공개페이지(시행규칙 제7조제2항: 첫 화면에 연결) */
+  ftcInfoUrl: "https://www.ftc.go.kr/bizCommPop.do?wrkr_no=3475701033",
 } as const;
