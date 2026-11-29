@@ -5,9 +5,12 @@
  * - 플랫폼 입점 스토어: API 전체 조회 후 현재 지도 범위 내 마커 표시
  * - URL ?q= 검색 시: 스토어 검색 API로 결과 표시 + 목록 패널 자동 오픈
  * - 카카오 키워드 검색: 주변 미입점 마커 (플랫폼과 겹치면 제외)
- * - 현재위치: 있으면 중심, 없으면 강남구 / 버튼으로 재요청
+ * - 처음 자리: 내 위치 → 고른 동네 → 가게가 가장 많은 동네 → 강남구(2026-11-28 결정 18번) / 버튼으로 재요청
  * - 픽업 날짜·구간(하루종일/오전/오후) 필터: 영업 캘린더 기준으로 마커·목록·라벨 반영
  */
+import { useStoreRegions } from "@/apps/web-user/features/store/hooks/queries/useStoreRegions";
+import { pickMapStartCenter } from "@/apps/web-user/features/store/utils/map-start-center.util";
+import { readStoredRegion } from "@/apps/web-user/common/utils/region-storage.util";
 import { useCallback, useEffect, useRef, useState } from "react";
 import Script from "next/script";
 import { useRouter, useSearchParams } from "next/navigation";
@@ -193,6 +196,10 @@ export default function MapPageClient() {
   /** 지금 점 그림에 그린 방향 칸(5° 단위) — 같은 칸이면 그림을 바꾸지 않는다 */
   const headingBucketShownRef = useRef<number | null>(null);
   const userLocationRef = useRef<{ latitude: number; longitude: number } | null>(null); // load 콜백에서 최신 위치 참조용
+  // 동네 목록(처음 자리·검색 0개 자리에 "가게가 가장 많은 동네"를 쓴다)
+  const { data: regionsData, isLoading: isRegionsLoading } = useStoreRegions();
+  const regionsDataRef = useRef(regionsData);
+  regionsDataRef.current = regionsData;
   const searchQueryRef = useRef<string | null>(searchQuery);
   const pickupFilterRef = useRef<MapPickupFilter | null>(pickupFilter);
   searchQueryRef.current = searchQuery;
@@ -714,15 +721,18 @@ export default function MapPageClient() {
     }
   }, [searchQuery, pickupFilter, clearKakaoMarkers, searchPlaces]);
 
-  /** 지도 최초 중심: 현재위치 있으면 그곳, 없으면 강남구 */
+  /**
+   * 지도 처음 자리(2026-11-28 결정 18번): 내 위치 → 없으면 고른 동네 가운데(저장값을 바로 읽음) → 전체 지역이면
+   * 우리 가게가 가장 많은 동네 → 동네 목록도 없으면 강남구. 위치가 나중에 오면 지금처럼 내 위치로 옮긴다
+   */
   const getInitialCenter = useCallback((): { lat: number; lng: number } => {
     if (userLocation) {
       usedUserLocationForCenterRef.current = true;
       setFollowingUser(true);
       return { lat: userLocation.latitude, lng: userLocation.longitude };
     }
-    return DEFAULT_MAP_CENTER;
-  }, [userLocation]);
+    return pickMapStartCenter(readStoredRegion(), regionsData?.regions) ?? DEFAULT_MAP_CENTER;
+  }, [userLocation, regionsData]);
 
   /**
    * 카카오 지도 생성 및 이벤트 등록.
@@ -863,8 +873,19 @@ export default function MapPageClient() {
     if (typeof window === "undefined") return;
     const ready = kakaoLoaded || (window.kakao && window.kakao.maps);
     if (!ready || mapInstanceRef.current) return;
+    // 내 위치도 고른 동네도 없으면 "가게가 가장 많은 동네"를 알 때까지(동네 목록) 잠깐 기다린다
+    const stored = readStoredRegion();
+    if (!userLocation && (!stored || stored.isAll) && isRegionsLoading) return;
     initializeMap(getInitialCenter(), Boolean(searchQuery || pickupFilter));
-  }, [kakaoLoaded, userLocation, searchQuery, pickupFilter, getInitialCenter, initializeMap]);
+  }, [
+    kakaoLoaded,
+    userLocation,
+    searchQuery,
+    pickupFilter,
+    getInitialCenter,
+    initializeMap,
+    isRegionsLoading,
+  ]);
 
   /** 지도 중심을 내 위치로 옮기고 그 자리 가게를 다시 찾는다(검색·픽업 거르기 중이면 찾지 않음) */
   const centerMapOnUser = useCallback(
@@ -1016,12 +1037,15 @@ export default function MapPageClient() {
           );
           map.setBounds(bounds, MAP_BOUNDS_PADDING);
         } else {
-          // 검색 결과 0개: 지도 중심만 현재위치 또는 강남구로 (위치는 ref로 최신값 사용)
+          // 검색 결과 0개: 지도 중심만 처음 자리와 같은 순서로(내 위치 → 고른 동네 → 가게 많은 동네 → 강남구, 위치는 ref로 최신값)
           const loc = userLocationRef.current;
+          const fallback =
+            pickMapStartCenter(readStoredRegion(), regionsDataRef.current?.regions) ??
+            DEFAULT_MAP_CENTER;
           const center =
             loc != null
               ? new window.kakao.maps.LatLng(loc.latitude, loc.longitude)
-              : new window.kakao.maps.LatLng(DEFAULT_MAP_CENTER.lat, DEFAULT_MAP_CENTER.lng);
+              : new window.kakao.maps.LatLng(fallback.lat, fallback.lng);
           map.setCenter(center);
         }
         openListSheet({ deferInWebView: true });

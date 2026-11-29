@@ -1,3 +1,5 @@
+import type { RegionMatchResult } from "@/apps/web-user/common/utils/region-match.util";
+
 /** 사용자가 확정한 지역을 저장하는 localStorage 키 */
 export const REGION_STORAGE_KEY = "picake:selected-region";
 
@@ -16,5 +18,21 @@ export function hasStoredRegion(): boolean {
     return !!window.localStorage.getItem(REGION_STORAGE_KEY);
   } catch {
     return false;
+  }
+}
+
+/** 저장된 동네를 바로 읽는다(깨진 값은 지운다). 지도처럼 첫 그림 전에 동네가 필요할 때 쓴다 */
+export function readStoredRegion(): RegionMatchResult | null {
+  if (typeof window === "undefined") return null;
+  try {
+    const stored = window.localStorage.getItem(REGION_STORAGE_KEY);
+    return stored ? (JSON.parse(stored) as RegionMatchResult) : null;
+  } catch {
+    try {
+      window.localStorage.removeItem(REGION_STORAGE_KEY);
+    } catch {
+      /* 저장소를 못 쓰면 고른 동네 없이 */
+    }
+    return null;
   }
 }
