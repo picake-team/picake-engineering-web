@@ -25,7 +25,10 @@ import {
   getEffectiveRegion,
   getRegionLabel,
 } from "@/apps/web-user/common/utils/region-label.util";
-import { REGION_STORAGE_KEY } from "@/apps/web-user/common/utils/region-storage.util";
+import {
+  REGION_STORAGE_KEY,
+  readStoredRegion,
+} from "@/apps/web-user/common/utils/region-storage.util";
 import { RegionSelectSheet } from "@/apps/web-user/common/components/headers/RegionSelectSheet";
 import { Modal } from "@/apps/web-user/common/components/modals/Modal";
 import { Toast } from "@/apps/web-user/common/components/toast/Toast";
@@ -40,20 +43,6 @@ const REFETCH_START_WAIT_MS = 150;
 const isRegionFilteredQuery = (query: Query) =>
   query.queryKey[1] === "list" &&
   (query.queryKey[0] === "product" || query.queryKey[0] === "store");
-
-function readStoredRegion(): RegionMatchResult | null {
-  try {
-    const stored = window.localStorage.getItem(REGION_STORAGE_KEY);
-    return stored ? (JSON.parse(stored) as RegionMatchResult) : null;
-  } catch {
-    try {
-      window.localStorage.removeItem(REGION_STORAGE_KEY);
-    } catch {
-      /* 저장소를 못 쓰면 고른 동네 없이 */
-    }
-    return null;
-  }
-}
 
 function writeStoredRegion(result: RegionMatchResult | null) {
   try {
@@ -70,6 +59,7 @@ export function RegionController() {
   const setRegionState = useUserCurrentLocationStore((s) => s.setRegionState);
   const regionSheet = useUserCurrentLocationStore((s) => s.regionSheet);
   const closeRegionSheet = useUserCurrentLocationStore((s) => s.closeRegionSheet);
+  const regionChoiceRequest = useUserCurrentLocationStore((s) => s.regionChoiceRequest);
   const { data: regionsData, isError: isRegionsError } = useStoreRegions();
   const queryClient = useQueryClient();
 
@@ -160,7 +150,7 @@ export function RegionController() {
     writeStoredRegion(next);
   };
 
-  const handleSelect = (result: RegionMatchResult) => {
+  const handleSelect = (result: RegionMatchResult, entryPoint = regionSheet.entryPoint) => {
     applyRegion(result);
     const selectedRegions = result.isAll
       ? [ALL_REGIONS_LABEL]
@@ -170,9 +160,17 @@ export function RegionController() {
     trackEvent("success_location_change", {
       selected_regions: selectedRegions.join(","),
       region_count: result.isAll ? 0 : selectedRegions.length,
-      entry_point: regionSheet.entryPoint,
+      entry_point: entryPoint,
     });
   };
+
+  // 창 밖에서 온 요청(홈 빈 목록 "전체 지역 보기")
+  const handledRequestSeqRef = useRef(0);
+  useEffect(() => {
+    if (!regionChoiceRequest || regionChoiceRequest.seq === handledRequestSeqRef.current) return;
+    handledRequestSeqRef.current = regionChoiceRequest.seq;
+    handleSelect(regionChoiceRequest.result, regionChoiceRequest.entryPoint);
+  }, [regionChoiceRequest]);
 
   // "현재 위치로 설정"으로 잡힌 곳에 가게가 없을 때: 30km 안에 가게 있는 동네가 있으면 권하고, 없으면 전체 지역 + 한 줄
   const handleGpsNoStore = (
@@ -205,7 +203,7 @@ export function RegionController() {
           onClose={closeRegionSheet}
           regions={regionsData.regions}
           currentResult={chosen ?? matchResult}
-          onSelect={handleSelect}
+          onSelect={(result) => handleSelect(result)}
           onGpsNoStore={handleGpsNoStore}
         />
       )}

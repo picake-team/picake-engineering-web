@@ -1,30 +1,43 @@
 "use client";
 
 /**
- * 손님 홈(2026-11-15 새 화면, 운영자가 칸마다 고름). 맨 위 줄(로고·알림)은 이 화면이 그린다(공통 머리줄 없음).
- * 로고·알림 → 배너(아래 흰 판이 30px 겹침) → 흰 판에 검색창·카테고리(6칸씩 두 줄 + 당일픽업 줄) → 회색 띠 → 어떤 날(동그란 사진 한 줄)
- * → 회색 띠 → 이런 디자인(카드 줄 끝에 견적 카드) → 회색 띠 → 바로 예약할 수 있는 케이크(탭)
- * → 회색 띠 → 운영사 정보(웹·앱 모두, 2026-11-17 네이버 로그인 검수 반려로 넣음).
- * 동네는 홈에 두지 않고 검색 결과에서 거른다. 배너는 서버가 미리 받아 넘기면(initialBanners) 첫 HTML에 그림이 들어간다(LCP).
+ * 손님 홈(2026-11-15 새 화면, 2026-11-28~29 운영자가 26개 검토로 고침).
+ * 맨 위 줄(로고·알림, 내릴 때 붙는 건 이 줄만) → 위 탭(홈 · 기본 · 주문 제작 · 당일픽업 · 디자인 모음, 글자만)
+ * → [홈 탭] 배너(화면 끝까지, 아래 흰 판이 30px 겹침) → 흰 판에 검색창(왼쪽 동네 │ 검색)·카테고리 15칸(5칸 × 3줄)
+ *   → 회색 띠 → 어떤 날 → 회색 띠 → 이런 디자인(카드 줄 끝에 견적 카드) → 회색 띠 → 바로 예약할 수 있는 케이크(고른 동네로 거름)
+ * → [다른 탭] 그 탭 목록(기본·주문 제작·당일픽업은 고른 동네로 거른 케이크, 디자인 모음은 디자인 전체)
+ * → 회색 띠 → 운영사 정보(모든 탭, 웹·앱 모두). 배너는 서버가 미리 받아 넘기면(initialBanners) 첫 HTML에 그림이 들어간다(LCP).
  */
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { BottomNav } from "@/apps/web-user/common/components/navigation/BottomNav";
 import { BusinessInfoFooter } from "@/apps/web-user/common/components/layouts/BusinessInfoFooter";
-import { SearchBar } from "@/apps/web-user/common/components/search/SearchBar";
 import BannerSlider from "@/apps/web-user/features/home-banner/components/BannerSlider";
 import { DesignMagazineSection } from "@/apps/web-user/features/design/components/DesignMagazineSection";
+import { DesignSearchSection } from "@/apps/web-user/features/design/components/DesignListSections";
 import { trackEvent } from "@/apps/web-user/common/utils/analytics.util";
-import { useScrollRestoration } from "@/apps/web-user/common/hooks/useScrollRestoration";
+import {
+  cameBackRecently,
+  useScrollRestoration,
+} from "@/apps/web-user/common/hooks/useScrollRestoration";
+import type { HomeTabName } from "@/apps/web-user/common/types/analytics.type";
 import type { HomeBanner } from "@/apps/web-user/features/home-banner/types/home-banner.type";
 import {
   CategoryTiles,
   GrayBand,
+  HOME_TABS,
+  HomeSearchBox,
+  HomeTabProductGrid,
+  HomeTabs,
   HomeTopBar,
   OccasionGrid,
   ProductTabsSection,
   QuoteEndCard,
   SectionTitle,
 } from "@/apps/web-user/features/home/components/HomeParts";
+
+/** 상품·디자인을 보고 뒤로 오면 보던 탭 그대로(새로 들어오면 "홈") */
+const HOME_TAB_KEY = "picake:homeTab";
+const NO_DESIGN_FILTER: never[] = [];
 
 export default function HomeScreen({
   initialBanners,
@@ -33,7 +46,7 @@ export default function HomeScreen({
 }: {
   initialBanners?: HomeBanner[];
   magazineIds?: string[];
-  /** "어떤 날"에 시즌 칸(크리스마스)을 보일지. 서버가 날짜로 정해 넘긴다(매거진과 같게) */
+  /** "어떤 날" 시즌 칸·크리스마스 아이콘을 보일지(11/1~12/25). 서버가 날짜로 정해 넘긴다(매거진과 같게) */
   showSeason?: boolean;
 }) {
   // 뒤로 오면 보던 자리 그대로(새로 들어오면 맨 위부터)
@@ -43,50 +56,86 @@ export default function HomeScreen({
     trackEvent("view_home");
   }, []);
 
-  // 흰 판의 검색창이 맨 위 줄 아래로 지나가면 맨 위 줄에 검색 아이콘을 보인다
-  const searchRef = useRef<HTMLDivElement>(null);
-  const [isSearchVisible, setIsSearchVisible] = useState(true);
+  const [tab, setTab] = useState<HomeTabName>("home");
+  // 첫 그림은 서버와 같게 "홈", 붙은 뒤 뒤로 온 경우만 보던 탭으로
   useEffect(() => {
-    const el = searchRef.current;
+    if (!cameBackRecently()) return;
+    try {
+      const saved = sessionStorage.getItem(HOME_TAB_KEY);
+      if (saved && HOME_TABS.some((t) => t.key === saved)) setTab(saved as HomeTabName);
+    } catch {
+      /* 저장소를 못 쓰면 홈 탭 */
+    }
+  }, []);
+  const chooseTab = (next: HomeTabName) => {
+    if (next === tab) return;
+    trackEvent("engage_home_tab", { tab_name: next });
+    setTab(next);
+    try {
+      sessionStorage.setItem(HOME_TAB_KEY, next);
+    } catch {
+      /* 저장소를 못 써도 이번 화면에서는 바뀐다 */
+    }
+  };
+
+  // 흰 판의 검색창이 맨 위 줄 아래로 지나가면 맨 위 줄에 검색 아이콘을 보인다(홈이 아닌 탭은 검색창이 없어 늘 보인다)
+  const [isSearchVisible, setIsSearchVisible] = useState(true);
+  const observerRef = useRef<IntersectionObserver | null>(null);
+  const searchRef = useCallback((el: HTMLDivElement | null) => {
+    observerRef.current?.disconnect();
+    observerRef.current = null;
     if (!el) return;
     const observer = new IntersectionObserver(
       ([entry]) => setIsSearchVisible(entry.isIntersecting),
       { rootMargin: "-56px 0px 0px 0px", threshold: 0 },
     );
     observer.observe(el);
-    return () => observer.disconnect();
+    observerRef.current = observer;
   }, []);
+  useEffect(() => () => observerRef.current?.disconnect(), []);
 
   return (
     <div className="w-full pb-[110px]">
-      <HomeTopBar showSearchIcon={!isSearchVisible} />
-      <BannerSlider initialBanners={initialBanners} />
-      <div className="relative z-10 -mt-[30px] rounded-t-4xl bg-white px-5 pb-[32px] pt-[20px] shadow-[0_-4px_32px_0_rgba(0,0,0,0.15)]">
-        <div ref={searchRef}>
-          {/* 홈에서는 입력받지 않고 누르면 바로 검색 페이지로 이동 */}
-          <SearchBar placeholder="어떤 케이크를 찾으시나요?" asButton />
-        </div>
-        <div className="pt-[24px]">
-          <CategoryTiles />
-        </div>
-      </div>
-      <GrayBand />
-      <section className="py-[28px]">
-        <SectionTitle accent="어떤 날" rest=" 케이크가 필요하세요?" />
-        <OccasionGrid showSeason={showSeason} />
-      </section>
-      <GrayBand />
-      <DesignMagazineSection
-        designIds={magazineIds}
-        title={
+      <HomeTopBar showSearchIcon={tab !== "home" || !isSearchVisible} />
+      <HomeTabs value={tab} onChange={chooseTab} />
+      <div role="tabpanel" id="home-tab-panel" aria-labelledby={`home-tab-${tab}`}>
+        {tab === "home" ? (
           <>
-            <span className="text-primary">이런 디자인</span>은 어떠세요?
+            <BannerSlider initialBanners={initialBanners} />
+            <div className="relative z-10 -mt-[30px] rounded-t-4xl bg-white px-5 pb-[32px] pt-[20px] shadow-[0_-4px_32px_0_rgba(0,0,0,0.15)]">
+              <div ref={searchRef}>
+                <HomeSearchBox />
+              </div>
+              <div className="pt-[24px]">
+                <CategoryTiles showSeason={showSeason} />
+              </div>
+            </div>
+            <GrayBand />
+            <section className="py-[28px]">
+              <SectionTitle accent="어떤 날" rest=" 케이크가 필요하세요?" />
+              <OccasionGrid showSeason={showSeason} />
+            </section>
+            <GrayBand />
+            <DesignMagazineSection
+              designIds={magazineIds}
+              title={
+                <>
+                  <span className="text-primary">이런 디자인</span>은 어떠세요?
+                </>
+              }
+              tail={<QuoteEndCard />}
+            />
+            <GrayBand className="mb-[24px] mt-[28px]" />
+            <ProductTabsSection />
           </>
-        }
-        tail={<QuoteEndCard />}
-      />
-      <GrayBand className="mb-[24px] mt-[28px]" />
-      <ProductTabsSection />
+        ) : tab === "design" ? (
+          <div className="px-5 pb-10 pt-4">
+            <DesignSearchSection categories={NO_DESIGN_FILTER} search="" />
+          </div>
+        ) : (
+          <HomeTabProductGrid kind={tab} />
+        )}
+      </div>
       <GrayBand className="mt-[32px]" />
       <BusinessInfoFooter className="pt-[24px]" />
       <BottomNav />

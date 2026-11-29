@@ -16,6 +16,8 @@ interface CakeListSliderProps {
   onRetry?: () => void;
   /** 상품 카드의 상세 주소 (진입 경로 쿼리 포함) */
   getProductHref: (productId: string) => string;
+  /** 상품이 없을 때 보일 것(없으면 "등록된 상품이 없어요.") */
+  empty?: React.ReactNode;
 }
 
 export default function CakeListSlider({
@@ -24,6 +26,7 @@ export default function CakeListSlider({
   isLoading,
   onRetry,
   getProductHref,
+  empty,
 }: CakeListSliderProps) {
   const { ref: scrollRef, isDragging, dragProps } = useDragScroll();
 
@@ -46,7 +49,7 @@ export default function CakeListSlider({
       ) : onRetry ? (
         <LoadErrorState onRetry={onRetry} />
       ) : products.length === 0 ? (
-        <EmptyState message="등록된 상품이 없어요." />
+        (empty ?? <EmptyState message="등록된 상품이 없어요." />)
       ) : (
         <div
           ref={scrollRef}

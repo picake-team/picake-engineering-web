@@ -3,7 +3,8 @@
 /**
  * 손님 홈의 칸들(2026-11-15 운영자가 칸마다 고른 모양, 시안 모음 아티팩트에서 고름).
  */
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
+import { useRouter } from "next/navigation";
 import Image from "next/image";
 import Link from "next/link";
 import { Icon } from "@/apps/web-user/common/components/icons";
@@ -13,14 +14,28 @@ import { PATHS } from "@/apps/web-user/common/constants/paths.constant";
 import { useDragScroll } from "@/apps/web-user/common/hooks/useDragScroll";
 import { FadeInImage } from "@/apps/web-user/common/components/motion/FadeInImage";
 import CakeListSlider from "@/apps/web-user/common/components/sliders/CakeListSlider";
+import { EmptyState } from "@/apps/web-user/common/components/fallbacks/EmptyState";
+import { LoadErrorState } from "@/apps/web-user/common/components/fallbacks/LoadErrorState";
+import { Skeleton, SkeletonText } from "@/apps/web-user/common/components/skeleton";
+import { useInfiniteScroll } from "@/apps/web-user/common/hooks/useInfiniteScroll";
+import { useRegionFilter } from "@/apps/web-user/common/hooks/useRegionFilter";
+import { flattenAndDeduplicateInfiniteData } from "@/apps/web-user/common/utils/pagination.util";
+import { primeSoftKeyboard } from "@/apps/web-user/common/utils/soft-keyboard.util";
+import { trackEvent } from "@/apps/web-user/common/utils/analytics.util";
+import { ALL_REGIONS_RESULT } from "@/apps/web-user/common/utils/region-label.util";
+import { useUserCurrentLocationStore } from "@/apps/web-user/common/store/user-current-location.store";
+import type { HomeTabName } from "@/apps/web-user/common/types/analytics.type";
+import { CakeListItem } from "@/apps/web-user/features/product/components/cards/CakeListItem";
 import { useAlarmUnreadCount } from "@/apps/web-user/features/alarm/hooks/queries/useAlarmUnreadCount";
 import { designImageSrc, getDesign } from "@/apps/web-user/features/design/utils/design.util";
 import { buildQuoteNewHref } from "@/apps/web-user/features/quote/components/entry/QuoteEntry";
 import { useProductList } from "@/apps/web-user/features/product/hooks/queries/useProductList";
 import {
   ProductCategoryType as C,
+  ProductType,
   SortBy,
   type Product,
+  type ProductListQueryParams,
 } from "@/apps/web-user/features/product/types/product.type";
 import { PRODUCT_CATEGORY_LABEL } from "@/apps/web-user/features/product/constants/product-category.constant";
 import {
@@ -59,8 +74,8 @@ export function SectionTitle({
 }
 
 /**
- * 맨 위 줄: 로고 · 알림(동네는 홈에 두지 않고 검색 결과에서 고른다).
- * 검색창은 배너 아래 흰 판에 있고, 그 검색창이 화면 위로 지나가면 여기 검색 아이콘이 나온다
+ * 맨 위 줄: 로고 · 알림. 내릴 때 위에 붙는 건 이 줄만(2026-11-28 결정 26번).
+ * 검색창은 배너 아래 흰 판에 있고, 그 검색창이 화면 위로 지나가면(또는 홈이 아닌 탭이면) 여기 검색 아이콘이 나온다
  */
 export function HomeTopBar({ showSearchIcon = false }: { showSearchIcon?: boolean }) {
   const { data: unread = 0 } = useAlarmUnreadCount();
@@ -101,89 +116,345 @@ export function HomeTopBar({ showSearchIcon = false }: { showSearchIcon?: boolea
   );
 }
 
-type Tile = { key: string; label: string; icon: string; href: string };
+type Tile = { key: string; label: string; icon: string; href: string; isNew?: boolean };
 const ICONS = "/images/contents";
-const categoryTile = (value: C, icon: string): Tile => ({
+const categoryTile = (value: C, icon: string, label = PRODUCT_CATEGORY_LABEL[value]): Tile => ({
   key: value,
-  label: PRODUCT_CATEGORY_LABEL[value],
+  label,
   icon: `${ICONS}/${icon}`,
-  href: buildCategorySearchHref(value),
+  href: buildCategorySearchHref(value, undefined, "home_icon"),
 });
 const sizeTile = (size: string, icon: string): Tile => ({
   key: `size-${size}`,
   label: size,
   icon: `${ICONS}/${icon}`,
-  href: buildSizeSearchHref(size),
+  href: buildSizeSearchHref(size, "home_icon"),
 });
 
 /**
- * 카테고리 칸(11-15 저녁 운영자: A1). 상황은 아래 "어떤 날" 칸이 맡고, 여기는 디자인·크기 12칸을
- * 6칸씩 두 줄(밀지 않고 다 보임). 당일픽업은 고르는 모양이 아니라 가져가는 방법이라 셋째 줄에 따로 둔다
+ * 카테고리 15칸(2026-11-28 결정 9번, 11-29 아이콘은 지금 앱 그림·칸 48px): 5칸 × 3줄, 줄마다 글·그림 / 장식 / 모양·크기.
+ * 크리스마스는 철에만(11/1~12/25, 서버가 정해 넘김) 맨 앞에 "N"과 함께 — 12/26부터 14칸(마지막 줄 4칸).
+ * 당일픽업·주문 제작은 위 탭에 있어 아이콘에서 뺐다(예전 "오늘 바로 가져갈 수 있어요" 줄도 없앰).
+ * 숫자·생화는 새 카테고리(서버 backend #195), 그림은 지금 앱 그림과 같은 세 색·모양으로 새로 그림(트리만 초록)
  */
+const SEASON_TILE: Tile = {
+  ...categoryTile(C.SEASON, "category-christmas.svg", "크리스마스"),
+  isNew: true,
+};
 const CATEGORY_TILES: Tile[] = [
   categoryTile(C.LETTERING, "category-lettering.svg"),
+  categoryTile(C.NUMBER, "category-number.svg"),
   categoryTile(C.DRAWING, "category-drawing.svg"),
-  categoryTile(C.CHARACTER, "category-character.svg"),
-  categoryTile(C.FLOWER, "category-flower.svg"),
   categoryTile(C.PHOTO, "category-photo.svg"),
-  categoryTile(C.RIBBON, "category-ribbon.svg"),
+  categoryTile(C.FLOWER, "category-flower.svg"),
+  categoryTile(C.FRESH_FLOWER, "category-fresh-flower.svg"),
   categoryTile(C.FRUIT, "category-fruit.svg"),
   categoryTile(C.HEART, "category-heart.svg"),
+  categoryTile(C.RIBBON, "category-ribbon.svg"),
+  categoryTile(C.CHARACTER, "category-character.svg"),
   categoryTile(C.TWO_TIER, "category-two-tier.svg"),
   categoryTile(C.SIMPLE, "category-simple.svg"),
   sizeTile("도시락", "category-lunchbox.svg"),
   sizeTile("미니", "category-mini.svg"),
 ];
-const PICKUP_TILE = categoryTile(C.SAME_DAY_PICKUP, "category-same-day-pickup.png");
 
-/** 회색 둥근 칸 안의 그림(PNG의 흰 바탕은 곱하기로 지운다) */
-function TileIcon({ icon, className }: { icon: string; className?: string }) {
+/** 회색 둥근 칸(48px, 앱 회색 gray-50) 안의 그림 28px */
+function TileIcon({ icon }: { icon: string }) {
   return (
-    <span
-      className={cn(
-        "flex aspect-square items-center justify-center rounded-[18px] bg-gray-50",
-        className,
-      )}
-    >
+    <span className="flex h-12 w-12 items-center justify-center rounded-[16px] bg-gray-50">
       <Image
         src={icon}
         alt=""
-        width={30}
-        height={30}
+        width={28}
+        height={28}
         unoptimized
-        className="h-[30px] w-[30px] object-contain mix-blend-multiply"
+        className="h-[28px] w-[28px] object-contain mix-blend-multiply"
       />
     </span>
   );
 }
 
-export function CategoryTiles() {
+export function CategoryTiles({ showSeason }: { showSeason: boolean }) {
+  const tiles = showSeason ? [SEASON_TILE, ...CATEGORY_TILES] : CATEGORY_TILES;
   return (
     <nav aria-label="카테고리">
-      {/* 좁은 320 폭에서는 칸이 조금 작아진다(최대 52px) */}
-      <div className="grid grid-cols-6 gap-x-[6px] gap-y-4">
-        {CATEGORY_TILES.map(({ key, label, icon, href }) => (
-          <Link key={key} href={href} className="press flex flex-col items-center gap-[6px]">
-            <TileIcon icon={icon} className="w-full max-w-[52px]" />
+      <div className="grid grid-cols-5 gap-y-[14px]">
+        {tiles.map(({ key, label, icon, href, isNew }) => (
+          <Link
+            key={key}
+            href={href}
+            aria-label={isNew ? `${label}, 새로 생김` : undefined}
+            className="press flex min-w-0 flex-col items-center gap-[6px]"
+          >
+            <span className="relative">
+              <TileIcon icon={icon} />
+              {isNew && (
+                // "N"은 진한 주황(디자인 기준 "표시는 연한 주황"의 예외, 2026-11-28 결정 13번)
+                <span
+                  aria-hidden
+                  className="absolute -right-[6px] -top-[4px] flex h-[17px] min-w-[17px] items-center justify-center rounded-full bg-primary px-[4px] text-[10.5px] font-extrabold leading-none text-white ring-2 ring-white"
+                >
+                  N
+                </span>
+              )}
+            </span>
             <span className="whitespace-nowrap text-xs text-gray-700">{label}</span>
           </Link>
         ))}
       </div>
-      <div className="mt-4 border-t border-gray-100 pt-4">
-        <Link href={PICKUP_TILE.href} className="press flex items-center gap-[12px]">
-          <TileIcon icon={PICKUP_TILE.icon} className="w-[52px] shrink-0" />
+    </nav>
+  );
+}
+
+/**
+ * 홈 흰 판 맨 위 검색창(2026-11-29 결정 "4번"): 왼쪽 동네 버튼 │ 오른쪽 검색. 한 칸 모양이지만 누르는 곳은 둘.
+ * 동네는 앱 검색 화면 동네 버튼과 같은 모양·같은 창(RegionController). 높이 44(누르는 곳 둘이라 손가락 칸),
+ * 핀·▾ 16, 이름 14 굵게(길면 칸의 절반까지 …), 나눔선 14, 돋보기 18, 검색 글자 14 한 줄(좁으면 …)
+ */
+export function HomeSearchBox() {
+  const router = useRouter();
+  const label = useUserCurrentLocationStore((s) => s.regionLabel);
+  const openRegionSheet = useUserCurrentLocationStore((s) => s.openRegionSheet);
+  return (
+    <div className="flex h-11 w-full items-center rounded-full border border-gray-100 bg-white shadow-[0px_3px_10px_0px_rgba(0,0,0,0.04)]">
+      <button
+        type="button"
+        onClick={() => {
+          trackEvent("engage_location_setting", { entry_point: "home" });
+          openRegionSheet("home");
+        }}
+        aria-label={label ? `동네 고르기, 지금 ${label}` : "동네 고르기"}
+        className="flex h-full min-w-0 max-w-[46%] shrink-0 items-center gap-[2px] rounded-l-full pl-4 pr-2"
+      >
+        <Icon name="location" width={16} height={16} className="shrink-0 text-primary" />
+        {label ? (
+          <span className="min-w-0 truncate text-sm font-bold text-gray-900">{label}</span>
+        ) : (
+          <span aria-hidden className="h-[14px] w-[52px] rounded bg-gray-50" />
+        )}
+        <Icon name="arrow" width={16} height={16} className="shrink-0 rotate-180 text-gray-900" />
+      </button>
+      <span aria-hidden className="h-[14px] w-px shrink-0 bg-gray-100" />
+      <button
+        type="button"
+        onClick={() => {
+          trackEvent("engage_search_bar");
+          // 검색 페이지에 도착하자마자 키보드가 올라오도록, 누른 순간에 미리 띄워 둔다
+          primeSoftKeyboard();
+          router.push(PATHS.SEARCH);
+        }}
+        className="flex h-full min-w-0 flex-1 items-center gap-2 rounded-r-full pl-3 pr-4 text-left"
+      >
+        <Icon name="search" width={18} height={18} className="shrink-0 text-gray-800" />
+        <span className="min-w-0 truncate text-sm text-gray-400">어떤 케이크를 찾으시나요?</span>
+      </button>
+    </div>
+  );
+}
+
+/** 홈 위 탭(2026-11-28 결정 9번): 홈 · 기본 · 주문 제작 · 당일픽업 · 디자인 모음(글자만). 누르면 홈 안에서 아래만 바뀐다 */
+export const HOME_TABS: { key: HomeTabName; label: string }[] = [
+  { key: "home", label: "홈" },
+  { key: "basic", label: "기본" },
+  { key: "custom", label: "주문 제작" },
+  { key: "same_day_pickup", label: "당일픽업" },
+  { key: "design", label: "디자인 모음" },
+];
+
+export function HomeTabs({
+  value,
+  onChange,
+}: {
+  value: HomeTabName;
+  onChange: (next: HomeTabName) => void;
+}) {
+  // 고른 탭이 화면 밖(좁은 화면의 "디자인 모음")이면 옆으로 밀어 다 보이게(위아래로는 움직이지 않는다)
+  const listRef = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const list = listRef.current;
+    const el = list?.querySelector<HTMLElement>(`#home-tab-${value}`);
+    if (!list || !el) return;
+    const left = el.offsetLeft - 20;
+    const right = el.offsetLeft + el.offsetWidth + 20 - list.clientWidth;
+    const behavior = window.matchMedia("(prefers-reduced-motion: reduce)").matches
+      ? "auto"
+      : "smooth";
+    if (list.scrollLeft > left) list.scrollTo({ left, behavior });
+    else if (list.scrollLeft < right) list.scrollTo({ left: right, behavior });
+  }, [value]);
+  return (
+    // 좁은 화면(320)에서는 옆으로 밀린다. 내릴 때 위에 붙지 않는다(26번: 붙는 건 맨 위 줄만)
+    <div
+      ref={listRef}
+      role="tablist"
+      aria-label="홈 메뉴"
+      className="scrollbar-hide relative flex h-11 items-stretch gap-[18px] overflow-x-auto border-b border-gray-100 bg-white px-5"
+    >
+      {HOME_TABS.map(({ key, label }) => {
+        const selected = key === value;
+        return (
+          <button
+            key={key}
+            type="button"
+            role="tab"
+            id={`home-tab-${key}`}
+            aria-selected={selected}
+            aria-controls="home-tab-panel"
+            onClick={() => onChange(key)}
+            className={cn(
+              "shrink-0 whitespace-nowrap text-base",
+              selected
+                ? "font-bold text-gray-900 shadow-[inset_0_-2px_0_theme(colors.gray.900)]"
+                : "font-medium text-gray-500",
+            )}
+          >
+            {label}
+          </button>
+        );
+      })}
+      {/* 끝 여백(밀었을 때 마지막 탭이 화면 끝에 붙지 않게) */}
+      <span aria-hidden className="w-[2px] shrink-0" />
+    </div>
+  );
+}
+
+/** 탭 목록 맨 위 동네 버튼(앱 동네 버튼 모양, 글자 14) */
+function RegionInlineButton() {
+  const label = useUserCurrentLocationStore((s) => s.regionLabel);
+  const openRegionSheet = useUserCurrentLocationStore((s) => s.openRegionSheet);
+  return (
+    <button
+      type="button"
+      onClick={() => {
+        trackEvent("engage_location_setting", { entry_point: "home" });
+        openRegionSheet("home");
+      }}
+      aria-label={label ? `동네 고르기, 지금 ${label}` : "동네 고르기"}
+      className="flex h-10 min-w-0 items-center gap-[2px]"
+    >
+      <Icon name="location" width={16} height={16} className="shrink-0 text-primary" />
+      {label ? (
+        <span className="min-w-0 truncate text-sm font-bold text-gray-900">{label}</span>
+      ) : (
+        <span aria-hidden className="h-[14px] w-[52px] rounded bg-gray-50" />
+      )}
+      <Icon name="arrow" width={16} height={16} className="shrink-0 rotate-180 text-gray-900" />
+    </button>
+  );
+}
+
+/**
+ * 고른 동네에 케이크가 없을 때(2026-11-28 결정 10-4): 빈 화면 부품 + "전체 지역 보기".
+ * 동네로 거르지 않는 중이면 그냥 빈 화면
+ */
+function RegionEmptyState({ filtered, fill }: { filtered: boolean; fill?: boolean }) {
+  const requestRegionChoice = useUserCurrentLocationStore((s) => s.requestRegionChoice);
+  if (!filtered) return <EmptyState message="등록된 상품이 없어요." fill={fill} />;
+  return (
+    <EmptyState message="이 동네엔 아직 케이크가 없어요." fill={fill}>
+      <button
+        type="button"
+        onClick={() => requestRegionChoice(ALL_REGIONS_RESULT, "home")}
+        className="press mt-4 h-10 rounded-full border border-gray-100 px-4 text-sm font-bold text-gray-900"
+      >
+        전체 지역 보기
+      </button>
+    </EmptyState>
+  );
+}
+
+/** 위 탭 "기본"·"주문 제작"·"당일픽업" 목록: 동네로 거른 케이크(새로 들어온 순), 두 줄 칸 */
+const TAB_PRODUCT_QUERY: Record<
+  "basic" | "custom" | "same_day_pickup",
+  Partial<ProductListQueryParams>
+> = {
+  // 기본 케이크만(가게 화면 칩 "기본"과 같은 뜻, 9번 고침)
+  basic: { productType: ProductType.BASIC_CAKE },
+  // 커스텀 케이크(바로 예약·견적 받기 모두) — 맨 위에 견적 요청 칸
+  custom: { productType: ProductType.CUSTOM_CAKE },
+  same_day_pickup: { productCategoryTypes: [C.SAME_DAY_PICKUP] },
+};
+
+export function HomeTabProductGrid({ kind }: { kind: "basic" | "custom" | "same_day_pickup" }) {
+  const loadMoreRef = useRef<HTMLDivElement>(null);
+  const { regions, isRegionSettled } = useRegionFilter();
+  const { data, fetchNextPage, hasNextPage, isFetchingNextPage, isLoading, isError, refetch } =
+    useProductList({
+      ...TAB_PRODUCT_QUERY[kind],
+      sortBy: SortBy.LATEST,
+      limit: 20,
+      regions,
+      enabled: isRegionSettled,
+    });
+  useInfiniteScroll({ hasNextPage, isFetchingNextPage, fetchNextPage, loadMoreRef });
+  const products = flattenAndDeduplicateInfiniteData<Product>(data);
+  const totalCount = data?.pages[0]?.meta.totalItems;
+
+  let body: React.ReactNode;
+  if (isError && !data) body = <LoadErrorState fill onRetry={() => void refetch()} />;
+  else if (isLoading || !isRegionSettled) body = <ProductGridSkeleton />;
+  else if (products.length === 0) body = <RegionEmptyState filtered={!!regions} fill />;
+  else
+    body = (
+      <>
+        <div className="grid grid-cols-2 gap-x-[7px] gap-y-6">
+          {products.map((product) => (
+            <CakeListItem key={product.id} product={product} href={productHref(product.id)} />
+          ))}
+        </div>
+        {hasNextPage && (
+          <div ref={loadMoreRef} className="flex min-h-[80px] items-center justify-center py-6">
+            {isFetchingNextPage && <div className="loading-spinner-small" />}
+          </div>
+        )}
+      </>
+    );
+
+  return (
+    <div className="px-5 pb-10 pt-3">
+      {/* 이 목록은 고른 동네로 걸러져 어느 동네인지 보이고 바꿀 수 있게(홈 탭 검색창 안 동네와 같은 값·같은 창) */}
+      <div className="mb-3 flex h-10 items-center justify-between">
+        <RegionInlineButton />
+        {totalCount != null && products.length > 0 && (
+          <span className="text-sm font-bold text-gray-500">
+            총 <span className="text-gray-900">{totalCount}</span>개
+          </span>
+        )}
+      </div>
+      {kind === "custom" && (
+        <Link
+          href={buildQuoteNewHref("HOME")}
+          className="press mb-5 flex items-center gap-3 rounded-2xl bg-gray-50 px-4 py-[14px]"
+        >
           <span className="min-w-0 flex-1">
             <span className="block text-sm font-bold text-gray-900">
-              오늘 바로 가져갈 수 있어요
+              찾는 디자인이 없으면 사진으로 물어보세요
             </span>
-            <span className="block text-xs text-gray-500">당일픽업 되는 케이크만 모아 봐요</span>
+            <span className="mt-[2px] block text-xs text-gray-500">
+              사진만 올리면 근처 가게 견적이 와요
+            </span>
           </span>
-          <span aria-hidden className="text-gray-400">
-            ›
-          </span>
+          <span className="shrink-0 text-sm font-bold text-primary">견적 받기 ›</span>
         </Link>
-      </div>
-    </nav>
+      )}
+      {body}
+    </div>
+  );
+}
+
+function ProductGridSkeleton() {
+  return (
+    <div aria-hidden className="grid grid-cols-2 gap-x-[7px] gap-y-6">
+      {Array.from({ length: 4 }).map((_, i) => (
+        <div key={i}>
+          <Skeleton className="aspect-square w-full rounded-xl" />
+          <div className="mt-2 space-y-1.5">
+            <SkeletonText className="w-16" />
+            <SkeletonText className="w-24" />
+          </div>
+        </div>
+      ))}
+    </div>
   );
 }
 
@@ -227,7 +498,7 @@ export function OccasionGrid({ showSeason }: { showSeason: boolean }) {
       {items.map((o) => (
         <Link
           key={o.value}
-          href={buildCategorySearchHref(o.value, "design")}
+          href={buildCategorySearchHref(o.value, "design", "home_occasion")}
           draggable={false}
           className="press flex w-[72px] shrink-0 flex-col items-center gap-[6px]"
         >
@@ -284,7 +555,7 @@ export function QuoteEndCard() {
   );
 }
 
-/** 바로 예약할 수 있는 케이크: 새로 들어온 / 많이 저장한 탭(11-15 운영자: P2). 동네로 거르지 않는다 */
+/** 바로 예약할 수 있는 케이크: 새로 들어온 / 많이 저장한 탭(11-15 운영자: P2). 고른 동네로 거른다(2026-11-28 결정 10-2) */
 const PRODUCT_TAB_KEY = "picake:homeProductTab";
 
 export function ProductTabsSection() {
@@ -306,8 +577,21 @@ export function ProductTabsSection() {
     }
   };
   // 바로 예약할 수 있는 상품만(견적 받기 상품은 빼고, 기획 I-01 2026-11-19)
-  const latest = useProductList({ sortBy: SortBy.LATEST, limit: 10, orderMethod: "RESERVATION" });
-  const saved = useProductList({ sortBy: SortBy.POPULAR, limit: 10, orderMethod: "RESERVATION" });
+  const { regions, isRegionSettled } = useRegionFilter();
+  const latest = useProductList({
+    sortBy: SortBy.LATEST,
+    limit: 10,
+    orderMethod: "RESERVATION",
+    regions,
+    enabled: isRegionSettled,
+  });
+  const saved = useProductList({
+    sortBy: SortBy.POPULAR,
+    limit: 10,
+    orderMethod: "RESERVATION",
+    regions,
+    enabled: isRegionSettled,
+  });
   const current = tab === "latest" ? latest : saved;
   const products: Product[] = current.data?.pages?.[0]?.data?.slice(0, 10) ?? [];
   const tabs = [
@@ -348,9 +632,10 @@ export function ProductTabsSection() {
       <div role="tabpanel" id="home-product-panel" aria-labelledby={`home-product-tab-${tab}`}>
         <CakeListSlider
           products={products}
-          isLoading={current.isLoading}
+          isLoading={current.isLoading || !isRegionSettled}
           onRetry={current.isError && !current.data ? () => void current.refetch() : undefined}
           getProductHref={productHref}
+          empty={<RegionEmptyState filtered={!!regions} />}
         />
       </div>
     </section>
