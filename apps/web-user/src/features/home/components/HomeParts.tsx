@@ -216,7 +216,8 @@ export function CategoryTiles({ showSeason }: { showSeason: boolean }) {
 /**
  * 홈 흰 판 맨 위 검색창(2026-11-29 결정 "4번"): 왼쪽 동네 버튼 │ 오른쪽 검색. 한 칸 모양이지만 누르는 곳은 둘.
  * 동네는 앱 검색 화면 동네 버튼과 같은 모양·같은 창(RegionController). 높이 44(누르는 곳 둘이라 손가락 칸),
- * 핀·▾ 16, 이름 14 굵게(길면 칸의 절반까지 …), 나눔선 14, 돋보기 18, 검색 글자 14 한 줄(좁으면 …)
+ * 핀·▾ 16, 이름 14 굵게(길면 칸의 절반까지 …), 나눔선 14, 검색 글자 14 한 줄(좁으면 …), 돋보기 18은 오른쪽 끝
+ * (11-29 결정 "다": 왼쪽 = 동네, 오른쪽 = 검색. 내리면 맨 위 줄에 나오는 돋보기와도 같은 쪽)
  */
 export function HomeSearchBox() {
   const router = useRouter();
@@ -252,8 +253,10 @@ export function HomeSearchBox() {
         }}
         className="flex h-full min-w-0 flex-1 items-center gap-2 rounded-r-full pl-3 pr-4 text-left"
       >
+        <span className="min-w-0 flex-1 truncate text-sm text-gray-400">
+          어떤 케이크를 찾으시나요?
+        </span>
         <Icon name="search" width={18} height={18} className="shrink-0 text-gray-800" />
-        <span className="min-w-0 truncate text-sm text-gray-400">어떤 케이크를 찾으시나요?</span>
       </button>
     </div>
   );
