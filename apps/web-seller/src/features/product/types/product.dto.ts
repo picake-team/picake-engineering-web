@@ -33,6 +33,8 @@ export enum ProductCategoryType {
   PHOTO = "PHOTO",
   CHARACTER = "CHARACTER",
   FLOWER = "FLOWER",
+  NUMBER = "NUMBER", // 숫자(2026-11-29, 서버 #195)
+  FRESH_FLOWER = "FRESH_FLOWER", // 생화(2026-11-29, 서버 #195)
   RIBBON = "RIBBON",
   FRUIT = "FRUIT",
   HEART = "HEART",
