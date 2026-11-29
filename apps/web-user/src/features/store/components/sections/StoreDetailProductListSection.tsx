@@ -19,7 +19,7 @@ type ProductTypeFilter = "ALL" | ProductType.BASIC_CAKE | ProductType.CUSTOM_CAK
 const PRODUCT_TYPE_TABS = [
   { id: "ALL", label: "전체", hasDividerAfter: true },
   { id: ProductType.BASIC_CAKE, label: "기본" },
-  { id: ProductType.CUSTOM_CAKE, label: "커스텀" },
+  { id: ProductType.CUSTOM_CAKE, label: "주문 제작" },
 ];
 
 interface StoreDetailProductListSectionProps {
