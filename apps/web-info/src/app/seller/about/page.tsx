@@ -70,7 +70,7 @@ import pcOrders from "@/apps/web-info/features/seller/assets/pc-orders.png";
  *   AI           "주문 응대가 AI 수준이어야 카톡·네이버와 다르다"(R-03) → 해결 줄 안에: 손님 사진 읽기(견적, P-89)·대화·캡처 읽기(카톡 주문 정리, P-92)·설명 초안(상품 등록, P-62)
  *   등록 한 화면  "사진 보내고 등록할 시간이 전혀 없다"(R-04) → 한 화면 등록(F-25), AI 초안, 손님 화면 미리보기(F-76), 처음 등록 대행(P-60)
  *   가게 링크     "손님 가입이 간편해야 이탈이 적다"(R-03) → 마지막에 로그인(I-59), 링크 숫자(I-45)
- *   사장님 앱     2026-11-25 Google Play 출시(I-48) → 새 예약·입금·채팅 휴대폰 알림(서버 알림 문구와 같음). 아이폰 앱은 준비 중
+ *   사장님 앱     Google Play 2026-11-25·App Store 2026-11-29 출시(I-48) → 새 예약·입금·채팅 휴대폰 알림(서버 알림 문구와 같음)
  *   가게 컴퓨터   2026-11-19 새 사장님이 PC로 가입(hq 연락 기록) → PC 화면(F-73~F-77)
  *   정산          "지금 정산 주기에 불만, 즉시 정산 선호"(R-03) → 손님이 가게 계좌로 바로(F-09)
  * 네이버 예약 상품·매장 정보 가져오기(I-10·I-43)는 공식 연동이 아니고 법무 점검표 18번이 "확인 필요"라 내세우지 않는다
@@ -210,7 +210,7 @@ const FAQS: Faq[] = [
   },
   {
     q: "휴대폰 앱이 있나요?",
-    a: "네. 안드로이드는 Google Play에서 “픽케이크 사장님” 앱을 받으면 새 예약 신청·손님 입금·채팅을 휴대폰 알림으로 받아요. 아이폰 앱은 준비 중이라 지금은 휴대폰 브라우저(seller.picakes.com)에서 같은 화면을 써요.",
+    a: "네. 아이폰은 App Store, 안드로이드는 Google Play에서 “픽케이크 사장님” 앱을 받으면 새 예약 신청·손님 입금·채팅을 휴대폰 알림으로 받아요. 앱 없이 휴대폰 브라우저(seller.picakes.com)에서도 같은 화면을 써요.",
   },
   { q: "배달도 되나요?", a: "지금은 매장 픽업 주문만 받아요." },
 ];
@@ -308,8 +308,9 @@ export default function SellerAboutPage() {
             주문 수수료도, 월 이용료도 <b className={`${HERO_STRONG} ${HERO_MARKER}`}>0원</b>
             이에요
           </HeroLead>
-          {/* 첫 화면 버튼은 PC만(운영자 2026-11-25: 휴대폰은 아래 고정 버튼 "입점 신청하기"·"앱 받기"만). 노랑 카카오톡 버튼은 뺌(위쪽 줄 "카카오톡 문의"·마무리 칸에 남음) */}
-          <div className="mt-9 hidden md:flex md:w-auto md:flex-row md:gap-3">
+          {/* 첫 화면 버튼은 PC만(운영자 2026-11-25: 휴대폰은 아래 고정 버튼 "입점 신청하기"·"앱 받기"만). 노랑 카카오톡 버튼은 뺌(위쪽 줄 "카카오톡 문의"·마무리 칸에 남음).
+              2026-11-29 App Store 버튼이 늘어 두 줄: 입점 신청하기 / App Store·Google Play·QR — 한 줄(688px)이면 1279 폭까지 버튼이 사진 위로 넘어갔다 */}
+          <div className="mt-9 hidden md:flex md:w-auto md:flex-col md:items-start md:gap-3">
             <PrimaryLink id={HERO_CTA_ID} href={SELLER_SIGNUP_URL} width="hero">
               입점 신청하기
             </PrimaryLink>
