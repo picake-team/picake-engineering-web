@@ -13,6 +13,8 @@ export interface RegionMatchResult {
    * 없으면(레거시 저장값·전지역) label 기반 로직으로 폴백.
    */
   selectedLabels?: string[];
+  /** 동네 창에서 "전체 지역"을 고름(거르지 않음, region-label.util ALL_REGIONS_RESULT) */
+  isAll?: boolean;
 }
 
 /**
@@ -57,12 +59,15 @@ export function matchAddressToRegion(
 /**
  * 현재 지역이 비활성(storeCount === 0)일 때 사용자 위치에서 가장 가까운 활성 지역을 찾습니다.
  * GPS 좌표가 있으면 좌표 기반 거리 계산, 없으면 리스트 순서 기반 폴백.
+ * maxDistanceKm를 주면 그 거리 안의 동네만 찾는다(좌표가 없으면 거리를 알 수 없어 null).
+ * "현재 위치로"에서 가게 없는 곳이면 30km 안만 권한다(2026-11-28 결정 2번 B: 서울에서 186km 전주를 "가까운 동네"로 권하던 것).
  */
 export function findNearestActiveRegion(
   regions: RegionData[],
   currentDepth1Label: string,
   userLat?: number | null,
   userLng?: number | null,
+  maxDistanceKm?: number,
 ): RegionMatchResult | null {
   // 활성 depth2 후보 수집
   type Candidate = RegionMatchResult & { lat: number; lng: number };
@@ -107,6 +112,8 @@ export function findNearestActiveRegion(
   }
 
   if (candidates.length === 0) return null;
+  const hasUserCoords = userLat != null && userLng != null;
+  if (maxDistanceKm != null && !hasUserCoords) return null;
 
   // GPS 좌표가 있으면 거리 기반으로 정렬
   if (userLat != null && userLng != null) {
@@ -116,6 +123,12 @@ export function findNearestActiveRegion(
       return distA - distB;
     });
     const nearest = candidates[0];
+    if (
+      maxDistanceKm != null &&
+      calculateDistance(userLat, userLng, nearest.lat, nearest.lng) > maxDistanceKm
+    ) {
+      return null;
+    }
     return {
       label: nearest.label,
       storeCount: nearest.storeCount,

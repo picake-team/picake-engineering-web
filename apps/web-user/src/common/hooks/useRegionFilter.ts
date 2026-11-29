@@ -10,11 +10,12 @@ import { hasStoredRegion } from "@/apps/web-user/common/utils/region-storage.uti
 const REGION_WAIT_TIMEOUT_MS = 3000;
 
 /**
- * 헤더에서 고른 동네로 상품·가게 목록을 거르는 값(`regions`)과, 첫 조회를 해도 되는지(`isRegionSettled`).
- * 검색 결과(상품·가게 탭)가 쓴다(11-15 새 홈은 동네로 거르지 않는다).
+ * 고른 동네(RegionController)로 상품·가게 목록을 거르는 값(`regions`)과, 첫 조회를 해도 되는지(`isRegionSettled`).
+ * 검색 결과(상품·가게 탭)와 홈 케이크 목록이 쓴다(2026-11-28 결정 10-2).
  */
 export function useRegionFilter() {
-  const { selectedRegion } = useUserCurrentLocationStore();
+  const selectedRegion = useUserCurrentLocationStore((s) => s.selectedRegion);
+  const regionRestored = useUserCurrentLocationStore((s) => s.regionRestored);
   const { data: regionsData, isError: isRegionsError } = useStoreRegions();
 
   const regions = useMemo(() => {
@@ -24,7 +25,7 @@ export function useRegionFilter() {
 
   /**
    * 지역 스토어에는 persist가 없어 첫 렌더의 selectedRegion은 항상 null이다.
-   * Header가 localStorage에서 지역을 복원한 뒤에야 값이 채워지므로, 그대로 두면
+   * RegionController가 localStorage에서 지역을 복원한 뒤에야 값이 채워지므로, 그대로 두면
    * regions가 undefined → 값으로 바뀌며 queryKey가 교체되어 같은 목록을 두 번 조회한다.
    * (실측: 홈 진입 1회에 /products 요청 4건)
    *
@@ -36,9 +37,7 @@ export function useRegionFilter() {
   /**
    * 복원이 끝나지 않아도 일정 시간이 지나면 조회를 진행한다.
    *
-   * 저장값이 깨져 있으면 Header가 파싱에 실패해 키만 지우고 overrideResult는 null로 남는데
-   * (`Header.tsx`의 복원 effect), 이때 위치 권한까지 없으면 selectedRegion이 영영 채워지지 않아
-   * 목록이 스켈레톤에서 벗어나지 못한다. 그 경우 지역 필터 없이라도 목록을 보여준다.
+   * 동네 목록을 받는 데 오래 걸리면 목록이 스켈레톤에 오래 머문다. 그 경우 지역 필터 없이라도 목록을 보여준다.
    */
   const [regionWaitTimedOut, setRegionWaitTimedOut] = useState(false);
   useEffect(() => {
@@ -54,8 +53,8 @@ export function useRegionFilter() {
     isRegionsError ||
     // 복원이 끝나지 않음 → 무한 대기 방지
     regionWaitTimedOut ||
-    // 지역 확정 완료
-    (!!selectedRegion && !!regionsData?.regions);
+    // 저장된 동네를 읽고 동네 목록도 받음("전체 지역"을 골랐으면 selectedRegion은 null이다)
+    regionRestored;
 
   /**
    * 한 번 확정되면 되돌리지 않는다.

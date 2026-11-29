@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect, useRef } from "react";
+import { useState, useEffect } from "react";
 import clsx from "clsx";
 import { Button } from "@/apps/web-user/common/components/buttons/Button";
 import {
@@ -9,11 +9,12 @@ import {
 } from "@/apps/web-user/common/utils/region-match.util";
 import { RegionData } from "@/apps/web-user/features/store/types/region.type";
 import { useUserCurrentLocationStore } from "@/apps/web-user/common/store/user-current-location.store";
-import {
-  requestLocationFromApp,
-  isWebViewEnvironment,
-} from "@/apps/web-user/common/utils/webview.bridge";
 import { reverseGeocode } from "@/apps/web-user/common/utils/kakao-geocode.util";
+import { requestCurrentPosition } from "@/apps/web-user/common/utils/current-position.util";
+import {
+  ALL_REGIONS_LABEL,
+  ALL_REGIONS_RESULT,
+} from "@/apps/web-user/common/utils/region-label.util";
 import { Icon } from "@/apps/web-user/common/components/icons";
 import { usePageScrollLock } from "@/apps/web-user/common/hooks/usePageScrollLock";
 
@@ -23,9 +24,18 @@ interface RegionSelectSheetProps {
   regions: RegionData[];
   currentResult: RegionMatchResult | null;
   onSelect: (result: RegionMatchResult) => void;
-  /** GPS 결과가 비활성 지역일 때 호출 — 상위(Header)에서 inactiveModal 띄움 */
-  onGpsInactive?: (result: RegionMatchResult) => void;
+  /**
+   * "현재 위치로 설정"으로 잡힌 곳에 가게가 없을 때(못 맞춘 주소면 result null). 상위(RegionController)가
+   * 30km 안 가게 있는 동네를 권하거나 전체 지역으로 둔다
+   */
+  onGpsNoStore?: (
+    result: RegionMatchResult | null,
+    position: { latitude: number; longitude: number },
+  ) => void;
 }
+
+/** 왼쪽 맨 위 "전체 지역" 칸(동네로 거르지 않기, 2026-11-28 결정 10-3) */
+const ALL_KEY = "__all__";
 
 export function RegionSelectSheet({
   isOpen,
@@ -33,23 +43,22 @@ export function RegionSelectSheet({
   regions,
   currentResult,
   onSelect,
-  onGpsInactive,
+  onGpsNoStore,
 }: RegionSelectSheetProps) {
-  const { address, setLocation, setAddress, isLocationPermissionModalOpen } =
-    useUserCurrentLocationStore();
+  const setAddress = useUserCurrentLocationStore((s) => s.setAddress);
   const [isWaitingForLocation, setIsWaitingForLocation] = useState(false);
-  // "현재 위치로 설정" 클릭 시점의 address. GPS 응답이 도착해서 address가 실제로 바뀌었는지 비교용.
-  // 이걸 안 두면 setIsWaitingForLocation(true)가 즉시 useEffect를 발화시켜 stale address로 매칭 처리해버림.
-  const addressBeforeGpsRef = useRef<string | null>(null);
+  // "현재 위치로 설정"으로 위치를 못 받았을 때 한 줄(창은 그대로, 손으로 고를 수 있다)
+  const [locationNotFound, setLocationNotFound] = useState(false);
 
   const listableRegions = regions.filter((r) => {
     if (r.depth1.label === "전국") return false;
     return r.depth2.some((d) => d.label !== "전지역" && d.storeCount > 0);
   });
 
-  const [selectedDepth1, setSelectedDepth1] = useState(
-    currentResult?.depth1Label ?? listableRegions[0]?.depth1.label ?? "",
-  );
+  // 지금 고른 값이 전체 지역이거나 아직 없으면(위치로 잡힌 동네에 가게가 없음 등) 왼쪽 "전체 지역"부터
+  const initialDepth1Of = (result: RegionMatchResult | null) =>
+    !result || result.isAll || result.storeCount === 0 ? ALL_KEY : result.depth1Label;
+  const [selectedDepth1, setSelectedDepth1] = useState(() => initialDepth1Of(currentResult));
   // depth1별 체크 상태를 따로 보관. depth1 탭 전환 시 다른 탭의 체크가 유지되도록.
   const [checkedByDepth1, setCheckedByDepth1] = useState<Map<string, Set<string>>>(new Map());
   const [initialState, setInitialState] = useState<{
@@ -60,7 +69,8 @@ export function RegionSelectSheet({
   // 시트가 열릴 때 초기 상태 세팅
   useEffect(() => {
     if (!isOpen) return;
-    const initialDepth1 = currentResult?.depth1Label ?? listableRegions[0]?.depth1.label ?? "";
+    setLocationNotFound(false);
+    const initialDepth1 = initialDepth1Of(currentResult);
     setSelectedDepth1(initialDepth1);
 
     const region = listableRegions.find((r) => r.depth1.label === initialDepth1);
@@ -101,32 +111,15 @@ export function RegionSelectSheet({
   // 뒤 화면 스크롤 방지
   usePageScrollLock(isOpen);
 
-  // 위치 대기 중 address가 업데이트되면 자동으로 매칭 처리
-  // address가 클릭 직전 값과 동일하면 GPS 응답이 아직 도착 안 한 stale 상태이므로 무시.
-  useEffect(() => {
-    if (!isWaitingForLocation || !address) return;
-    if (address === addressBeforeGpsRef.current) return;
-    setIsWaitingForLocation(false);
-    processMatchResult(matchAddressToRegion(address, regions));
-  }, [address, isWaitingForLocation]);
-
-  // 위치 권한 거부 모달이 뜨면 GPS 대기 해제
-  useEffect(() => {
-    if (isLocationPermissionModalOpen && isWaitingForLocation) {
-      setIsWaitingForLocation(false);
-    }
-  }, [isLocationPermissionModalOpen, isWaitingForLocation]);
-
-  // 매칭 결과 처리 — 비활성 모달은 Header가 일원화해서 띄움
-  // - 활성 지역: onSelect 후 시트 닫기
-  // - 비활성 지역: onGpsInactive 콜백으로 상위에 위임 후 시트 닫기
-  const processMatchResult = (result: RegionMatchResult | null) => {
-    if (result) {
-      if (result.storeCount > 0) {
-        onSelect(result);
-      } else {
-        onGpsInactive?.(result);
-      }
+  // "현재 위치로 설정" 결과 처리 — 가게 있는 동네면 그 동네로, 아니면 상위(RegionController)가 권하거나 전체 지역으로
+  const processMatchResult = (
+    result: RegionMatchResult | null,
+    position: { latitude: number; longitude: number },
+  ) => {
+    if (result && result.storeCount > 0) {
+      onSelect(result);
+    } else {
+      onGpsNoStore?.(result, position);
     }
     onClose();
   };
@@ -145,6 +138,7 @@ export function RegionSelectSheet({
     return items.length > 0 && checks.size === items.length;
   };
 
+  const isAllPicked = selectedDepth1 === ALL_KEY;
   const currentActiveItems = getActiveItems(selectedDepth1);
   const currentCheckedLabels = getCheckedLabels(selectedDepth1);
   const showAllRegion = currentActiveItems.length >= 2;
@@ -198,44 +192,36 @@ export function RegionSelectSheet({
     });
   };
 
-  const handleSetCurrentLocation = () => {
-    // 캐시된 address 무시 - 항상 신선한 GPS 요청
-    addressBeforeGpsRef.current = address;
+  // 앱·웹 모두 새 위치를 받으면 같은 주소여도 바로 처리하고, 못 받으면 한 줄 안내 + 버튼을 푼다(결정 2번 D).
+  // 위치를 묻는 것은 손님이 이 버튼을 누를 때뿐이다(11-16 규칙)
+  const handleSetCurrentLocation = async () => {
+    setLocationNotFound(false);
     setIsWaitingForLocation(true);
-    if (isWebViewEnvironment()) {
-      // 앱: requestLocationFromApp이 위치를 받으면 setAddress. address 변경 시 useEffect가 처리.
-      // 권한 거부·실패 시 전역 모달 (userInitiated)
-      void requestLocationFromApp({ userInitiated: true });
-    } else if (navigator.geolocation) {
-      useUserCurrentLocationStore.getState().markLocationRequestUserInitiated();
-      navigator.geolocation.getCurrentPosition(
-        async (position) => {
-          useUserCurrentLocationStore.getState().clearLocationRequestFlag();
-          const { latitude, longitude } = position.coords;
-          setLocation(latitude, longitude);
-          const addr = await reverseGeocode(latitude, longitude);
-          setIsWaitingForLocation(false);
-          if (addr) {
-            setAddress(addr);
-            // 동일 위치 재클릭 시 setAddress가 no-op이 되어 useEffect 미발화 케이스를 피하기 위해 직접 처리.
-            processMatchResult(matchAddressToRegion(addr, regions));
-          }
-        },
-        (error) => {
-          setIsWaitingForLocation(false);
-          if (error.code === error.PERMISSION_DENIED) {
-            useUserCurrentLocationStore.getState().handleLocationRequestFailure();
-            return;
-          }
-          useUserCurrentLocationStore.getState().clearLocationRequestFlag();
-        },
-      );
-    } else {
+    const position = await requestCurrentPosition();
+    if (!position) {
       setIsWaitingForLocation(false);
+      // 거부했으면 위치 설정 안내 창이 따로 뜬다
+      if (!useUserCurrentLocationStore.getState().isLocationPermissionModalOpen) {
+        setLocationNotFound(true);
+      }
+      return;
     }
+    const addr = await reverseGeocode(position.latitude, position.longitude);
+    setIsWaitingForLocation(false);
+    if (!addr) {
+      setLocationNotFound(true);
+      return;
+    }
+    setAddress(addr);
+    processMatchResult(matchAddressToRegion(addr, regions), position);
   };
 
   const handleConfirm = () => {
+    if (isAllPicked) {
+      onSelect(ALL_REGIONS_RESULT);
+      onClose();
+      return;
+    }
     if (currentCheckedLabels.size === 0) {
       onClose();
       return;
@@ -291,19 +277,38 @@ export function RegionSelectSheet({
         </div>
         <button
           type="button"
-          onClick={handleSetCurrentLocation}
+          onClick={() => void handleSetCurrentLocation()}
           disabled={isWaitingForLocation}
-          className="flex items-center gap-1"
+          aria-busy={isWaitingForLocation}
+          className="flex h-10 items-center gap-1 disabled:opacity-50"
         >
-          <Icon name="currentLocation" width={16} height={16} className="text-blue-400" />
-          <span className="text-xs font-bold text-blue-400">현재 위치로 설정</span>
+          <Icon name="currentLocation" width={16} height={16} className="text-gray-600" />
+          <span className="text-xs font-bold text-gray-600">
+            {isWaitingForLocation ? "위치 찾는 중" : "현재 위치로 설정"}
+          </span>
         </button>
       </div>
+      {locationNotFound && (
+        <p role="status" className="shrink-0 px-5 pb-2 text-right text-xs text-gray-500">
+          지금 위치를 찾지 못했어요
+        </p>
+      )}
 
       {/* 본문 */}
       <div className="flex flex-1 overflow-hidden">
         {/* 좌측: depth1 목록 */}
         <div className="w-[120px] shrink-0 overflow-y-auto bg-gray-50">
+          <button
+            type="button"
+            onClick={() => setSelectedDepth1(ALL_KEY)}
+            aria-pressed={isAllPicked}
+            className={clsx(
+              "w-full px-6 h-[52px] text-sm text-left text-gray-900 transition-colors flex items-center justify-between gap-1 border-b border-gray-100",
+              isAllPicked ? "bg-white font-bold" : "font-medium",
+            )}
+          >
+            <span className="truncate">{ALL_REGIONS_LABEL}</span>
+          </button>
           {listableRegions.map((region) => {
             const isSelected = region.depth1.label === selectedDepth1;
             const checkedCount = getCheckedLabels(region.depth1.label).size;
@@ -332,7 +337,13 @@ export function RegionSelectSheet({
 
         {/* 우측: depth2 목록 */}
         <div className="flex-1 overflow-y-auto">
-          {showAllRegion && (
+          {isAllPicked && (
+            <div className="w-full flex items-center justify-between px-6 h-[52px] text-sm text-gray-900 font-bold">
+              <span>{ALL_REGIONS_LABEL}</span>
+              <Icon name="check" width={16} height={16} className="text-primary" />
+            </div>
+          )}
+          {!isAllPicked && showAllRegion && (
             <button
               type="button"
               onClick={handleAllRegionToggle}
@@ -340,25 +351,28 @@ export function RegionSelectSheet({
             >
               <span>전지역</span>
               {isAllChecked && (
-                <Icon name="check" width={16} height={16} className="text-red-400" />
+                <Icon name="check" width={16} height={16} className="text-primary" />
               )}
             </button>
           )}
 
-          {currentActiveItems.map((item) => {
-            const isChecked = currentCheckedLabels.has(item.label);
-            return (
-              <button
-                key={item.label}
-                type="button"
-                onClick={() => handleDepth2Toggle(item.label)}
-                className="w-full flex items-center justify-between px-6 h-[52px] text-sm text-gray-900 font-bold transition-colors"
-              >
-                <span>{item.label}</span>
-                {isChecked && <Icon name="check" width={16} height={16} className="text-red-400" />}
-              </button>
-            );
-          })}
+          {!isAllPicked &&
+            currentActiveItems.map((item) => {
+              const isChecked = currentCheckedLabels.has(item.label);
+              return (
+                <button
+                  key={item.label}
+                  type="button"
+                  onClick={() => handleDepth2Toggle(item.label)}
+                  className="w-full flex items-center justify-between px-6 h-[52px] text-sm text-gray-900 font-bold transition-colors"
+                >
+                  <span>{item.label}</span>
+                  {isChecked && (
+                    <Icon name="check" width={16} height={16} className="text-primary" />
+                  )}
+                </button>
+              );
+            })}
         </div>
       </div>
 
@@ -388,7 +402,7 @@ export function RegionSelectSheet({
           <Button
             variant="primary"
             onClick={handleConfirm}
-            disabled={currentCheckedLabels.size === 0}
+            disabled={!isAllPicked && currentCheckedLabels.size === 0}
           >
             선택완료
           </Button>
