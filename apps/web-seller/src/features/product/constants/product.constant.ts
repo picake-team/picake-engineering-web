@@ -60,7 +60,7 @@ export const PRODUCT_CATEGORY_GROUPS: readonly {
       { value: ProductCategoryType.DRAWING, label: "드로잉" },
       { value: ProductCategoryType.PHOTO, label: "사진" },
       { value: ProductCategoryType.CHARACTER, label: "캐릭터" },
-      { value: ProductCategoryType.FLOWER, label: "꽃", hint: "크림으로 짠 꽃" },
+      { value: ProductCategoryType.FLOWER, label: "꽃" },
       { value: ProductCategoryType.NUMBER, label: "숫자", hint: "숫자 모양·숫자 토퍼" },
       { value: ProductCategoryType.FRESH_FLOWER, label: "생화", hint: "진짜 꽃을 올림" },
       { value: ProductCategoryType.RIBBON, label: "리본" },

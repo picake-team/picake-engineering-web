@@ -59,8 +59,12 @@ export default function HomeScreen({
   const [tab, setTab] = useState<HomeTabName>("home");
   // 첫 그림은 서버와 같게 "홈", 붙은 뒤 뒤로 온 경우만 보던 탭으로
   useEffect(() => {
-    if (!cameBackRecently()) return;
     try {
+      // 새로 들어오면(아래 메뉴 "홈" 등) 홈 탭부터 — 저장값도 지워야 이 화면에서 갔다가 뒤로 올 때 옛 탭이 안 열린다
+      if (!cameBackRecently()) {
+        sessionStorage.setItem(HOME_TAB_KEY, "home");
+        return;
+      }
       const saved = sessionStorage.getItem(HOME_TAB_KEY);
       if (saved && HOME_TABS.some((t) => t.key === saved)) setTab(saved as HomeTabName);
     } catch {
@@ -130,7 +134,7 @@ export default function HomeScreen({
           </>
         ) : tab === "design" ? (
           <div className="px-5 pb-10 pt-4">
-            <DesignSearchSection categories={NO_DESIGN_FILTER} search="" />
+            <DesignSearchSection categories={NO_DESIGN_FILTER} search="" from="home" />
           </div>
         ) : (
           <HomeTabProductGrid kind={tab} />

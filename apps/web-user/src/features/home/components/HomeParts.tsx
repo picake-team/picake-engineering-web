@@ -78,6 +78,7 @@ export function SectionTitle({
  * 검색창은 배너 아래 흰 판에 있고, 그 검색창이 화면 위로 지나가면(또는 홈이 아닌 탭이면) 여기 검색 아이콘이 나온다
  */
 export function HomeTopBar({ showSearchIcon = false }: { showSearchIcon?: boolean }) {
+  const router = useRouter();
   const { data: unread = 0 } = useAlarmUnreadCount();
   return (
     <header className="sticky top-0 z-50 flex h-[56px] items-center gap-4 bg-white px-5">
@@ -94,13 +95,19 @@ export function HomeTopBar({ showSearchIcon = false }: { showSearchIcon?: boolea
         </Link>
       )}
       {showSearchIcon && (
-        <Link
-          href={PATHS.SEARCH}
+        // 홈이 아닌 탭에서는 이것이 유일한 검색 입구라 흰 판 검색창과 같게(누른 순간 키보드를 미리 띄움)
+        <button
+          type="button"
           aria-label="검색"
+          onClick={() => {
+            trackEvent("engage_search_bar");
+            primeSoftKeyboard();
+            router.push(PATHS.SEARCH);
+          }}
           className="flex h-6 w-6 shrink-0 items-center justify-center text-gray-900"
         >
           <Icon name="search" width={24} height={24} />
-        </Link>
+        </button>
       )}
       <Link
         href={PATHS.ALARM}

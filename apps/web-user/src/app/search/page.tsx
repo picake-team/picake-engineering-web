@@ -1,7 +1,7 @@
 "use client";
 
 import { DesignSearchSection } from "@/apps/web-user/features/design/components/DesignListSections";
-import { searchDesigns } from "@/apps/web-user/features/design/utils/design.util";
+import { searchDesigns, visibleDesigns } from "@/apps/web-user/features/design/utils/design.util";
 import { useState, useEffect, useRef, useCallback, useMemo } from "react";
 import { useSearchParams, useRouter } from "next/navigation";
 import { SearchProductListSection } from "@/apps/web-user/features/product/components/sections/SearchProductListSection";
@@ -98,6 +98,19 @@ export default function SearchPage() {
   const entryKey = `${qParam}|${rawCategoryParam ?? ""}|${sizeParam ?? ""}`;
   const autoTabDoneKeyRef = useRef<string | null>(null);
   const userPickedTabRef = useRef(false);
+  // 저절로 디자인 탭을 고른 검색. 다른 검색으로 바뀌면 상품 탭으로 되돌리고 다시 판단한다
+  const autoPickedKeyRef = useRef<string | null>(null);
+  const lastEntryKeyRef = useRef(entryKey);
+  if (lastEntryKeyRef.current !== entryKey) {
+    lastEntryKeyRef.current = entryKey;
+    userPickedTabRef.current = false;
+  }
+  useEffect(() => {
+    if (autoPickedKeyRef.current && autoPickedKeyRef.current !== entryKey) {
+      autoPickedKeyRef.current = null;
+      setActiveTab("product");
+    }
+  }, [entryKey]);
   // 필터 적용 직후 다음 result_count 갱신을 success_filter_apply로 처리하기 위한 플래그
   const pendingFilterApplyRef = useRef(false);
   // view_search_result 중복 발화 방지 (탭+검색어 조합이 바뀔 때만 재발화)
@@ -180,7 +193,11 @@ export default function SearchPage() {
       sizes: filter.sizes ?? [],
       q: submittedTermRef.current.trim() ? parsed.keyword : "",
     });
-    if (matched && items.length > 0) setActiveTab("design");
+    // 디자인을 실제로 좁혔을 때만(미니·1호·가격처럼 디자인에 없는 조건이면 전체가 "맞음"으로 나와 넘기지 않는다)
+    if (matched && items.length > 0 && items.length < visibleDesigns().length) {
+      autoPickedKeyRef.current = entryKey;
+      setActiveTab("design");
+    }
   }, [result]);
 
   // 필터 적용 후 또는 검색 결과가 바뀔 때 result_count가 갱신되면 해당 이벤트를 전송

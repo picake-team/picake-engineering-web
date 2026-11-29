@@ -752,6 +752,7 @@ export const DESIGNS: Design[] = [
       ProductCategoryType.BIRTHDAY,
       ProductCategoryType.FRUIT,
       ProductCategoryType.FLOWER,
+      ProductCategoryType.FRESH_FLOWER,
     ],
     tagOccasions: [ProductCategoryType.FRUIT, ProductCategoryType.FLOWER],
     style: "딸기",
