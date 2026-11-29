@@ -18,10 +18,12 @@ export const PLAY_STORE_URL = "https://play.google.com/store/apps/details?id=com
 export const CUSTOMER_WEB_URL = "https://picakes.com";
 
 /**
- * 사장님 앱 "픽케이크 사장님"(판매자 앱, 기획 I-48). Google Play는 2026-11-25 출시, App Store는 아직 없다.
- * 사장님 소개(`/seller/about`)의 앱 받기는 이 사이트의 `/seller/app`으로 보내고, 그 주소가 기기에 맞는 곳으로 보낸다
- * (`app/seller/app/route.ts`). App Store에 나오면 거기에 아이폰 줄을 더하고 화면의 "아이폰 앱은 준비 중" 글을 뺀다.
+ * 사장님 앱 "픽케이크 사장님"(판매자 앱, 기획 I-48). Google Play 2026-11-25, App Store 2026-11-29 출시.
+ * 사장님 소개(`/seller/about`)의 앱 받기는 이 사이트의 `/seller/app`으로 보내고, 그 주소가 기기에 맞는 스토어로 보낸다
+ * (`app/seller/app/route.ts`).
  */
+export const SELLER_APP_STORE_URL = "https://apps.apple.com/kr/app/id6839501046";
+
 export const SELLER_PLAY_STORE_URL =
   "https://play.google.com/store/apps/details?id=com.pickage.package.seller";
 
