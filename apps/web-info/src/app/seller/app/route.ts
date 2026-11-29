@@ -1,6 +1,8 @@
 import { NextResponse, type NextRequest } from "next/server";
-import { SELLER_PLAY_STORE_URL } from "@/apps/web-info/common/constants/app-download.constants";
-import { SELLER_SIGNUP_URL } from "@/apps/web-info/common/constants/partner.constants";
+import {
+  SELLER_APP_STORE_URL,
+  SELLER_PLAY_STORE_URL,
+} from "@/apps/web-info/common/constants/app-download.constants";
 
 /**
  * 사장님 앱 받기 입구(`https://info.picakes.com/seller/app`). 사장님 소개의 휴대폰 "앱 받기"와 PC QR이 여기로 온다.
@@ -9,7 +11,7 @@ import { SELLER_SIGNUP_URL } from "@/apps/web-info/common/constants/partner.cons
  * | 기기    | 이동                                                         |
  * | ------- | ------------------------------------------------------------ |
  * | Android | Google Play "픽케이크 사장님"                                |
- * | iOS     | 판매자 웹(seller.picakes.com) — App Store 앱이 아직 없어서   |
+ * | iOS     | App Store "픽케이크 사장님"(2026-11-29~, 그 전에는 판매자 웹) |
  * | 그 외   | 사장님 소개의 앱 칸(`/seller/about#app`, PC는 QR을 보여 준다) |
  */
 
@@ -18,7 +20,7 @@ export const dynamic = "force-dynamic";
 
 function resolveDestination(userAgent: string): string {
   if (/Android/i.test(userAgent)) return SELLER_PLAY_STORE_URL;
-  if (/iPhone|iPad|iPod/i.test(userAgent)) return SELLER_SIGNUP_URL;
+  if (/iPhone|iPad|iPod/i.test(userAgent)) return SELLER_APP_STORE_URL;
   return "/seller/about#app";
 }
 
