@@ -1,7 +1,7 @@
 "use client";
 
 import { DesignSearchSection } from "@/apps/web-user/features/design/components/DesignListSections";
-import { searchDesigns } from "@/apps/web-user/features/design/utils/design.util";
+import { searchDesigns, visibleDesigns } from "@/apps/web-user/features/design/utils/design.util";
 import { useState, useEffect, useRef, useCallback, useMemo } from "react";
 import { useSearchParams, useRouter } from "next/navigation";
 import { SearchProductListSection } from "@/apps/web-user/features/product/components/sections/SearchProductListSection";
@@ -20,6 +20,8 @@ import { REMOVED_PRODUCT_CATEGORIES } from "@/apps/web-user/features/product/con
 import {
   SEARCH_CATEGORY_PARAM,
   SEARCH_SIZE_PARAM,
+  SEARCH_FROM_PARAM,
+  readSearchFrom,
   readSearchCategory,
   readSearchSize,
   searchCategoryLabel,
@@ -43,6 +45,7 @@ const DEFAULT_SORT_BY: SearchSortBy = "distance";
 
 export default function SearchPage() {
   const searchParams = useSearchParams();
+  const qParam = searchParams.get("q") ?? "";
   // 홈 카테고리·어떤 날·해시태그에서 들어오면 검색어 없이 그 카테고리를 필터에 넣고 결과를 바로 보인다
   // (상품·스토어·디자인 탭이 같은 값을 쓴다. 11-15 전 값은 새 값으로 읽는다)
   const rawCategoryParam = searchParams.get(SEARCH_CATEGORY_PARAM);
@@ -89,6 +92,25 @@ export default function SearchPage() {
   const [result, setResult] = useState<{ count: number } | undefined>(undefined);
   const resultCount = result?.count;
   const handleResultCount = useCallback((count: number) => setResult({ count }), []);
+  // 처음 들어올 때 값이 있는 탭을 먼저(2026-11-28 결정 1번): 상품이 0개고 맞는 디자인이 있으면 디자인 탭으로.
+  // 주소로 탭을 정해 왔거나(?tab=) 손님이 탭을 직접 눌렀으면 바꾸지 않는다. 검색마다 한 번만 본다
+  const explicitTab = searchParams.get("tab");
+  const entryKey = `${qParam}|${rawCategoryParam ?? ""}|${sizeParam ?? ""}`;
+  const autoTabDoneKeyRef = useRef<string | null>(null);
+  const userPickedTabRef = useRef(false);
+  // 저절로 디자인 탭을 고른 검색. 다른 검색으로 바뀌면 상품 탭으로 되돌리고 다시 판단한다
+  const autoPickedKeyRef = useRef<string | null>(null);
+  const lastEntryKeyRef = useRef(entryKey);
+  if (lastEntryKeyRef.current !== entryKey) {
+    lastEntryKeyRef.current = entryKey;
+    userPickedTabRef.current = false;
+  }
+  useEffect(() => {
+    if (autoPickedKeyRef.current && autoPickedKeyRef.current !== entryKey) {
+      autoPickedKeyRef.current = null;
+      setActiveTab("product");
+    }
+  }, [entryKey]);
   // 필터 적용 직후 다음 result_count 갱신을 success_filter_apply로 처리하기 위한 플래그
   const pendingFilterApplyRef = useRef(false);
   // view_search_result 중복 발화 방지 (탭+검색어 조합이 바뀔 때만 재발화)
@@ -112,7 +134,6 @@ export default function SearchPage() {
 
   // 주소의 검색어가 바뀌면(검색·뒤로 가기·앞으로 가기) 입력 칸과 결과를 함께 그 검색어로.
   // 전에는 입력 칸만 바뀌어 뒤로 가면 칸은 "하트"인데 결과는 "리본"으로 남았다(11-16)
-  const qParam = searchParams.get("q") ?? "";
   useEffect(() => {
     setSearchTerm(qParam);
     setSubmittedTerm(qParam);
@@ -154,8 +175,30 @@ export default function SearchPage() {
   const enteredCategoryName = categoryParam ? searchCategoryLabel(categoryParam) : sizeParam;
   useEffect(() => {
     if (!enteredCategoryName) return;
-    trackEvent("view_category_detail", { category_name: enteredCategoryName });
+    trackEvent("view_category_detail", {
+      category_name: enteredCategoryName,
+      entry_point: readSearchFrom(searchParams.get(SEARCH_FROM_PARAM)),
+    });
   }, [enteredCategoryName]);
+
+  useEffect(() => {
+    if (resultCount == null || explicitTab || activeTabRef.current !== "product") return;
+    if (autoTabDoneKeyRef.current === entryKey) return;
+    autoTabDoneKeyRef.current = entryKey;
+    if (userPickedTabRef.current || resultCount > 0) return;
+    const filter = effectiveFilterRef.current;
+    // "맞는 디자인이 없어 전체를 보여 드려요"(matched false)는 0개로 본다
+    const { items, matched } = searchDesigns({
+      categories: filter.productCategoryTypes ?? [],
+      sizes: filter.sizes ?? [],
+      q: submittedTermRef.current.trim() ? parsed.keyword : "",
+    });
+    // 디자인을 실제로 좁혔을 때만(미니·1호·가격처럼 디자인에 없는 조건이면 전체가 "맞음"으로 나와 넘기지 않는다)
+    if (matched && items.length > 0 && items.length < visibleDesigns().length) {
+      autoPickedKeyRef.current = entryKey;
+      setActiveTab("design");
+    }
+  }, [result]);
 
   // 필터 적용 후 또는 검색 결과가 바뀔 때 result_count가 갱신되면 해당 이벤트를 전송
   // (submittedTerm/activeTab/sortBy/listFilter는 ref로만 읽어 탭 전환 시 이전 카운트로 조기 발화되지 않게 함)
@@ -323,7 +366,10 @@ export default function SearchPage() {
               ].map(({ key, label }) => (
                 <button
                   key={key}
-                  onClick={() => setActiveTab(key as "product" | "store" | "design")}
+                  onClick={() => {
+                    userPickedTabRef.current = true;
+                    setActiveTab(key as "product" | "store" | "design");
+                  }}
                   className={`flex-1 h-[36px] text-sm border rounded-full ${
                     activeTab === key
                       ? "text-primary bg-primary-50 border-primary-100"

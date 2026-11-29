@@ -94,7 +94,6 @@ export function suggestSearchKeywords(
  */
 const SEASONAL_KEYWORDS: { words: string[]; from: [number, number]; to: [number, number] }[] = [
   { words: ["크리스마스", "연말"], from: [11, 1], to: [12, 25] },
-  { words: ["연말"], from: [12, 26], to: [12, 31] },
   { words: ["합격"], from: [11, 1], to: [11, 30] },
   { words: ["졸업"], from: [1, 15], to: [2, 28] },
   { words: ["입학"], from: [2, 10], to: [3, 15] },

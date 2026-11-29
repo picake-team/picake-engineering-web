@@ -77,15 +77,17 @@ export function LikedStoreListSection() {
                 </div>
                 <div className="flex-1 min-w-0">
                   <p className="font-bold text-gray-900 truncate">{store.name}</p>
-                  <div className="flex items-center gap-[16px] mt-0.5 text-xs text-gray-500 font-bold">
-                    <span className="flex items-center gap-1">
-                      <Icon name="star" width={16} height={16} className="text-yellow-400" />
-                      {store.averageRating}
-                    </span>
-                    <span className="relative after:content-[''] after:absolute after:top-1/2 after:left-[-8px] after:w-[1px] after:h-[8px] after:bg-gray-300 after:transform after:translate-y-[-50%]">
-                      후기 {store.totalReviewCount}개
-                    </span>
-                  </div>
+                  {store.totalReviewCount > 0 && (
+                    <div className="flex items-center gap-[16px] mt-0.5 text-xs text-gray-500 font-bold">
+                      <span className="flex items-center gap-1">
+                        <Icon name="star" width={16} height={16} className="text-yellow-400" />
+                        {store.averageRating}
+                      </span>
+                      <span className="relative after:content-[''] after:absolute after:top-1/2 after:left-[-8px] after:w-[1px] after:h-[8px] after:bg-gray-300 after:transform after:translate-y-[-50%]">
+                        후기 {store.totalReviewCount}개
+                      </span>
+                    </div>
+                  )}
                 </div>
                 <button
                   onClick={(e) => handleLike(e, store)}

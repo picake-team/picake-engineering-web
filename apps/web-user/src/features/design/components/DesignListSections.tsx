@@ -6,6 +6,7 @@ import { useEffect, useMemo, useRef } from "react";
 import { trackEvent } from "@/apps/web-user/common/utils/analytics.util";
 import type { ProductCategoryType } from "@/apps/web-user/features/product/types/product.type";
 import { DesignGrid } from "@/apps/web-user/features/design/components/DesignCard";
+import type { DesignEntryPoint } from "@/apps/web-user/common/types/analytics.type";
 import { useDesignLikes } from "@/apps/web-user/features/design/hooks/useDesignLikes";
 import { getDesign, searchDesigns } from "@/apps/web-user/features/design/utils/design.util";
 
@@ -14,12 +15,15 @@ export function DesignSearchSection({
   categories,
   sizes = [],
   search,
+  from = "search",
 }: {
   /** 필터·주소의 카테고리(묶음 안은 또는, 묶음끼리는 그리고) */
   categories: readonly ProductCategoryType[];
   /** 필터·주소의 사이즈(도시락만 디자인을 거른다) */
   sizes?: readonly string[];
   search: string;
+  /** 디자인 상세 view_design_detail entry_point(홈 "디자인 모음" 탭은 home) */
+  from?: DesignEntryPoint;
 }) {
   const categoryKey = categories.join(",");
   const sizeKey = sizes.join(",");
@@ -54,7 +58,7 @@ export function DesignSearchSection({
           맞는 디자인이 없어 전체를 보여 드려요
         </p>
       )}
-      <DesignGrid designs={items} from="search" />
+      <DesignGrid designs={items} from={from} />
     </div>
   );
 }

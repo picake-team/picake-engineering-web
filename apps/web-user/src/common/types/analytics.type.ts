@@ -11,6 +11,13 @@
  */
 
 /** 상품 상세로 진입한 화면 */
+/** 홈 위 탭 이름(기록용) */
+export type HomeTabName = "home" | "basic" | "custom" | "same_day_pickup" | "design";
+/** 카테고리를 들고 검색에 들어온 곳(기록용) */
+export type CategoryEntryPoint = "home_icon" | "home_occasion" | "other";
+/** 동네 창을 연 곳(기록용) */
+export type RegionEntryPoint = "home" | "search";
+
 export type ProductEntryPoint = "home" | "search" | "category" | "map";
 
 /** 상품 상세 탭 메뉴 */
@@ -255,12 +262,17 @@ export interface AnalyticsEventMap {
   // ── 홈/검색 ──
   /** 홈 화면 노출 */
   view_home: never;
+  /** 홈 위 탭을 누름(2026-11-28 결정 25번). tab_name: home·basic·custom·same_day_pickup·design */
+  engage_home_tab: { tab_name: HomeTabName };
+  /** 홈 배너를 누름. position은 0부터(보이는 순서) */
+  engage_home_banner: { banner_id: string; position: number };
   /**
    * 카테고리 상세 화면 노출: 카테고리를 들고 검색 화면에 들어올 때(홈 카테고리·어떤 날, 디자인 해시태그 등).
    * category_name은 화면 이름(11-15 묶음: 상황 생일·연인·기념일·부모님·감사·백일·돌·축하·결혼·프로포즈·시즌 /
-   * 디자인 레터링·드로잉·사진·캐릭터·꽃·리본·과일·하트·2단·심플 / 당일픽업, 홈 크기 칸은 도시락·미니)
+   * 디자인 레터링·드로잉·사진·캐릭터·꽃·숫자·생화·리본·과일·하트·2단·심플 / 당일픽업, 홈 크기 칸은 도시락·미니).
+   * entry_point(2026-11-28 결정 25번): home_icon(홈 아이콘 15칸)·home_occasion(홈 어떤 날)·other(디자인 해시태그 등)
    */
-  view_category_detail: { category_name: string };
+  view_category_detail: { category_name: string; entry_point: CategoryEntryPoint };
   /** 검색창 클릭 */
   engage_search_bar: never;
   /** 검색 화면(입력 전) 노출 */
@@ -294,10 +306,14 @@ export interface AnalyticsEventMap {
     type_filter?: string;
     result_count: number;
   };
-  /** 헤더 위치 텍스트 클릭 → 지역설정 화면 전환 */
-  engage_location_setting: never;
-  /** 지역설정 변경 완료 (지역 선택 후 적용) */
-  success_location_change: { selected_regions: string; region_count: number };
+  /** 동네 버튼 클릭 → 지역설정 화면 전환. entry_point: home(홈 검색창 안)·search(검색 머리줄) */
+  engage_location_setting: { entry_point: RegionEntryPoint };
+  /** 지역설정 변경 완료 (지역 선택 후 적용, "전체 지역"이면 selected_regions "전체 지역"·region_count 0) */
+  success_location_change: {
+    selected_regions: string;
+    region_count: number;
+    entry_point: RegionEntryPoint;
+  };
 
   // ── 지도 ──
   /** 지도 화면 노출 */

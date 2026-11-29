@@ -216,18 +216,23 @@ export function MapStoreCardContent({
           </button>
         </div>
 
-        <div className="flex items-center gap-1">
-          <Icon name="star" width={16} height={16} className="text-yellow-400 shrink-0" />
-          <span className="font-normal text-gray-700" style={{ fontSize: 13, lineHeight: "140%" }}>
-            {store.averageRating}
-          </span>
-          <span
-            className="relative ml-4 font-normal text-gray-700 after:content-[''] after:absolute after:top-1/2 after:left-[-8px] after:w-[1px] after:h-[8px] after:bg-gray-500 after:transform after:translate-y-[-50%]"
-            style={{ fontSize: 13, lineHeight: "140%" }}
-          >
-            후기 {store.totalReviewCount}개
-          </span>
-        </div>
+        {store.totalReviewCount > 0 && (
+          <div className="flex items-center gap-1">
+            <Icon name="star" width={16} height={16} className="text-yellow-400 shrink-0" />
+            <span
+              className="font-normal text-gray-700"
+              style={{ fontSize: 13, lineHeight: "140%" }}
+            >
+              {store.averageRating}
+            </span>
+            <span
+              className="relative ml-4 font-normal text-gray-700 after:content-[''] after:absolute after:top-1/2 after:left-[-8px] after:w-[1px] after:h-[8px] after:bg-gray-500 after:transform after:translate-y-[-50%]"
+              style={{ fontSize: 13, lineHeight: "140%" }}
+            >
+              후기 {store.totalReviewCount}개
+            </span>
+          </div>
+        )}
 
         {(distance !== null || store.minProductPrice != null) && (
           <div className="flex items-center gap-1">

@@ -76,6 +76,11 @@ export function appVersion(): string | null {
 export type RequestLocationOptions = {
   /** 사용자가 「내 위치」「현재 위치로 설정」등으로 명시적으로 요청한 경우 */
   userInitiated?: boolean;
+  /**
+   * true면 거부(denied)일 때만 권한 안내 창을 띄우고, 위치 꺼짐·시간 넘김·옛 앱(getLocation 없음)은 조용히 끝낸다
+   * (부르는 쪽이 "지금 위치를 찾지 못했어요" 한 줄로 알린다 — 동네 창 "현재 위치로 설정", 2026-11-29 검토).
+   */
+  permissionModalOnlyWhenDenied?: boolean;
 };
 
 /** 받은 위치 순서. 늦게 끝난 주소 찾기가 더 새 위치의 주소를 덮지 않게 */
@@ -108,9 +113,12 @@ export async function requestLocationFromApp(options?: RequestLocationOptions): 
     useUserCurrentLocationStore.getState().markLocationRequestUserInitiated();
   }
 
+  const quiet = !!options?.permissionModalOnlyWhenDenied;
+  const failQuietly = () => useUserCurrentLocationStore.getState().clearLocationRequestFlag();
   const app = getPicakeApp();
   if (!app?.getLocation) {
-    useUserCurrentLocationStore.getState().handleLocationRequestFailure();
+    if (quiet) failQuietly();
+    else useUserCurrentLocationStore.getState().handleLocationRequestFailure();
     return;
   }
 
@@ -121,13 +129,16 @@ export async function requestLocationFromApp(options?: RequestLocationOptions): 
     });
     if (applyAppLocation(position) || gotLastKnown) return;
     // userInitiated 플래그가 남아 있어야 모달 표시 가능
-    useUserCurrentLocationStore.getState().handleLocationRequestFailure();
+    if (quiet) failQuietly();
+    else useUserCurrentLocationStore.getState().handleLocationRequestFailure();
   } catch (error) {
+    const denied = errorCode(error) === "denied";
     // 거부했으면 다음에 들어올 때 조용히 다시 받지 않는다(필요할 때 묻는다)
-    if (errorCode(error) === "denied") forgetLocationGranted();
+    if (denied) forgetLocationGranted();
     // 마지막 위치를 받았으면 그것을 쓴다
     if (gotLastKnown) return;
-    useUserCurrentLocationStore.getState().handleLocationRequestFailure();
+    if (quiet && !denied) failQuietly();
+    else useUserCurrentLocationStore.getState().handleLocationRequestFailure();
   }
 }
 
