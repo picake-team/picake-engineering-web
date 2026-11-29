@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import clsx from "clsx";
 import { Button } from "@/apps/web-user/common/components/buttons/Button";
 import {
@@ -49,6 +49,8 @@ export function RegionSelectSheet({
   const [isWaitingForLocation, setIsWaitingForLocation] = useState(false);
   // "현재 위치로 설정"으로 위치를 못 받았을 때 한 줄(창은 그대로, 손으로 고를 수 있다)
   const [locationNotFound, setLocationNotFound] = useState(false);
+  // "현재 위치로 설정" 요청 번호. 창을 닫으면 올려서 기다리던 결과를 버린다
+  const locationRequestIdRef = useRef(0);
 
   const listableRegions = regions.filter((r) => {
     if (r.depth1.label === "전국") return false;
@@ -90,8 +92,9 @@ export function RegionSelectSheet({
         const activeSet = new Set(activeItems.map((d) => d.label));
         initialLabels = new Set(currentResult.selectedLabels.filter((l) => activeSet.has(l)));
       } else {
-        // 폴백: 레거시 저장값(단일 label)
-        initialLabels = new Set([currentResult.label]);
+        // 폴백: 레거시 저장값(단일 label). 지금 가게가 없는 구면 체크하지 않는다(선택완료에서 멈추던 것)
+        const activeSet = new Set(activeItems.map((d) => d.label));
+        initialLabels = new Set(activeSet.has(currentResult.label) ? [currentResult.label] : []);
       }
     } else {
       initialLabels = new Set();
@@ -110,6 +113,13 @@ export function RegionSelectSheet({
 
   // 뒤 화면 스크롤 방지
   usePageScrollLock(isOpen);
+
+  // 창이 닫히면 기다리던 위치 결과를 버리고 버튼을 푼다
+  useEffect(() => {
+    if (isOpen) return;
+    locationRequestIdRef.current += 1;
+    setIsWaitingForLocation(false);
+  }, [isOpen]);
 
   // "현재 위치로 설정" 결과 처리 — 가게 있는 동네면 그 동네로, 아니면 상위(RegionController)가 권하거나 전체 지역으로
   const processMatchResult = (
@@ -195,9 +205,12 @@ export function RegionSelectSheet({
   // 앱·웹 모두 새 위치를 받으면 같은 주소여도 바로 처리하고, 못 받으면 한 줄 안내 + 버튼을 푼다(결정 2번 D).
   // 위치를 묻는 것은 손님이 이 버튼을 누를 때뿐이다(11-16 규칙)
   const handleSetCurrentLocation = async () => {
+    const requestId = ++locationRequestIdRef.current;
     setLocationNotFound(false);
     setIsWaitingForLocation(true);
     const position = await requestCurrentPosition();
+    // 기다리는 동안 창을 닫았거나 다시 눌렀으면 이 결과는 버린다(늦게 온 위치가 고른 동네를 덮지 않게)
+    if (requestId !== locationRequestIdRef.current) return;
     if (!position) {
       setIsWaitingForLocation(false);
       // 거부했으면 위치 설정 안내 창이 따로 뜬다
@@ -207,6 +220,7 @@ export function RegionSelectSheet({
       return;
     }
     const addr = await reverseGeocode(position.latitude, position.longitude);
+    if (requestId !== locationRequestIdRef.current) return;
     setIsWaitingForLocation(false);
     if (!addr) {
       setLocationNotFound(true);

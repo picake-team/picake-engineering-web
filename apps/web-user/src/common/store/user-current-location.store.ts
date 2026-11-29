@@ -40,6 +40,8 @@ interface UserCurrentLocationState {
   openRegionSheet: (entryPoint: RegionEntryPoint) => void;
   closeRegionSheet: () => void;
   requestRegionChoice: (result: RegionMatchResult, entryPoint: RegionEntryPoint) => void;
+  /** 처리한 요청을 지운다(RegionController가 다시 그려져도 옛 요청을 또 처리하지 않게) */
+  clearRegionChoiceRequest: () => void;
   clearLocation: () => void;
   markLocationRequestUserInitiated: () => void;
   clearLocationRequestFlag: () => void;
@@ -90,6 +92,10 @@ export const useUserCurrentLocationStore = create<UserCurrentLocationState>()((s
 
   closeRegionSheet: () => {
     set((s) => ({ regionSheet: { ...s.regionSheet, open: false } }));
+  },
+
+  clearRegionChoiceRequest: () => {
+    set({ regionChoiceRequest: null });
   },
 
   requestRegionChoice: (result, entryPoint) => {

@@ -33,6 +33,7 @@ import { RegionSelectSheet } from "@/apps/web-user/common/components/headers/Reg
 import { Modal } from "@/apps/web-user/common/components/modals/Modal";
 import { Toast } from "@/apps/web-user/common/components/toast/Toast";
 import { trackEvent } from "@/apps/web-user/common/utils/analytics.util";
+import { useAppPathname } from "@/apps/web-user/common/hooks/useAppPathname";
 
 /** "현재 위치로"에서 가게 없는 곳일 때 권할 동네의 최대 거리(완주 9·익산 22·김제 24·진안 26km는 전주를 권하고 정읍·군산·남원은 안 권함) */
 const NEARBY_REGION_MAX_KM = 30;
@@ -43,6 +44,12 @@ const REFETCH_START_WAIT_MS = 150;
 const isRegionFilteredQuery = (query: Query) =>
   query.queryKey[1] === "list" &&
   (query.queryKey[0] === "product" || query.queryKey[0] === "store");
+
+/** 거르는 동네를 비교하는 값(없으면 전체) */
+function regionFilterKey(region: RegionMatchResult | null): string {
+  if (!region) return "all";
+  return `${region.depth1Label}|${region.label}|${(region.selectedLabels ?? []).join(",")}`;
+}
 
 function writeStoredRegion(result: RegionMatchResult | null) {
   try {
@@ -60,7 +67,9 @@ export function RegionController() {
   const regionSheet = useUserCurrentLocationStore((s) => s.regionSheet);
   const closeRegionSheet = useUserCurrentLocationStore((s) => s.closeRegionSheet);
   const regionChoiceRequest = useUserCurrentLocationStore((s) => s.regionChoiceRequest);
-  const { data: regionsData, isError: isRegionsError } = useStoreRegions();
+  const clearRegionChoiceRequest = useUserCurrentLocationStore((s) => s.clearRegionChoiceRequest);
+  const { data: regionsData, isError: isRegionsError, refetch: refetchRegions } = useStoreRegions();
+  const pathname = useAppPathname();
   const queryClient = useQueryClient();
 
   // 고른 동네(저장값). 읽기 전에는 restored=false
@@ -69,6 +78,7 @@ export function RegionController() {
   const [nearbySuggestion, setNearbySuggestion] = useState<RegionMatchResult | null>(null);
   const [regionToast, setRegionToast] = useState<"loading" | "done" | null>(null);
   const [showNoStoreToast, setShowNoStoreToast] = useState(false);
+  const [showRegionsErrorToast, setShowRegionsErrorToast] = useState(false);
 
   const matchResult = useMemo(() => {
     if (!address || !regionsData?.regions) return null;
@@ -94,17 +104,36 @@ export function RegionController() {
   const label = getRegionLabel({ restored, chosen, matched: matchResult, regionsFailed });
   useEffect(() => {
     setSelectedRegion(regionsFailed ? null : effectiveRegion);
-    setRegionState({ restored: restored && (!!regionsData || isRegionsError), label });
+    // "전체 지역"을 고른 사람은 거를 값이 없어 동네 목록을 기다리지 않는다
+    setRegionState({
+      restored: restored && (!!regionsData || isRegionsError || !!chosen?.isAll),
+      label,
+    });
   }, [
     effectiveRegion,
     label,
     restored,
+    chosen,
     regionsData,
     isRegionsError,
     regionsFailed,
     setSelectedRegion,
     setRegionState,
   ]);
+
+  // 동네 목록을 못 받았으면 창을 열 수 없다: 열린 표시를 지우고 다시 받으며 한 줄로 알린다
+  // (열린 표시가 남으면 나중에 목록이 오는 순간 다른 화면에서 창이 저절로 뜬다)
+  useEffect(() => {
+    if (!regionSheet.open || regionsData?.regions || !isRegionsError) return;
+    closeRegionSheet();
+    setShowRegionsErrorToast(true);
+    void refetchRegions();
+  }, [regionSheet.open, regionsData, isRegionsError, closeRegionSheet, refetchRegions]);
+
+  // 화면을 옮기면(안드로이드 뒤로 가기 등) 창을 닫는다 — 창은 앱 전체에 하나라 머리줄이 바뀌어도 남아 있었다
+  useEffect(() => {
+    closeRegionSheet();
+  }, [pathname, closeRegionSheet]);
 
   // 동네를 바꾼 뒤 "위치 설정 중.." — 거르는 목록을 다시 받을 때만 기다리고, 받는 게 없으면 바로 끝
   const regionFetching = useIsFetching({ predicate: isRegionFilteredQuery });
@@ -139,13 +168,9 @@ export function RegionController() {
 
   /** 동네를 정한다(창에서 고름·가까운 동네 보기). null이면 고른 동네를 지우고 위치를 따른다. silent면 "위치 설정 중" 없이 */
   const applyRegion = (next: RegionMatchResult | null, { silent = false } = {}) => {
-    const nextLabel = getRegionLabel({
-      restored: true,
-      chosen: next,
-      matched: matchResult,
-      regionsFailed,
-    });
-    if (!silent && nextLabel !== label) startRegionChange();
+    // 이름이 같아도("강남구 외 1곳") 거르는 동네가 바뀌면 다시 받으니, 거르는 값으로 비교한다
+    const nextKey = regionFilterKey(getEffectiveRegion(next, matchResult));
+    if (!silent && nextKey !== regionFilterKey(effectiveRegion)) startRegionChange();
     setChosen(next);
     writeStoredRegion(next);
   };
@@ -170,6 +195,7 @@ export function RegionController() {
     if (!regionChoiceRequest || regionChoiceRequest.seq === handledRequestSeqRef.current) return;
     handledRequestSeqRef.current = regionChoiceRequest.seq;
     handleSelect(regionChoiceRequest.result, regionChoiceRequest.entryPoint);
+    clearRegionChoiceRequest();
   }, [regionChoiceRequest]);
 
   // "현재 위치로 설정"으로 잡힌 곳에 가게가 없을 때: 30km 안에 가게 있는 동네가 있으면 권하고, 없으면 전체 지역 + 한 줄
@@ -193,6 +219,11 @@ export function RegionController() {
     // 위치를 따르게 고른 동네를 지운다(지금 위치엔 가게가 없어 이름은 "전체 지역")
     applyRegion(null, { silent: true });
     setShowNoStoreToast(true);
+    trackEvent("success_location_change", {
+      selected_regions: ALL_REGIONS_LABEL,
+      region_count: 0,
+      entry_point: regionSheet.entryPoint,
+    });
   };
 
   return (
@@ -230,7 +261,12 @@ export function RegionController() {
           }
           setNearbySuggestion(null);
         }}
-        onCancel={() => setNearbySuggestion(null)}
+        onCancel={() => {
+          // 고른 동네 없이 위치를 따르는 중이면 저장값도 지금(가게 없는 위치 = 전체 지역)에 맞춘다
+          // (위치로 저장해 둔 옛 동네가 남아 다음에 들어오면 그 동네로 열리던 것)
+          if (!chosen) writeStoredRegion(null);
+          setNearbySuggestion(null);
+        }}
       />
 
       {regionToast === "loading" && (
@@ -256,6 +292,13 @@ export function RegionController() {
           position="center"
           duration={1500}
           onClose={() => setRegionToast(null)}
+        />
+      )}
+      {showRegionsErrorToast && (
+        <Toast
+          message="동네 목록을 불러오지 못했어요. 잠시 뒤 다시 눌러 주세요"
+          duration={2500}
+          onClose={() => setShowRegionsErrorToast(false)}
         />
       )}
       {showNoStoreToast && (

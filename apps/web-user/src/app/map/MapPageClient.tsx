@@ -840,11 +840,15 @@ export default function MapPageClient() {
             );
             map.setBounds(bounds, MAP_BOUNDS_PADDING);
           } else if (stores.length === 0) {
+            // 검색 0개: 처음 자리와 같은 순서(내 위치 → 고른 동네 → 가게 많은 동네 → 강남구)
             const loc = userLocationRef.current;
+            const fallback =
+              pickMapStartCenter(readStoredRegion(), regionsDataRef.current?.regions) ??
+              DEFAULT_MAP_CENTER;
             const center =
               loc != null
                 ? new window.kakao.maps.LatLng(loc.latitude, loc.longitude)
-                : new window.kakao.maps.LatLng(DEFAULT_MAP_CENTER.lat, DEFAULT_MAP_CENTER.lng);
+                : new window.kakao.maps.LatLng(fallback.lat, fallback.lng);
             map.setCenter(center);
           }
           openListSheet({ deferInWebView: true });
