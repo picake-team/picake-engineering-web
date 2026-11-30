@@ -16,7 +16,8 @@ export type HomeTabName = "home" | "basic" | "custom" | "same_day_pickup" | "des
 /** 카테고리를 들고 검색에 들어온 곳(기록용) */
 export type CategoryEntryPoint = "home_icon" | "home_occasion" | "other";
 /** 동네 창을 연 곳(기록용) */
-export type RegionEntryPoint = "home" | "search";
+/** 동네를 바꾼 곳: home(홈 검색창 안 동네 버튼·홈 목록 "전체 지역 보기")·search(검색 머리줄·검색 목록)·home_region(홈 "어느 동네" 칸, 2026-11-30) */
+export type RegionEntryPoint = "home" | "search" | "home_region";
 
 export type ProductEntryPoint = "home" | "search" | "category" | "map";
 
@@ -308,7 +309,7 @@ export interface AnalyticsEventMap {
   };
   /** 동네 버튼 클릭 → 지역설정 화면 전환. entry_point: home(홈 검색창 안)·search(검색 머리줄) */
   engage_location_setting: { entry_point: RegionEntryPoint };
-  /** 지역설정 변경 완료 (지역 선택 후 적용, "전체 지역"이면 selected_regions "전체 지역"·region_count 0) */
+  /** 지역설정 변경 완료 (지역 선택 후 적용, "전체 지역"이면 selected_regions "전체 지역"·region_count 0). 홈 "어느 동네" 칸을 누르면 entry_point home_region */
   success_location_change: {
     selected_regions: string;
     region_count: number;

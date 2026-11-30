@@ -51,6 +51,9 @@ interface UserCurrentLocationState {
   handleLocationRequestFailure: () => void;
 }
 
+/** 창 밖 동네 바꾸기 요청 번호(앱을 켜 둔 동안 계속 는다) */
+let regionChoiceSeq = 0;
+
 export const useUserCurrentLocationStore = create<UserCurrentLocationState>()((set, get) => ({
   // 초기 상태
   latitude: null,
@@ -99,9 +102,10 @@ export const useUserCurrentLocationStore = create<UserCurrentLocationState>()((s
   },
 
   requestRegionChoice: (result, entryPoint) => {
-    set((s) => ({
-      regionChoiceRequest: { result, entryPoint, seq: (s.regionChoiceRequest?.seq ?? 0) + 1 },
-    }));
+    // 처리한 요청은 지워지므로(clearRegionChoiceRequest) 번호는 지운 값이 아니라 계속 느는 수로 매긴다.
+    // 지운 값에서 이어 매기면 두 번째 요청도 1번이 되어 이미 처리한 것으로 보고 무시했다(홈 동네 칸 → "전체 지역 보기", 2026-11-30)
+    regionChoiceSeq += 1;
+    set({ regionChoiceRequest: { result, entryPoint, seq: regionChoiceSeq } });
   },
 
   // 위치 제거
