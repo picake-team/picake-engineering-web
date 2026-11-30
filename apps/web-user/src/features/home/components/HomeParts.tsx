@@ -560,9 +560,10 @@ const OCCASIONS: { value: C; label: string; designId: string; seasonal?: boolean
 ];
 
 /**
- * 동그란 사진 64px + 이름은 사진 아래, 한 줄로 옆으로 넘긴다(11-15 운영자: D3 원, 한 줄 ②).
+ * 동그란 사진 + 이름은 사진 아래, 한 줄로 옆으로 넘긴다(11-15 운영자: D3 원, 한 줄 ②).
  * 이름이 사진 밖이라 늘 읽히고, 위 카테고리(네모 칸)와 모양이 달라 섞여 보이지 않는다.
- * 390 폭에서 넷째 칸 다음이 반쯤 보여 밀 수 있음을 알린다. 시즌 칸은 철에만 보이고 맨 앞에 둔다
+ * 원 56 · 칸 62 · 사이 8(375 아래 칸 56)로 바로 위 동네 칸과 크기 · 세로 줄을 맞춘다(11-30 운영자 1번, 전에는 원 64 · 칸 72 · 사이 12).
+ * 390·360 폭 모두 오른쪽 끝에 다음 칸이 걸쳐 밀 수 있음을 알린다. 시즌 칸은 철에만 보이고 맨 앞에 둔다
  */
 export function OccasionGrid({ showSeason }: { showSeason: boolean }) {
   const { ref, isDragging, dragProps } = useDragScroll();
@@ -578,7 +579,7 @@ export function OccasionGrid({ showSeason }: { showSeason: boolean }) {
       ref={ref}
       {...dragProps}
       className={cn(
-        "scrollbar-hide flex select-none gap-[12px] overflow-x-auto py-[2px] pl-5",
+        "scrollbar-hide flex select-none gap-[8px] overflow-x-auto py-[2px] pl-5",
         isDragging ? "cursor-grabbing" : "cursor-grab",
       )}
     >
@@ -587,16 +588,16 @@ export function OccasionGrid({ showSeason }: { showSeason: boolean }) {
           key={o.value}
           href={buildCategorySearchHref(o.value, "design", "home_occasion")}
           draggable={false}
-          className="press flex w-[72px] shrink-0 flex-col items-center gap-[6px]"
+          className="press flex w-[62px] shrink-0 flex-col items-center gap-[6px] max-[374px]:w-[56px]"
         >
-          <span className="relative block h-[64px] w-[64px] overflow-hidden rounded-full bg-gray-50">
+          <span className="relative block h-[56px] w-[56px] overflow-hidden rounded-full bg-gray-50">
             {o.src && (
               // 아래 이름이 같은 이름을 읽어 주므로 사진은 읽지 않는다
               <FadeInImage
                 src={o.src}
                 alt=""
                 fill
-                sizes="64px"
+                sizes="56px"
                 draggable={false}
                 className="object-cover"
               />
@@ -605,8 +606,8 @@ export function OccasionGrid({ showSeason }: { showSeason: boolean }) {
           <span className="whitespace-nowrap text-xs font-semibold text-gray-900">{o.label}</span>
         </Link>
       ))}
-      {/* 끝 여백(앞 20px과 같게: 사이 12 + 8) */}
-      <div aria-hidden className="w-[8px] shrink-0" />
+      {/* 끝 여백(앞 20px과 같게: 사이 8 + 12) */}
+      <div aria-hidden className="w-[12px] shrink-0" />
     </div>
   );
 }
