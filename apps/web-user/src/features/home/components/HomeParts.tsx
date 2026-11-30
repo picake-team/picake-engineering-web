@@ -14,7 +14,6 @@ import { PATHS } from "@/apps/web-user/common/constants/paths.constant";
 import { useDragScroll } from "@/apps/web-user/common/hooks/useDragScroll";
 import { FadeInImage } from "@/apps/web-user/common/components/motion/FadeInImage";
 import CakeListSlider from "@/apps/web-user/common/components/sliders/CakeListSlider";
-import { EmptyState } from "@/apps/web-user/common/components/fallbacks/EmptyState";
 import { LoadErrorState } from "@/apps/web-user/common/components/fallbacks/LoadErrorState";
 import { Skeleton, SkeletonText } from "@/apps/web-user/common/components/skeleton";
 import { useInfiniteScroll } from "@/apps/web-user/common/hooks/useInfiniteScroll";
@@ -22,10 +21,11 @@ import { useRegionFilter } from "@/apps/web-user/common/hooks/useRegionFilter";
 import { flattenAndDeduplicateInfiniteData } from "@/apps/web-user/common/utils/pagination.util";
 import { primeSoftKeyboard } from "@/apps/web-user/common/utils/soft-keyboard.util";
 import { trackEvent } from "@/apps/web-user/common/utils/analytics.util";
-import { ALL_REGIONS_RESULT } from "@/apps/web-user/common/utils/region-label.util";
+import { RegionEmptyState } from "@/apps/web-user/common/components/region/RegionEmptyState";
 import { useUserCurrentLocationStore } from "@/apps/web-user/common/store/user-current-location.store";
 import type { HomeTabName } from "@/apps/web-user/common/types/analytics.type";
 import { CakeListItem } from "@/apps/web-user/features/product/components/cards/CakeListItem";
+import { useStoreRegions } from "@/apps/web-user/features/store/hooks/queries/useStoreRegions";
 import { useAlarmUnreadCount } from "@/apps/web-user/features/alarm/hooks/queries/useAlarmUnreadCount";
 import { designImageSrc, getDesign } from "@/apps/web-user/features/design/utils/design.util";
 import { buildQuoteNewHref } from "@/apps/web-user/features/quote/components/entry/QuoteEntry";
@@ -216,7 +216,8 @@ export function CategoryTiles({ showSeason }: { showSeason: boolean }) {
 /**
  * 홈 흰 판 맨 위 검색창(2026-11-29 결정 "4번"): 왼쪽 동네 버튼 │ 오른쪽 검색. 한 칸 모양이지만 누르는 곳은 둘.
  * 동네는 앱 검색 화면 동네 버튼과 같은 모양·같은 창(RegionController). 높이 44(누르는 곳 둘이라 손가락 칸),
- * 핀·▾ 16, 이름 14 굵게(길면 칸의 절반까지 …), 나눔선 14, 돋보기 18, 검색 글자 14 한 줄(좁으면 …)
+ * 핀·▾ 16, 이름 14 굵게(길면 칸의 절반까지 …), 나눔선 14, 검색 글자 14 한 줄(좁으면 …), 돋보기 18은 오른쪽 끝
+ * (11-29 결정 "다": 왼쪽 = 동네, 오른쪽 = 검색. 내리면 맨 위 줄에 나오는 돋보기와도 같은 쪽)
  */
 export function HomeSearchBox() {
   const router = useRouter();
@@ -252,8 +253,10 @@ export function HomeSearchBox() {
         }}
         className="flex h-full min-w-0 flex-1 items-center gap-2 rounded-r-full pl-3 pr-4 text-left"
       >
+        <span className="min-w-0 flex-1 truncate text-sm text-gray-400">
+          어떤 케이크를 찾으시나요?
+        </span>
         <Icon name="search" width={18} height={18} className="shrink-0 text-gray-800" />
-        <span className="min-w-0 truncate text-sm text-gray-400">어떤 케이크를 찾으시나요?</span>
       </button>
     </div>
   );
@@ -354,26 +357,6 @@ function RegionInlineButton() {
   );
 }
 
-/**
- * 고른 동네에 케이크가 없을 때(2026-11-28 결정 10-4): 빈 화면 부품 + "전체 지역 보기".
- * 동네로 거르지 않는 중이면 그냥 빈 화면
- */
-function RegionEmptyState({ filtered, fill }: { filtered: boolean; fill?: boolean }) {
-  const requestRegionChoice = useUserCurrentLocationStore((s) => s.requestRegionChoice);
-  if (!filtered) return <EmptyState message="등록된 상품이 없어요." fill={fill} />;
-  return (
-    <EmptyState message="이 동네엔 아직 케이크가 없어요." fill={fill}>
-      <button
-        type="button"
-        onClick={() => requestRegionChoice(ALL_REGIONS_RESULT, "home")}
-        className="press mt-4 h-10 rounded-full border border-gray-100 px-4 text-sm font-bold text-gray-900"
-      >
-        전체 지역 보기
-      </button>
-    </EmptyState>
-  );
-}
-
 /** 위 탭 "기본"·"주문 제작"·"당일픽업" 목록: 동네로 거른 케이크(새로 들어온 순), 두 줄 칸 */
 const TAB_PRODUCT_QUERY: Record<
   "basic" | "custom" | "same_day_pickup",
@@ -404,7 +387,8 @@ export function HomeTabProductGrid({ kind }: { kind: "basic" | "custom" | "same_
   let body: React.ReactNode;
   if (isError && !data) body = <LoadErrorState fill onRetry={() => void refetch()} />;
   else if (isLoading || !isRegionSettled) body = <ProductGridSkeleton />;
-  else if (products.length === 0) body = <RegionEmptyState filtered={!!regions} fill />;
+  else if (products.length === 0)
+    body = <RegionEmptyState filtered={!!regions} fill entryPoint="home" />;
   else
     body = (
       <>
@@ -470,6 +454,105 @@ function ProductGridSkeleton() {
 }
 
 /**
+ * 동네 칸에 보일 동네(2026-11-30 운영자: 추천 12곳). 손님이 케이크를 사러 가는 곳 · 주문 케이크 가게가 많은 곳 ·
+ * 우리 손님이 있는 곳 · 연락할 사장님 후보가 있는 곳에 많이 해당하는 순서(서울·경기만), 이름은 동네 고르기 창의 이름 그대로.
+ * 사진은 그 동네 명소(CC0·퍼블릭 도메인, 출처는 docs/web-user "홈 동네 칸 사진 출처"). 월간 결산 때 다시 본다
+ */
+const HOME_REGIONS: { depth1: string; label: string; image: string }[] = [
+  { depth1: "서울", label: "서초구", image: "seocho" },
+  { depth1: "서울", label: "관악구", image: "gwanak" },
+  { depth1: "서울", label: "마포구", image: "mapo" },
+  { depth1: "서울", label: "송파구", image: "songpa" },
+  { depth1: "경기", label: "고양", image: "goyang" },
+  { depth1: "서울", label: "강남구", image: "gangnam" },
+  { depth1: "경기", label: "수원", image: "suwon" },
+  { depth1: "경기", label: "성남", image: "seongnam" },
+  { depth1: "서울", label: "성동구", image: "seongdong" },
+  { depth1: "서울", label: "용산구", image: "yongsan" },
+  { depth1: "서울", label: "광진구", image: "gwangjin" },
+  { depth1: "서울", label: "영등포구", image: "yeongdeungpo" },
+];
+
+/**
+ * 어느 동네 칸(2026-11-29~30 운영자: 캐치테이블 "어디로 가시나요?"처럼 어떤 날 위에, 명소 사진, 크기 2).
+ * 둥근 네모 사진 56px + 이름, 두 줄로 옆으로 넘긴다. 가게가 들어온 동네가 맨 앞.
+ * 누르면 그 동네로 바꾸고(동네 창에서 고른 것과 같음) 그 동네 케이크 목록(검색 화면)으로 간다.
+ * 390 폭에서 여섯째 줄이 조금 보이고, 375 아래(360 등)는 칸을 56으로 좁혀 다섯째 다음이 보이게 한다
+ */
+export function RegionTiles() {
+  const { ref, isDragging, dragProps } = useDragScroll();
+  const requestRegionChoice = useUserCurrentLocationStore((s) => s.requestRegionChoice);
+  const { data: regionsData } = useStoreRegions();
+  // 가게 수로 순서를 바꾸는 건 붙은 뒤에(서버 그림은 정한 순서 그대로라, 동네 목록이 먼저 와도 첫 그림이 어긋나지 않게)
+  const [mounted, setMounted] = useState(false);
+  useEffect(() => setMounted(true), []);
+  const items = useMemo(() => {
+    const storeCount = (depth1: string, label: string) =>
+      (mounted &&
+        regionsData?.regions
+          .find((r) => r.depth1.label === depth1)
+          ?.depth2.find((d) => d.label === label)?.storeCount) ||
+      0;
+    const withCount = HOME_REGIONS.map((r) => ({
+      ...r,
+      storeCount: storeCount(r.depth1, r.label),
+    }));
+    return [
+      ...withCount.filter((r) => r.storeCount > 0),
+      ...withCount.filter((r) => !r.storeCount),
+    ];
+  }, [regionsData, mounted]);
+  return (
+    <div
+      ref={ref}
+      {...dragProps}
+      className={cn(
+        "scrollbar-hide select-none overflow-x-auto",
+        isDragging ? "cursor-grabbing" : "cursor-grab",
+      )}
+    >
+      {/* 안쪽 판에 양옆 여백(넘기는 칸의 끝 여백이 브라우저마다 빠지지 않게) */}
+      <div className="grid w-max grid-flow-col grid-rows-2 gap-x-[8px] gap-y-[20px] px-5 py-[2px] auto-cols-[62px] max-[374px]:auto-cols-[56px]">
+        {items.map((r) => (
+          <Link
+            key={r.label}
+            href={`${PATHS.SEARCH}?tab=product`}
+            draggable={false}
+            onClick={() =>
+              requestRegionChoice(
+                {
+                  label: r.label,
+                  storeCount: r.storeCount,
+                  depth1Label: r.depth1,
+                  selectedLabels: [r.label],
+                },
+                "home_region",
+              )
+            }
+            className="press flex flex-col items-center gap-[6px]"
+          >
+            <span className="relative block h-[56px] w-[56px] overflow-hidden rounded-[18px] bg-gray-50">
+              {/* 아래 이름이 동네를 읽어 주므로 사진은 읽지 않는다 */}
+              <FadeInImage
+                src={`/images/home-region/${r.image}.jpg`}
+                alt=""
+                fill
+                sizes="56px"
+                draggable={false}
+                className="object-cover"
+              />
+            </span>
+            <span className="whitespace-nowrap text-[13px] font-semibold leading-[16px] text-gray-900">
+              {r.label}
+            </span>
+          </Link>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+/**
  * 어떤 날 칸: 상황 카테고리 7개(무슨 날·누구에게, 시즌 칸은 철에만), 칸마다 정해 둔 디자인 사진.
  * 누르면 그 상황의 케이크 디자인. 시즌 칸은 그 시즌 디자인이 보일 때만(크리스마스 11월 1일 ~ 12월 25일)
  */
@@ -484,9 +567,10 @@ const OCCASIONS: { value: C; label: string; designId: string; seasonal?: boolean
 ];
 
 /**
- * 동그란 사진 64px + 이름은 사진 아래, 한 줄로 옆으로 넘긴다(11-15 운영자: D3 원, 한 줄 ②).
+ * 동그란 사진 + 이름은 사진 아래, 한 줄로 옆으로 넘긴다(11-15 운영자: D3 원, 한 줄 ②).
  * 이름이 사진 밖이라 늘 읽히고, 위 카테고리(네모 칸)와 모양이 달라 섞여 보이지 않는다.
- * 390 폭에서 넷째 칸 다음이 반쯤 보여 밀 수 있음을 알린다. 시즌 칸은 철에만 보이고 맨 앞에 둔다
+ * 원 56 · 칸 62 · 사이 8(375 아래 칸 56)로 바로 위 동네 칸과 크기 · 세로 줄을 맞춘다(11-30 운영자 1번, 전에는 원 64 · 칸 72 · 사이 12).
+ * 390·360 폭 모두 오른쪽 끝에 다음 칸이 걸쳐 밀 수 있음을 알린다. 시즌 칸은 철에만 보이고 맨 앞에 둔다
  */
 export function OccasionGrid({ showSeason }: { showSeason: boolean }) {
   const { ref, isDragging, dragProps } = useDragScroll();
@@ -502,7 +586,7 @@ export function OccasionGrid({ showSeason }: { showSeason: boolean }) {
       ref={ref}
       {...dragProps}
       className={cn(
-        "scrollbar-hide flex select-none gap-[12px] overflow-x-auto py-[2px] pl-5",
+        "scrollbar-hide flex select-none gap-[8px] overflow-x-auto py-[2px] pl-5",
         isDragging ? "cursor-grabbing" : "cursor-grab",
       )}
     >
@@ -511,16 +595,16 @@ export function OccasionGrid({ showSeason }: { showSeason: boolean }) {
           key={o.value}
           href={buildCategorySearchHref(o.value, "design", "home_occasion")}
           draggable={false}
-          className="press flex w-[72px] shrink-0 flex-col items-center gap-[6px]"
+          className="press flex w-[62px] shrink-0 flex-col items-center gap-[6px] max-[374px]:w-[56px]"
         >
-          <span className="relative block h-[64px] w-[64px] overflow-hidden rounded-full bg-gray-50">
+          <span className="relative block h-[56px] w-[56px] overflow-hidden rounded-full bg-gray-50">
             {o.src && (
               // 아래 이름이 같은 이름을 읽어 주므로 사진은 읽지 않는다
               <FadeInImage
                 src={o.src}
                 alt=""
                 fill
-                sizes="64px"
+                sizes="56px"
                 draggable={false}
                 className="object-cover"
               />
@@ -529,8 +613,8 @@ export function OccasionGrid({ showSeason }: { showSeason: boolean }) {
           <span className="whitespace-nowrap text-xs font-semibold text-gray-900">{o.label}</span>
         </Link>
       ))}
-      {/* 끝 여백(앞 20px과 같게: 사이 12 + 8) */}
-      <div aria-hidden className="w-[8px] shrink-0" />
+      {/* 끝 여백(앞 20px과 같게: 사이 8 + 12) */}
+      <div aria-hidden className="w-[12px] shrink-0" />
     </div>
   );
 }
@@ -646,7 +730,7 @@ export function ProductTabsSection() {
           isLoading={current.isLoading || !isRegionSettled}
           onRetry={current.isError && !current.data ? () => void current.refetch() : undefined}
           getProductHref={productHref}
-          empty={<RegionEmptyState filtered={!!regions} />}
+          empty={<RegionEmptyState filtered={!!regions} entryPoint="home" />}
         />
       </div>
     </section>
