@@ -532,11 +532,13 @@ export function RegionTiles() {
             className="press flex flex-col items-center gap-[6px]"
           >
             <span className="relative block h-[56px] w-[56px] overflow-hidden rounded-[18px] bg-gray-50">
-              {/* 아래 이름이 동네를 읽어 주므로 사진은 읽지 않는다 */}
+              {/* 아래 이름이 동네를 읽어 주므로 사진은 읽지 않는다.
+                  사진은 240px · 20KB 안으로 미리 줄여 두어 변환 없이 그대로 보낸다(Vercel 사진 변환 한도가 차면 새 사진이 402로 안 보임, 11-30 staging) */}
               <FadeInImage
                 src={`/images/home-region/${r.image}.jpg`}
                 alt=""
                 fill
+                unoptimized
                 sizes="56px"
                 draggable={false}
                 className="object-cover"
