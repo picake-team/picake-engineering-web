@@ -12,7 +12,7 @@ import { CakeListItem } from "@/apps/web-user/features/product/components/cards/
 import { useInfiniteScroll } from "@/apps/web-user/common/hooks/useInfiniteScroll";
 import { flattenAndDeduplicateInfiniteData } from "@/apps/web-user/common/utils/pagination.util";
 import { PATHS } from "@/apps/web-user/common/constants/paths.constant";
-import { EmptyState } from "@/apps/web-user/common/components/fallbacks/EmptyState";
+import { RegionEmptyState } from "@/apps/web-user/common/components/region/RegionEmptyState";
 import { LoadErrorState } from "@/apps/web-user/common/components/fallbacks/LoadErrorState";
 import type { ProductEntryPoint } from "@/apps/web-user/common/types/analytics.type";
 import { useLocationWhenNeeded } from "@/apps/web-user/common/hooks/useLocationWhenNeeded";
@@ -95,7 +95,22 @@ export function SearchProductListSection({
   if (isLoading) return <></>;
 
   if (products.length === 0) {
-    return <EmptyState message="검색 결과가 없어요." fill />;
+    // 검색어·조건 없이 동네로만 본 목록(홈 동네 칸·"더 보기")이 비면 홈 목록처럼 "이 동네엔 아직…" + 전체 지역 보기
+    const regionOnly =
+      !!regions &&
+      !search?.trim() &&
+      minPrice == null &&
+      maxPrice == null &&
+      !productCategoryTypes?.length &&
+      !sizes?.length;
+    return (
+      <RegionEmptyState
+        filtered={regionOnly}
+        fill
+        entryPoint="search"
+        emptyMessage="검색 결과가 없어요."
+      />
+    );
   }
 
   return (
