@@ -278,7 +278,7 @@ export function HomeTabs({
   value: HomeTabName;
   onChange: (next: HomeTabName) => void;
 }) {
-  // 고른 탭이 화면 밖(좁은 화면의 "디자인 모음")이면 옆으로 밀어 다 보이게(위아래로는 움직이지 않는다)
+  // 고른 탭이 화면 밖(글씨를 키운 기기에서 넘친 "디자인 모음")이면 옆으로 밀어 다 보이게(위아래로는 움직이지 않는다)
   const listRef = useRef<HTMLDivElement>(null);
   useEffect(() => {
     const list = listRef.current;
@@ -293,37 +293,41 @@ export function HomeTabs({
     else if (list.scrollLeft < right) list.scrollTo({ left: right, behavior });
   }, [value]);
   return (
-    // 좁은 화면(320)에서는 옆으로 밀린다. 내릴 때 위에 붙지 않는다(26번: 붙는 건 맨 위 줄만)
+    // 양끝 맞춤(11-30 운영자 2번): 첫 탭은 왼쪽 20, 끝 탭은 오른쪽 20에 닿고 사이를 똑같이 나눈다.
+    // 사이는 최소 12라 글자 합 229 + 48 + 40 = 317 → 320 폭에서도 한 줄. 글씨를 키운 기기처럼 넘칠 때만
+    // 옆으로 밀리고, 안쪽 줄의 양옆 20이 끝 여백이 된다. 내릴 때 위에 붙지 않는다(26번: 붙는 건 맨 위 줄만)
     <div
       ref={listRef}
-      role="tablist"
-      aria-label="홈 메뉴"
-      className="scrollbar-hide relative flex h-11 items-stretch gap-[18px] overflow-x-auto border-b border-gray-100 bg-white px-5"
+      className="scrollbar-hide relative h-11 overflow-x-auto border-b border-gray-100 bg-white"
     >
-      {HOME_TABS.map(({ key, label }) => {
-        const selected = key === value;
-        return (
-          <button
-            key={key}
-            type="button"
-            role="tab"
-            id={`home-tab-${key}`}
-            aria-selected={selected}
-            aria-controls="home-tab-panel"
-            onClick={() => onChange(key)}
-            className={cn(
-              "shrink-0 whitespace-nowrap text-base",
-              selected
-                ? "font-bold text-gray-900 shadow-[inset_0_-2px_0_theme(colors.gray.900)]"
-                : "font-medium text-gray-500",
-            )}
-          >
-            {label}
-          </button>
-        );
-      })}
-      {/* 끝 여백(밀었을 때 마지막 탭이 화면 끝에 붙지 않게) */}
-      <span aria-hidden className="w-[2px] shrink-0" />
+      <div
+        role="tablist"
+        aria-label="홈 메뉴"
+        className="flex h-full w-max min-w-full items-stretch justify-between gap-3 px-5"
+      >
+        {HOME_TABS.map(({ key, label }) => {
+          const selected = key === value;
+          return (
+            <button
+              key={key}
+              type="button"
+              role="tab"
+              id={`home-tab-${key}`}
+              aria-selected={selected}
+              aria-controls="home-tab-panel"
+              onClick={() => onChange(key)}
+              className={cn(
+                "shrink-0 whitespace-nowrap text-base",
+                selected
+                  ? "font-bold text-gray-900 shadow-[inset_0_-2px_0_theme(colors.gray.900)]"
+                  : "font-medium text-gray-500",
+              )}
+            >
+              {label}
+            </button>
+          );
+        })}
+      </div>
     </div>
   );
 }
