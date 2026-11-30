@@ -606,6 +606,7 @@ export function OccasionGrid({ showSeason }: { showSeason: boolean }) {
                 src={o.src}
                 alt=""
                 fill
+                unoptimized
                 sizes="56px"
                 draggable={false}
                 className="object-cover"
@@ -630,6 +631,8 @@ export function QuoteEndCard() {
           src="/images/quote/cake-bento.jpg"
           alt=""
           fill
+          // 360×360 · 19KB로 넣어 둔 사진이라 변환 없이(디자인 사진과 같은 까닭, design.util)
+          unoptimized
           sizes="300px"
           className="object-cover"
         />

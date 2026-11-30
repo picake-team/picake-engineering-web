@@ -11,6 +11,11 @@ import { buildCategorySearchHref } from "@/apps/web-user/features/search/utils/s
 import type { QuoteDraftPhoto } from "@/apps/web-user/features/quote/store/quote-draft.store";
 import { kstMonthDay } from "@/apps/web-user/common/utils/date.util";
 
+/**
+ * 디자인 사진은 미리 줄여 넣었다(목록용 `-s` 320×480 평균 37KB, 큰 사진 720×1080 평균 139KB).
+ * 그래서 `<Image unoptimized>`로 Vercel 사진 변환 없이 그대로 보낸다 — 무료 변환 한도가 차면
+ * 캐시에 없는 크기가 402로 안 보인다(11-30 상용: 430 폭 휴대폰 디자인 탭 66장). 홈 동네 사진(#589)과 같은 방식
+ */
 export const DESIGN_IMAGE_BASE = "/images/designs";
 export const designImageSrc = (file: string) => `${DESIGN_IMAGE_BASE}/${file}`;
 
