@@ -45,7 +45,6 @@ export function DesignCard({
           src={designImageSrc(design.image.thumb)}
           alt={design.name}
           fill
-          unoptimized
           sizes="(max-width: 640px) 50vw, 300px"
           className="object-cover"
         />

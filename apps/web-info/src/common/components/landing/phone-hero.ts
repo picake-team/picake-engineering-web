@@ -1,4 +1,4 @@
-import photoStrawberry from "@/apps/web-info/common/assets/photo-hero-strawberry.jpg";
+import photoStrawberry from "@/apps/web-info/common/assets/photo-hero-strawberry.webp";
 
 /**
  * 휴대폰 첫 화면 사진: 손님·사장님 소개 둘 다 딸기 올린 흰 생크림 케이크(운영자 2026-11-21 "모바일은 이전 케이크(딸기) 이미지로",

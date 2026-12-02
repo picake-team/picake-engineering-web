@@ -63,7 +63,6 @@ export default function AlarmPage() {
                           width={42}
                           height={42}
                           className="object-cover w-full h-full"
-                          unoptimized
                         />
                       ) : (
                         <Icon name="noneAlarm" width={42} height={42} />

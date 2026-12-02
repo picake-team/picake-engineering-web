@@ -80,7 +80,6 @@ export function DesignDetailScreen({
           src={designImageSrc(design.image.file)}
           alt={design.name}
           fill
-          unoptimized
           priority
           sizes="(max-width: 640px) 100vw, 640px"
           className="object-cover"
@@ -142,7 +141,6 @@ export function DesignDetailScreen({
                     src={designImageSrc(d.image.thumb)}
                     alt={d.name}
                     fill
-                    unoptimized
                     sizes="132px"
                     className="object-cover"
                   />

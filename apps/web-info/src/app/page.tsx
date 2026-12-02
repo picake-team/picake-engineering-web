@@ -35,7 +35,7 @@ import {
   SellerBand,
   type Qa,
 } from "@/apps/web-info/features/customer/components/CustomerSections";
-import photoHero from "@/apps/web-info/features/customer/assets/photo-hero-heart.jpg";
+import photoHero from "@/apps/web-info/features/customer/assets/photo-hero-heart.webp";
 import videoDesign from "@/apps/web-info/features/customer/assets/video-design.jpg";
 import videoQuote from "@/apps/web-info/features/customer/assets/video-quote.jpg";
 import videoReserve from "@/apps/web-info/features/customer/assets/video-reserve.jpg";
