@@ -31,13 +31,13 @@ const TONE_VARS: Record<"dark" | "light", Record<string, string>> = {
  *   (아래 고정 `StickyCta`만, 2026-11-25) 사진이 아래 고정 줄 바로 위까지 남는 높이를 다 채운다(운영자 "첫 화면 이미지는 가득").
  *   높이 = 보이는 화면(svh) − 위쪽 줄 57px − 아래 고정 줄 81px(+아이폰 아래 여백). 위쪽 줄·`StickyCta` 높이를 바꾸면 같이 고친다.
  * 사장님·손님 소개가 같은 모양을 쓴다(2026-11-25 두 페이지를 맞춤 — 머리말 숨김·형광펜·버튼 넓이도 같음).
- * 두 사진은 `<picture>`로 폭에 맞는 한 장만 받는다(next/image 두 장을 숨기면 둘 다 받는다).
+ * 두 사진은 `<picture>`로 폭에 맞는 한 장만 받는다(next/image 두 장을 숨기면 둘 다 받는다). 사진 변환을 쓰지 않아
+ * 원본이 그대로 가므로 사진은 넣을 때 줄여 둔다(docs/web-info/README.md "사진").
  * 사진은 첫 화면의 가장 큰 그림(LCP)이라 먼저 받는다.
  */
 export function PhotoHero({ photo, position, phone, tone = "dark", children }: PhotoHeroProps) {
   const light = tone === "light";
   const common = { alt: "", fill: true, priority: true, fetchPriority: "high" as const };
-  // 밝은 바탕은 PC 사진이 오른쪽 54~56%만 차지해 그만큼만 받는다(1440 폭 2배 화면에서 약 1600px)
   const { props: pc } = getImageProps({ ...common, src: photo, sizes: light ? "56vw" : "100vw" });
   const { props: phoneImg } = getImageProps({ ...common, src: phone.photo, sizes: "100vw" });
 
@@ -68,7 +68,8 @@ export function PhotoHero({ photo, position, phone, tone = "dark", children }: P
         }`}
       >
         <picture>
-          <source media="(min-width: 768px)" srcSet={pc.srcSet} sizes={pc.sizes} />
+          {/* 사진 변환을 끄면(next.config.ts images.unoptimized, 2026-12-02) srcSet이 비어 PC에서도 휴대폰 사진이 나온다 → 원본 주소 */}
+          <source media="(min-width: 768px)" srcSet={pc.srcSet ?? pc.src} sizes={pc.sizes} />
           <img
             {...phoneImg}
             className="object-cover [object-position:var(--hero-pos-phone)] md:[object-position:var(--hero-pos-pc)]"

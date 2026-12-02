@@ -174,7 +174,6 @@ function TileIcon({ icon }: { icon: string }) {
         alt=""
         width={28}
         height={28}
-        unoptimized
         className="h-[28px] w-[28px] object-contain mix-blend-multiply"
       />
     </span>
@@ -535,12 +534,11 @@ export function RegionTiles() {
           >
             <span className="relative block h-[60px] w-[60px] overflow-hidden rounded-[19px] bg-gray-50 max-[374px]:h-[56px] max-[374px]:w-[56px]">
               {/* 아래 이름이 동네를 읽어 주므로 사진은 읽지 않는다.
-                  사진은 240px · 20KB 안으로 미리 줄여 두어 변환 없이 그대로 보낸다(Vercel 사진 변환 한도가 차면 새 사진이 402로 안 보임, 11-30 staging) */}
+                  사진은 240px · 20KB 안으로 미리 줄여 넣었다(사진은 변환 없이 원본 그대로 간다 — next.config.ts images) */}
               <FadeInImage
                 src={`/images/home-region/${r.image}.jpg`}
                 alt=""
                 fill
-                unoptimized
                 sizes="60px"
                 draggable={false}
                 className="object-cover"
@@ -608,7 +606,6 @@ export function OccasionGrid({ showSeason }: { showSeason: boolean }) {
                 src={o.src}
                 alt=""
                 fill
-                unoptimized
                 sizes="60px"
                 draggable={false}
                 className="object-cover"
@@ -633,8 +630,6 @@ export function QuoteEndCard() {
           src="/images/quote/cake-bento.jpg"
           alt=""
           fill
-          // 360×360 · 19KB로 넣어 둔 사진이라 변환 없이(디자인 사진과 같은 까닭, design.util)
-          unoptimized
           sizes="300px"
           className="object-cover"
         />

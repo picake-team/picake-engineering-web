@@ -87,7 +87,6 @@ export function DesignMagazineSection({
                 src={designImageSrc(d.image.file)}
                 alt={d.name}
                 fill
-                unoptimized
                 priority={i === 0}
                 sizes="300px"
                 className="object-cover"
