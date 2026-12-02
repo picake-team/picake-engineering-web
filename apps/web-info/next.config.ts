@@ -42,6 +42,10 @@ const nextConfig: NextConfig = {
     // ESLint 검사를 비활성화하고 루트(yarn run common:lint)에서 별도로 실행
     ignoreDuringBuilds: true,
   },
+  images: {
+    // Vercel 사진 변환을 쓰지 않는다(2026-12-02 운영자, web-user와 같음). 사진은 넣을 때 줄여 넣는다(docs/web-info/README.md "사진")
+    unoptimized: true,
+  },
   webpack(config) {
     // SVG를 React 컴포넌트로 import하기 위한 설정
     config.module.rules.push({

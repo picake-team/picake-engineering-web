@@ -45,7 +45,7 @@ import {
   TextWithPc,
   ZeroPrice,
 } from "@/apps/web-info/features/seller/components/SellerSections";
-import photoHero from "@/apps/web-info/features/seller/assets/photo-hero-baker.jpg";
+import photoHero from "@/apps/web-info/features/seller/assets/photo-hero-baker.webp";
 import videoQuote from "@/apps/web-info/features/seller/assets/video-quote.jpg";
 import videoOrder from "@/apps/web-info/features/seller/assets/video-order.jpg";
 import videoChatOrder from "@/apps/web-info/features/seller/assets/video-chat-order.jpg";

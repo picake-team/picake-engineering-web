@@ -72,26 +72,14 @@ const nextConfig: NextConfig = {
   },
   images: {
     /**
-     * 최적화된 이미지 캐시 유지 시간(초, 31일).
-     * 업로드 이미지는 원본에 Cache-Control이 없어 기본값(60초)이 그대로 적용되는데,
-     * 파일명이 `타임스탬프_랜덤.확장자`로 매번 새로 만들어져 같은 URL의 내용이 바뀌지 않으므로 길게 캐시한다.
-     * (백엔드 upload 모듈 file-validator.util.ts의 generateUniqueFilename)
+     * Vercel 사진 변환을 쓰지 않는다(2026-12-02 운영자 — CDN을 이미 쓰고 있어서). `<Image>`는 `/_next/image` 대신
+     * 원본 주소(CDN static*.picakes.com·이 앱의 public/)를 그대로 쓴다. 화면에 보일 때 받기·자리 잡기·`fill`은 그대로다.
+     * 무료 변환 한도(30일 5,000회)를 넘으면 캐시에 없는 크기가 402로 안 보였다(11-30 상용 430 폭 디자인 탭 66장·배너).
+     * 그래서 사진은 처음부터 작아야 한다:
+     * - 올린 사진: 서버가 저장 전에 긴 변 1600px로 줄인다(backend `modules/upload/utils/image-shrink.util.ts`)
+     * - 이 앱에 넣는 사진: 넣을 때 줄여 넣는다(디자인 목록 `-s` 320×480, 홈 동네 240px 등 — docs/web-user/손님 앱 디자인 기준.md)
      */
-    minimumCacheTTL: 2678400,
-    remotePatterns: [
-      {
-        protocol: "https",
-        hostname: "static-staging.picakes.com",
-      },
-      {
-        protocol: "https",
-        hostname: "static.picakes.com",
-      },
-      {
-        protocol: "https",
-        hostname: "static-production.picakes.com",
-      },
-    ],
+    unoptimized: true,
   },
   webpack(config) {
     // SVG를 React 컴포넌트로 import하기 위한 설정
