@@ -474,11 +474,15 @@ const HOME_REGIONS: { depth1: string; label: string; image: string }[] = [
 
 /**
  * 어느 동네 칸(2026-11-29~30 운영자: 캐치테이블 "어디로 가시나요?"처럼 어떤 날 위에, 명소 사진, 크기 2).
- * 둥근 네모 사진 60px(12-01 운영자 "살짝 더 크게", 칸은 사진과 같은 60 · 사이 10이라 첫 사진이 제목과 같은 왼쪽이고 어떤 날 원과 세로 줄이 같다.
- * 칸이 56인 375 아래 폭은 사진도 56) + 이름, 두 줄로 옆으로 넘긴다. 가게가 들어온 동네가 맨 앞.
- * 누르면 그 동네로 바꾸고(동네 창에서 고른 것과 같음) 그 동네 케이크 목록(검색 화면)으로 간다.
- * 폭마다 여섯째 칸이 걸쳐 보여 옆으로 밀 수 있음을 알린다: 390 위는 칸 60 · 사이 10, 375~389는 칸 60 · 사이 6
- * (12-01: 375에서 여섯째 칸이 2px만 보이던 것), 375 아래(360 등)는 칸 · 사진 56 · 사이 8. 어떤 날 원도 같은 칸
+ * 둥근 네모 사진(칸과 같은 크기라 첫 사진이 제목과 같은 왼쪽이고 어떤 날 원과 세로 줄이 같다) + 이름, 두 줄로 옆으로 넘긴다.
+ * 가게가 들어온 동네가 맨 앞. 누르면 그 동네로 바꾸고(동네 창에서 고른 것과 같음) 그 동네 케이크 목록(검색 화면)으로 간다.
+ * 크기는 12-03 운영자 "조금만 더 크게, 좌우 간격 살짝"(전에는 칸 60 · 사이 10). 폭마다 오른쪽 끝에 다음 칸이 걸쳐 보여
+ * 옆으로 밀 수 있음을 알린다(12-01: 375에서 다음 칸이 2px만 보이던 것) — 그래서 폭 구간마다 값이 다르다:
+ * - 405 위(플립6 411 · 아이폰 414 · 430 · 440 · PC 638): 칸 63 · 사이 12 — 여섯째 칸이 16~45px 보인다
+ * - 375~404(아이폰 390 · 393 · 402, 갤럭시 384): 칸 68 · 사이 14 — 63 · 12면 다섯 칸이 화면에 거의 딱 맞아 다음 칸이
+ *   안 보이거나 몇 px만 보이므로(390은 안 보임, 402는 7px) 네 칸 반이 보이게 키운다
+ * - 375 아래(360 등): 칸 63 · 사이 12
+ * 사진 반지름은 칸의 32%(60일 때 19). 어떤 날 원도 같은 칸 · 사이(OccasionGrid)
  */
 export function RegionTiles() {
   const { ref, isDragging, dragProps } = useDragScroll();
@@ -513,7 +517,7 @@ export function RegionTiles() {
       )}
     >
       {/* 안쪽 판에 양옆 여백(넘기는 칸의 끝 여백이 브라우저마다 빠지지 않게) */}
-      <div className="grid w-max grid-flow-col grid-rows-2 gap-x-[10px] gap-y-[20px] px-5 py-[2px] auto-cols-[60px] max-[389px]:gap-x-[6px] max-[374px]:gap-x-[8px] max-[374px]:auto-cols-[56px]">
+      <div className="grid w-max grid-flow-col grid-rows-2 gap-x-[12px] gap-y-[20px] px-5 py-[2px] auto-cols-[63px] max-[404px]:gap-x-[14px] max-[404px]:auto-cols-[68px] max-[374px]:gap-x-[12px] max-[374px]:auto-cols-[63px]">
         {items.map((r) => (
           <Link
             key={r.label}
@@ -532,14 +536,14 @@ export function RegionTiles() {
             }
             className="press flex flex-col items-center gap-[6px]"
           >
-            <span className="relative block h-[60px] w-[60px] overflow-hidden rounded-[19px] bg-gray-50 max-[374px]:h-[56px] max-[374px]:w-[56px]">
+            <span className="relative block aspect-square w-full overflow-hidden rounded-[32%] bg-gray-50">
               {/* 아래 이름이 동네를 읽어 주므로 사진은 읽지 않는다.
                   사진은 240px · 20KB 안으로 미리 줄여 넣었다(사진은 변환 없이 원본 그대로 간다 — next.config.ts images) */}
               <FadeInImage
                 src={`/images/home-region/${r.image}.jpg`}
                 alt=""
                 fill
-                sizes="60px"
+                sizes="68px"
                 draggable={false}
                 className="object-cover"
               />
@@ -571,8 +575,9 @@ const OCCASIONS: { value: C; label: string; designId: string; seasonal?: boolean
 /**
  * 동그란 사진 + 이름은 사진 아래, 한 줄로 옆으로 넘긴다(11-15 운영자: D3 원, 한 줄 ②).
  * 이름이 사진 밖이라 늘 읽히고, 위 카테고리(네모 칸)와 모양이 달라 섞여 보이지 않는다.
- * 원 60 · 칸 60 · 사이 10(375~389 사이 6, 375 아래는 칸 · 원 56 · 사이 8)로 바로 위 동네 칸과 크기 · 세로 줄을 맞춘다(11-30 운영자 1번 원 56, 12-01 "살짝 더 크게" 60. 처음엔 원 64 · 칸 72 · 사이 12).
- * 390·360 폭 모두 오른쪽 끝에 다음 칸이 걸쳐 밀 수 있음을 알린다. 시즌 칸은 철에만 보이고 맨 앞에 둔다
+ * 원 · 칸 · 사이는 바로 위 동네 칸(RegionTiles)과 같아 두 줄이 같은 세로 줄에 선다 — 405 위 63 · 12, 375~404 68 · 14, 375 아래 63 · 12
+ * (11-30 운영자 1번 원 56, 12-01 "살짝 더 크게" 60 · 사이 10, 12-03 "조금만 더 크게, 좌우 간격 살짝". 처음엔 원 64 · 칸 72 · 사이 12).
+ * 폭마다 오른쪽 끝에 다음 칸이 걸쳐 밀 수 있음을 알린다. 시즌 칸은 철에만 보이고 맨 앞에 둔다
  */
 export function OccasionGrid({ showSeason }: { showSeason: boolean }) {
   const { ref, isDragging, dragProps } = useDragScroll();
@@ -588,7 +593,7 @@ export function OccasionGrid({ showSeason }: { showSeason: boolean }) {
       ref={ref}
       {...dragProps}
       className={cn(
-        "scrollbar-hide flex select-none gap-[10px] overflow-x-auto py-[2px] pl-5 max-[389px]:gap-[6px] max-[374px]:gap-[8px]",
+        "scrollbar-hide flex select-none gap-[12px] overflow-x-auto py-[2px] pl-5 max-[404px]:gap-[14px] max-[374px]:gap-[12px]",
         isDragging ? "cursor-grabbing" : "cursor-grab",
       )}
     >
@@ -597,16 +602,16 @@ export function OccasionGrid({ showSeason }: { showSeason: boolean }) {
           key={o.value}
           href={buildCategorySearchHref(o.value, "design", "home_occasion")}
           draggable={false}
-          className="press flex w-[60px] shrink-0 flex-col items-center gap-[6px] max-[374px]:w-[56px]"
+          className="press flex w-[63px] shrink-0 flex-col items-center gap-[6px] max-[404px]:w-[68px] max-[374px]:w-[63px]"
         >
-          <span className="relative block h-[60px] w-[60px] overflow-hidden rounded-full bg-gray-50 max-[374px]:h-[56px] max-[374px]:w-[56px]">
+          <span className="relative block aspect-square w-full overflow-hidden rounded-full bg-gray-50">
             {o.src && (
               // 아래 이름이 같은 이름을 읽어 주므로 사진은 읽지 않는다
               <FadeInImage
                 src={o.src}
                 alt=""
                 fill
-                sizes="60px"
+                sizes="68px"
                 draggable={false}
                 className="object-cover"
               />
@@ -615,8 +620,8 @@ export function OccasionGrid({ showSeason }: { showSeason: boolean }) {
           <span className="whitespace-nowrap text-xs font-semibold text-gray-900">{o.label}</span>
         </Link>
       ))}
-      {/* 끝 여백(앞 20px과 같게: 사이 8 + 12) */}
-      <div aria-hidden className="w-[12px] shrink-0" />
+      {/* 끝 여백(앞 20px과 같게: 사이 + 이 칸 = 20) */}
+      <div aria-hidden className="w-[8px] shrink-0 max-[404px]:w-[6px] max-[374px]:w-[8px]" />
     </div>
   );
 }
