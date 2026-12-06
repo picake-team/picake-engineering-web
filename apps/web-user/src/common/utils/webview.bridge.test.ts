@@ -15,6 +15,7 @@ import { hasLocationGranted } from "@/apps/web-user/common/utils/location-permis
 import {
   registerPushDevice,
   requestLocationFromApp,
+  setAppStatusBar,
 } from "@/apps/web-user/common/utils/webview.bridge";
 
 /** 앱 안처럼: window.PicakeApp + 위치 허용 기억용 저장소 */
@@ -195,5 +196,38 @@ describe("앱 위치", () => {
 
     expect(useUserCurrentLocationStore.getState().latitude).toBeNull();
     expect(useUserCurrentLocationStore.getState().isLocationPermissionModalOpen).toBe(true);
+  });
+});
+
+describe("상태 표시줄 색 (손님 앱 1.0.2부터)", () => {
+  it("앱에 메서드가 있으면 바탕색(대문자)·글자색을 넘긴다", () => {
+    const setStatusBar = vi.fn().mockResolvedValue(undefined);
+    stubApp({ setStatusBar });
+    setAppStatusBar("#231b18", "light");
+    expect(setStatusBar).toHaveBeenCalledWith({ color: "#231B18", content: "light" });
+  });
+
+  it("메서드가 없는 예전 앱·앱 밖이면 아무것도 하지 않는다", () => {
+    stubApp({ getDeviceId: vi.fn() });
+    expect(() => setAppStatusBar("#FFFFFF", "dark")).not.toThrow();
+    stubApp(null);
+    expect(() => setAppStatusBar("#FFFFFF", "dark")).not.toThrow();
+  });
+
+  it("#RRGGBB가 아니면 부르지 않는다", () => {
+    const setStatusBar = vi.fn().mockResolvedValue(undefined);
+    stubApp({ setStatusBar });
+    setAppStatusBar("red", "dark");
+    setAppStatusBar("#fff", "dark");
+    expect(setStatusBar).not.toHaveBeenCalled();
+  });
+
+  it("앱이 실패해도 던지지 않는다", async () => {
+    const setStatusBar = vi.fn().mockRejectedValue(withCode("failed"));
+    stubApp({ setStatusBar });
+    setAppStatusBar("#EEEAE6", "dark");
+    await Promise.resolve();
+    await Promise.resolve();
+    expect(console.warn).toHaveBeenCalled();
   });
 });
