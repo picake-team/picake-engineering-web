@@ -4,7 +4,8 @@
  * 손님 홈(2026-11-15 새 화면, 2026-11-28~29 운영자가 26개 검토로 고침).
  * 맨 위 줄(로고·알림, 내릴 때 붙는 건 이 줄만) → 위 탭(홈 · 기본 · 주문 제작 · 당일픽업 · 디자인 모음, 글자만)
  * → [홈 탭] 배너(화면 끝까지, 아래 흰 판이 30px 겹침) → 흰 판에 검색창(왼쪽 동네 │ 검색)·카테고리 15칸(5칸 × 3줄)
- *   → 회색 띠 → 어느 동네(명소 사진 두 줄, 누르면 그 동네 케이크 목록) → 어떤 날(사이 띠 없음) → 회색 띠 → 이런 디자인(카드 줄 끝에 견적 카드) → 회색 띠 → 바로 예약할 수 있는 케이크(고른 동네로 거름)
+ *   → 회색 띠 → 어느 동네(명소 사진 두 줄, 누르면 그 동네 케이크 목록) → 어떤 날 → 이런 디자인(카드 줄 끝에 견적 카드) → 바로 예약할 수 있는 케이크(고른 동네로 거름).
+ *   회색 띠는 흰 판 아래 하나뿐이고 칸 사이는 흰 여백 46(11-30 동네·어떤 날, 12-06 이런 디자인 위아래도 뺌)
  * → [다른 탭] 그 탭 목록(기본·주문 제작·당일픽업은 고른 동네로 거른 케이크, 디자인 모음은 디자인 전체)
  * → 회색 띠 → 운영사 정보(모든 탭, 웹·앱 모두). 배너는 서버가 미리 받아 넘기면(initialBanners) 첫 HTML에 그림이 들어간다(LCP).
  */
@@ -116,27 +117,25 @@ export default function HomeScreen({
               </div>
             </div>
             <GrayBand />
-            {/* 동네 칸과 어떤 날은 띠 없이 한 묶음(11-30 운영자 1번, 캐치테이블처럼): 앞 칸 맨 아래 글자 ~ 다음 제목 48 */}
+            {/* 칸 사이는 띠 없이 흰 여백(캐치테이블처럼): 동네·어떤 날 11-30 운영자 1번, 이런 디자인 위아래 12-06 3번 */}
             <section className="pb-[18px] pt-[28px]">
               <SectionTitle accent="어느 동네" rest=" 케이크를 찾으세요?" />
               <RegionTiles />
             </section>
-            <section className="py-[28px]">
+            <section className="pb-[18px] pt-[28px]">
               <SectionTitle accent="어떤 날" rest=" 케이크가 필요하세요?" />
               <OccasionGrid showSeason={showSeason} />
             </section>
-            <GrayBand />
+            {/* 제목은 주황 없이 검정(12-06 운영자) */}
             <DesignMagazineSection
               designIds={magazineIds}
-              title={
-                <>
-                  <span className="text-primary">이런 디자인</span>은 어떠세요?
-                </>
-              }
+              title="이런 디자인은 어떠세요?"
               tail={<QuoteEndCard />}
             />
-            <GrayBand className="mb-[24px] mt-[28px]" />
-            <ProductTabsSection />
+            {/* 점 아래 4 + 42 = 다음 제목까지 46 */}
+            <div className="pt-[42px]">
+              <ProductTabsSection />
+            </div>
           </>
         ) : tab === "design" ? (
           <div className="px-5 pb-10 pt-4">

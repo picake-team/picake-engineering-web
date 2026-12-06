@@ -626,7 +626,7 @@ export function OccasionGrid({ showSeason }: { showSeason: boolean }) {
   );
 }
 
-/** 케이크 디자인 카드 줄 맨 끝 견적 카드(11-15 운영자: Q3 자리 + T7 모양) */
+/** 케이크 디자인 카드 줄 맨 끝 견적 카드(11-15 운영자: Q3 자리 + T7 모양, 12-06 카드가 작아져 글씨도 줄임) */
 export function QuoteEndCard() {
   return (
     <Link href={buildQuoteNewHref("HOME")} className="absolute inset-0 flex flex-col bg-white">
@@ -635,23 +635,23 @@ export function QuoteEndCard() {
           src="/images/quote/cake-bento.jpg"
           alt=""
           fill
-          sizes="300px"
+          sizes="240px"
           className="object-cover"
         />
         <span className="absolute left-[12px] top-[12px] rounded-full bg-white/90 px-[10px] py-[4px] text-xs font-bold text-gray-900">
           견적
         </span>
       </span>
-      <span className="flex flex-1 flex-col px-[18px] pb-[18px] pt-[16px]">
-        <span className="block text-lg font-bold leading-[1.35] text-gray-900">
+      <span className="flex flex-1 flex-col px-[14px] pb-[14px] pt-[12px]">
+        <span className="block text-base font-bold leading-[1.35] text-gray-900">
           찾는 디자인이 없으면
           <br />
           사진으로 물어보세요
         </span>
-        <span className="mt-[6px] block text-sm text-gray-500">
+        <span className="mt-[6px] block break-keep text-xs text-gray-500">
           사진만 올리면 근처 가게 견적이 와요
         </span>
-        <span className="mt-auto block text-base font-bold text-primary">견적 받기 ›</span>
+        <span className="mt-auto block text-sm font-bold text-primary">견적 받기 ›</span>
       </span>
     </Link>
   );
