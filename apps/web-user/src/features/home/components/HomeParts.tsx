@@ -9,7 +9,6 @@ import Image from "next/image";
 import Link from "next/link";
 import { Icon } from "@/apps/web-user/common/components/icons";
 import { cn } from "@/apps/web-user/common/lib/utils";
-import { isProduction } from "@/apps/web-user/common/utils/environment.util";
 import { PATHS } from "@/apps/web-user/common/constants/paths.constant";
 import { useDragScroll } from "@/apps/web-user/common/hooks/useDragScroll";
 import { FadeInImage } from "@/apps/web-user/common/components/motion/FadeInImage";
@@ -45,8 +44,6 @@ import {
 } from "@/apps/web-user/features/search/utils/search-category.util";
 
 const productHref = (id: string) => `${PATHS.PRODUCT.DETAIL(id)}?entry_point=home`;
-/** 테스트 서버(staging·로컬)에서만 QA 화면 입구를 둔다(앱 안에는 주소창이 없어서) */
-const showQaButton = !isProduction(process.env.NEXT_PUBLIC_NODE_ENV);
 
 /** 칸 사이를 나누는 회색 띠(배민·파리바게뜨처럼 화면 끝까지) */
 export function GrayBand({ className }: { className?: string }) {
@@ -75,7 +72,11 @@ export function SectionTitle({
   );
 }
 
-/** 맨 위 줄·탭 글씨·검색창 색(톤마다). 흰 톤은 지금까지의 흰 머리줄 */
+/**
+ * 맨 위 줄·탭 글씨·검색창 색(톤마다). 흰 톤은 지금까지의 흰 머리줄.
+ * 색 바탕에서는 회색 대신 글씨 색을 흐리게 써서 배너 색이 중간 밝기여도 읽힌다
+ * (안 고른 탭 4.5:1 이상 — 12-06 검증 배너 #94B6C8에서 gray-600은 2.6:1, 검정 75%는 4.6:1)
+ */
 const TOP_TONE = {
   white: {
     text: "text-gray-900",
@@ -87,21 +88,21 @@ const TOP_TONE = {
   light: {
     text: "text-gray-900",
     search: "bg-black/5",
-    placeholder: "text-gray-500",
+    placeholder: "text-gray-900/60",
     tabOn: "text-gray-900 shadow-[inset_0_-2px_0_theme(colors.gray.900)]",
-    tabOff: "text-gray-600",
+    tabOff: "text-gray-900/75",
   },
   dark: {
     text: "text-white",
     search: "bg-white/[0.12]",
-    placeholder: "text-white/60",
+    placeholder: "text-white/70",
     tabOn: "text-white shadow-[inset_0_-2px_0_#fff]",
-    tabOff: "text-white/70",
+    tabOff: "text-white/80",
   },
 } as const satisfies Record<HomeTopTone, Record<string, string>>;
 
-/** 색이 바뀔 때(배너 넘김·내림) 스르륵 */
-const TONE_TRANSITION = "transition-colors duration-slow ease-enter";
+/** 색이 바뀔 때(배너 넘김·내림) 스르륵. "동작 줄이기"면 바로 바뀐다 */
+const TONE_TRANSITION = "transition-colors duration-slow ease-enter motion-reduce:transition-none";
 
 /**
  * 맨 위 줄(2026-12-06 운영자 시안 4번): 왼쪽 끝 동네 · 검색창 · 알림. 내릴 때 위에 붙는 건 이 줄만(26번).
@@ -173,21 +174,6 @@ export function HomeTopBar({ bg, tone }: { bg: string | null; tone: HomeTopTone 
         )}
       </Link>
     </header>
-  );
-}
-
-/** 테스트 서버(staging·로컬)에서만 QA 화면 입구(앱 안에는 주소창이 없어서). 맨 위 줄은 검색창이 차지해 홈 맨 아래로 옮김 */
-export function QaLink() {
-  if (!showQaButton) return null;
-  return (
-    <div className="px-5 pt-[24px]">
-      <Link
-        href={PATHS.QA}
-        className="inline-block rounded-lg border border-yellow-400/30 bg-yellow-400/10 px-3 py-1.5 text-xs font-bold text-yellow-400"
-      >
-        QA
-      </Link>
-    </div>
   );
 }
 
@@ -361,31 +347,6 @@ export function HomeTabs({
   );
 }
 
-/** 탭 목록 맨 위 동네 버튼(앱 동네 버튼 모양, 글자 14) */
-function RegionInlineButton() {
-  const label = useUserCurrentLocationStore((s) => s.regionLabel);
-  const openRegionSheet = useUserCurrentLocationStore((s) => s.openRegionSheet);
-  return (
-    <button
-      type="button"
-      onClick={() => {
-        trackEvent("engage_location_setting", { entry_point: "home" });
-        openRegionSheet("home");
-      }}
-      aria-label={label ? `동네 고르기, 지금 ${label}` : "동네 고르기"}
-      className="flex h-10 min-w-0 items-center gap-[2px]"
-    >
-      <Icon name="location" width={16} height={16} className="shrink-0 text-primary" />
-      {label ? (
-        <span className="min-w-0 truncate text-sm font-bold text-gray-900">{label}</span>
-      ) : (
-        <span aria-hidden className="h-[14px] w-[52px] rounded bg-gray-50" />
-      )}
-      <Icon name="arrow" width={16} height={16} className="shrink-0 rotate-180 text-gray-900" />
-    </button>
-  );
-}
-
 /** 위 탭 "기본"·"주문 제작"·"당일픽업" 목록: 동네로 거른 케이크(새로 들어온 순), 두 줄 칸 */
 const TAB_PRODUCT_QUERY: Record<
   "basic" | "custom" | "same_day_pickup",
@@ -436,15 +397,12 @@ export function HomeTabProductGrid({ kind }: { kind: "basic" | "custom" | "same_
 
   return (
     <div className="px-5 pb-10 pt-3">
-      {/* 이 목록은 고른 동네로 걸러져 어느 동네인지 보이고 바꿀 수 있게(홈 탭 검색창 안 동네와 같은 값·같은 창) */}
-      <div className="mb-3 flex h-10 items-center justify-between">
-        <RegionInlineButton />
-        {totalCount != null && products.length > 0 && (
-          <span className="text-sm font-bold text-gray-500">
-            총 <span className="text-gray-900">{totalCount}</span>개
-          </span>
-        )}
-      </div>
+      {/* 고른 동네는 맨 위 줄 동네 버튼이 보여 주고 바꾼다(12-06 시안 4번 — 예전 목록 맨 위 동네 버튼은 겹쳐서 뺌) */}
+      {totalCount != null && products.length > 0 && (
+        <p className="mb-3 text-sm font-bold text-gray-500">
+          총 <span className="text-gray-900">{totalCount}</span>개
+        </p>
+      )}
       {kind === "custom" && (
         <Link
           href={buildQuoteNewHref("HOME")}

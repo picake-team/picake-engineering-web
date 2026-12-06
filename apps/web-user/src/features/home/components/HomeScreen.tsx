@@ -32,7 +32,6 @@ import {
   HomeTabs,
   HomeTopBar,
   OccasionGrid,
-  QaLink,
   QuoteEndCard,
   RegionTiles,
   ReserveCakeSection,
@@ -160,7 +159,6 @@ export default function HomeScreen({
           <HomeTabProductGrid kind={tab} />
         )}
       </div>
-      <QaLink />
       <GrayBand className="mt-[32px]" />
       <BusinessInfoFooter className="pt-[24px]" />
       <BottomNav />
