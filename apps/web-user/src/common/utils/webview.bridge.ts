@@ -189,6 +189,16 @@ export function setAppStatusBar(color: string, content: StatusBarContent): void 
   });
 }
 
+/**
+ * 웹뷰가 페이지를 통째로 새로 열 때(켜져 있는 앱에서 알림톡·앱 링크를 누름, 로그인이 풀려 로그인 화면으로) 한 번 부른다.
+ * 홈이 떠날 때 되돌리는 것은 화면 안 이동에서만 돌아서, 그대로 두면 홈 배너 색 시계 줄이 다음 페이지에 남는다.
+ * 홈("/")이면 건너뛴다 — 홈 화면이 처음 그릴 때 배너 색이나 흰색을 직접 보낸다(같이 보내면 홈을 새로 열 때 깜빡임)
+ */
+export function resetAppStatusBarOnPageLoad(pathname: string): void {
+  if (pathname === "/") return;
+  setAppStatusBar(DEFAULT_STATUS_BAR.color, DEFAULT_STATUS_BAR.content);
+}
+
 // ============================================================================
 // 알림 받을 곳(이 휴대폰) 등록·해제
 // ============================================================================
