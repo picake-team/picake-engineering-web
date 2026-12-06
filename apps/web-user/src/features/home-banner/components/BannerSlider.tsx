@@ -70,7 +70,14 @@ function BannerSlideImage({
   );
 }
 
-export default function BannerSlider({ initialBanners }: { initialBanners?: HomeBanner[] }) {
+export default function BannerSlider({
+  initialBanners,
+  onActiveChange,
+}: {
+  initialBanners?: HomeBanner[];
+  /** 보이는 배너가 바뀔 때(처음 포함). 홈 맨 위 줄·탭 바탕이 그 배너의 맨 위 색을 따라간다(12-06) */
+  onActiveChange?: (banner: HomeBanner) => void;
+}) {
   const { data: banners = [], isLoading } = useHomeBanners(initialBanners);
 
   if (isLoading) {
@@ -98,11 +105,15 @@ export default function BannerSlider({ initialBanners }: { initialBanners?: Home
         autoplay={{ delay: 3000, disableOnInteraction: false }}
         loop={banners.length > 1}
         onSlideChange={(swiper) => {
+          const active = banners[swiper.realIndex];
+          if (active) onActiveChange?.(active);
           const bullets = swiper.pagination.bullets;
           if (!bullets) return;
           updateBullets(bullets as unknown as HTMLElement[], swiper.realIndex);
         }}
         onAfterInit={(swiper) => {
+          const active = banners[swiper.realIndex];
+          if (active) onActiveChange?.(active);
           // "동작 줄이기"를 켠 사람에게는 저절로 넘기지 않는다(디자인 기준 "동작 줄이기면 fade만", 2026-11-28 결정 6-10)
           if (window.matchMedia("(prefers-reduced-motion: reduce)").matches)
             swiper.autoplay?.stop();

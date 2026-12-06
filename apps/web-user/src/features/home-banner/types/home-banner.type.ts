@@ -8,6 +8,8 @@ export interface HomeBanner {
   id: string;
   imageUrl: string;
   imageAlign: HomeBannerImageAlign;
+  /** 그림 맨 위 줄의 대표 색(#RRGGBB, 서버가 계산 — 아직 못 했거나 예전 서버면 없음). 홈 맨 위 줄·탭 바탕이 따라간다 */
+  topColor?: string | null;
   linkUrl: string | null;
   startsAt: string | null;
   endsAt: string | null;
