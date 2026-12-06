@@ -4,7 +4,8 @@
  * 손님 홈(2026-11-15 새 화면, 2026-11-28~29 운영자가 26개 검토로 고침).
  * 맨 위 줄(로고·알림, 내릴 때 붙는 건 이 줄만) → 위 탭(홈 · 기본 · 주문 제작 · 당일픽업 · 디자인 모음, 글자만)
  * → [홈 탭] 배너(화면 끝까지, 아래 흰 판이 30px 겹침) → 흰 판에 검색창(왼쪽 동네 │ 검색)·카테고리 15칸(5칸 × 3줄)
- *   → 회색 띠 → 어느 동네(명소 사진 두 줄, 누르면 그 동네 케이크 목록) → 어떤 날 → 이런 디자인(카드 줄 끝에 견적 카드) → 바로 예약할 수 있는 케이크(고른 동네로 거름).
+ *   → 회색 띠 → 어느 동네(명소 사진 두 줄, 누르면 그 동네 케이크 목록) → 어떤 날 → 이런 디자인(카드 줄 끝에 견적 카드)
+ *   → 바로 예약할 수 있는 케이크(3열 6개, 고른 동네로 거르고 없으면 칸을 그리지 않음).
  *   회색 띠는 흰 판 아래 하나뿐이고 칸 사이는 흰 여백 46(11-30 동네·어떤 날, 12-06 이런 디자인 위아래도 뺌)
  * → [다른 탭] 그 탭 목록(기본·주문 제작·당일픽업은 고른 동네로 거른 케이크, 디자인 모음은 디자인 전체)
  * → 회색 띠 → 운영사 정보(모든 탭, 웹·앱 모두). 배너는 서버가 미리 받아 넘기면(initialBanners) 첫 HTML에 그림이 들어간다(LCP).
@@ -31,9 +32,9 @@ import {
   HomeTabs,
   HomeTopBar,
   OccasionGrid,
-  ProductTabsSection,
   QuoteEndCard,
   RegionTiles,
+  ReserveCakeSection,
   SectionTitle,
 } from "@/apps/web-user/features/home/components/HomeParts";
 
@@ -132,10 +133,8 @@ export default function HomeScreen({
               title="이런 디자인은 어떠세요?"
               tail={<QuoteEndCard />}
             />
-            {/* 점 아래 4 + 42 = 다음 제목까지 46 */}
-            <div className="pt-[42px]">
-              <ProductTabsSection />
-            </div>
+            {/* 점 아래 4 + 42 = 다음 제목까지 46. 고른 동네에 바로 예약 케이크가 없으면 칸·여백 모두 없음 */}
+            <ReserveCakeSection className="pt-[42px]" />
           </>
         ) : tab === "design" ? (
           <div className="px-5 pb-10 pt-4">
