@@ -15,6 +15,8 @@ import {
  * 홈 "케이크 디자인" 매거진 칸(기획 I-112 ①): 세로 사진 카드를 넘긴다.
  * 카드는 디자인 상세로, 카드 아래 흰 글씨 "이 디자인으로 견적 받기"는 바로 견적 요청서로 간다.
  * 2026-12-06 운영자: 카드를 238×334 정도로 줄이고(2번) 아래 흰 칸 대신 흰 글씨 한 줄(2-D).
+ * 같은 날 밤 "조금만 줄여줘": 폭 58vw(최대 240) → 53vw(최대 220). 아이폰 390 226 → 207, 플립6 411 238 → 218.
+ * 320 · 360은 글씨가 넘치지 않게 전처럼 200(5:7이라 높이 280)
  */
 export function DesignMagazineSection({
   designIds,
@@ -81,7 +83,7 @@ export function DesignMagazineSection({
         {designs.map((d, i) => (
           <div
             key={d.id}
-            className="relative aspect-[5/7] w-[max(58vw,200px)] max-w-[240px] shrink-0 snap-start overflow-hidden rounded-2xl bg-gray-50 shadow-[0_6px_18px_rgba(0,0,0,0.12)]"
+            className="relative aspect-[5/7] w-[max(53vw,200px)] max-w-[220px] shrink-0 snap-start overflow-hidden rounded-2xl bg-gray-50 shadow-[0_6px_18px_rgba(0,0,0,0.12)]"
           >
             <Link href={designDetailHref(d.id, "home")} className="absolute inset-0">
               <FadeInImage
@@ -89,7 +91,7 @@ export function DesignMagazineSection({
                 alt={d.name}
                 fill
                 priority={i === 0}
-                sizes="240px"
+                sizes="220px"
                 className="object-cover"
               />
               <span className="absolute inset-0 bg-black/25" />
@@ -120,7 +122,7 @@ export function DesignMagazineSection({
           </div>
         ))}
         {tail && (
-          <div className="relative aspect-[5/7] w-[max(58vw,200px)] max-w-[240px] shrink-0 snap-start overflow-hidden rounded-2xl shadow-[0_6px_18px_rgba(0,0,0,0.12)]">
+          <div className="relative aspect-[5/7] w-[max(53vw,200px)] max-w-[220px] shrink-0 snap-start overflow-hidden rounded-2xl shadow-[0_6px_18px_rgba(0,0,0,0.12)]">
             {tail}
           </div>
         )}

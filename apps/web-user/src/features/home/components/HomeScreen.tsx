@@ -135,11 +135,11 @@ export default function HomeScreen({
             <GrayBand />
             {/* 칸 사이는 띠 없이 흰 여백(캐치테이블처럼): 동네·어떤 날 11-30 운영자 1번, 이런 디자인 위아래 12-06 3번 */}
             <section className="pb-[18px] pt-[28px]">
-              <SectionTitle accent="어느 동네" rest=" 케이크를 찾으세요?" />
+              <SectionTitle title="어느 동네 케이크를 찾으세요?" />
               <RegionTiles />
             </section>
             <section className="pb-[18px] pt-[28px]">
-              <SectionTitle accent="어떤 날" rest=" 케이크가 필요하세요?" />
+              <SectionTitle title="어떤 날 케이크가 필요하세요?" />
               <OccasionGrid showSeason={showSeason} />
             </section>
             {/* 제목은 주황 없이 검정(12-06 운영자) */}
