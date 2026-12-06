@@ -1,9 +1,11 @@
 "use client";
 
+import { useEffect, useRef } from "react";
 import Image from "next/image";
 import { FadeInImage } from "@/apps/web-user/common/components/motion/FadeInImage";
 import Link from "next/link";
 import { Swiper, SwiperSlide } from "swiper/react";
+import type { Swiper as SwiperInstance } from "swiper";
 import { Pagination, Autoplay } from "swiper/modules";
 import { useHomeBanners } from "@/apps/web-user/features/home-banner/hooks/queries/useHomeBanners";
 import type {
@@ -79,6 +81,16 @@ export default function BannerSlider({
   onActiveChange?: (banner: HomeBanner) => void;
 }) {
   const { data: banners = [], isLoading } = useHomeBanners(initialBanners);
+  // 서버가 첫 HTML에 넣은 목록(최대 1분 전)을 화면이 새로 받으면 지금 배너의 색도 새 목록 것으로
+  // (배포 직후처럼 첫 목록에는 색이 비어 있다가 새 목록에 채워져 오는 때 — 다음 장으로 넘어갈 때까지 흰색으로 남지 않게)
+  const swiperRef = useRef<SwiperInstance | null>(null);
+  const onActiveChangeRef = useRef(onActiveChange);
+  onActiveChangeRef.current = onActiveChange;
+  useEffect(() => {
+    const swiper = swiperRef.current;
+    const active = swiper ? banners[swiper.realIndex] : undefined;
+    if (active) onActiveChangeRef.current?.(active);
+  }, [banners]);
 
   if (isLoading) {
     return (
@@ -104,6 +116,9 @@ export default function BannerSlider({
         }}
         autoplay={{ delay: 3000, disableOnInteraction: false }}
         loop={banners.length > 1}
+        onSwiper={(swiper) => {
+          swiperRef.current = swiper;
+        }}
         onSlideChange={(swiper) => {
           const active = banners[swiper.realIndex];
           if (active) onActiveChange?.(active);
