@@ -1,19 +1,14 @@
 "use client";
 
 import { formatProductPrice } from "@/apps/web-user/features/product/utils/product-price.util";
-import { useState } from "react";
 import { FadeInImage } from "@/apps/web-user/common/components/motion/FadeInImage";
 import { useRouter } from "next/navigation";
 import { Product, SalesStatus } from "@/apps/web-user/features/product/types/product.type";
 import { Icon } from "@/apps/web-user/common/components/icons";
-import { LikePop } from "@/apps/web-user/common/components/motion/LikePop";
-import { useAddProductLike } from "@/apps/web-user/features/like/hooks/mutations/useAddProductLike";
-import { useRemoveProductLike } from "@/apps/web-user/features/like/hooks/mutations/useRemoveProductLike";
 import { formatAddress } from "@/apps/web-user/common/utils/address.util";
-import { useAuthStore } from "@/apps/web-user/common/store/auth.store";
-import { useLoginSheetStore } from "@/apps/web-user/common/store/login-sheet.store";
 import { PATHS } from "@/apps/web-user/common/constants/paths.constant";
 import { usePrefetchOnVisible } from "@/apps/web-user/common/hooks/usePrefetchOnVisible";
+import { ProductLikeButton } from "@/apps/web-user/features/product/components/cards/ProductLikeButton";
 
 interface CakeListItemProps {
   product: Product;
@@ -22,30 +17,8 @@ interface CakeListItemProps {
 }
 
 export function CakeListItem({ product, href }: CakeListItemProps) {
-  const [isLiked, setIsLiked] = useState(product.isLiked ?? false);
-
   const router = useRouter();
   const cardRef = usePrefetchOnVisible<HTMLDivElement>(href);
-  const { mutate: addLike, isPending: isAddingLike } = useAddProductLike();
-  const { mutate: removeLike, isPending: isRemovingLike } = useRemoveProductLike();
-  const isLikeLoading = isAddingLike || isRemovingLike;
-  const { isAuthenticated } = useAuthStore();
-  const openLoginSheet = useLoginSheetStore((s) => s.openLoginSheet);
-
-  const handleLikeClick = (e: React.MouseEvent) => {
-    e.stopPropagation();
-    if (!isAuthenticated) {
-      openLoginSheet("like_button");
-      return;
-    }
-    if (isLikeLoading) return;
-    setIsLiked(!isLiked);
-    if (isLiked) {
-      removeLike(product.id, { onError: () => setIsLiked(true) });
-    } else {
-      addLike(product.id, { onError: () => setIsLiked(false) });
-    }
-  };
 
   const handleStoreClick = (e: React.MouseEvent) => {
     e.stopPropagation();
@@ -84,23 +57,11 @@ export function CakeListItem({ product, href }: CakeListItemProps) {
             판매중지
           </span>
         )}
-        <button
-          type="button"
-          onClick={handleLikeClick}
-          disabled={isLikeLoading}
-          aria-label={isLiked ? "저장 취소" : "저장"}
-          aria-pressed={isLiked}
-          className={`absolute bottom-3 right-3 h-[28px] w-[28px] ${isLikeLoading ? "opacity-50" : ""}`}
-        >
-          <LikePop liked={isLiked}>
-            <Icon
-              name={isLiked ? "favoriteShadowFilled" : "favoriteShadow"}
-              width={28}
-              height={28}
-              className={isLiked ? "text-primary" : "text-white"}
-            />
-          </LikePop>
-        </button>
+        <ProductLikeButton
+          product={product}
+          iconSize={28}
+          className="bottom-3 right-3 h-[28px] w-[28px]"
+        />
       </div>
       <div className="mb-[10px] pt-2">
         <div className="mb-[2px] text-sm text-gray-900">
