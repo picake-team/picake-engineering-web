@@ -50,23 +50,14 @@ export function GrayBand({ className }: { className?: string }) {
   return <div aria-hidden className={cn("h-2 bg-gray-50", className)} />;
 }
 
-/** 칸 제목: 앞 말만 주황("어떤 날 케이크가 필요하세요?") */
-export function SectionTitle({
-  accent,
-  rest,
-  right,
-}: {
-  /** 앞 말만 주황(없으면 제목 전체 검정 — 바로 예약 칸, 12-06 운영자) */
-  accent?: string;
-  rest: string;
-  right?: React.ReactNode;
-}) {
+/**
+ * 칸 제목: 모두 검정 한 색(12-06 운영자 — 이런 디자인 · 바로 예약에 이어 어느 동네 · 어떤 날도 앞 말 주황을 뺌).
+ * 글자 크기·굵기는 "이런 디자인" 제목(DesignMagazineSection)과 같다
+ */
+export function SectionTitle({ title, right }: { title: string; right?: React.ReactNode }) {
   return (
     <div className="flex items-end justify-between gap-3 px-5 pb-[14px]">
-      <h2 className="min-w-0 text-xl font-bold leading-[28px] text-gray-900">
-        {accent && <span className="text-primary">{accent}</span>}
-        {rest}
-      </h2>
+      <h2 className="min-w-0 text-xl font-bold leading-[28px] text-gray-900">{title}</h2>
       {right}
     </div>
   );
@@ -464,13 +455,15 @@ const HOME_REGIONS: { depth1: string; label: string; image: string }[] = [
  * 어느 동네 칸(2026-11-29~30 운영자: 캐치테이블 "어디로 가시나요?"처럼 어떤 날 위에, 명소 사진, 크기 2).
  * 둥근 네모 사진(칸과 같은 크기라 첫 사진이 제목과 같은 왼쪽이고 어떤 날 원과 세로 줄이 같다) + 이름, 두 줄로 옆으로 넘긴다.
  * 가게가 들어온 동네가 맨 앞. 누르면 그 동네로 바꾸고(동네 창에서 고른 것과 같음) 그 동네 케이크 목록(검색 화면)으로 간다.
- * 크기는 12-03 운영자 "조금만 더 크게, 좌우 간격 살짝"(전에는 칸 60 · 사이 10). 폭마다 오른쪽 끝에 다음 칸이 걸쳐 보여
- * 옆으로 밀 수 있음을 알린다(12-01: 375에서 다음 칸이 2px만 보이던 것) — 그래서 폭 구간마다 값이 다르다:
- * - 405 위(플립6 411 · 아이폰 414 · 430 · 440 · PC 638): 칸 63 · 사이 12 — 여섯째 칸이 16~45px 보인다
- * - 375~404(아이폰 390 · 393 · 402, 갤럭시 384): 칸 68 · 사이 14 — 63 · 12면 다섯 칸이 화면에 거의 딱 맞아 다음 칸이
- *   안 보이거나 몇 px만 보이므로(390은 안 보임, 402는 7px) 네 칸 반이 보이게 키운다
- * - 375 아래(360 등): 칸 63 · 사이 12
- * 사진 반지름은 칸의 32%(60일 때 19). 어떤 날 원도 같은 칸 · 사이(OccasionGrid)
+ * 사이는 12-06 운영자 "좌우 간격 조금만 늘리고 좌우·위아래 간격 일정하게"로 어느 폭에서나 가로 16 · 세로 16
+ * (전에는 가로 12~14 · 세로 20, 12-03 "조금만 더 크게, 좌우 간격 살짝"). 폭마다 오른쪽 끝에 다음 칸이 걸쳐 보여
+ * 옆으로 밀 수 있음을 알린다(12-01: 375에서 다음 칸이 2px만 보이던 것) — 그래서 칸 크기는 폭 구간마다 다르다:
+ * - 421 위(아이폰 428 · 430 · 440, PC 638): 칸 63 — 여섯째 칸이 13~25px 보인다(PC는 다 들어감)
+ * - 405~420(플립6 411 · 412 · 아이폰 414): 칸 70 — 다섯째 칸이 47~50px 보인다
+ *   (사이 16에서 63이면 다섯 칸이 딱 맞아 다음 칸이 안 보인다)
+ * - 375~404(아이폰 375 · 390 · 393 · 402, 갤럭시 384): 칸 68 — 다섯째 칸이 19~46px 보인다
+ * - 375 아래(360 등): 칸 63 — 다섯째 칸이 24px 보인다
+ * 사진 반지름은 칸의 32%. 어떤 날 원도 같은 칸 · 사이(OccasionGrid)
  */
 export function RegionTiles() {
   const { ref, isDragging, dragProps } = useDragScroll();
@@ -505,7 +498,7 @@ export function RegionTiles() {
       )}
     >
       {/* 안쪽 판에 양옆 여백(넘기는 칸의 끝 여백이 브라우저마다 빠지지 않게) */}
-      <div className="grid w-max grid-flow-col grid-rows-2 gap-x-[12px] gap-y-[20px] px-5 py-[2px] auto-cols-[63px] max-[404px]:gap-x-[14px] max-[404px]:auto-cols-[68px] max-[374px]:gap-x-[12px] max-[374px]:auto-cols-[63px]">
+      <div className="grid w-max grid-flow-col grid-rows-2 gap-x-[16px] gap-y-[16px] px-5 py-[2px] auto-cols-[63px] max-[420px]:auto-cols-[70px] max-[404px]:auto-cols-[68px] max-[374px]:auto-cols-[63px]">
         {items.map((r) => (
           <Link
             key={r.label}
@@ -531,7 +524,7 @@ export function RegionTiles() {
                 src={`/images/home-region/${r.image}.jpg`}
                 alt=""
                 fill
-                sizes="68px"
+                sizes="70px"
                 draggable={false}
                 className="object-cover"
               />
@@ -563,8 +556,9 @@ const OCCASIONS: { value: C; label: string; designId: string; seasonal?: boolean
 /**
  * 동그란 사진 + 이름은 사진 아래, 한 줄로 옆으로 넘긴다(11-15 운영자: D3 원, 한 줄 ②).
  * 이름이 사진 밖이라 늘 읽히고, 위 카테고리(네모 칸)와 모양이 달라 섞여 보이지 않는다.
- * 원 · 칸 · 사이는 바로 위 동네 칸(RegionTiles)과 같아 두 줄이 같은 세로 줄에 선다 — 405 위 63 · 12, 375~404 68 · 14, 375 아래 63 · 12
- * (11-30 운영자 1번 원 56, 12-01 "살짝 더 크게" 60 · 사이 10, 12-03 "조금만 더 크게, 좌우 간격 살짝". 처음엔 원 64 · 칸 72 · 사이 12).
+ * 원 · 칸 · 사이는 바로 위 동네 칸(RegionTiles)과 같아 두 줄이 같은 세로 줄에 선다 — 사이는 어느 폭에서나 16,
+ * 칸은 421 위 63 · 405~420 70 · 375~404 68 · 375 아래 63(11-30 운영자 1번 원 56, 12-01 "살짝 더 크게" 60 · 사이 10,
+ * 12-03 "조금만 더 크게, 좌우 간격 살짝" 63~68 · 12~14, 12-06 "동네 칸과 일관되게" 사이 16. 처음엔 원 64 · 칸 72 · 사이 12).
  * 폭마다 오른쪽 끝에 다음 칸이 걸쳐 밀 수 있음을 알린다. 시즌 칸은 철에만 보이고 맨 앞에 둔다
  */
 export function OccasionGrid({ showSeason }: { showSeason: boolean }) {
@@ -581,7 +575,7 @@ export function OccasionGrid({ showSeason }: { showSeason: boolean }) {
       ref={ref}
       {...dragProps}
       className={cn(
-        "scrollbar-hide flex select-none gap-[12px] overflow-x-auto py-[2px] pl-5 max-[404px]:gap-[14px] max-[374px]:gap-[12px]",
+        "scrollbar-hide flex select-none gap-[16px] overflow-x-auto py-[2px] pl-5",
         isDragging ? "cursor-grabbing" : "cursor-grab",
       )}
     >
@@ -590,7 +584,7 @@ export function OccasionGrid({ showSeason }: { showSeason: boolean }) {
           key={o.value}
           href={buildCategorySearchHref(o.value, "design", "home_occasion")}
           draggable={false}
-          className="press flex w-[63px] shrink-0 flex-col items-center gap-[6px] max-[404px]:w-[68px] max-[374px]:w-[63px]"
+          className="press flex w-[63px] shrink-0 flex-col items-center gap-[6px] max-[420px]:w-[70px] max-[404px]:w-[68px] max-[374px]:w-[63px]"
         >
           <span className="relative block aspect-square w-full overflow-hidden rounded-full bg-gray-50">
             {o.src && (
@@ -599,7 +593,7 @@ export function OccasionGrid({ showSeason }: { showSeason: boolean }) {
                 src={o.src}
                 alt=""
                 fill
-                sizes="68px"
+                sizes="70px"
                 draggable={false}
                 className="object-cover"
               />
@@ -608,8 +602,8 @@ export function OccasionGrid({ showSeason }: { showSeason: boolean }) {
           <span className="whitespace-nowrap text-xs font-semibold text-gray-900">{o.label}</span>
         </Link>
       ))}
-      {/* 끝 여백(앞 20px과 같게: 사이 + 이 칸 = 20) */}
-      <div aria-hidden className="w-[8px] shrink-0 max-[404px]:w-[6px] max-[374px]:w-[8px]" />
+      {/* 끝 여백(앞 20px과 같게: 사이 16 + 이 칸 4 = 20) */}
+      <div aria-hidden className="w-[4px] shrink-0" />
     </div>
   );
 }
@@ -623,7 +617,7 @@ export function QuoteEndCard() {
           src="/images/quote/cake-bento.jpg"
           alt=""
           fill
-          sizes="240px"
+          sizes="220px"
           className="object-cover"
         />
         <span className="absolute left-[12px] top-[12px] rounded-full bg-white/90 px-[10px] py-[4px] text-xs font-bold text-gray-900">
@@ -671,7 +665,7 @@ export function ReserveCakeSection({ className }: { className?: string }) {
   return (
     <section className={cn("pb-[8px]", className)}>
       <SectionTitle
-        rest="바로 예약할 수 있는 케이크"
+        title="바로 예약할 수 있는 케이크"
         right={
           <Link href={`${PATHS.SEARCH}?tab=product`} className="shrink-0 text-sm text-gray-500">
             더 보기 ›
