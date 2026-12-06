@@ -1,7 +1,7 @@
 "use client";
 
 import { RegionController } from "@/apps/web-user/common/components/region/RegionController";
-import { ReactNode } from "react";
+import { ReactNode, useEffect } from "react";
 import dynamic from "next/dynamic";
 import { useAppPathname } from "@/apps/web-user/common/hooks/useAppPathname";
 import Header from "@/apps/web-user/common/components/headers/Header";
@@ -12,7 +12,10 @@ import { AuthProvider } from "@/apps/web-user/common/components/providers/AuthPr
 import { AlarmRealtimeListener } from "@/apps/web-user/features/alarm/components/AlarmRealtimeListener";
 import { LoginBottomSheet } from "@/apps/web-user/features/auth/components/LoginBottomSheet";
 import { useAuthHasHydrated, useAuthStore } from "@/apps/web-user/common/store/auth.store";
-import { isWebViewEnvironment } from "@/apps/web-user/common/utils/webview.bridge";
+import {
+  isWebViewEnvironment,
+  resetAppStatusBarOnPageLoad,
+} from "@/apps/web-user/common/utils/webview.bridge";
 
 const PaymentPendingLaunchSheet = dynamic(
   () =>
@@ -40,6 +43,11 @@ function PaymentPendingLaunchSheetGate() {
 
 export default function RootWrapperLayout({ children }: RootWrapperLayoutProps) {
   const pathname = useAppPathname();
+
+  // 앱 시계 줄: 페이지를 통째로 새로 열 때 한 번(이 틀은 화면 안 이동에서는 다시 붙지 않는다)
+  useEffect(() => {
+    resetAppStatusBarOnPageLoad(window.location.pathname);
+  }, []);
 
   // pathname에 따라 헤더 설정 결정
   const getHeaderConfig = (): {

@@ -16,6 +16,7 @@ import {
   registerPushDevice,
   requestLocationFromApp,
   setAppStatusBar,
+  resetAppStatusBarOnPageLoad,
 } from "@/apps/web-user/common/utils/webview.bridge";
 
 /** 앱 안처럼: window.PicakeApp + 위치 허용 기억용 저장소 */
@@ -229,5 +230,19 @@ describe("상태 표시줄 색 (손님 앱 1.0.2부터)", () => {
     await Promise.resolve();
     await Promise.resolve();
     expect(console.warn).toHaveBeenCalled();
+  });
+
+  it("홈이 아닌 페이지를 새로 열면 흰 바탕·검정 글자로 되돌린다(앞 페이지 색이 남지 않게)", () => {
+    const setStatusBar = vi.fn().mockResolvedValue(undefined);
+    stubApp({ setStatusBar });
+    resetAppStatusBarOnPageLoad("/order/abc");
+    expect(setStatusBar).toHaveBeenCalledWith({ color: "#FFFFFF", content: "dark" });
+  });
+
+  it("홈은 홈 화면이 직접 보내므로 건너뛴다", () => {
+    const setStatusBar = vi.fn().mockResolvedValue(undefined);
+    stubApp({ setStatusBar });
+    resetAppStatusBarOnPageLoad("/");
+    expect(setStatusBar).not.toHaveBeenCalled();
   });
 });
