@@ -1,9 +1,10 @@
 "use client";
 
 /**
- * 손님 홈(2026-11-15 새 화면, 2026-11-28~29 운영자가 26개 검토로 고침).
- * 맨 위 줄(로고·알림, 내릴 때 붙는 건 이 줄만) → 위 탭(홈 · 기본 · 주문 제작 · 당일픽업 · 디자인 모음, 글자만)
- * → [홈 탭] 배너(화면 끝까지, 아래 흰 판이 30px 겹침) → 흰 판에 검색창(왼쪽 동네 │ 검색)·카테고리 15칸(5칸 × 3줄)
+ * 손님 홈(2026-11-15 새 화면, 2026-11-28~29 운영자가 26개 검토로 고침, 12-06 맨 위 시안 4번).
+ * 맨 위 줄(왼쪽 끝 동네 · 회색 검색창 · 알림, 내릴 때 붙는 건 이 줄만) → 위 탭(홈 · 기본 · 주문 제작 · 당일픽업 · 디자인 모음, 글자 14)
+ *   — 홈 탭에서는 두 줄 바탕이 지금 배너의 맨 위 색을 따라가고, 흰 판이 맨 위 줄에 닿을 만큼 내리면 맨 위 줄은 흰색
+ * → [홈 탭] 배너(화면 끝까지, 아래 흰 판이 30px 겹침) → 흰 판에 카테고리 15칸(5칸 × 3줄, 위 28 · 아래 32)
  *   → 회색 띠 → 어느 동네(명소 사진 두 줄, 누르면 그 동네 케이크 목록) → 어떤 날 → 이런 디자인(카드 줄 끝에 견적 카드)
  *   → 바로 예약할 수 있는 케이크(3열 6개, 고른 동네로 거르고 없으면 칸을 그리지 않음).
  *   회색 띠는 흰 판 아래 하나뿐이고 칸 사이는 흰 여백 46(11-30 동네·어떤 날, 12-06 이런 디자인 위아래도 뺌)
@@ -27,7 +28,6 @@ import {
   CategoryTiles,
   GrayBand,
   HOME_TABS,
-  HomeSearchBox,
   HomeTabProductGrid,
   HomeTabs,
   HomeTopBar,
@@ -37,6 +37,7 @@ import {
   ReserveCakeSection,
   SectionTitle,
 } from "@/apps/web-user/features/home/components/HomeParts";
+import { parseHexColor, toneOf } from "@/apps/web-user/features/home/utils/home-top-tone.util";
 
 /** 상품·디자인을 보고 뒤로 오면 보던 탭 그대로(새로 들어오면 "홈") */
 const HOME_TAB_KEY = "picake:homeTab";
@@ -85,37 +86,51 @@ export default function HomeScreen({
     }
   };
 
-  // 흰 판의 검색창이 맨 위 줄 아래로 지나가면 맨 위 줄에 검색 아이콘을 보인다(홈이 아닌 탭은 검색창이 없어 늘 보인다)
-  const [isSearchVisible, setIsSearchVisible] = useState(true);
+  // 맨 위 줄·탭 바탕 = 지금 배너의 맨 위 색(서버가 계산). 첫 그림은 서버가 넘긴 첫 배너 색이라 서버 HTML과 같다
+  const [bannerColor, setBannerColor] = useState(() =>
+    parseHexColor(initialBanners?.[0]?.topColor),
+  );
+  // 흰 판 맨 위가 맨 위 줄(56) 아래로 지나가면 맨 위 줄은 흰색(배너가 다 지나감)
+  const [pastBanner, setPastBanner] = useState(false);
   const observerRef = useRef<IntersectionObserver | null>(null);
-  const searchRef = useCallback((el: HTMLDivElement | null) => {
+  const sheetTopRef = useCallback((el: HTMLDivElement | null) => {
     observerRef.current?.disconnect();
     observerRef.current = null;
-    if (!el) return;
+    if (!el) {
+      setPastBanner(false);
+      return;
+    }
     const observer = new IntersectionObserver(
-      ([entry]) => setIsSearchVisible(entry.isIntersecting),
+      ([entry]) => setPastBanner(!entry.isIntersecting && entry.boundingClientRect.top < 56),
       { rootMargin: "-56px 0px 0px 0px", threshold: 0 },
     );
     observer.observe(el);
     observerRef.current = observer;
   }, []);
   useEffect(() => () => observerRef.current?.disconnect(), []);
+  const tabsBg = tab === "home" ? bannerColor : null;
+  const topBg = pastBanner ? null : tabsBg;
 
   return (
     <div className="w-full pb-[110px]">
-      <HomeTopBar showSearchIcon={tab !== "home" || !isSearchVisible} />
-      <HomeTabs value={tab} onChange={chooseTab} />
+      <HomeTopBar bg={topBg} tone={topBg ? toneOf(topBg) : "white"} />
+      <HomeTabs
+        value={tab}
+        onChange={chooseTab}
+        bg={tabsBg}
+        tone={tabsBg ? toneOf(tabsBg) : "white"}
+      />
       <div role="tabpanel" id="home-tab-panel" aria-labelledby={`home-tab-${tab}`}>
         {tab === "home" ? (
           <>
-            <BannerSlider initialBanners={initialBanners} />
-            <div className="relative z-10 -mt-[30px] rounded-t-4xl bg-white px-5 pb-[32px] pt-[20px] shadow-[0_-4px_32px_0_rgba(0,0,0,0.15)]">
-              <div ref={searchRef}>
-                <HomeSearchBox />
-              </div>
-              <div className="pt-[24px]">
-                <CategoryTiles showSeason={showSeason} />
-              </div>
+            <BannerSlider
+              initialBanners={initialBanners}
+              onActiveChange={(banner) => setBannerColor(parseHexColor(banner.topColor))}
+            />
+            {/* 검색창이 맨 위 줄로 가서 흰 판에는 아이콘만: 위 28 · 아래 32(아래는 글자 밑 빈칸이 있어 눈으로 거의 같음) */}
+            <div className="relative z-10 -mt-[30px] rounded-t-4xl bg-white px-5 pb-[32px] pt-[28px] shadow-[0_-4px_32px_0_rgba(0,0,0,0.15)]">
+              <div ref={sheetTopRef} aria-hidden className="absolute inset-x-0 top-0 h-px" />
+              <CategoryTiles showSeason={showSeason} />
             </div>
             <GrayBand />
             {/* 칸 사이는 띠 없이 흰 여백(캐치테이블처럼): 동네·어떤 날 11-30 운영자 1번, 이런 디자인 위아래 12-06 3번 */}

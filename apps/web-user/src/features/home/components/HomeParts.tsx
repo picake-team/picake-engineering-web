@@ -9,7 +9,6 @@ import Image from "next/image";
 import Link from "next/link";
 import { Icon } from "@/apps/web-user/common/components/icons";
 import { cn } from "@/apps/web-user/common/lib/utils";
-import { isProduction } from "@/apps/web-user/common/utils/environment.util";
 import { PATHS } from "@/apps/web-user/common/constants/paths.constant";
 import { useDragScroll } from "@/apps/web-user/common/hooks/useDragScroll";
 import { FadeInImage } from "@/apps/web-user/common/components/motion/FadeInImage";
@@ -23,6 +22,7 @@ import { trackEvent } from "@/apps/web-user/common/utils/analytics.util";
 import { RegionEmptyState } from "@/apps/web-user/common/components/region/RegionEmptyState";
 import { useUserCurrentLocationStore } from "@/apps/web-user/common/store/user-current-location.store";
 import type { HomeTabName } from "@/apps/web-user/common/types/analytics.type";
+import type { HomeTopTone } from "@/apps/web-user/features/home/utils/home-top-tone.util";
 import { CakeListItem } from "@/apps/web-user/features/product/components/cards/CakeListItem";
 import { CakeGridCard } from "@/apps/web-user/features/product/components/cards/CakeGridCard";
 import { useStoreRegions } from "@/apps/web-user/features/store/hooks/queries/useStoreRegions";
@@ -44,8 +44,6 @@ import {
 } from "@/apps/web-user/features/search/utils/search-category.util";
 
 const productHref = (id: string) => `${PATHS.PRODUCT.DETAIL(id)}?entry_point=home`;
-/** 테스트 서버(staging·로컬)에서만 QA 화면 입구를 둔다(앱 안에는 주소창이 없어서) */
-const showQaButton = !isProduction(process.env.NEXT_PUBLIC_NODE_ENV);
 
 /** 칸 사이를 나누는 회색 띠(배민·파리바게뜨처럼 화면 끝까지) */
 export function GrayBand({ className }: { className?: string }) {
@@ -75,44 +73,99 @@ export function SectionTitle({
 }
 
 /**
- * 맨 위 줄: 로고 · 알림. 내릴 때 위에 붙는 건 이 줄만(2026-11-28 결정 26번).
- * 검색창은 배너 아래 흰 판에 있고, 그 검색창이 화면 위로 지나가면(또는 홈이 아닌 탭이면) 여기 검색 아이콘이 나온다
+ * 맨 위 줄·탭 글씨·검색창 색(톤마다). 흰 톤은 지금까지의 흰 머리줄.
+ * 색 바탕에서는 회색 대신 글씨 색을 흐리게 써서 배너 색이 중간 밝기여도 읽힌다
+ * (안 고른 탭 4.5:1 이상 — 12-06 검증 배너 #94B6C8에서 gray-600은 2.6:1, 검정 75%는 4.6:1)
  */
-export function HomeTopBar({ showSearchIcon = false }: { showSearchIcon?: boolean }) {
+const TOP_TONE = {
+  white: {
+    text: "text-gray-900",
+    search: "bg-gray-50",
+    placeholder: "text-gray-400",
+    tabOn: "text-gray-900 shadow-[inset_0_-2px_0_theme(colors.gray.900)]",
+    tabOff: "text-gray-500",
+  },
+  light: {
+    text: "text-gray-900",
+    search: "bg-black/5",
+    placeholder: "text-gray-900/60",
+    tabOn: "text-gray-900 shadow-[inset_0_-2px_0_theme(colors.gray.900)]",
+    tabOff: "text-gray-900/75",
+  },
+  dark: {
+    text: "text-white",
+    search: "bg-white/[0.12]",
+    placeholder: "text-white/70",
+    tabOn: "text-white shadow-[inset_0_-2px_0_#fff]",
+    tabOff: "text-white/80",
+  },
+} as const satisfies Record<HomeTopTone, Record<string, string>>;
+
+/** 색이 바뀔 때(배너 넘김·내림) 스르륵. "동작 줄이기"면 바로 바뀐다 */
+const TONE_TRANSITION = "transition-colors duration-slow ease-enter motion-reduce:transition-none";
+
+/**
+ * 맨 위 줄(2026-12-06 운영자 시안 4번): 왼쪽 끝 동네 · 검색창 · 알림. 내릴 때 위에 붙는 건 이 줄만(26번).
+ * 동네는 검색 화면 머리줄 동네 버튼과 같은 모양(핀 20 · 이름 16 굵게 · ▾ 20, 길면 …)이고 검색창과 떨어져 있다.
+ * 검색창은 살짝 보이는 회색(흰 바탕 gray-50, 밝은 배너 위 검정 5%, 어두운 배너 위 흰색 12%), 높이 40.
+ * 바탕은 홈 탭에서 지금 배너의 맨 위 색(`bg`)을 따라가고, 흰 판이 이 줄에 닿을 만큼 내리면 흰색으로 돌아온다.
+ * 예전 로고 · 알림 줄의 돋보기(흰 판 검색창이 지나가면 나오던 것)는 검색창이 늘 여기 있어 없앴다
+ */
+export function HomeTopBar({ bg, tone }: { bg: string | null; tone: HomeTopTone }) {
   const router = useRouter();
   const { data: unread = 0 } = useAlarmUnreadCount();
+  const label = useUserCurrentLocationStore((s) => s.regionLabel);
+  const openRegionSheet = useUserCurrentLocationStore((s) => s.openRegionSheet);
+  const t = TOP_TONE[tone];
   return (
-    <header className="sticky top-0 z-50 flex h-[56px] items-center gap-4 bg-white px-5">
-      <span role="img" aria-label="픽케이크" className="shrink-0">
-        <Icon name="logoPicake" width={30} height={30} />
-      </span>
-      <span className="flex-1" />
-      {showQaButton && (
-        <Link
-          href={PATHS.QA}
-          className="rounded-lg border border-yellow-400/30 bg-yellow-400/10 px-3 py-1.5 text-xs font-bold text-yellow-400"
-        >
-          QA
-        </Link>
+    <header
+      className={cn(
+        "sticky top-0 z-50 flex h-[56px] items-center gap-3 px-5",
+        tone === "white" && "bg-white",
+        TONE_TRANSITION,
+        t.text,
       )}
-      {showSearchIcon && (
-        // 홈이 아닌 탭에서는 이것이 유일한 검색 입구라 흰 판 검색창과 같게(누른 순간 키보드를 미리 띄움)
-        <button
-          type="button"
-          aria-label="검색"
-          onClick={() => {
-            trackEvent("engage_search_bar");
-            primeSoftKeyboard();
-            router.push(PATHS.SEARCH);
-          }}
-          className="flex h-6 w-6 shrink-0 items-center justify-center text-gray-900"
-        >
-          <Icon name="search" width={24} height={24} />
-        </button>
-      )}
+      style={tone === "white" || !bg ? undefined : { backgroundColor: bg }}
+    >
+      <button
+        type="button"
+        onClick={() => {
+          trackEvent("engage_location_setting", { entry_point: "home" });
+          openRegionSheet("home");
+        }}
+        aria-label={label ? `동네 고르기, 지금 ${label}` : "동네 고르기"}
+        className="flex h-10 min-w-0 max-w-[42%] shrink-0 items-center"
+      >
+        <Icon name="location" width={20} height={20} className="shrink-0 text-primary" />
+        {label ? (
+          <span className="ml-1 min-w-0 truncate text-base font-bold">{label}</span>
+        ) : (
+          <span aria-hidden className="ml-1 h-[18px] w-[64px] rounded bg-current opacity-10" />
+        )}
+        <Icon name="arrow" width={20} height={20} className="shrink-0 rotate-180" />
+      </button>
+      <button
+        type="button"
+        onClick={() => {
+          trackEvent("engage_search_bar");
+          // 검색 페이지에 도착하자마자 키보드가 올라오도록, 누른 순간에 미리 띄워 둔다
+          primeSoftKeyboard();
+          router.push(PATHS.SEARCH);
+        }}
+        className={cn(
+          "flex h-10 min-w-0 flex-1 items-center gap-2 rounded-full pl-4 pr-3 text-left",
+          TONE_TRANSITION,
+          t.search,
+        )}
+      >
+        <span className={cn("min-w-0 flex-1 truncate text-sm", TONE_TRANSITION, t.placeholder)}>
+          어떤 케이크를 찾으시나요?
+        </span>
+        <Icon name="search" width={18} height={18} className="shrink-0" />
+      </button>
       <Link
         href={PATHS.ALARM}
-        className="relative flex shrink-0 items-center justify-center text-gray-900"
+        className="relative flex shrink-0 items-center justify-center"
         aria-label={unread > 0 ? `알람, 미읽음 ${unread}건` : "알람"}
       >
         <Icon name="alarm" width={24} height={24} />
@@ -213,55 +266,6 @@ export function CategoryTiles({ showSeason }: { showSeason: boolean }) {
   );
 }
 
-/**
- * 홈 흰 판 맨 위 검색창(2026-11-29 결정 "4번"): 왼쪽 동네 버튼 │ 오른쪽 검색. 한 칸 모양이지만 누르는 곳은 둘.
- * 동네는 앱 검색 화면 동네 버튼과 같은 모양·같은 창(RegionController). 높이 44(누르는 곳 둘이라 손가락 칸),
- * 핀·▾ 16, 이름 14 굵게(길면 칸의 절반까지 …), 나눔선 14, 검색 글자 14 한 줄(좁으면 …), 돋보기 18은 오른쪽 끝
- * (11-29 결정 "다": 왼쪽 = 동네, 오른쪽 = 검색. 내리면 맨 위 줄에 나오는 돋보기와도 같은 쪽)
- */
-export function HomeSearchBox() {
-  const router = useRouter();
-  const label = useUserCurrentLocationStore((s) => s.regionLabel);
-  const openRegionSheet = useUserCurrentLocationStore((s) => s.openRegionSheet);
-  return (
-    <div className="flex h-11 w-full items-center rounded-full border border-gray-100 bg-white shadow-[0px_3px_10px_0px_rgba(0,0,0,0.04)]">
-      <button
-        type="button"
-        onClick={() => {
-          trackEvent("engage_location_setting", { entry_point: "home" });
-          openRegionSheet("home");
-        }}
-        aria-label={label ? `동네 고르기, 지금 ${label}` : "동네 고르기"}
-        className="flex h-full min-w-0 max-w-[46%] shrink-0 items-center gap-[2px] rounded-l-full pl-4 pr-2"
-      >
-        <Icon name="location" width={16} height={16} className="shrink-0 text-primary" />
-        {label ? (
-          <span className="min-w-0 truncate text-sm font-bold text-gray-900">{label}</span>
-        ) : (
-          <span aria-hidden className="h-[14px] w-[52px] rounded bg-gray-50" />
-        )}
-        <Icon name="arrow" width={16} height={16} className="shrink-0 rotate-180 text-gray-900" />
-      </button>
-      <span aria-hidden className="h-[14px] w-px shrink-0 bg-gray-100" />
-      <button
-        type="button"
-        onClick={() => {
-          trackEvent("engage_search_bar");
-          // 검색 페이지에 도착하자마자 키보드가 올라오도록, 누른 순간에 미리 띄워 둔다
-          primeSoftKeyboard();
-          router.push(PATHS.SEARCH);
-        }}
-        className="flex h-full min-w-0 flex-1 items-center gap-2 rounded-r-full pl-3 pr-4 text-left"
-      >
-        <span className="min-w-0 flex-1 truncate text-sm text-gray-400">
-          어떤 케이크를 찾으시나요?
-        </span>
-        <Icon name="search" width={18} height={18} className="shrink-0 text-gray-800" />
-      </button>
-    </div>
-  );
-}
-
 /** 홈 위 탭(2026-11-28 결정 9번): 홈 · 기본 · 주문 제작 · 당일픽업 · 디자인 모음(글자만). 누르면 홈 안에서 아래만 바뀐다 */
 export const HOME_TABS: { key: HomeTabName; label: string }[] = [
   { key: "home", label: "홈" },
@@ -274,10 +278,16 @@ export const HOME_TABS: { key: HomeTabName; label: string }[] = [
 export function HomeTabs({
   value,
   onChange,
+  bg = null,
+  tone = "white",
 }: {
   value: HomeTabName;
   onChange: (next: HomeTabName) => void;
+  /** 홈 탭에서 지금 배너의 맨 위 색(맨 위 줄과 같은 색, 12-06 시안 4번). 없으면 흰 바탕 + 아래 선 */
+  bg?: string | null;
+  tone?: HomeTopTone;
 }) {
+  const t = TOP_TONE[bg ? tone : "white"];
   // 고른 탭이 화면 밖(글씨를 키운 기기에서 넘친 "디자인 모음")이면 옆으로 밀어 다 보이게(위아래로는 움직이지 않는다)
   const listRef = useRef<HTMLDivElement>(null);
   useEffect(() => {
@@ -294,11 +304,17 @@ export function HomeTabs({
   }, [value]);
   return (
     // 양끝 맞춤(11-30 운영자 2번): 첫 탭은 왼쪽 20, 끝 탭은 오른쪽 20에 닿고 사이를 똑같이 나눈다.
-    // 사이는 최소 12라 글자 합 229 + 48 + 40 = 317 → 320 폭에서도 한 줄. 글씨를 키운 기기처럼 넘칠 때만
-    // 옆으로 밀리고, 안쪽 줄의 양옆 20이 끝 여백이 된다. 내릴 때 위에 붙지 않는다(26번: 붙는 건 맨 위 줄만)
+    // 글씨 14(12-06 운영자, 앱의 다른 탭과 같게 — 16이면 바로 위 굵은 동네 이름과 맞먹어 보임): 글자 합 약 200이라
+    // 사이는 390 폭 37 · 320 폭 20. 글씨를 키운 기기처럼 넘칠 때만 옆으로 밀리고, 안쪽 줄의 양옆 20이 끝 여백이 된다.
+    // 내릴 때 위에 붙지 않는다(26번: 붙는 건 맨 위 줄만)
     <div
       ref={listRef}
-      className="scrollbar-hide relative h-11 overflow-x-auto border-b border-gray-100 bg-white"
+      className={cn(
+        "scrollbar-hide relative h-11 overflow-x-auto",
+        TONE_TRANSITION,
+        bg ? "" : "border-b border-gray-100 bg-white",
+      )}
+      style={bg ? { backgroundColor: bg } : undefined}
     >
       <div
         role="tablist"
@@ -317,10 +333,9 @@ export function HomeTabs({
               aria-controls="home-tab-panel"
               onClick={() => onChange(key)}
               className={cn(
-                "shrink-0 whitespace-nowrap text-base",
-                selected
-                  ? "font-bold text-gray-900 shadow-[inset_0_-2px_0_theme(colors.gray.900)]"
-                  : "font-medium text-gray-500",
+                "shrink-0 whitespace-nowrap text-sm",
+                TONE_TRANSITION,
+                selected ? cn("font-bold", t.tabOn) : cn("font-medium", t.tabOff),
               )}
             >
               {label}
@@ -329,31 +344,6 @@ export function HomeTabs({
         })}
       </div>
     </div>
-  );
-}
-
-/** 탭 목록 맨 위 동네 버튼(앱 동네 버튼 모양, 글자 14) */
-function RegionInlineButton() {
-  const label = useUserCurrentLocationStore((s) => s.regionLabel);
-  const openRegionSheet = useUserCurrentLocationStore((s) => s.openRegionSheet);
-  return (
-    <button
-      type="button"
-      onClick={() => {
-        trackEvent("engage_location_setting", { entry_point: "home" });
-        openRegionSheet("home");
-      }}
-      aria-label={label ? `동네 고르기, 지금 ${label}` : "동네 고르기"}
-      className="flex h-10 min-w-0 items-center gap-[2px]"
-    >
-      <Icon name="location" width={16} height={16} className="shrink-0 text-primary" />
-      {label ? (
-        <span className="min-w-0 truncate text-sm font-bold text-gray-900">{label}</span>
-      ) : (
-        <span aria-hidden className="h-[14px] w-[52px] rounded bg-gray-50" />
-      )}
-      <Icon name="arrow" width={16} height={16} className="shrink-0 rotate-180 text-gray-900" />
-    </button>
   );
 }
 
@@ -407,15 +397,12 @@ export function HomeTabProductGrid({ kind }: { kind: "basic" | "custom" | "same_
 
   return (
     <div className="px-5 pb-10 pt-3">
-      {/* 이 목록은 고른 동네로 걸러져 어느 동네인지 보이고 바꿀 수 있게(홈 탭 검색창 안 동네와 같은 값·같은 창) */}
-      <div className="mb-3 flex h-10 items-center justify-between">
-        <RegionInlineButton />
-        {totalCount != null && products.length > 0 && (
-          <span className="text-sm font-bold text-gray-500">
-            총 <span className="text-gray-900">{totalCount}</span>개
-          </span>
-        )}
-      </div>
+      {/* 고른 동네는 맨 위 줄 동네 버튼이 보여 주고 바꾼다(12-06 시안 4번 — 예전 목록 맨 위 동네 버튼은 겹쳐서 뺌) */}
+      {totalCount != null && products.length > 0 && (
+        <p className="mb-3 text-sm font-bold text-gray-500">
+          총 <span className="text-gray-900">{totalCount}</span>개
+        </p>
+      )}
       {kind === "custom" && (
         <Link
           href={buildQuoteNewHref("HOME")}

@@ -1,9 +1,11 @@
 "use client";
 
+import { useEffect, useRef } from "react";
 import Image from "next/image";
 import { FadeInImage } from "@/apps/web-user/common/components/motion/FadeInImage";
 import Link from "next/link";
 import { Swiper, SwiperSlide } from "swiper/react";
+import type { Swiper as SwiperInstance } from "swiper";
 import { Pagination, Autoplay } from "swiper/modules";
 import { useHomeBanners } from "@/apps/web-user/features/home-banner/hooks/queries/useHomeBanners";
 import type {
@@ -70,8 +72,25 @@ function BannerSlideImage({
   );
 }
 
-export default function BannerSlider({ initialBanners }: { initialBanners?: HomeBanner[] }) {
+export default function BannerSlider({
+  initialBanners,
+  onActiveChange,
+}: {
+  initialBanners?: HomeBanner[];
+  /** 보이는 배너가 바뀔 때(처음 포함). 홈 맨 위 줄·탭 바탕이 그 배너의 맨 위 색을 따라간다(12-06) */
+  onActiveChange?: (banner: HomeBanner) => void;
+}) {
   const { data: banners = [], isLoading } = useHomeBanners(initialBanners);
+  // 서버가 첫 HTML에 넣은 목록(최대 1분 전)을 화면이 새로 받으면 지금 배너의 색도 새 목록 것으로
+  // (배포 직후처럼 첫 목록에는 색이 비어 있다가 새 목록에 채워져 오는 때 — 다음 장으로 넘어갈 때까지 흰색으로 남지 않게)
+  const swiperRef = useRef<SwiperInstance | null>(null);
+  const onActiveChangeRef = useRef(onActiveChange);
+  onActiveChangeRef.current = onActiveChange;
+  useEffect(() => {
+    const swiper = swiperRef.current;
+    const active = swiper ? banners[swiper.realIndex] : undefined;
+    if (active) onActiveChangeRef.current?.(active);
+  }, [banners]);
 
   if (isLoading) {
     return (
@@ -97,12 +116,19 @@ export default function BannerSlider({ initialBanners }: { initialBanners?: Home
         }}
         autoplay={{ delay: 3000, disableOnInteraction: false }}
         loop={banners.length > 1}
+        onSwiper={(swiper) => {
+          swiperRef.current = swiper;
+        }}
         onSlideChange={(swiper) => {
+          const active = banners[swiper.realIndex];
+          if (active) onActiveChange?.(active);
           const bullets = swiper.pagination.bullets;
           if (!bullets) return;
           updateBullets(bullets as unknown as HTMLElement[], swiper.realIndex);
         }}
         onAfterInit={(swiper) => {
+          const active = banners[swiper.realIndex];
+          if (active) onActiveChange?.(active);
           // "동작 줄이기"를 켠 사람에게는 저절로 넘기지 않는다(디자인 기준 "동작 줄이기면 fade만", 2026-11-28 결정 6-10)
           if (window.matchMedia("(prefers-reduced-motion: reduce)").matches)
             swiper.autoplay?.stop();
