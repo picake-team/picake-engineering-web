@@ -12,8 +12,9 @@ import {
 } from "@/apps/web-user/features/design/utils/design.util";
 
 /**
- * 홈 "케이크 디자인" 매거진 칸(기획 I-112 ①): 세로로 큰 사진 카드를 넘긴다.
- * 카드는 디자인 상세로, 아래 흰 칸은 바로 견적 요청서로 간다.
+ * 홈 "케이크 디자인" 매거진 칸(기획 I-112 ①): 세로 사진 카드를 넘긴다.
+ * 카드는 디자인 상세로, 카드 아래 흰 글씨 "이 디자인으로 견적 받기"는 바로 견적 요청서로 간다.
+ * 2026-12-06 운영자: 카드를 238×334 정도로 줄이고(2번) 아래 흰 칸 대신 흰 글씨 한 줄(2-D).
  */
 export function DesignMagazineSection({
   designIds,
@@ -80,7 +81,7 @@ export function DesignMagazineSection({
         {designs.map((d, i) => (
           <div
             key={d.id}
-            className="relative aspect-[5/7] w-[max(72vw,248px)] max-w-[300px] shrink-0 snap-start overflow-hidden rounded-2xl bg-gray-50 shadow-[0_6px_18px_rgba(0,0,0,0.12)]"
+            className="relative aspect-[5/7] w-[max(58vw,200px)] max-w-[240px] shrink-0 snap-start overflow-hidden rounded-2xl bg-gray-50 shadow-[0_6px_18px_rgba(0,0,0,0.12)]"
           >
             <Link href={designDetailHref(d.id, "home")} className="absolute inset-0">
               <FadeInImage
@@ -88,18 +89,21 @@ export function DesignMagazineSection({
                 alt={d.name}
                 fill
                 priority={i === 0}
-                sizes="300px"
+                sizes="240px"
                 className="object-cover"
               />
               <span className="absolute inset-0 bg-black/25" />
-              <span className="absolute right-[12px] top-[12px] rounded-full bg-white/85 px-[8px] py-[3px] text-2xs font-semibold text-gray-900">
+              <span className="absolute right-[10px] top-[10px] rounded-full bg-white/85 px-[7px] py-[2px] text-2xs font-semibold text-gray-900">
                 참고 사진
               </span>
-              <span className="absolute left-[20px] right-[64px] top-[22px] text-white [text-shadow:0_1px_8px_rgba(0,0,0,0.35)]">
-                <span className="block whitespace-pre-line text-2xl font-bold leading-[1.3]">
+              <span className="absolute left-[16px] right-[56px] top-[18px] text-white [text-shadow:0_1px_8px_rgba(0,0,0,0.35)]">
+                <span className="block whitespace-pre-line text-xl font-bold leading-[1.3]">
                   {d.magazine?.title}
                 </span>
-                <span className="mt-[8px] block text-sm">{d.magazine?.subtitle}</span>
+                {/* 부제는 "참고 사진" 알약 아래라 카드 오른쪽 16까지 쓴다(320·360에서 "요"만 다음 줄로 가던 것) */}
+                <span className="-mr-[40px] mt-[6px] block break-keep text-2sm">
+                  {d.magazine?.subtitle}
+                </span>
               </span>
             </Link>
             <Link
@@ -107,25 +111,16 @@ export function DesignMagazineSection({
               onClick={() =>
                 trackEvent("request_design_quote", { design_id: d.id, entry_point: "home" })
               }
-              className="press absolute inset-x-[12px] bottom-[12px] flex items-center gap-[8px] rounded-xl bg-white px-[14px] py-[11px]"
+              // 글씨는 카드 왼쪽 16·아래 14에 두고, 누르는 곳은 둘레 여백까지(높이 46)
+              className="press absolute bottom-0 left-0 flex items-center gap-[4px] px-[16px] pb-[14px] pt-[12px] text-sm font-bold text-white [text-shadow:0_1px_8px_rgba(0,0,0,0.45)]"
             >
-              <span className="min-w-0 flex-1">
-                <span className="block text-sm font-bold text-gray-900">
-                  이 디자인으로 견적 받기
-                </span>
-                <span className="mt-[2px] block truncate text-xs text-gray-500">
-                  <span aria-hidden className="text-primary">
-                    ✦
-                  </span>{" "}
-                  사진만 고르면 요청서가 채워져요
-                </span>
-              </span>
-              <span className="text-gray-400">›</span>
+              이 디자인으로 견적 받기
+              <span aria-hidden>›</span>
             </Link>
           </div>
         ))}
         {tail && (
-          <div className="relative aspect-[5/7] w-[max(72vw,248px)] max-w-[300px] shrink-0 snap-start overflow-hidden rounded-2xl shadow-[0_6px_18px_rgba(0,0,0,0.12)]">
+          <div className="relative aspect-[5/7] w-[max(58vw,200px)] max-w-[240px] shrink-0 snap-start overflow-hidden rounded-2xl shadow-[0_6px_18px_rgba(0,0,0,0.12)]">
             {tail}
           </div>
         )}
