@@ -58,14 +58,15 @@ export function SectionTitle({
   rest,
   right,
 }: {
-  accent: string;
+  /** 앞 말만 주황(없으면 제목 전체 검정 — 바로 예약 칸, 12-06 운영자) */
+  accent?: string;
   rest: string;
   right?: React.ReactNode;
 }) {
   return (
     <div className="flex items-end justify-between gap-3 px-5 pb-[14px]">
       <h2 className="min-w-0 text-xl font-bold leading-[28px] text-gray-900">
-        <span className="text-primary">{accent}</span>
+        {accent && <span className="text-primary">{accent}</span>}
         {rest}
       </h2>
       {right}
@@ -704,8 +705,7 @@ export function ProductTabsSection() {
   return (
     <section>
       <SectionTitle
-        accent="바로 예약"
-        rest="할 수 있는 케이크"
+        rest="바로 예약할 수 있는 케이크"
         right={
           <Link href={`${PATHS.SEARCH}?tab=product`} className="shrink-0 text-sm text-gray-500">
             더 보기 ›
