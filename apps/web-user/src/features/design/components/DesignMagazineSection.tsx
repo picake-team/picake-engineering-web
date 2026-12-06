@@ -100,7 +100,10 @@ export function DesignMagazineSection({
                 <span className="block whitespace-pre-line text-xl font-bold leading-[1.3]">
                   {d.magazine?.title}
                 </span>
-                <span className="mt-[6px] block text-2sm">{d.magazine?.subtitle}</span>
+                {/* 부제는 "참고 사진" 알약 아래라 카드 오른쪽 16까지 쓴다(320·360에서 "요"만 다음 줄로 가던 것) */}
+                <span className="-mr-[40px] mt-[6px] block break-keep text-2sm">
+                  {d.magazine?.subtitle}
+                </span>
               </span>
             </Link>
             <Link
