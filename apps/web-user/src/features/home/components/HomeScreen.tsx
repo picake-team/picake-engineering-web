@@ -4,6 +4,7 @@
  * 손님 홈(2026-11-15 새 화면, 2026-11-28~29 운영자가 26개 검토로 고침, 12-06 맨 위 시안 4번).
  * 맨 위 줄(왼쪽 끝 동네 · 회색 검색창 · 알림, 내릴 때 붙는 건 이 줄만) → 위 탭(홈 · 기본 · 주문 제작 · 당일픽업 · 디자인 모음, 글자 14)
  *   — 홈 탭에서는 두 줄 바탕이 지금 배너의 맨 위 색을 따라가고, 흰 판이 맨 위 줄에 닿을 만큼 내리면 맨 위 줄은 흰색
+ *   (손님 앱 1.0.2부터는 앱 상태 표시줄도 맨 위 줄과 같은 색)
  * → [홈 탭] 배너(화면 끝까지, 아래 흰 판이 30px 겹침) → 흰 판에 카테고리 15칸(5칸 × 3줄, 위 28 · 아래 32)
  *   → 회색 띠 → 어느 동네(명소 사진 두 줄, 누르면 그 동네 케이크 목록) → 어떤 날 → 이런 디자인(카드 줄 끝에 견적 카드)
  *   → 바로 예약할 수 있는 케이크(3열 6개, 고른 동네로 거르고 없으면 칸을 그리지 않음).
@@ -38,6 +39,7 @@ import {
   SectionTitle,
 } from "@/apps/web-user/features/home/components/HomeParts";
 import { parseHexColor, toneOf } from "@/apps/web-user/features/home/utils/home-top-tone.util";
+import { DEFAULT_STATUS_BAR, setAppStatusBar } from "@/apps/web-user/common/utils/webview.bridge";
 
 /** 상품·디자인을 보고 뒤로 오면 보던 탭 그대로(새로 들어오면 "홈") */
 const HOME_TAB_KEY = "picake:homeTab";
@@ -110,6 +112,14 @@ export default function HomeScreen({
   useEffect(() => () => observerRef.current?.disconnect(), []);
   const tabsBg = tab === "home" ? bannerColor : null;
   const topBg = pastBanner ? null : tabsBg;
+
+  // 앱이면 상태 표시줄(시계 줄)도 맨 위 줄과 같은 색으로(손님 앱 1.0.2부터, 예전 앱은 그대로 흰색).
+  // 홈을 떠나면 흰 바탕 + 검정 글자로 되돌린다
+  useEffect(() => {
+    if (topBg) setAppStatusBar(topBg, toneOf(topBg) === "dark" ? "light" : "dark");
+    else setAppStatusBar(DEFAULT_STATUS_BAR.color, DEFAULT_STATUS_BAR.content);
+  }, [topBg]);
+  useEffect(() => () => setAppStatusBar(DEFAULT_STATUS_BAR.color, DEFAULT_STATUS_BAR.content), []);
 
   return (
     <div className="w-full pb-[110px]">
