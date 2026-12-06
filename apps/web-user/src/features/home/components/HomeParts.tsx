@@ -13,7 +13,6 @@ import { isProduction } from "@/apps/web-user/common/utils/environment.util";
 import { PATHS } from "@/apps/web-user/common/constants/paths.constant";
 import { useDragScroll } from "@/apps/web-user/common/hooks/useDragScroll";
 import { FadeInImage } from "@/apps/web-user/common/components/motion/FadeInImage";
-import CakeListSlider from "@/apps/web-user/common/components/sliders/CakeListSlider";
 import { LoadErrorState } from "@/apps/web-user/common/components/fallbacks/LoadErrorState";
 import { Skeleton, SkeletonText } from "@/apps/web-user/common/components/skeleton";
 import { useInfiniteScroll } from "@/apps/web-user/common/hooks/useInfiniteScroll";
@@ -25,6 +24,7 @@ import { RegionEmptyState } from "@/apps/web-user/common/components/region/Regio
 import { useUserCurrentLocationStore } from "@/apps/web-user/common/store/user-current-location.store";
 import type { HomeTabName } from "@/apps/web-user/common/types/analytics.type";
 import { CakeListItem } from "@/apps/web-user/features/product/components/cards/CakeListItem";
+import { CakeGridCard } from "@/apps/web-user/features/product/components/cards/CakeGridCard";
 import { useStoreRegions } from "@/apps/web-user/features/store/hooks/queries/useStoreRegions";
 import { useAlarmUnreadCount } from "@/apps/web-user/features/alarm/hooks/queries/useAlarmUnreadCount";
 import { designImageSrc, getDesign } from "@/apps/web-user/features/design/utils/design.util";
@@ -58,14 +58,15 @@ export function SectionTitle({
   rest,
   right,
 }: {
-  accent: string;
+  /** 앞 말만 주황(없으면 제목 전체 검정 — 바로 예약 칸, 12-06 운영자) */
+  accent?: string;
   rest: string;
   right?: React.ReactNode;
 }) {
   return (
     <div className="flex items-end justify-between gap-3 px-5 pb-[14px]">
       <h2 className="min-w-0 text-xl font-bold leading-[28px] text-gray-900">
-        <span className="text-primary">{accent}</span>
+        {accent && <span className="text-primary">{accent}</span>}
         {rest}
       </h2>
       {right}
@@ -657,89 +658,61 @@ export function QuoteEndCard() {
   );
 }
 
-/** 바로 예약할 수 있는 케이크: 새로 들어온 / 많이 저장한 탭(11-15 운영자: P2). 고른 동네로 거른다(2026-11-28 결정 10-2) */
-const PRODUCT_TAB_KEY = "picake:homeProductTab";
+/**
+ * 바로 예약할 수 있는 케이크(12-06 운영자 8번): 새로 들어온 순 3열 격자 6개, 더 보려면 제목 옆 "더 보기".
+ * 고른 동네로 거르고(2026-11-28 결정 10-2), 그 동네에 없으면 칸을 그리지 않는다(같은 날 C — 빈 그림 칸 대신).
+ * 11-15의 "새로 들어온 / 많이 저장한" 탭(P2)은 뺐다(같은 케이크를 순서만 바꿔 보여 줘서, 많이 저장한 순은 검색 상품 탭).
+ * 칸이 없을 때 여백도 같이 사라지게 위 여백은 `className`으로 받는다
+ */
+const RESERVE_CAKE_COUNT = 6;
 
-export function ProductTabsSection() {
-  const [tab, setTab] = useState<"latest" | "saved">("latest");
-  // 상품을 보고 뒤로 오면 고르던 탭 그대로(첫 그림은 서버와 같게 "새로 들어온", 붙은 뒤 바꾼다)
-  useEffect(() => {
-    try {
-      if (sessionStorage.getItem(PRODUCT_TAB_KEY) === "saved") setTab("saved");
-    } catch {
-      /* 저장소를 못 쓰면 처음 탭 */
-    }
-  }, []);
-  const chooseTab = (next: "latest" | "saved") => {
-    setTab(next);
-    try {
-      sessionStorage.setItem(PRODUCT_TAB_KEY, next);
-    } catch {
-      /* 저장소를 못 써도 이번 화면에서는 바뀐다 */
-    }
-  };
+export function ReserveCakeSection({ className }: { className?: string }) {
   // 바로 예약할 수 있는 상품만(견적 받기 상품은 빼고, 기획 I-01 2026-11-19)
   const { regions, isRegionSettled } = useRegionFilter();
-  const latest = useProductList({
+  const { data, isLoading, isError, refetch } = useProductList({
     sortBy: SortBy.LATEST,
-    limit: 10,
+    limit: RESERVE_CAKE_COUNT,
     orderMethod: "RESERVATION",
     regions,
     enabled: isRegionSettled,
   });
-  const saved = useProductList({
-    sortBy: SortBy.POPULAR,
-    limit: 10,
-    orderMethod: "RESERVATION",
-    regions,
-    enabled: isRegionSettled,
-  });
-  const current = tab === "latest" ? latest : saved;
-  const products: Product[] = current.data?.pages?.[0]?.data?.slice(0, 10) ?? [];
-  const tabs = [
-    { key: "latest", label: "새로 들어온" },
-    { key: "saved", label: "많이 저장한" },
-  ] as const;
+  const products: Product[] = data?.pages?.[0]?.data?.slice(0, RESERVE_CAKE_COUNT) ?? [];
+  const loading = isLoading || !isRegionSettled;
+  const failed = isError && !data;
+  if (!loading && !failed && products.length === 0) return null;
 
   return (
-    <section>
+    <section className={cn("pb-[8px]", className)}>
       <SectionTitle
-        accent="바로 예약"
-        rest="할 수 있는 케이크"
+        rest="바로 예약할 수 있는 케이크"
         right={
           <Link href={`${PATHS.SEARCH}?tab=product`} className="shrink-0 text-sm text-gray-500">
             더 보기 ›
           </Link>
         }
       />
-      <div role="tablist" aria-label="상품 순서" className="flex gap-[8px] px-5 pb-[16px]">
-        {tabs.map(({ key, label }) => (
-          <button
-            key={key}
-            type="button"
-            role="tab"
-            id={`home-product-tab-${key}`}
-            aria-controls="home-product-panel"
-            aria-selected={tab === key}
-            onClick={() => chooseTab(key)}
-            className={cn(
-              "h-[34px] rounded-full px-[14px] text-sm",
-              tab === key ? "bg-primary-50 font-bold text-primary" : "bg-gray-50 text-gray-700",
-            )}
-          >
-            {label}
-          </button>
-        ))}
-      </div>
-      <div role="tabpanel" id="home-product-panel" aria-labelledby={`home-product-tab-${tab}`}>
-        <CakeListSlider
-          products={products}
-          isLoading={current.isLoading || !isRegionSettled}
-          onRetry={current.isError && !current.data ? () => void current.refetch() : undefined}
-          getProductHref={productHref}
-          empty={<RegionEmptyState filtered={!!regions} entryPoint="home" />}
-        />
-      </div>
+      {loading ? (
+        <div aria-hidden className="grid grid-cols-3 gap-x-[8px] px-5">
+          {Array.from({ length: 3 }).map((_, i) => (
+            <div key={i}>
+              <Skeleton className="aspect-square w-full rounded-[10px]" />
+              <div className="mt-2 space-y-1.5">
+                <SkeletonText className="w-4/5" />
+                <SkeletonText className="w-3/5" />
+                <SkeletonText className="w-full" />
+              </div>
+            </div>
+          ))}
+        </div>
+      ) : failed ? (
+        <LoadErrorState onRetry={() => void refetch()} />
+      ) : (
+        <div className="grid grid-cols-3 gap-x-[8px] gap-y-[18px] px-5">
+          {products.map((product) => (
+            <CakeGridCard key={product.id} product={product} href={productHref(product.id)} />
+          ))}
+        </div>
+      )}
     </section>
   );
 }
