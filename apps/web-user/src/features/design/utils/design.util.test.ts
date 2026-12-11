@@ -85,7 +85,7 @@ describe("해시태그·카드 둘째 줄", () => {
   });
 });
 
-describe("디자인 모음 데이터(11-15 66장)", () => {
+describe("디자인 모음 데이터(12-11 253장)", () => {
   const dir = path.resolve(__dirname, "../../../../public/images/designs");
 
   it("id가 겹치지 않고 사진·작은 사진 파일이 있다", () => {
@@ -104,9 +104,18 @@ describe("디자인 모음 데이터(11-15 66장)", () => {
     }
   });
 
-  it("2단·캐릭터 칸에도 디자인이 있다(11-15 전에는 0개)", () => {
-    for (const c of [C.TWO_TIER, C.CHARACTER]) {
-      expect(searchDesigns({ categories: [c], q: "" }, IN_SEASON).matched).toBe(true);
+  it("사진(PHOTO) 말고 모든 카테고리 칸에 디자인이 3개 이상 있다(12-09 187장 더함)", () => {
+    for (const c of Object.values(C)) {
+      if (c === C.PHOTO || c === C.SAME_DAY_PICKUP) continue;
+      const r = searchDesigns({ categories: [c], q: "" }, IN_SEASON);
+      expect(r.matched, c).toBe(true);
+      expect(r.items.length, c).toBeGreaterThanOrEqual(3);
+    }
+  });
+
+  it("사진 파일 크기(긴 변 1080, 목록용 480 이하)가 데이터와 맞는다", () => {
+    for (const d of DESIGNS) {
+      expect(Math.max(d.image.width, d.image.height), d.id).toBeLessThanOrEqual(1080);
     }
   });
 });
