@@ -1,7 +1,7 @@
 /**
- * 케이크 디자인 모음(기획 I-112) 콘텐츠 258장(11-14 처음 36장, 11-15 30장, 12-09 192장 더함). 사진은 public/images/designs/.
+ * 케이크 디자인 모음(기획 I-112) 콘텐츠 253장(11-14 처음 36장, 11-15 30장, 12-09 187장 더함). 사진은 public/images/designs/.
  * 상업 사용·수정이 되는 무료 사진(Unsplash·Pexels·Pixabay)이고, "사진에서 읽은 것"과 채울 값은
- * AI로 미리 읽어 운영자가 확인한다(11-14·11-15). 12-09 192장은 AI가 장마다 읽고 다시 대조했다(운영자 확인 전).
+ * AI로 미리 읽어 운영자가 확인한다(11-14·11-15). 12-09 187장은 AI가 장마다 읽고 12-11 다시 한 장씩 대조했다(같은 케이크 5장 빼고, 받침의 가게 라벨 10곳은 판 색으로 지움).
  * 가게 이름·로고·캐릭터·같은 케이크 다른 각도는 뺐다. 순서가 추천순이다(12-09부터 한국 가게에서 요즘 많이
  * 주문하는 모양 — 도시락·레터링·빈티지·드로잉 — 을 기존 순서 사이사이 앞쪽에 섞음).
  */
@@ -76,42 +76,6 @@ export const DESIGNS: Design[] = [
     },
     description:
       '사진처럼 흰 크림 원형 도시락 케이크 윗면에 진한 빨강·분홍 크림을 넓게 펴 바르고 흰 손글씨로 "Happy Birthday"를 두 줄로 쓴 뒤, 빨간 알갱이를 뿌리고 금색 반짝이 숫자 초를 꽂아 주세요.',
-    magazine: null,
-  },
-  {
-    id: "first-birthday-bean-rose",
-    name: "돌 앙금 장미",
-    occasions: [
-      ProductCategoryType.BABY,
-      ProductCategoryType.BIRTHDAY,
-      ProductCategoryType.FLOWER,
-      ProductCategoryType.LETTERING,
-    ],
-    tagOccasions: [ProductCategoryType.BABY, ProductCategoryType.FLOWER],
-    style: "플라워",
-    seasonal: null,
-    image: {
-      file: "first-birthday-bean-rose.jpg",
-      thumb: "first-birthday-bean-rose-s.jpg",
-      width: 1080,
-      height: 720,
-    },
-    credit: {
-      kind: "FREE_PHOTO",
-      author: "EUNJUNG OH",
-      site: "Unsplash",
-      pageUrl: "https://unsplash.com/photos/RgPSfWXna20",
-      checkedAt: "2026-12-09",
-    },
-    parts: {
-      shape: "원형 케이크",
-      color: "흰색",
-      decoration:
-        "윗면에 분홍·아이보리 앙금 장미를 가운데가 높게 수북이, 연두 잎과 작은 흰 꽃봉오리, 아래 보라 라피아 끈, 받침 옆 아이보리 앙금 장미 1송이",
-      lettering: '"1st Birth day !" · 흰 깃발 토퍼에 검은 손글씨, 양옆 작은 보라 하트',
-    },
-    description:
-      '사진처럼 흰 원형 케이크 윗면에 분홍·아이보리 앙금 장미와 연두 잎을 가운데가 높게 수북이 올리고, "1st Birth day !" 깃발 토퍼를 꽂은 뒤 아래에 보라 끈을 둘러 주세요.',
     magazine: null,
   },
   {
@@ -1168,37 +1132,6 @@ export const DESIGNS: Design[] = [
     magazine: null,
   },
   {
-    id: "pink-swirl-brown-birthday",
-    name: "분홍 물결 생일",
-    occasions: [ProductCategoryType.BIRTHDAY, ProductCategoryType.LETTERING],
-    tagOccasions: [ProductCategoryType.BIRTHDAY],
-    style: "빈티지",
-    seasonal: null,
-    image: {
-      file: "pink-swirl-brown-birthday.jpg",
-      thumb: "pink-swirl-brown-birthday-s.jpg",
-      width: 780,
-      height: 1080,
-    },
-    credit: {
-      kind: "FREE_PHOTO",
-      author: "Zeynep Ladin Üstündağ",
-      site: "Pexels",
-      pageUrl: "https://www.pexels.com/photo/29558580/",
-      checkedAt: "2026-12-09",
-    },
-    parts: {
-      shape: "높은 원형 케이크",
-      color: "아이보리",
-      decoration:
-        "윗면 가장자리에 연분홍 물결·조개 모양 짜기를 두 겹으로 크게, 아랫단에도 연분홍 짜기",
-      lettering: '"Happy Birthday" · 초콜릿색 손글씨 두 줄',
-    },
-    description:
-      '사진처럼 아이보리 크림 높은 원형 케이크 윗면 가장자리를 연분홍 물결·조개 모양으로 두 겹 크게 짜고 아랫단도 연분홍으로 두른 뒤, 가운데에 초콜릿색 손글씨로 "Happy Birthday"를 두 줄로 써 주세요.',
-    magazine: null,
-  },
-  {
     id: "black-gold-birthday-to-you",
     name: "검정 금색 생일",
     occasions: [ProductCategoryType.BIRTHDAY, ProductCategoryType.LETTERING],
@@ -2239,41 +2172,6 @@ export const DESIGNS: Design[] = [
     magazine: null,
   },
   {
-    id: "peach-carnation-leaf-band",
-    name: "분홍 꽃 정원",
-    occasions: [
-      ProductCategoryType.BIRTHDAY,
-      ProductCategoryType.THANKS,
-      ProductCategoryType.FLOWER,
-    ],
-    tagOccasions: [ProductCategoryType.FLOWER],
-    style: "플라워",
-    seasonal: null,
-    image: {
-      file: "peach-carnation-leaf-band.jpg",
-      thumb: "peach-carnation-leaf-band-s.jpg",
-      width: 720,
-      height: 1080,
-    },
-    credit: {
-      kind: "FREE_PHOTO",
-      author: "Deva Williamson",
-      site: "Unsplash",
-      pageUrl: "https://unsplash.com/photos/RLJpYsEMTWM",
-      checkedAt: "2026-12-09",
-    },
-    parts: {
-      shape: "높은 원형 케이크(윗부분 분홍, 아래 초록 잎무늬 띠로 보여요, 일부만 보여요)",
-      color: "윗부분 연분홍, 아랫부분 초록·흰 잎무늬",
-      decoration:
-        "윗면 한쪽에 살구색 카네이션·연분홍 작약·보라 수국 크림 꽃 짜기, 보라 라벤더와 초록 줄기, 노란 열매 짜기, 금색 테두리 선 2줄",
-      lettering: null,
-    },
-    description:
-      "사진처럼 연분홍 크림 높은 원형 케이크 윗면 한쪽에 살구색 카네이션·연분홍 작약·보라 수국 크림 꽃을 모아 짜고 보라 라벤더 줄기를 곁들인 뒤, 옆면 아래는 초록 잎무늬 띠에 금색 선으로 마무리해 주세요.",
-    magazine: null,
-  },
-  {
     id: "daisy-dot-tall-side",
     name: "데이지 콕콕",
     occasions: [
@@ -3177,36 +3075,6 @@ export const DESIGNS: Design[] = [
     },
     description:
       "사진처럼 작은 흰 크림 원형 케이크 윗면 가장자리와 아랫단에만 흰 조개 모양 짜기를 둘러 주세요.",
-    magazine: null,
-  },
-  {
-    id: "teal-swirl-gold-birthday",
-    name: "청록 금색 생일",
-    occasions: [ProductCategoryType.BIRTHDAY, ProductCategoryType.LETTERING],
-    tagOccasions: [ProductCategoryType.BIRTHDAY, ProductCategoryType.LETTERING],
-    style: "레터링",
-    seasonal: null,
-    image: {
-      file: "teal-swirl-gold-birthday.jpg",
-      thumb: "teal-swirl-gold-birthday-s.jpg",
-      width: 830,
-      height: 1080,
-    },
-    credit: {
-      kind: "FREE_PHOTO",
-      author: "Beyza",
-      site: "Pexels",
-      pageUrl: "https://www.pexels.com/photo/26824725/",
-      checkedAt: "2026-12-09",
-    },
-    parts: {
-      shape: "원형 케이크",
-      color: "윗면 청록 파랑(가운데 흰색이 섞인 붓결), 옆면 흰색",
-      decoration: "윗면 가장자리에 청록 조개 모양 짜기, 금색 반짝이 알갱이",
-      lettering: '"happy birthday" · 금색 손글씨 두 줄',
-    },
-    description:
-      '사진처럼 윗면을 청록 파랑 크림으로 둥글게 붓결을 내고 가장자리를 청록 조개 모양으로 짠 원형 케이크에, 금색 반짝이를 뿌리고 가운데에 금색 손글씨로 "happy birthday"를 두 줄로 써 주세요.',
     magazine: null,
   },
   {
@@ -6555,43 +6423,6 @@ export const DESIGNS: Design[] = [
     },
     description:
       "사진처럼 아이보리 크림 작은 높은 원형 케이크 옆면을 물결 깃털 모양 결 무늬로 짜고, 윗면 한쪽에 흰 호접란 생화와 유칼립투스·초록 잎을 올려 주세요.",
-    magazine: null,
-  },
-  {
-    id: "two-tier-wave-flower-band",
-    name: "물결 2단 생화",
-    occasions: [
-      ProductCategoryType.WEDDING,
-      ProductCategoryType.BIRTHDAY,
-      ProductCategoryType.FRESH_FLOWER,
-      ProductCategoryType.TWO_TIER,
-      ProductCategoryType.SIMPLE,
-    ],
-    tagOccasions: [ProductCategoryType.FRESH_FLOWER, ProductCategoryType.TWO_TIER],
-    style: "2단",
-    seasonal: null,
-    image: {
-      file: "two-tier-wave-flower-band.jpg",
-      thumb: "two-tier-wave-flower-band-s.jpg",
-      width: 720,
-      height: 1080,
-    },
-    credit: {
-      kind: "FREE_PHOTO",
-      author: "Alexander Mass",
-      site: "Unsplash",
-      pageUrl: "https://unsplash.com/photos/yw1iTJv4G3o",
-      checkedAt: "2026-12-09",
-    },
-    parts: {
-      shape: "2단 원형 케이크",
-      color: "흰색",
-      decoration:
-        "옆면 전체 가는 물결 결 무늬 크림, 두 단 사이 앞쪽에 흰 알스트로메리아 생화와 초록 잎을 띠처럼 둘러",
-      lettering: null,
-    },
-    description:
-      "사진처럼 흰 크림 2단 원형 케이크 옆면을 가는 물결 결 무늬로 바르고, 두 단 사이 앞쪽에 흰 알스트로메리아 생화와 초록 잎을 띠처럼 둘러 주세요.",
     magazine: null,
   },
   {

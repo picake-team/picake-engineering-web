@@ -85,7 +85,7 @@ describe("해시태그·카드 둘째 줄", () => {
   });
 });
 
-describe("디자인 모음 데이터(12-09 258장)", () => {
+describe("디자인 모음 데이터(12-11 253장)", () => {
   const dir = path.resolve(__dirname, "../../../../public/images/designs");
 
   it("id가 겹치지 않고 사진·작은 사진 파일이 있다", () => {
@@ -104,7 +104,7 @@ describe("디자인 모음 데이터(12-09 258장)", () => {
     }
   });
 
-  it("사진(PHOTO) 말고 모든 카테고리 칸에 디자인이 3개 이상 있다(12-09 192장 더함)", () => {
+  it("사진(PHOTO) 말고 모든 카테고리 칸에 디자인이 3개 이상 있다(12-09 187장 더함)", () => {
     for (const c of Object.values(C)) {
       if (c === C.PHOTO || c === C.SAME_DAY_PICKUP) continue;
       const r = searchDesigns({ categories: [c], q: "" }, IN_SEASON);
