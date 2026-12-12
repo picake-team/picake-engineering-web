@@ -16,8 +16,10 @@ import {
  * 카드는 디자인 상세로, 카드 아래 흰 글씨 "이 디자인으로 견적 받기"는 바로 견적 요청서로 간다.
  * 2026-12-06 운영자: 카드를 238×334 정도로 줄이고(2번) 아래 흰 칸 대신 흰 글씨 한 줄(2-D).
  * 같은 날 밤 "조금만 줄여줘": 폭 58vw(최대 240) → 53vw(최대 220). 아이폰 390 226 → 207, 플립6 411 238 → 218.
- * 12-13 "조금만 더 작게": 48vw(최소 190 · 최대 200). 390 207 → 190, 411 218 → 197, 430 위 220 → 200, 320 · 360 200 → 190
- * (5:7이라 높이 266~280). 186까지는 제목 두 줄 · 부제 한 줄 그대로이고 184부터 "혼자 먹기 좋은"이 세 줄이 되어 190에서 멈춤
+ * 12-13 "조금만 더 작게": 어느 폭에서나 200×280(390 207 → 200, 411 218 → 200, 430 위 · PC 220 → 200, 320 · 360은 그대로).
+ * 200이 바닥인 까닭: 줄 끝 견적 카드 부제("사진만 올리면 근처 가게 견적이 와요" 한 줄 170.6px)가 카드 200(글 칸 172)에서
+ * 한 줄로 들어가고, 그 아래(190 · 196)에서는 "와요"만 다음 줄로 넘어가 "견적 받기"에 붙는다(12-13 staging에서 확인).
+ * 사진 카드 제목 · 부제는 186까지 두 줄 · 한 줄 그대로
  */
 export function DesignMagazineSection({
   designIds,
@@ -84,7 +86,7 @@ export function DesignMagazineSection({
         {designs.map((d, i) => (
           <div
             key={d.id}
-            className="relative aspect-[5/7] w-[max(48vw,190px)] max-w-[200px] shrink-0 snap-start overflow-hidden rounded-2xl bg-gray-50 shadow-[0_6px_18px_rgba(0,0,0,0.12)]"
+            className="relative aspect-[5/7] w-[200px] shrink-0 snap-start overflow-hidden rounded-2xl bg-gray-50 shadow-[0_6px_18px_rgba(0,0,0,0.12)]"
           >
             <Link href={designDetailHref(d.id, "home")} className="absolute inset-0">
               <FadeInImage
@@ -123,7 +125,7 @@ export function DesignMagazineSection({
           </div>
         ))}
         {tail && (
-          <div className="relative aspect-[5/7] w-[max(48vw,190px)] max-w-[200px] shrink-0 snap-start overflow-hidden rounded-2xl shadow-[0_6px_18px_rgba(0,0,0,0.12)]">
+          <div className="relative aspect-[5/7] w-[200px] shrink-0 snap-start overflow-hidden rounded-2xl shadow-[0_6px_18px_rgba(0,0,0,0.12)]">
             {tail}
           </div>
         )}
