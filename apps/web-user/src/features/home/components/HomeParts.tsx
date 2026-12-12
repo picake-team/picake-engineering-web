@@ -64,29 +64,23 @@ export function SectionTitle({ title, right }: { title: string; right?: React.Re
 }
 
 /**
- * 맨 위 줄·탭 글씨·검색창 색(톤마다). 흰 톤은 지금까지의 흰 머리줄.
+ * 맨 위 줄·탭 글씨 색(톤마다). 흰 톤은 지금까지의 흰 머리줄.
  * 색 바탕에서는 회색 대신 글씨 색을 흐리게 써서 배너 색이 중간 밝기여도 읽힌다
  * (안 고른 탭 4.5:1 이상 — 12-06 검증 배너 #94B6C8에서 gray-600은 2.6:1, 검정 75%는 4.6:1)
  */
 const TOP_TONE = {
   white: {
     text: "text-gray-900",
-    search: "bg-gray-50",
-    placeholder: "text-gray-400",
     tabOn: "text-gray-900 shadow-[inset_0_-2px_0_theme(colors.gray.900)]",
     tabOff: "text-gray-500",
   },
   light: {
     text: "text-gray-900",
-    search: "bg-black/5",
-    placeholder: "text-gray-900/60",
     tabOn: "text-gray-900 shadow-[inset_0_-2px_0_theme(colors.gray.900)]",
     tabOff: "text-gray-900/75",
   },
   dark: {
     text: "text-white",
-    search: "bg-white/[0.12]",
-    placeholder: "text-white/70",
     tabOn: "text-white shadow-[inset_0_-2px_0_#fff]",
     tabOff: "text-white/80",
   },
@@ -95,15 +89,34 @@ const TOP_TONE = {
 /** 색이 바뀔 때(배너 넘김·내림) 스르륵. "동작 줄이기"면 바로 바뀐다 */
 const TONE_TRANSITION = "transition-colors duration-slow ease-enter motion-reduce:transition-none";
 
-/**
- * 맨 위 줄(2026-12-06 운영자 시안 4번): 왼쪽 끝 동네 · 검색창 · 알림. 내릴 때 위에 붙는 건 이 줄만(26번).
- * 동네는 검색 화면 머리줄 동네 버튼과 같은 모양(핀 20 · 이름 16 굵게 · ▾ 20, 길면 …)이고 검색창과 떨어져 있다.
- * 검색창은 살짝 보이는 회색(흰 바탕 gray-50, 밝은 배너 위 검정 5%, 어두운 배너 위 흰색 12%), 높이 40.
- * 바탕은 홈 탭에서 지금 배너의 맨 위 색(`bg`)을 따라가고, 흰 판이 이 줄에 닿을 만큼 내리면 흰색으로 돌아온다.
- * 예전 로고 · 알림 줄의 돋보기(흰 판 검색창이 지나가면 나오던 것)는 검색창이 늘 여기 있어 없앴다
- */
-export function HomeTopBar({ bg, tone }: { bg: string | null; tone: HomeTopTone }) {
+/** 홈 검색 입구(흰 판 검색창 · 맨 위 줄 돋보기) 공통: 검색 페이지로 가면서 키보드를 누른 순간에 미리 띄운다 */
+function useOpenSearch() {
   const router = useRouter();
+  return () => {
+    trackEvent("engage_search_bar");
+    // 검색 페이지에 도착하자마자 키보드가 올라오도록, 누른 순간에 미리 띄워 둔다
+    primeSoftKeyboard();
+    router.push(PATHS.SEARCH);
+  };
+}
+
+/**
+ * 맨 위 줄: 왼쪽 끝 동네 · 알림. 내릴 때 위에 붙는 건 이 줄만(26번).
+ * 동네는 12-06 시안 4번 그대로 — 검색 화면 머리줄 동네 버튼과 같은 모양(핀 20 · 이름 16 굵게 · ▾ 20, 길면 …).
+ * 검색창은 12-13 운영자 "검색 영역만 아이콘 위로, 예전 그 자리 검색 인풋 그대로"로 흰 판(`HomeSearchBox`)에 되돌렸고,
+ * 그 검색창이 이 줄 아래로 지나가면(또는 검색창이 없는 다른 탭이면) 알림 왼쪽에 돋보기가 나온다(11-29~12-06과 같음).
+ * 바탕은 홈 탭에서 지금 배너의 맨 위 색(`bg`)을 따라가고, 흰 판이 이 줄에 닿을 만큼 내리면 흰색으로 돌아온다
+ */
+export function HomeTopBar({
+  bg,
+  tone,
+  showSearchIcon,
+}: {
+  bg: string | null;
+  tone: HomeTopTone;
+  showSearchIcon: boolean;
+}) {
+  const openSearch = useOpenSearch();
   const { data: unread = 0 } = useAlarmUnreadCount();
   const label = useUserCurrentLocationStore((s) => s.regionLabel);
   const openRegionSheet = useUserCurrentLocationStore((s) => s.openRegionSheet);
@@ -111,13 +124,14 @@ export function HomeTopBar({ bg, tone }: { bg: string | null; tone: HomeTopTone 
   return (
     <header
       className={cn(
-        "sticky top-0 z-50 flex h-[56px] items-center gap-3 px-5",
+        "sticky top-0 z-50 flex h-[56px] items-center gap-4 px-5",
         tone === "white" && "bg-white",
         TONE_TRANSITION,
         t.text,
       )}
       style={tone === "white" || !bg ? undefined : { backgroundColor: bg }}
     >
+      {/* 검색창이 빠져 동네 이름은 돋보기·알림 앞까지 쓴다(넘치면 …) */}
       <button
         type="button"
         onClick={() => {
@@ -125,7 +139,7 @@ export function HomeTopBar({ bg, tone }: { bg: string | null; tone: HomeTopTone 
           openRegionSheet("home");
         }}
         aria-label={label ? `동네 고르기, 지금 ${label}` : "동네 고르기"}
-        className="flex h-10 min-w-0 max-w-[42%] shrink-0 items-center"
+        className="flex h-10 min-w-0 items-center"
       >
         <Icon name="location" width={20} height={20} className="shrink-0 text-primary" />
         {label ? (
@@ -135,25 +149,17 @@ export function HomeTopBar({ bg, tone }: { bg: string | null; tone: HomeTopTone 
         )}
         <Icon name="arrow" width={20} height={20} className="shrink-0 rotate-180" />
       </button>
-      <button
-        type="button"
-        onClick={() => {
-          trackEvent("engage_search_bar");
-          // 검색 페이지에 도착하자마자 키보드가 올라오도록, 누른 순간에 미리 띄워 둔다
-          primeSoftKeyboard();
-          router.push(PATHS.SEARCH);
-        }}
-        className={cn(
-          "flex h-10 min-w-0 flex-1 items-center gap-2 rounded-full pl-4 pr-3 text-left",
-          TONE_TRANSITION,
-          t.search,
-        )}
-      >
-        <span className={cn("min-w-0 flex-1 truncate text-sm", TONE_TRANSITION, t.placeholder)}>
-          어떤 케이크를 찾으시나요?
-        </span>
-        <Icon name="search" width={18} height={18} className="shrink-0" />
-      </button>
+      <span aria-hidden className="flex-1" />
+      {showSearchIcon && (
+        <button
+          type="button"
+          aria-label="검색"
+          onClick={openSearch}
+          className="flex h-6 w-6 shrink-0 items-center justify-center"
+        >
+          <Icon name="search" width={24} height={24} />
+        </button>
+      )}
       <Link
         href={PATHS.ALARM}
         className="relative flex shrink-0 items-center justify-center"
@@ -165,6 +171,27 @@ export function HomeTopBar({ bg, tone }: { bg: string | null; tone: HomeTopTone 
         )}
       </Link>
     </header>
+  );
+}
+
+/**
+ * 홈 흰 판 맨 위 검색창(12-13 운영자: 맨 위 줄 검색창을 아이콘 위 예전 자리로, 모양도 예전 그대로).
+ * 11-29~12-06 이 자리 검색창(흰 바탕 · 테두리 gray-100 · 옅은 그림자, 높이 44)에서 왼쪽 동네 칸만 뺐다 —
+ * 동네는 맨 위 줄 왼쪽 끝에 그대로 둔다. 글자 14 한 줄(좁으면 …), 돋보기 18은 오른쪽 끝(맨 위 줄 돋보기와 같은 쪽)
+ */
+export function HomeSearchBox() {
+  const openSearch = useOpenSearch();
+  return (
+    <button
+      type="button"
+      onClick={openSearch}
+      className="flex h-11 w-full items-center gap-2 rounded-full border border-gray-100 bg-white px-4 text-left shadow-[0px_3px_10px_0px_rgba(0,0,0,0.04)]"
+    >
+      <span className="min-w-0 flex-1 truncate text-sm text-gray-400">
+        어떤 케이크를 찾으시나요?
+      </span>
+      <Icon name="search" width={18} height={18} className="shrink-0 text-gray-800" />
+    </button>
   );
 }
 
@@ -455,14 +482,15 @@ const HOME_REGIONS: { depth1: string; label: string; image: string }[] = [
  * 어느 동네 칸(2026-11-29~30 운영자: 캐치테이블 "어디로 가시나요?"처럼 어떤 날 위에, 명소 사진, 크기 2).
  * 둥근 네모 사진(칸과 같은 크기라 첫 사진이 제목과 같은 왼쪽이고 어떤 날 원과 세로 줄이 같다) + 이름, 두 줄로 옆으로 넘긴다.
  * 가게가 들어온 동네가 맨 앞. 누르면 그 동네로 바꾸고(동네 창에서 고른 것과 같음) 그 동네 케이크 목록(검색 화면)으로 간다.
- * 사이는 12-06 운영자 "좌우 간격 조금만 늘리고 좌우·위아래 간격 일정하게"로 어느 폭에서나 가로 16 · 세로 16
- * (전에는 가로 12~14 · 세로 20, 12-03 "조금만 더 크게, 좌우 간격 살짝"). 폭마다 오른쪽 끝에 다음 칸이 걸쳐 보여
- * 옆으로 밀 수 있음을 알린다(12-01: 375에서 다음 칸이 2px만 보이던 것) — 그래서 칸 크기는 폭 구간마다 다르다:
- * - 421 위(아이폰 428 · 430 · 440, PC 638): 칸 63 — 여섯째 칸이 13~25px 보인다(PC는 다 들어감)
- * - 405~420(플립6 411 · 412 · 아이폰 414): 칸 70 — 다섯째 칸이 47~50px 보인다
- *   (사이 16에서 63이면 다섯 칸이 딱 맞아 다음 칸이 안 보인다)
- * - 375~404(아이폰 375 · 390 · 393 · 402, 갤럭시 384): 칸 68 — 다섯째 칸이 19~46px 보인다
- * - 375 아래(360 등): 칸 63 — 다섯째 칸이 24px 보인다
+ * 사이는 어느 폭에서나 가로 20 · 세로 20 — 화면 양옆 여백 20과 같다(12-13 운영자 "칸은 살짝만 줄이고 사이는 조금만 더
+ * 일관된 간격으로 늘려줘": 칸 −4 · 사이 +4라 칸 사이 거리는 그대로. 12-06 "좌우·위아래 간격 일정하게" 16,
+ * 12-03 가로 12~14 · 세로 20). 폭마다 오른쪽 끝에 다음 칸이 걸쳐 보여 옆으로 밀 수 있음을 알린다
+ * (12-01: 375에서 다음 칸이 2px만 보이던 것) — 그래서 칸 크기는 폭 구간마다 다르다:
+ * - 421 위(아이폰 428 · 430 · 440, PC 638): 칸 59 — 여섯째 칸이 13~25px 보인다(PC는 다 들어감)
+ * - 405~420(플립6 411 · 412 · 아이폰 414): 칸 66 — 다섯째 칸이 47~50px 보인다
+ *   (사이 20에서 59면 다섯 칸이 딱 맞아 다음 칸이 안 보인다)
+ * - 375~404(아이폰 375 · 390 · 393 · 402, 갤럭시 384): 칸 64 — 다섯째 칸이 19~46px 보인다
+ * - 375 아래(360 등): 칸 59 — 다섯째 칸이 24px 보인다(320은 넷째 칸까지 딱 맞아 걸쳐 보이지 않음, 전과 같음)
  * 사진 반지름은 칸의 32%. 어떤 날 원도 같은 칸 · 사이(OccasionGrid)
  */
 export function RegionTiles() {
@@ -498,7 +526,7 @@ export function RegionTiles() {
       )}
     >
       {/* 안쪽 판에 양옆 여백(넘기는 칸의 끝 여백이 브라우저마다 빠지지 않게) */}
-      <div className="grid w-max grid-flow-col grid-rows-2 gap-x-[16px] gap-y-[16px] px-5 py-[2px] auto-cols-[63px] max-[420px]:auto-cols-[70px] max-[404px]:auto-cols-[68px] max-[374px]:auto-cols-[63px]">
+      <div className="grid w-max grid-flow-col grid-rows-2 gap-x-[20px] gap-y-[20px] px-5 py-[2px] auto-cols-[59px] max-[420px]:auto-cols-[66px] max-[404px]:auto-cols-[64px] max-[374px]:auto-cols-[59px]">
         {items.map((r) => (
           <Link
             key={r.label}
@@ -524,7 +552,7 @@ export function RegionTiles() {
                 src={`/images/home-region/${r.image}.jpg`}
                 alt=""
                 fill
-                sizes="70px"
+                sizes="66px"
                 draggable={false}
                 className="object-cover"
               />
@@ -556,9 +584,10 @@ const OCCASIONS: { value: C; label: string; designId: string; seasonal?: boolean
 /**
  * 동그란 사진 + 이름은 사진 아래, 한 줄로 옆으로 넘긴다(11-15 운영자: D3 원, 한 줄 ②).
  * 이름이 사진 밖이라 늘 읽히고, 위 카테고리(네모 칸)와 모양이 달라 섞여 보이지 않는다.
- * 원 · 칸 · 사이는 바로 위 동네 칸(RegionTiles)과 같아 두 줄이 같은 세로 줄에 선다 — 사이는 어느 폭에서나 16,
- * 칸은 421 위 63 · 405~420 70 · 375~404 68 · 375 아래 63(11-30 운영자 1번 원 56, 12-01 "살짝 더 크게" 60 · 사이 10,
- * 12-03 "조금만 더 크게, 좌우 간격 살짝" 63~68 · 12~14, 12-06 "동네 칸과 일관되게" 사이 16. 처음엔 원 64 · 칸 72 · 사이 12).
+ * 원 · 칸 · 사이는 바로 위 동네 칸(RegionTiles)과 같아 두 줄이 같은 세로 줄에 선다 — 사이는 어느 폭에서나 20,
+ * 칸은 421 위 59 · 405~420 66 · 375~404 64 · 375 아래 59(11-30 운영자 1번 원 56, 12-01 "살짝 더 크게" 60 · 사이 10,
+ * 12-03 "조금만 더 크게, 좌우 간격 살짝" 63~68 · 12~14, 12-06 "동네 칸과 일관되게" 사이 16, 12-13 "칸은 살짝 줄이고
+ * 사이는 일관되게 조금 더" 칸 −4 · 사이 20. 처음엔 원 64 · 칸 72 · 사이 12).
  * 폭마다 오른쪽 끝에 다음 칸이 걸쳐 밀 수 있음을 알린다. 시즌 칸은 철에만 보이고 맨 앞에 둔다
  */
 export function OccasionGrid({ showSeason }: { showSeason: boolean }) {
@@ -575,35 +604,36 @@ export function OccasionGrid({ showSeason }: { showSeason: boolean }) {
       ref={ref}
       {...dragProps}
       className={cn(
-        "scrollbar-hide flex select-none gap-[16px] overflow-x-auto py-[2px] pl-5",
+        "scrollbar-hide select-none overflow-x-auto",
         isDragging ? "cursor-grabbing" : "cursor-grab",
       )}
     >
-      {items.map((o) => (
-        <Link
-          key={o.value}
-          href={buildCategorySearchHref(o.value, "design", "home_occasion")}
-          draggable={false}
-          className="press flex w-[63px] shrink-0 flex-col items-center gap-[6px] max-[420px]:w-[70px] max-[404px]:w-[68px] max-[374px]:w-[63px]"
-        >
-          <span className="relative block aspect-square w-full overflow-hidden rounded-full bg-gray-50">
-            {o.src && (
-              // 아래 이름이 같은 이름을 읽어 주므로 사진은 읽지 않는다
-              <FadeInImage
-                src={o.src}
-                alt=""
-                fill
-                sizes="70px"
-                draggable={false}
-                className="object-cover"
-              />
-            )}
-          </span>
-          <span className="whitespace-nowrap text-xs font-semibold text-gray-900">{o.label}</span>
-        </Link>
-      ))}
-      {/* 끝 여백(앞 20px과 같게: 사이 16 + 이 칸 4 = 20) */}
-      <div aria-hidden className="w-[4px] shrink-0" />
+      {/* 양옆 여백 20은 안쪽 줄에(동네 칸과 같게 — 넘기는 줄의 끝 여백이 브라우저마다 빠지지 않게) */}
+      <div className="flex w-max gap-[20px] px-5 py-[2px]">
+        {items.map((o) => (
+          <Link
+            key={o.value}
+            href={buildCategorySearchHref(o.value, "design", "home_occasion")}
+            draggable={false}
+            className="press flex w-[59px] shrink-0 flex-col items-center gap-[6px] max-[420px]:w-[66px] max-[404px]:w-[64px] max-[374px]:w-[59px]"
+          >
+            <span className="relative block aspect-square w-full overflow-hidden rounded-full bg-gray-50">
+              {o.src && (
+                // 아래 이름이 같은 이름을 읽어 주므로 사진은 읽지 않는다
+                <FadeInImage
+                  src={o.src}
+                  alt=""
+                  fill
+                  sizes="66px"
+                  draggable={false}
+                  className="object-cover"
+                />
+              )}
+            </span>
+            <span className="whitespace-nowrap text-xs font-semibold text-gray-900">{o.label}</span>
+          </Link>
+        ))}
+      </div>
     </div>
   );
 }
@@ -617,7 +647,7 @@ export function QuoteEndCard() {
           src="/images/quote/cake-bento.jpg"
           alt=""
           fill
-          sizes="220px"
+          sizes="200px"
           className="object-cover"
         />
         <span className="absolute left-[12px] top-[12px] rounded-full bg-white/90 px-[10px] py-[4px] text-xs font-bold text-gray-900">
