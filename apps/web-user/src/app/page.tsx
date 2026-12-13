@@ -21,7 +21,8 @@ export default async function HomePage() {
   ]);
   // 홈 매거진 카드(기획 I-112)와 "어떤 날" 시즌 칸은 서버에서 시즌을 정해 넘긴다(60초마다 다시 만든다)
   const magazineIds = magazineDesigns().map((d) => d.id);
-  const showSeason = visibleDesigns().some((d) => d.seasonal !== null);
+  // "어떤 날"의 시즌 칸은 이름이 "크리스마스"라 크리스마스 디자인이 보일 때만(신년·발렌타인 디자인은 따로 셈하지 않는다)
+  const showSeason = visibleDesigns().some((d) => d.seasonal === "CHRISTMAS");
   return (
     <>
       {/* 검색 결과에 보이는 사이트 이름(픽케이크) */}

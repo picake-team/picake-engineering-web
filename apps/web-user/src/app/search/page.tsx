@@ -42,6 +42,8 @@ import { suggestSearchKeywords } from "@/apps/web-user/features/search/utils/sea
 import { useSearchTrends } from "@/apps/web-user/features/search-trend/hooks/queries/useSearchTrends";
 import {
   SEARCH_FROM_HOME_TREND,
+  SEARCH_FROM_TREND,
+  productNamesMatch,
   visibleTrendItems,
 } from "@/apps/web-user/features/search-trend/utils/search-trend.util";
 
@@ -94,9 +96,14 @@ export default function SearchPage() {
   );
   const searchKeyword = submittedTerm.trim() ? parsed.keyword : submittedTerm;
   // 새 결과를 받을 때마다 새 객체로 바꿔, 개수가 같아도 아래 이벤트 효과가 다시 돈다
-  const [result, setResult] = useState<{ count: number } | undefined>(undefined);
+  const [result, setResult] = useState<{ count: number; names: string[] } | undefined>(undefined);
   const resultCount = result?.count;
-  const handleResultCount = useCallback((count: number) => setResult({ count }), []);
+  const handleResultCount = useCallback(
+    (count: number, names: string[] = []) => setResult({ count, names }),
+    [],
+  );
+  // 요즘 뜨는 검색어(입력 전 순위)를 눌러 온 검색(12-14): 디자인 탭을 먼저 연다
+  const fromTrend = searchParams.get(SEARCH_FROM_PARAM) === SEARCH_FROM_TREND;
   // 처음 들어올 때 값이 있는 탭을 먼저(2026-11-28 결정 1번): 상품이 0개고 맞는 디자인이 있으면 디자인 탭으로.
   // 주소로 탭을 정해 왔거나(?tab=) 손님이 탭을 직접 눌렀으면 바꾸지 않는다. 검색마다 한 번만 본다
   const explicitTab = searchParams.get("tab");
@@ -196,7 +203,14 @@ export default function SearchPage() {
     if (resultCount == null || explicitTab || activeTabRef.current !== "product") return;
     if (autoTabDoneKeyRef.current === entryKey) return;
     autoTabDoneKeyRef.current = entryKey;
-    if (userPickedTabRef.current || resultCount > 0) return;
+    if (userPickedTabRef.current) return;
+    // 요즘 뜨는 검색어로 왔으면 상품 이름에 그 말이 있을 때만 상품 탭에 둔다
+    // (카테고리만 같은 상품이 위에 나와 "꽃"을 눌렀는데 곰인형 케이크가 보이던 것, 12-14)
+    if (
+      resultCount > 0 &&
+      !(fromTrend && !productNamesMatch(result?.names ?? [], submittedTermRef.current))
+    )
+      return;
     const filter = effectiveFilterRef.current;
     // "맞는 디자인이 없어 전체를 보여 드려요"(matched false)는 0개로 본다
     const { items, matched } = searchDesigns({
@@ -204,8 +218,9 @@ export default function SearchPage() {
       sizes: filter.sizes ?? [],
       q: submittedTermRef.current.trim() ? parsed.keyword : "",
     });
-    // 디자인을 실제로 좁혔을 때만(미니·1호·가격처럼 디자인에 없는 조건이면 전체가 "맞음"으로 나와 넘기지 않는다)
-    if (matched && items.length > 0 && items.length < visibleDesigns().length) {
+    // 디자인을 실제로 좁혔을 때만(미니·1호·가격처럼 디자인에 없는 조건이면 전체가 "맞음"으로 나와 넘기지 않는다).
+    // 요즘 뜨는 검색어로 왔으면 전체여도 넘긴다("주문제작 케이크"는 디자인 모음 전체가 볼거리다)
+    if (matched && items.length > 0 && (fromTrend || items.length < visibleDesigns().length)) {
       autoPickedKeyRef.current = entryKey;
       setActiveTab("design");
     }
@@ -242,7 +257,7 @@ export default function SearchPage() {
     trackEvent("view_search_result", { keyword: submitted, result_count: resultCount });
   }, [result]);
 
-  const handleSearch = (term: string) => {
+  const handleSearch = (term: string, from?: typeof SEARCH_FROM_TREND) => {
     if (!term.trim()) return;
     // 키보드를 먼저 내린다: 한글을 치는 중에 줄을 누르면 내리면서 끝 글자가 입력되는데, 그 값을 아래에서 덮어쓴다
     inputRef.current?.blur();
@@ -252,12 +267,14 @@ export default function SearchPage() {
     setSubmittedTerm(term.trim());
     setParsed(parseSearchQuery(term.trim()));
     setEditing(false);
-    router.push(`/search?q=${encodeURIComponent(term.trim())}`);
+    router.push(
+      `/search?q=${encodeURIComponent(term.trim())}${from ? `&${SEARCH_FROM_PARAM}=${from}` : ""}`,
+    );
   };
 
   const handlePick = (term: string, source: SearchPickSource) => {
     trackEvent("engage_search_suggestion", { keyword: term, source, page: "search" });
-    handleSearch(term);
+    handleSearch(term, source === "trend" ? SEARCH_FROM_TREND : undefined);
   };
 
   const handleSubmit = (e: React.FormEvent) => {

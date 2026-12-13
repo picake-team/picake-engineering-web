@@ -1,8 +1,13 @@
 /**
- * 케이크 디자인 모음(기획 I-112) 콘텐츠 265장(11-14 처음 36장, 11-15 30장, 12-09 187장, 12-13 크리스마스 12장 더함). 사진은 public/images/designs/.
+ * 케이크 디자인 모음(기획 I-112) 콘텐츠 344장(11-14 처음 36장, 11-15 30장, 12-09 187장, 12-13 크리스마스 12장, 12-14 요즘 뜨는 검색어 79장 더함). 사진은 public/images/designs/.
  * 상업 사용·수정이 되는 무료 사진(Unsplash·Pexels·Pixabay)이고, "사진에서 읽은 것"과 채울 값은
  * AI로 미리 읽어 운영자가 확인한다(11-14·11-15). 12-09 187장은 AI가 장마다 읽고 12-11 다시 한 장씩 대조했다(같은 케이크 5장 빼고, 받침의 가게 라벨 10곳은 판 색으로 지움).
  * 12-13 크리스마스 12장은 한 색 배경·케이크 하나·색 2~3개·꾸밈 한 곳인 사진으로 골랐다(기존 디자인과 같은 케이크 3장은 뺌).
+ * 12-14 79장은 요즘 뜨는 검색어(I-114)에 맞는 사진이 없던 말 — 맛(버터크림·말차·레드벨벳·치즈·티라미수·당근·아이스크림),
+ * 과일·종류(레몬·망고·복숭아·컵케이크·생크림·꽃 짜기), 날(신년·발렌타인·화이트데이·할로윈·졸업·은퇴·베이비샤워) — 로 찾았다.
+ * 사진 페이지에서 라이선스를 보고, 기존 사진과 비교값(dHash)·같은 작가 사진을 눈으로 대조했다. 가게 로고 2장은 잘라 내고 받침 글씨 1곳은 지웠다.
+ * 맛·재료는 사진 페이지가 그 맛이라고 하고 겉모습도 맞을 때만 넣었다(앙금인지 모르는 꽃 짜기는 이름에 앙금을 쓰지 않고 검색용 말에만).
+ * keywords는 이름·모양 말에 없지만 손님이 그 디자인을 찾을 때 치는 말이다(검색에만 쓴다).
  * 가게 이름·로고·캐릭터·같은 케이크 다른 각도는 뺐다. 순서가 추천순이다(12-09부터 한국 가게에서 요즘 많이
  * 주문하는 모양 — 도시락·레터링·빈티지·드로잉 — 을 기존 순서 사이사이 앞쪽에 섞음).
  */
@@ -210,6 +215,42 @@ export const DESIGNS: Design[] = [
     magazine: null,
   },
   {
+    id: "newyear-bento-lettering-candle",
+    name: "새해 레터링 도시락",
+    occasions: [
+      ProductCategoryType.SEASON,
+      ProductCategoryType.CONGRATS,
+      ProductCategoryType.LETTERING,
+      ProductCategoryType.SIMPLE,
+    ],
+    tagOccasions: [ProductCategoryType.SEASON, ProductCategoryType.LETTERING],
+    style: "신년",
+    seasonal: "NEW_YEAR",
+    keywords: ["새해", "연말", "도시락케이크"],
+    image: {
+      file: "newyear-bento-lettering-candle.jpg",
+      thumb: "newyear-bento-lettering-candle-s.jpg",
+      width: 810,
+      height: 1080,
+    },
+    credit: {
+      kind: "FREE_PHOTO",
+      author: "Iuliia Pilipeichenko",
+      site: "Pexels",
+      pageUrl: "https://www.pexels.com/photo/16024997/",
+      checkedAt: "2026-12-14",
+    },
+    parts: {
+      shape: "작은 원형(도시락 케이크)",
+      color: "아이보리 크림",
+      decoration: "윗면 작은 노란 별 몇 개, 초 하나",
+      lettering: '검은 필기체 "happy new year"',
+    },
+    description:
+      '사진처럼 아이보리 크림 작은 원형 케이크 윗면에 검은 필기체로 "happy new year"를 한 줄 쓰고, 그 위에 작은 노란 별을 흩뿌린 뒤 초 하나를 꽂아 주세요.',
+    magazine: null,
+  },
+  {
     id: "vintage-pastel-rose",
     name: "파스텔 빈티지",
     occasions: [ProductCategoryType.BIRTHDAY, ProductCategoryType.FLOWER],
@@ -397,6 +438,41 @@ export const DESIGNS: Design[] = [
     },
     description:
       "사진처럼 흰 크림 원형 케이크 윗면 가장자리에 딸기와 로즈마리 가지를 둥글게 둘러 리스처럼 꾸며 주세요.",
+    magazine: null,
+  },
+  {
+    id: "newyear-mocha-box-lettering",
+    name: "모카 새해 레터링",
+    occasions: [
+      ProductCategoryType.SEASON,
+      ProductCategoryType.CONGRATS,
+      ProductCategoryType.LETTERING,
+    ],
+    tagOccasions: [ProductCategoryType.SEASON, ProductCategoryType.LETTERING],
+    style: "신년",
+    seasonal: "NEW_YEAR",
+    keywords: ["새해", "모카", "커피"],
+    image: {
+      file: "newyear-mocha-box-lettering.jpg",
+      thumb: "newyear-mocha-box-lettering-s.jpg",
+      width: 720,
+      height: 1080,
+    },
+    credit: {
+      kind: "FREE_PHOTO",
+      author: "Cody Chan",
+      site: "Unsplash",
+      pageUrl: "https://unsplash.com/photos/5sAYkaYXrsk",
+      checkedAt: "2026-12-14",
+    },
+    parts: {
+      shape: "작은 원형",
+      color: "모카(커피) 버터크림",
+      decoration: "가장자리 조개 모양 크림 짜기, 옆면 초콜릿 가루, 윗면 초콜릿 불꽃 무늬",
+      lettering: '초콜릿 필기체 "Happy New Year!"',
+    },
+    description:
+      '사진처럼 모카 버터크림 작은 원형 케이크 가장자리를 조개 모양으로 둘러 짜고, 윗면에 초콜릿으로 "Happy New Year!"를 세 줄로 쓴 뒤 작은 불꽃 무늬를 그려 주세요.',
     magazine: null,
   },
   {
@@ -1255,6 +1331,42 @@ export const DESIGNS: Design[] = [
     magazine: null,
   },
   {
+    id: "buttercream-mint-vintage-pink",
+    name: "민트 빈티지 버터크림",
+    occasions: [
+      ProductCategoryType.BIRTHDAY,
+      ProductCategoryType.CONGRATS,
+      ProductCategoryType.SIMPLE,
+    ],
+    tagOccasions: [],
+    style: "버터크림",
+    seasonal: null,
+    keywords: ["빈티지", "레트로", "램버스", "민트"],
+    image: {
+      file: "buttercream-mint-vintage-pink.jpg",
+      thumb: "buttercream-mint-vintage-pink-s.jpg",
+      width: 810,
+      height: 1080,
+    },
+    credit: {
+      kind: "FREE_PHOTO",
+      author: "Karina Kungla",
+      site: "Pexels",
+      pageUrl: "https://www.pexels.com/photo/18140854/",
+      checkedAt: "2026-12-14",
+    },
+    parts: {
+      shape: "원형 1단 케이크(높이가 있는 편)",
+      color: "연분홍·민트",
+      decoration:
+        "윗면 가운데 연분홍을 민트 물결 테두리로 두르고, 옆면에 민트 꽃줄과 흰 진주 점, 위아래 둘레에 민트 조개 짜기",
+      lettering: null,
+    },
+    description:
+      "사진처럼 연분홍 버터크림 원형 케이크에 민트색으로 윗면 물결 테두리와 옆면 꽃줄, 위아래 조개 테두리를 짜고 흰 진주 점을 찍어 주세요.",
+    magazine: null,
+  },
+  {
     id: "bento-pink-piggy-face",
     name: "돼지 얼굴 도시락",
     occasions: [
@@ -1357,6 +1469,38 @@ export const DESIGNS: Design[] = [
     magazine: null,
   },
   {
+    id: "matcha-mini-cream-rosette",
+    name: "말차 미니 크림 장미",
+    occasions: [ProductCategoryType.BIRTHDAY, ProductCategoryType.SIMPLE],
+    tagOccasions: [],
+    style: "말차",
+    seasonal: null,
+    keywords: ["녹차", "그린티", "미니 케이크"],
+    image: {
+      file: "matcha-mini-cream-rosette.jpg",
+      thumb: "matcha-mini-cream-rosette-s.jpg",
+      width: 720,
+      height: 1080,
+    },
+    credit: {
+      kind: "FREE_PHOTO",
+      author: "AMANDA LIM",
+      site: "Pexels",
+      pageUrl: "https://www.pexels.com/photo/9673441/",
+      checkedAt: "2026-12-14",
+    },
+    parts: {
+      shape: "작은 원형 케이크(투명 띠를 두름)",
+      color: "말차 초록·아이보리",
+      decoration:
+        "초록 말차 시트 2장 사이 흰 크림, 윗면에 아이보리 크림 장미 4개와 갈색 크럼블 조금",
+      lettering: null,
+    },
+    description:
+      "사진처럼 초록 말차 시트 사이에 흰 크림을 넣은 작은 원형 케이크에 투명 띠를 두르고, 윗면에 아이보리 크림 장미 네 개를 짜고 갈색 크럼블을 조금 뿌려 주세요.",
+    magazine: null,
+  },
+  {
     id: "carnation-pearl",
     name: "카네이션 진주",
     occasions: [
@@ -1453,6 +1597,38 @@ export const DESIGNS: Design[] = [
     },
     description:
       '사진처럼 연두 크림 작은 원형 케이크 윗면 왼쪽에 분홍 종이 나비 토퍼 세 개를 꽂고, 흰 손글씨로 "happy birthday 이름"을 여러 줄로 쓴 뒤 흰 진주 알갱이를 올려 주세요.',
+    magazine: null,
+  },
+  {
+    id: "red-velvet-crumb-cut",
+    name: "레드벨벳 크럼 단면",
+    occasions: [ProductCategoryType.BIRTHDAY],
+    tagOccasions: [],
+    style: "레드벨벳",
+    seasonal: null,
+    keywords: ["레드 벨벳", "빨간 케이크"],
+    image: {
+      file: "red-velvet-crumb-cut.jpg",
+      thumb: "red-velvet-crumb-cut-s.jpg",
+      width: 720,
+      height: 1080,
+    },
+    credit: {
+      kind: "FREE_PHOTO",
+      author: "Dasha Kroti",
+      site: "Unsplash",
+      pageUrl: "https://unsplash.com/photos/G6UXx-jkFnw",
+      checkedAt: "2026-12-14",
+    },
+    parts: {
+      shape: "원형 1단 케이크(높이가 높은 편, 한 조각을 잘라 낸 모습)",
+      color: "진한 빨강",
+      decoration:
+        "겉면 전체에 빨간 시트 가루(크럼), 단면에 빨간 시트 4장과 흰 크림, 파랑 줄무늬 막대 깃발 토퍼",
+      lettering: "위쪽 깃발 토퍼에 글자가 있어 보이지만 잘려서 안 보여요",
+    },
+    description:
+      "사진처럼 빨간 레드벨벳 시트 사이에 흰 크림을 넣고 겉면 전체에 빨간 시트 가루를 묻힌 뒤, 파랑 줄무늬 막대 깃발 토퍼를 꽂아 주세요.",
     magazine: null,
   },
   {
@@ -1560,6 +1736,37 @@ export const DESIGNS: Design[] = [
     },
     description:
       '사진처럼 흰 크림 원형 케이크 위아래 둘레를 흰 조개 모양으로 짜고 옆면에 검은 줄을 두른 뒤, 검정 리본을 여러 개 묶어 길게 늘어뜨리고 윗면에 검은색으로 "29"를 써 주세요.',
+    magazine: null,
+  },
+  {
+    id: "cheese-newyork-cut-slice",
+    name: "뉴욕 치즈케이크",
+    occasions: [ProductCategoryType.BIRTHDAY, ProductCategoryType.SIMPLE],
+    tagOccasions: [ProductCategoryType.SIMPLE],
+    style: "치즈",
+    seasonal: null,
+    keywords: ["치즈케이크", "뉴욕치즈케이크", "구운 치즈"],
+    image: {
+      file: "cheese-newyork-cut-slice.jpg",
+      thumb: "cheese-newyork-cut-slice-s.jpg",
+      width: 720,
+      height: 1080,
+    },
+    credit: {
+      kind: "FREE_PHOTO",
+      author: "Sena",
+      site: "Pexels",
+      pageUrl: "https://www.pexels.com/photo/10964794/",
+      checkedAt: "2026-12-14",
+    },
+    parts: {
+      shape: "원형 1단 구운 치즈케이크(한 조각을 잘라 둠)",
+      color: "노릇한 갈색·크림색",
+      decoration: null,
+      lettering: null,
+    },
+    description:
+      "사진처럼 아래에 과자 바닥을 깔고 윗면이 노릇하게 구워진 뉴욕 치즈케이크를 장식 없이 만들어 주세요.",
     magazine: null,
   },
   {
@@ -1682,6 +1889,38 @@ export const DESIGNS: Design[] = [
     magazine: null,
   },
   {
+    id: "tiramisu-cocoa-chocolate-stick",
+    name: "티라미수 원형",
+    occasions: [ProductCategoryType.BIRTHDAY, ProductCategoryType.SIMPLE],
+    tagOccasions: [ProductCategoryType.SIMPLE],
+    style: "티라미수",
+    seasonal: null,
+    keywords: ["티라미스", "코코아", "마스카포네"],
+    image: {
+      file: "tiramisu-cocoa-chocolate-stick.jpg",
+      thumb: "tiramisu-cocoa-chocolate-stick-s.jpg",
+      width: 1080,
+      height: 720,
+    },
+    credit: {
+      kind: "FREE_PHOTO",
+      author: "Cats Coming",
+      site: "Pexels",
+      pageUrl: "https://www.pexels.com/photo/10169991/",
+      checkedAt: "2026-12-14",
+    },
+    parts: {
+      shape: "원형 1단 무스 케이크(옆면이 시트)",
+      color: "코코아 갈색·연노랑",
+      decoration:
+        "옆면 레이디핑거 같은 시트, 연노랑 크림 층, 윗면 코코아 가루, 가운데 길게 올린 초콜릿 장식",
+      lettering: "초콜릿 장식에 글씨가 있어 보이지만 코코아에 덮여 안 읽혀요",
+    },
+    description:
+      "사진처럼 옆면을 시트로 두른 원형 케이크에 연노랑 마스카포네 크림을 채우고 윗면에 코코아 가루를 고르게 뿌린 뒤, 가운데 초콜릿 장식을 길게 올려 주세요.",
+    magazine: null,
+  },
+  {
     id: "two-tier-heart-engaged-lace",
     name: "약혼 하트 2단",
     occasions: [
@@ -1786,6 +2025,37 @@ export const DESIGNS: Design[] = [
     },
     description:
       '사진처럼 분홍 크림 도시락 케이크 윗면에 작은 딸기와 흰 데이지 꽃을 그리고, 가운데에 흰 필기체로 "Pink Girl Summer"라고 써 주세요.',
+    magazine: null,
+  },
+  {
+    id: "carrot-orange-sprinkle",
+    name: "당근 주황 스프링클",
+    occasions: [ProductCategoryType.BIRTHDAY, ProductCategoryType.SIMPLE],
+    tagOccasions: [],
+    style: "당근",
+    seasonal: null,
+    keywords: ["당근케이크", "캐롯케이크"],
+    image: {
+      file: "carrot-orange-sprinkle.jpg",
+      thumb: "carrot-orange-sprinkle-s.jpg",
+      width: 810,
+      height: 1080,
+    },
+    credit: {
+      kind: "FREE_PHOTO",
+      author: "sheri silver",
+      site: "Unsplash",
+      pageUrl: "https://unsplash.com/photos/hBuTft2keAA",
+      checkedAt: "2026-12-14",
+    },
+    parts: {
+      shape: "원형 1단 케이크(여러 조각으로 자름)",
+      color: "흰색·주황",
+      decoration: "윗면 흰 크림치즈 프로스팅 위에 주황 스프링클을 넓게 뿌림",
+      lettering: null,
+    },
+    description:
+      "사진처럼 원형 당근 케이크 윗면에 흰 크림치즈 프로스팅을 바르고 주황 스프링클을 넓게 뿌려 주세요.",
     magazine: null,
   },
   {
@@ -1898,6 +2168,38 @@ export const DESIGNS: Design[] = [
     magazine: null,
   },
   {
+    id: "icecream-cone-pink-drip",
+    name: "아이스크림콘 핑크 드립",
+    occasions: [ProductCategoryType.BIRTHDAY],
+    tagOccasions: [],
+    style: "드립",
+    seasonal: null,
+    keywords: ["아이스크림콘", "스프링클", "콘"],
+    image: {
+      file: "icecream-cone-pink-drip.jpg",
+      thumb: "icecream-cone-pink-drip-s.jpg",
+      width: 810,
+      height: 1080,
+    },
+    credit: {
+      kind: "FREE_PHOTO",
+      author: "Katie Rosario",
+      site: "Unsplash",
+      pageUrl: "https://unsplash.com/photos/QNyRp21hb5I",
+      checkedAt: "2026-12-14",
+    },
+    parts: {
+      shape: "원형 2~3단 높은 케이크(한 조각 잘라 냄)",
+      color: "분홍·흰색",
+      decoration:
+        "분홍 크림을 위에서 흘러내리게 붓고, 윗면에 거꾸로 꽂은 아이스크림 콘과 분홍 크림, 아래 둘레 무지개 스프링클, 단면에 색 스프링클 시트",
+      lettering: null,
+    },
+    description:
+      "사진처럼 분홍 크림을 흘러내리게 부은 높은 원형 케이크 윗면에 아이스크림 콘을 거꾸로 꽂고, 아래 둘레에 무지개 스프링클을 묻혀 주세요.",
+    magazine: null,
+  },
+  {
     id: "peach-i-love-you-hearts",
     name: "아이러브유 하트",
     occasions: [
@@ -1999,6 +2301,45 @@ export const DESIGNS: Design[] = [
     },
     description:
       '사진처럼 모브 크림 높은 원형 케이크 윗면 가장자리를 흰 조개 모양으로 짜고 진분홍 크림 장미와 금색 진주를 올린 뒤, 옆면에 물결 줄을 늘어뜨리고 윗면에 금색 손글씨로 "Happy Birthday"를 써 주세요.',
+    magazine: null,
+  },
+  {
+    id: "valentine-red-heart-love-bento",
+    name: "빨간 하트 러브",
+    occasions: [
+      ProductCategoryType.COUPLE,
+      ProductCategoryType.HEART,
+      ProductCategoryType.LETTERING,
+    ],
+    tagOccasions: [
+      ProductCategoryType.COUPLE,
+      ProductCategoryType.HEART,
+      ProductCategoryType.LETTERING,
+    ],
+    style: "하트",
+    seasonal: null,
+    keywords: ["발렌타인"],
+    image: {
+      file: "valentine-red-heart-love-bento.jpg",
+      thumb: "valentine-red-heart-love-bento-s.jpg",
+      width: 720,
+      height: 1080,
+    },
+    credit: {
+      kind: "FREE_PHOTO",
+      author: "Galina Kolonitskaia",
+      site: "Pexels",
+      pageUrl: "https://www.pexels.com/photo/35846783/",
+      checkedAt: "2026-12-14",
+    },
+    parts: {
+      shape: "하트(도시락 케이크)",
+      color: "빨강",
+      decoration: null,
+      lettering: '흰 필기체 "love"',
+    },
+    description:
+      '사진처럼 빨간 크림 하트 모양 작은 케이크 윗면 가운데에 흰 필기체로 "love"를 작게 써 주세요.',
     magazine: null,
   },
   {
@@ -2108,6 +2449,36 @@ export const DESIGNS: Design[] = [
     },
     description:
       "사진처럼 연분홍 크림 원형 케이크 윗면 둘레를 프릴로 짜고 금박 입힌 체리를 빙 둘러 올린 뒤, 옆면은 늘어진 줄 장식과 금색 진주 알갱이로 꾸며 주세요.",
+    magazine: null,
+  },
+  {
+    id: "white-minimal-turkish-delight",
+    name: "하얀 로쿰 케이크",
+    occasions: [ProductCategoryType.COUPLE, ProductCategoryType.THANKS, ProductCategoryType.SIMPLE],
+    tagOccasions: [ProductCategoryType.SIMPLE],
+    style: "심플",
+    seasonal: null,
+    keywords: ["화이트데이", "화이트"],
+    image: {
+      file: "white-minimal-turkish-delight.jpg",
+      thumb: "white-minimal-turkish-delight-s.jpg",
+      width: 864,
+      height: 1080,
+    },
+    credit: {
+      kind: "FREE_PHOTO",
+      author: "Anna Tukhfatullina Food Photographer/Stylist",
+      site: "Pexels",
+      pageUrl: "https://www.pexels.com/photo/2697415/",
+      checkedAt: "2026-12-14",
+    },
+    parts: {
+      shape: "원형",
+      color: "흰색",
+      decoration: "윗면 한쪽에 분홍 로쿰(젤리 사탕) 두 조각",
+      lettering: null,
+    },
+    description: "사진처럼 매끈한 흰 원형 케이크 윗면 한쪽에 분홍 젤리 사탕 두 조각만 올려 주세요.",
     magazine: null,
   },
   {
@@ -2222,6 +2593,37 @@ export const DESIGNS: Design[] = [
     magazine: null,
   },
   {
+    id: "halloween-black-spiderweb",
+    name: "검정 거미줄 할로윈",
+    occasions: [ProductCategoryType.SEASON, ProductCategoryType.BIRTHDAY],
+    tagOccasions: [ProductCategoryType.SEASON],
+    style: "할로윈",
+    seasonal: "HALLOWEEN",
+    keywords: ["거미", "블랙"],
+    image: {
+      file: "halloween-black-spiderweb.jpg",
+      thumb: "halloween-black-spiderweb-s.jpg",
+      width: 720,
+      height: 1080,
+    },
+    credit: {
+      kind: "FREE_PHOTO",
+      author: "Adriano Bragi",
+      site: "Pexels",
+      pageUrl: "https://www.pexels.com/photo/27081983/",
+      checkedAt: "2026-12-14",
+    },
+    parts: {
+      shape: "높은 원형",
+      color: "검정·흰색",
+      decoration: "윗면 검정 크림 꽃짜기, 옆면 흰 거미줄 흘림, 장난감 거미",
+      lettering: null,
+    },
+    description:
+      "사진처럼 검정 크림 높은 원형 케이크 옆면에 흰 크림을 거미줄처럼 흘려 두르고, 윗면에 검정 크림을 둥글게 짜 올린 뒤 장난감 거미를 붙여 주세요.",
+    magazine: null,
+  },
+  {
     id: "comic-outline-birthday-mini",
     name: "만화 테두리 생일",
     occasions: [
@@ -2317,6 +2719,41 @@ export const DESIGNS: Design[] = [
     },
     description:
       '사진처럼 연한 민트 크림 원형 케이크 가장자리를 노란빛 크림 조개 모양으로 두르고, 윗면에 하늘·분홍·살구·아이보리 크림으로 통통하게 "Happy Birthday"를 두 줄로 써 주세요.',
+    magazine: null,
+  },
+  {
+    id: "graduation-cap-you-did-it",
+    name: "학사모 축하 케이크",
+    occasions: [
+      ProductCategoryType.CONGRATS,
+      ProductCategoryType.LETTERING,
+      ProductCategoryType.FLOWER,
+    ],
+    tagOccasions: [ProductCategoryType.CONGRATS, ProductCategoryType.LETTERING],
+    style: "졸업",
+    seasonal: null,
+    keywords: ["학사모"],
+    image: {
+      file: "graduation-cap-you-did-it.jpg",
+      thumb: "graduation-cap-you-did-it-s.jpg",
+      width: 720,
+      height: 1080,
+    },
+    credit: {
+      kind: "FREE_PHOTO",
+      author: "Camera Crew",
+      site: "Unsplash",
+      pageUrl: "https://unsplash.com/photos/Y7Gv_O-agc0",
+      checkedAt: "2026-12-14",
+    },
+    parts: {
+      shape: "높은 원형",
+      color: "베이지",
+      decoration: "옆면 물결 크림 결과 진주알, 윗면 검정 학사모·금색 술, 말린 졸업장, 흰 장미",
+      lettering: '받침에 검정 글자 "YOU DID IT"',
+    },
+    description:
+      '사진처럼 베이지 크림 높은 원형 케이크 옆면을 물결 결로 바르고 진주알을 붙인 뒤, 윗면에 검정 학사모·말린 졸업장·흰 장미를 올리고 받침에 검정 글자로 "YOU DID IT"을 붙여 주세요.',
     magazine: null,
   },
   {
@@ -2432,6 +2869,42 @@ export const DESIGNS: Design[] = [
     magazine: null,
   },
   {
+    id: "babyshower-boy-or-girl-bears",
+    name: "곰돌이 젠더리빌",
+    occasions: [
+      ProductCategoryType.BABY,
+      ProductCategoryType.LETTERING,
+      ProductCategoryType.CHARACTER,
+      ProductCategoryType.CONGRATS,
+    ],
+    tagOccasions: [ProductCategoryType.BABY, ProductCategoryType.LETTERING],
+    style: "베이비샤워",
+    seasonal: null,
+    keywords: ["젠더리빌", "곰돌이"],
+    image: {
+      file: "babyshower-boy-or-girl-bears.jpg",
+      thumb: "babyshower-boy-or-girl-bears-s.jpg",
+      width: 899,
+      height: 1080,
+    },
+    credit: {
+      kind: "FREE_PHOTO",
+      author: "Felicia Navarrete",
+      site: "Pexels",
+      pageUrl: "https://www.pexels.com/photo/41417507/",
+      checkedAt: "2026-12-14",
+    },
+    parts: {
+      shape: "높은 원형",
+      color: "연분홍·금색",
+      decoration: "퐁당 곰 인형 두 개, 금색 열기구 토퍼, 분홍·금색 구슬, 흰 구름",
+      lettering: '금색 아크릴 "Boy or Girl?"',
+    },
+    description:
+      '사진처럼 연분홍 높은 원형 케이크 앞면에 금색 "Boy or Girl?" 글자를 붙이고, 윗면에 퐁당 곰 인형과 금색 열기구 토퍼, 옆에 분홍·금색 구슬과 흰 구름을 달아 주세요.',
+    magazine: null,
+  },
+  {
     id: "strawberry-carnation-petal",
     name: "딸기 카네이션",
     occasions: [
@@ -2535,6 +3008,43 @@ export const DESIGNS: Design[] = [
     },
     description:
       '사진처럼 흰 크림 원형 케이크 윗면에 분홍·노랑·보라·청록 손글씨로 "HAPPY BIRTHDAY"를 쓰고, 구름 안에 "-30"과 노란 해, 하트를 그려 주세요.',
+    magazine: null,
+  },
+  {
+    id: "lemon-slice-two-tier",
+    name: "레몬 슬라이스 2단",
+    occasions: [
+      ProductCategoryType.BIRTHDAY,
+      ProductCategoryType.WEDDING,
+      ProductCategoryType.CONGRATS,
+      ProductCategoryType.FRUIT,
+      ProductCategoryType.TWO_TIER,
+      ProductCategoryType.SIMPLE,
+    ],
+    tagOccasions: [ProductCategoryType.FRUIT, ProductCategoryType.TWO_TIER],
+    style: "레몬",
+    seasonal: null,
+    keywords: ["레몬 케이크", "시트러스"],
+    image: {
+      file: "lemon-slice-two-tier.jpg",
+      thumb: "lemon-slice-two-tier-s.jpg",
+      width: 720,
+      height: 1080,
+    },
+    credit: {
+      kind: "FREE_PHOTO",
+      author: "Letícia Alvares",
+      site: "Pexels",
+      pageUrl: "https://www.pexels.com/photo/30538488/",
+      checkedAt: "2026-12-14",
+    },
+    parts: {
+      shape: "원형 2단 케이크(위 단이 작고 높이가 있는 편)",
+      color: "흰 크림에 노란 레몬, 초록 잎",
+      decoration: "반 자른 레몬 슬라이스와 초록 잎을 윗면과 두 단 사이에 올림",
+      lettering: null,
+    },
+    description: "사진처럼 흰 크림 2단 케이크에 레몬 슬라이스와 초록 잎을 올려 주세요.",
     magazine: null,
   },
   {
@@ -2642,6 +3152,47 @@ export const DESIGNS: Design[] = [
     magazine: null,
   },
   {
+    id: "mango-cube-cream-round",
+    name: "망고 듬뿍 생크림",
+    occasions: [
+      ProductCategoryType.BIRTHDAY,
+      ProductCategoryType.CONGRATS,
+      ProductCategoryType.FRUIT,
+      ProductCategoryType.LETTERING,
+    ],
+    tagOccasions: [
+      ProductCategoryType.BIRTHDAY,
+      ProductCategoryType.FRUIT,
+      ProductCategoryType.LETTERING,
+    ],
+    style: "망고",
+    seasonal: null,
+    keywords: ["망고 케이크", "생크림", "생일 케이크"],
+    image: {
+      file: "mango-cube-cream-round.jpg",
+      thumb: "mango-cube-cream-round-s.jpg",
+      width: 810,
+      height: 1080,
+    },
+    credit: {
+      kind: "FREE_PHOTO",
+      author: "Mabel",
+      site: "Pexels",
+      pageUrl: "https://www.pexels.com/photo/29678557/",
+      checkedAt: "2026-12-14",
+    },
+    parts: {
+      shape: "원형 1단 케이크(높이가 높은 편)",
+      color: "흰 생크림에 주황빛 망고",
+      decoration:
+        "윗면에 깍둑 썬 망고를 수북이 올리고 가장자리를 흰 크림 방울로 둘러 짬, 작은 흰 꽃과 민트 잎",
+      lettering: "Happy Birthday Tooty Frooti",
+    },
+    description:
+      "사진처럼 흰 생크림 위에 깍둑 썬 망고를 수북이 올리고 가장자리를 크림 방울로 둘러 주세요.",
+    magazine: null,
+  },
+  {
     id: "yellow-ombre-dahlia-top",
     name: "노랑 플라워",
     occasions: [
@@ -2743,6 +3294,42 @@ export const DESIGNS: Design[] = [
     magazine: null,
   },
   {
+    id: "cupcake-pink-rose-six",
+    name: "분홍 장미 컵케이크",
+    occasions: [
+      ProductCategoryType.BIRTHDAY,
+      ProductCategoryType.THANKS,
+      ProductCategoryType.COUPLE,
+      ProductCategoryType.CONGRATS,
+      ProductCategoryType.FLOWER,
+    ],
+    tagOccasions: [ProductCategoryType.FLOWER],
+    style: "컵케이크",
+    seasonal: null,
+    keywords: ["장미 컵케이크", "분홍"],
+    image: {
+      file: "cupcake-pink-rose-six.jpg",
+      thumb: "cupcake-pink-rose-six-s.jpg",
+      width: 1080,
+      height: 720,
+    },
+    credit: {
+      kind: "FREE_PHOTO",
+      author: "Son Tung Tran",
+      site: "Pexels",
+      pageUrl: "https://www.pexels.com/photo/6718857/",
+      checkedAt: "2026-12-14",
+    },
+    parts: {
+      shape: "컵케이크 6개(위에서 본 모습)",
+      color: "연분홍 크림, 짙은 회색 바탕",
+      decoration: "연분홍 크림을 장미 모양으로 짜 올림",
+      lettering: null,
+    },
+    description: "사진처럼 연분홍 크림을 장미 모양으로 짠 컵케이크로 해 주세요.",
+    magazine: null,
+  },
+  {
     id: "blue-shell-lettering",
     name: "파랑 레터링",
     occasions: [ProductCategoryType.BIRTHDAY, ProductCategoryType.LETTERING],
@@ -2819,6 +3406,7 @@ export const DESIGNS: Design[] = [
     tagOccasions: [ProductCategoryType.LETTERING],
     style: "레터링",
     seasonal: null,
+    keywords: ["응원", "수능", "시험", "합격"],
     image: {
       file: "pink-sweetie-lettering.jpg",
       thumb: "pink-sweetie-lettering-s.jpg",
@@ -2840,6 +3428,43 @@ export const DESIGNS: Design[] = [
     },
     description:
       '사진처럼 흰 크림 네모 케이크 윗면에 분홍 손글씨로 "YOU\'RE DOING GREAT, SWEETIE"를 네 줄로 크게 쓰고, 귀퉁이에 작은 분홍 초를 꽂아 주세요.',
+    magazine: null,
+  },
+  {
+    id: "white-cream-whole-strawberry",
+    name: "통딸기 생크림 원형",
+    occasions: [
+      ProductCategoryType.BIRTHDAY,
+      ProductCategoryType.THANKS,
+      ProductCategoryType.CONGRATS,
+      ProductCategoryType.FRUIT,
+      ProductCategoryType.SIMPLE,
+    ],
+    tagOccasions: [ProductCategoryType.FRUIT, ProductCategoryType.SIMPLE],
+    style: "생크림",
+    seasonal: null,
+    keywords: ["생크림 케이크", "딸기", "딸기 생크림"],
+    image: {
+      file: "white-cream-whole-strawberry.jpg",
+      thumb: "white-cream-whole-strawberry-s.jpg",
+      width: 1080,
+      height: 892,
+    },
+    credit: {
+      kind: "FREE_PHOTO",
+      author: "okdsoricom",
+      site: "Pixabay",
+      pageUrl: "https://pixabay.com/photos/cake-delicious-food-sweet-4034386/",
+      checkedAt: "2026-12-14",
+    },
+    parts: {
+      shape: "원형 1단 케이크(높이가 높은 편)",
+      color: "흰 생크림에 빨간 딸기",
+      decoration: "윗면 가장자리에 크림 방울을 둘러 짜고 가운데에 통딸기 7개를 올림",
+      lettering: null,
+    },
+    description:
+      "사진처럼 흰 생크림 원형 케이크 가장자리에 크림 방울을 두르고 가운데에 통딸기를 올려 주세요.",
     magazine: null,
   },
   {
@@ -2948,6 +3573,37 @@ export const DESIGNS: Design[] = [
     magazine: null,
   },
   {
+    id: "icecream-three-layer-berry",
+    name: "3색 아이스크림 케이크",
+    occasions: [ProductCategoryType.BIRTHDAY, ProductCategoryType.FRUIT],
+    tagOccasions: [ProductCategoryType.FRUIT],
+    style: "아이스크림",
+    seasonal: null,
+    keywords: ["아이스크림케이크", "베리", "라즈베리"],
+    image: {
+      file: "icecream-three-layer-berry.jpg",
+      thumb: "icecream-three-layer-berry-s.jpg",
+      width: 1080,
+      height: 719,
+    },
+    credit: {
+      kind: "FREE_PHOTO",
+      author: "KleeKarl",
+      site: "Pixabay",
+      pageUrl: "https://pixabay.com/photos/to-bake-icecake-cakes-ice-cream-1003685/",
+      checkedAt: "2026-12-14",
+    },
+    parts: {
+      shape: "원형 1단 아이스크림 케이크(한 조각 잘라 냄)",
+      color: "흰색·분홍·초코",
+      decoration: "초코·딸기·바닐라 세 층, 윗면에 얼린 라즈베리·딸기·블루베리와 초콜릿 조각",
+      lettering: null,
+    },
+    description:
+      "사진처럼 초코·딸기·바닐라 아이스크림을 세 층으로 쌓은 원형 케이크 윗면에 얼린 라즈베리와 딸기, 블루베리를 올려 주세요.",
+    magazine: null,
+  },
+  {
     id: "christmas-cookie-house",
     name: "쿠키 하우스",
     occasions: [ProductCategoryType.SEASON],
@@ -3046,6 +3702,42 @@ export const DESIGNS: Design[] = [
     magazine: null,
   },
   {
+    id: "pink-red-rose-pearl-heart",
+    name: "분홍 장미 하트",
+    occasions: [
+      ProductCategoryType.COUPLE,
+      ProductCategoryType.HEART,
+      ProductCategoryType.FLOWER,
+      ProductCategoryType.BIRTHDAY,
+    ],
+    tagOccasions: [ProductCategoryType.HEART, ProductCategoryType.FLOWER],
+    style: "빈티지",
+    seasonal: null,
+    keywords: ["발렌타인"],
+    image: {
+      file: "pink-red-rose-pearl-heart.jpg",
+      thumb: "pink-red-rose-pearl-heart-s.jpg",
+      width: 1080,
+      height: 720,
+    },
+    credit: {
+      kind: "FREE_PHOTO",
+      author: "Shoeib Abolhassani",
+      site: "Unsplash",
+      pageUrl: "https://unsplash.com/photos/zPV_E2HdAbw",
+      checkedAt: "2026-12-14",
+    },
+    parts: {
+      shape: "원형(옆면 결 무늬)",
+      color: "분홍·빨강",
+      decoration: "윗면 빨간 크림 장미 한 송이, 빨간 하트 테두리와 늘어진 줄 짜기, 은색 진주알",
+      lettering: null,
+    },
+    description:
+      "사진처럼 분홍 크림 원형 케이크 윗면 가운데에 빨간 크림 장미를 올리고, 빨간 크림으로 하트 테두리와 늘어진 줄을 짠 뒤 은색 진주알을 붙여 주세요.",
+    magazine: null,
+  },
+  {
     id: "bento-red-velvet-script",
     name: "레드 도시락",
     occasions: [
@@ -3141,6 +3833,41 @@ export const DESIGNS: Design[] = [
     },
     description:
       '사진처럼 원형 케이크 윗면에 청록·연두·연초록·연노랑 크림을 큼직한 붓질처럼 나눠 펴 바르고, 가운데에 살구색 둥근 글씨로 "Update to 30"을 세 줄로 써 주세요.',
+    magazine: null,
+  },
+  {
+    id: "babyshower-blue-moon-teddy",
+    name: "달 곰돌이 2단",
+    occasions: [
+      ProductCategoryType.BABY,
+      ProductCategoryType.TWO_TIER,
+      ProductCategoryType.CHARACTER,
+    ],
+    tagOccasions: [ProductCategoryType.BABY, ProductCategoryType.TWO_TIER],
+    style: "2단",
+    seasonal: null,
+    keywords: ["베이비샤워"],
+    image: {
+      file: "babyshower-blue-moon-teddy.jpg",
+      thumb: "babyshower-blue-moon-teddy-s.jpg",
+      width: 1080,
+      height: 720,
+    },
+    credit: {
+      kind: "FREE_PHOTO",
+      author: "Sheila Marie",
+      site: "Unsplash",
+      pageUrl: "https://unsplash.com/photos/XRzcex2n_5E",
+      checkedAt: "2026-12-14",
+    },
+    parts: {
+      shape: "2단 원형",
+      color: "하늘색",
+      decoration: "맨 위 달 위에서 잠든 곰 토퍼, 흰 구름·노란 달 장식, 구슬 테두리",
+      lettering: null,
+    },
+    description:
+      "사진처럼 하늘색 버터크림 2단 케이크에 흰 구름과 노란 달 장식을 붙이고, 맨 위에 달 위에서 잠든 곰 토퍼를 올려 주세요.",
     magazine: null,
   },
   {
@@ -3244,6 +3971,40 @@ export const DESIGNS: Design[] = [
     magazine: null,
   },
   {
+    id: "peach-cream-cupcake",
+    name: "복숭아 크림 컵케이크",
+    occasions: [
+      ProductCategoryType.BIRTHDAY,
+      ProductCategoryType.THANKS,
+      ProductCategoryType.FRUIT,
+    ],
+    tagOccasions: [ProductCategoryType.FRUIT],
+    style: "복숭아",
+    seasonal: null,
+    keywords: ["복숭아 케이크", "컵케이크"],
+    image: {
+      file: "peach-cream-cupcake.jpg",
+      thumb: "peach-cream-cupcake-s.jpg",
+      width: 720,
+      height: 1080,
+    },
+    credit: {
+      kind: "FREE_PHOTO",
+      author: "Felicity Tai",
+      site: "Pexels",
+      pageUrl: "https://www.pexels.com/photo/7966077/",
+      checkedAt: "2026-12-14",
+    },
+    parts: {
+      shape: "컵케이크 1개",
+      color: "노란 시트, 흰 크림, 주황 복숭아",
+      decoration: "흰 크림을 짜고 복숭아 조각 3개와 민트 잎을 올림",
+      lettering: null,
+    },
+    description: "사진처럼 흰 크림 위에 복숭아 조각과 민트 잎을 올린 컵케이크로 해 주세요.",
+    magazine: null,
+  },
+  {
     id: "christmas-strawberry-crescent-topper",
     name: "딸기 크리스마스",
     occasions: [
@@ -3324,6 +4085,7 @@ export const DESIGNS: Design[] = [
     tagOccasions: [ProductCategoryType.LETTERING, ProductCategoryType.DRAWING],
     style: "레터링",
     seasonal: null,
+    keywords: ["응원", "합격"],
     image: {
       file: "diamond-shine-gold.jpg",
       thumb: "diamond-shine-gold-s.jpg",
@@ -3345,6 +4107,41 @@ export const DESIGNS: Design[] = [
     },
     description:
       '사진처럼 흰 크림 작은 원형 케이크 가장자리에 금색 테두리를 두르고, 금색 손글씨로 "Shine bright like a diamond"를 네 줄로 쓴 뒤 왼쪽 아래에 금색 선으로 다이아몬드를 그려 주세요.',
+    magazine: null,
+  },
+  {
+    id: "lavender-piped-flower-tall",
+    name: "보라 꽃 짜기",
+    occasions: [
+      ProductCategoryType.BIRTHDAY,
+      ProductCategoryType.THANKS,
+      ProductCategoryType.FLOWER,
+    ],
+    tagOccasions: [ProductCategoryType.FLOWER],
+    style: "플라워",
+    seasonal: null,
+    keywords: ["앙금플라워", "앙금", "꽃 짜기"],
+    image: {
+      file: "lavender-piped-flower-tall.jpg",
+      thumb: "lavender-piped-flower-tall-s.jpg",
+      width: 758,
+      height: 1080,
+    },
+    credit: {
+      kind: "FREE_PHOTO",
+      author: "Yuan Cao",
+      site: "Pexels",
+      pageUrl: "https://www.pexels.com/photo/18533750/",
+      checkedAt: "2026-12-14",
+    },
+    parts: {
+      shape: "원형 1단 케이크(지름보다 높이가 높은 편)",
+      color: "연보라 바탕에 보라·흰·연두 꽃, 금색 선",
+      decoration:
+        "윗면에 보라 작약과 흰 작은 꽃을 몰아 짜고 옆면·바닥에도 꽃을 흩어 붙임, 금색 곡선 장식",
+      lettering: null,
+    },
+    description: "사진처럼 연보라 높은 케이크 윗면에 보라 꽃과 흰 작은 꽃을 몰아 짜 주세요.",
     magazine: null,
   },
   {
@@ -3441,6 +4238,38 @@ export const DESIGNS: Design[] = [
     },
     description:
       "사진처럼 작은 흰 크림 원형 케이크 윗면 가장자리와 아랫단에만 흰 조개 모양 짜기를 둘러 주세요.",
+    magazine: null,
+  },
+  {
+    id: "buttercream-pink-shell-candles",
+    name: "분홍 조개 짜기 초",
+    occasions: [ProductCategoryType.BIRTHDAY, ProductCategoryType.FLOWER],
+    tagOccasions: [ProductCategoryType.FLOWER],
+    style: "버터크림",
+    seasonal: null,
+    keywords: ["빈티지", "생일초", "조개 짜기"],
+    image: {
+      file: "buttercream-pink-shell-candles.jpg",
+      thumb: "buttercream-pink-shell-candles-s.jpg",
+      width: 720,
+      height: 1080,
+    },
+    credit: {
+      kind: "FREE_PHOTO",
+      author: "Aime Padgett",
+      site: "Pexels",
+      pageUrl: "https://www.pexels.com/photo/39917133/",
+      checkedAt: "2026-12-14",
+    },
+    parts: {
+      shape: "원형 1단 케이크",
+      color: "연분홍·아이보리",
+      decoration:
+        "위아래 둘레에 아이보리 조개 짜기, 사이사이 분홍 작은 장미·연두 잎·흰 진주, 물결 모양 금색 초 3개",
+      lettering: "윗면 가운데 흰 점으로 찍은 작은 무늬(글자인지 하트인지 확실치 않아요)",
+    },
+    description:
+      "사진처럼 연분홍 버터크림 원형 케이크 위아래 둘레에 아이보리 조개 모양을 짜고 분홍 작은 장미와 진주를 사이사이 올린 뒤, 물결 모양 금색 초를 꽂아 주세요.",
     magazine: null,
   },
   {
@@ -3542,6 +4371,37 @@ export const DESIGNS: Design[] = [
     },
     description:
       "사진처럼 흰 크림에 분홍을 마블처럼 섞어 바른 작은 원형 케이크 윗면에, 분홍 다섯 잎 작은 꽃과 분홍 물방울 점을 흩어 짜고 흰 진주 알갱이를 올려 주세요.",
+    magazine: null,
+  },
+  {
+    id: "matcha-bundt-whipped-cream",
+    name: "말차 번트 생크림",
+    occasions: [ProductCategoryType.BIRTHDAY, ProductCategoryType.SIMPLE],
+    tagOccasions: [],
+    style: "말차",
+    seasonal: null,
+    keywords: ["녹차", "그린티", "번트"],
+    image: {
+      file: "matcha-bundt-whipped-cream.jpg",
+      thumb: "matcha-bundt-whipped-cream-s.jpg",
+      width: 1080,
+      height: 720,
+    },
+    credit: {
+      kind: "FREE_PHOTO",
+      author: "Cats Coming",
+      site: "Pexels",
+      pageUrl: "https://www.pexels.com/photo/1543800/",
+      checkedAt: "2026-12-14",
+    },
+    parts: {
+      shape: "가운데가 빈 링(번트) 케이크",
+      color: "말차 초록·흰색",
+      decoration: "윗면 둘레에 흰 생크림을 꽃잎처럼 길게 짜고 말차 가루를 뿌림",
+      lettering: null,
+    },
+    description:
+      "사진처럼 초록 말차 링(번트) 케이크 윗면 둘레에 흰 생크림을 꽃잎처럼 길게 빙 둘러 짜고 말차 가루를 살짝 뿌려 주세요.",
     magazine: null,
   },
   {
@@ -3650,6 +4510,42 @@ export const DESIGNS: Design[] = [
     magazine: null,
   },
   {
+    id: "red-velvet-naked-berry-pansy",
+    name: "레드벨벳 베리 네이키드",
+    occasions: [
+      ProductCategoryType.BIRTHDAY,
+      ProductCategoryType.FRUIT,
+      ProductCategoryType.FRESH_FLOWER,
+    ],
+    tagOccasions: [ProductCategoryType.FRUIT],
+    style: "레드벨벳",
+    seasonal: null,
+    keywords: ["레드 벨벳", "딸기", "블루베리", "식용꽃", "네이키드"],
+    image: {
+      file: "red-velvet-naked-berry-pansy.jpg",
+      thumb: "red-velvet-naked-berry-pansy-s.jpg",
+      width: 720,
+      height: 1080,
+    },
+    credit: {
+      kind: "FREE_PHOTO",
+      author: "Hanna Prychepa",
+      site: "Unsplash",
+      pageUrl: "https://unsplash.com/photos/9g7I6elbAXw",
+      checkedAt: "2026-12-14",
+    },
+    parts: {
+      shape: "작은 원형 3단 네이키드 케이크",
+      color: "빨강·흰색",
+      decoration:
+        "빨간 시트 3장 사이 흰 크림이 옆으로 보이게, 윗면에 딸기 반쪽·블루베리·보라 팬지 식용꽃",
+      lettering: null,
+    },
+    description:
+      "사진처럼 빨간 레드벨벳 시트 세 장 사이에 흰 크림을 넣어 옆면 시트가 보이게 만들고, 윗면에 딸기 반쪽과 블루베리, 보라 팬지 꽃을 올려 주세요.",
+    magazine: null,
+  },
+  {
     id: "pink-girl-boss-hearts",
     name: "걸보스 하트",
     occasions: [
@@ -3661,6 +4557,7 @@ export const DESIGNS: Design[] = [
     tagOccasions: [ProductCategoryType.LETTERING, ProductCategoryType.HEART],
     style: "레터링",
     seasonal: null,
+    keywords: ["승진", "취업", "응원"],
     image: {
       file: "pink-girl-boss-hearts.jpg",
       thumb: "pink-girl-boss-hearts-s.jpg",
@@ -3744,6 +4641,37 @@ export const DESIGNS: Design[] = [
     },
     description:
       '사진처럼 연민트 크림 원형 케이크 둘레를 분홍 크림으로 뾰족하게 짜고 옆면과 테두리에 알록달록 스프링클을 뿌린 뒤, 가운데에 금색 테를 두른 흰 원판을 올리고 금색 필기체로 "Happy Birthday"를 넣어 주세요.',
+    magazine: null,
+  },
+  {
+    id: "cheese-cream-shell-border",
+    name: "치즈케이크 크림 테두리",
+    occasions: [ProductCategoryType.BIRTHDAY, ProductCategoryType.SIMPLE],
+    tagOccasions: [],
+    style: "치즈",
+    seasonal: null,
+    keywords: ["치즈케이크", "뉴욕치즈케이크"],
+    image: {
+      file: "cheese-cream-shell-border.jpg",
+      thumb: "cheese-cream-shell-border-s.jpg",
+      width: 720,
+      height: 1080,
+    },
+    credit: {
+      kind: "FREE_PHOTO",
+      author: "Daniel & Hannah Snipes",
+      site: "Pexels",
+      pageUrl: "https://www.pexels.com/photo/29851864/",
+      checkedAt: "2026-12-14",
+    },
+    parts: {
+      shape: "원형 1단 치즈케이크(과자 바닥)",
+      color: "크림색·갈색",
+      decoration: "윗면 갈색 층, 윗면 둘레에 흰 크림 조개 짜기",
+      lettering: null,
+    },
+    description:
+      "사진처럼 과자 바닥 원형 치즈케이크 윗면에 갈색 층을 얇게 올리고 둘레에 흰 크림을 조개 모양으로 빙 둘러 짜 주세요.",
     magazine: null,
   },
   {
@@ -3849,6 +4777,37 @@ export const DESIGNS: Design[] = [
     },
     description:
       "사진처럼 흰 크림 원형 케이크 가장자리를 흰 조개 모양으로 짜고 가운데에 라즈베리를 수북이 올린 뒤, 둘레에 빨간 새틴 리본을 여러 개 달아 주세요.",
+    magazine: null,
+  },
+  {
+    id: "tiramisu-mini-cherry-mint",
+    name: "미니 티라미수",
+    occasions: [ProductCategoryType.BIRTHDAY, ProductCategoryType.SIMPLE],
+    tagOccasions: [],
+    style: "티라미수",
+    seasonal: null,
+    keywords: ["티라미스", "코코아", "미니 케이크"],
+    image: {
+      file: "tiramisu-mini-cherry-mint.jpg",
+      thumb: "tiramisu-mini-cherry-mint-s.jpg",
+      width: 720,
+      height: 1080,
+    },
+    credit: {
+      kind: "FREE_PHOTO",
+      author: "Evgeniya Davydova",
+      site: "Pexels",
+      pageUrl: "https://www.pexels.com/photo/14766327/",
+      checkedAt: "2026-12-14",
+    },
+    parts: {
+      shape: "작은 원형 케이크",
+      color: "크림색·코코아 갈색",
+      decoration: "윗면에 크림을 동그랗게 여러 개 짜고 코코아 가루, 초콜릿 입힌 체리 2개와 민트 잎",
+      lettering: null,
+    },
+    description:
+      "사진처럼 작은 원형 티라미수 윗면에 크림을 동그랗게 여러 개 짜고 코코아 가루를 뿌린 뒤, 초콜릿 입힌 체리 두 개와 민트 잎을 올려 주세요.",
     magazine: null,
   },
   {
@@ -3965,6 +4924,38 @@ export const DESIGNS: Design[] = [
     magazine: null,
   },
   {
+    id: "carrot-rosette-mini-carrots",
+    name: "당근 모양 짜기",
+    occasions: [ProductCategoryType.BIRTHDAY],
+    tagOccasions: [],
+    style: "당근",
+    seasonal: null,
+    keywords: ["당근케이크", "캐롯케이크", "호두"],
+    image: {
+      file: "carrot-rosette-mini-carrots.jpg",
+      thumb: "carrot-rosette-mini-carrots-s.jpg",
+      width: 1080,
+      height: 720,
+    },
+    credit: {
+      kind: "FREE_PHOTO",
+      author: "Logan Clark",
+      site: "Unsplash",
+      pageUrl: "https://unsplash.com/photos/rQjx8JiNQGo",
+      checkedAt: "2026-12-14",
+    },
+    parts: {
+      shape: "원형 1단 케이크(높이가 높은 편, 한 부분을 크게 잘라 냄)",
+      color: "흰색·주황·초록",
+      decoration:
+        "윗면 둘레에 흰 크림 꽃 짜기, 사이사이 작은 주황 당근 모양 짜기, 가운데 다진 호두",
+      lettering: null,
+    },
+    description:
+      "사진처럼 흰 크림치즈로 덮은 원형 당근 케이크 윗면 둘레에 흰 크림 꽃을 짜고, 사이사이 작은 주황 당근 모양을 짠 뒤 가운데에 다진 호두를 올려 주세요.",
+    magazine: null,
+  },
+  {
     id: "orange-shell-older-hotter",
     name: "줄 긋기 레터링",
     occasions: [ProductCategoryType.BIRTHDAY, ProductCategoryType.LETTERING],
@@ -4063,6 +5054,37 @@ export const DESIGNS: Design[] = [
     },
     description:
       '사진처럼 민트 크림 원형 케이크 윗면 가운데에 갈색 귀의 흰 강아지 입체 인형을 올리고, 둘레를 따라 갈색 손글씨로 "One month"를 써 주세요.',
+    magazine: null,
+  },
+  {
+    id: "chocolate-heart-cookie-ribbon",
+    name: "초콜릿 하트 리본",
+    occasions: [ProductCategoryType.COUPLE, ProductCategoryType.HEART, ProductCategoryType.RIBBON],
+    tagOccasions: [ProductCategoryType.HEART, ProductCategoryType.RIBBON],
+    style: "하트",
+    seasonal: null,
+    keywords: ["발렌타인", "초콜릿"],
+    image: {
+      file: "chocolate-heart-cookie-ribbon.jpg",
+      thumb: "chocolate-heart-cookie-ribbon-s.jpg",
+      width: 1080,
+      height: 720,
+    },
+    credit: {
+      kind: "FREE_PHOTO",
+      author: "Jonathan Nenemann",
+      site: "Pexels",
+      pageUrl: "https://www.pexels.com/photo/8170089/",
+      checkedAt: "2026-12-14",
+    },
+    parts: {
+      shape: "높은 원형(투명 띠 두름)",
+      color: "초콜릿 갈색·빨강·금색",
+      decoration: "윗면 빨간 하트 쿠키 가득, 옆면 금색 새틴 리본",
+      lettering: null,
+    },
+    description:
+      "사진처럼 초콜릿 원형 케이크 옆면을 투명 띠로 두르고 금색 새틴 리본을 묶은 뒤, 윗면에 빨간 광택 하트 쿠키를 가득 올려 주세요.",
     magazine: null,
   },
   {
@@ -4185,6 +5207,37 @@ export const DESIGNS: Design[] = [
     magazine: null,
   },
   {
+    id: "white-marshmallow-gold-tin",
+    name: "마시멜로 크림 케이크",
+    occasions: [ProductCategoryType.COUPLE, ProductCategoryType.THANKS, ProductCategoryType.SIMPLE],
+    tagOccasions: [ProductCategoryType.SIMPLE],
+    style: "심플",
+    seasonal: null,
+    keywords: ["화이트데이", "마시멜로"],
+    image: {
+      file: "white-marshmallow-gold-tin.jpg",
+      thumb: "white-marshmallow-gold-tin-s.jpg",
+      width: 720,
+      height: 1080,
+    },
+    credit: {
+      kind: "FREE_PHOTO",
+      author: "jovan barretto",
+      site: "Pexels",
+      pageUrl: "https://www.pexels.com/photo/10201352/",
+      checkedAt: "2026-12-14",
+    },
+    parts: {
+      shape: "원형(금색 틴 케이스)",
+      color: "흰색·금색",
+      decoration: "윗면 가득 흰 마시멜로 크림 짜기",
+      lettering: null,
+    },
+    description:
+      "사진처럼 금색 원형 틴 케이스에 담은 케이크 윗면을 흰 마시멜로 크림으로 빈틈없이 짜 올려 주세요.",
+    magazine: null,
+  },
+  {
     id: "christmas-gingerbread-3months",
     name: "진저맨 3개월",
     occasions: [
@@ -4295,6 +5348,41 @@ export const DESIGNS: Design[] = [
     magazine: null,
   },
   {
+    id: "halloween-white-spider-square",
+    name: "흰 거미줄 사각",
+    occasions: [
+      ProductCategoryType.SEASON,
+      ProductCategoryType.BIRTHDAY,
+      ProductCategoryType.DRAWING,
+    ],
+    tagOccasions: [ProductCategoryType.SEASON],
+    style: "할로윈",
+    seasonal: "HALLOWEEN",
+    keywords: ["거미", "사각"],
+    image: {
+      file: "halloween-white-spider-square.jpg",
+      thumb: "halloween-white-spider-square-s.jpg",
+      width: 1080,
+      height: 842,
+    },
+    credit: {
+      kind: "FREE_PHOTO",
+      author: "pixel1",
+      site: "Pixabay",
+      pageUrl: "https://pixabay.com/photos/halloween-spider-cake-1000406/",
+      checkedAt: "2026-12-14",
+    },
+    parts: {
+      shape: "사각",
+      color: "흰색·검정",
+      decoration: "윗면 검정 크림 거미줄, 큰 검정 거미, 작은 검정 거미 여러 마리, 검정 테두리 짜기",
+      lettering: null,
+    },
+    description:
+      "사진처럼 흰 크림 사각 케이크 윗면에 검정 크림으로 거미줄을 크게 그리고, 큰 검정 거미 하나와 작은 거미 여러 마리를 올려 주세요.",
+    magazine: null,
+  },
+  {
     id: "teddy-bear-overalls",
     name: "멜빵 곰 인형",
     occasions: [
@@ -4389,6 +5477,45 @@ export const DESIGNS: Design[] = [
     },
     description:
       '사진처럼 흰 크림 원형 케이크 윗면을 진분홍·연분홍 크림으로 붓질하듯 바르고 금색 알갱이를 조금 올린 뒤, 금색 손글씨로 "Happy Birthday"를 두 줄로 써 주세요.',
+    magazine: null,
+  },
+  {
+    id: "graduation-pink-damask-bow",
+    name: "분홍 학사모 리본",
+    occasions: [
+      ProductCategoryType.CONGRATS,
+      ProductCategoryType.LETTERING,
+      ProductCategoryType.RIBBON,
+    ],
+    tagOccasions: [
+      ProductCategoryType.CONGRATS,
+      ProductCategoryType.LETTERING,
+      ProductCategoryType.RIBBON,
+    ],
+    style: "졸업",
+    seasonal: null,
+    keywords: ["학사모"],
+    image: {
+      file: "graduation-pink-damask-bow.jpg",
+      thumb: "graduation-pink-damask-bow-s.jpg",
+      width: 1080,
+      height: 720,
+    },
+    credit: {
+      kind: "FREE_PHOTO",
+      author: "Fawaz_Sharif",
+      site: "Pixabay",
+      pageUrl: "https://pixabay.com/photos/graduation-cake-3960023/",
+      checkedAt: "2026-12-14",
+    },
+    parts: {
+      shape: "원형",
+      color: "연분홍·검정",
+      decoration: "옆면 검정 다마스크 무늬 띠, 윗면 검정 학사모·분홍 술, 큰 분홍 퐁당 리본",
+      lettering: '검정 필기체 "Congratulations"',
+    },
+    description:
+      '사진처럼 연분홍 퐁당 원형 케이크 옆면에 검정 다마스크 무늬를 두르고, 윗면에 검정 학사모와 큰 분홍 리본을 올린 뒤 검정 필기체로 "Congratulations"를 써 주세요.',
     magazine: null,
   },
   {
@@ -4491,6 +5618,41 @@ export const DESIGNS: Design[] = [
     },
     description:
       "사진처럼 반짝이는 민트 크림 원형 케이크 옆면에 가로 결을 내고, 윗면에 흰 구름 크림과 금색 별을 두른 뒤 노란 초승달 위에 누운 곰돌이를 올리고 아래 둘레에도 구름과 별을 붙여 주세요.",
+    magazine: null,
+  },
+  {
+    id: "babyshower-shoes-candles",
+    name: "아기 신발 케이크",
+    occasions: [
+      ProductCategoryType.BABY,
+      ProductCategoryType.LETTERING,
+      ProductCategoryType.CONGRATS,
+    ],
+    tagOccasions: [ProductCategoryType.BABY, ProductCategoryType.LETTERING],
+    style: "베이비샤워",
+    seasonal: null,
+    keywords: ["아기신발"],
+    image: {
+      file: "babyshower-shoes-candles.jpg",
+      thumb: "babyshower-shoes-candles-s.jpg",
+      width: 1080,
+      height: 720,
+    },
+    credit: {
+      kind: "FREE_PHOTO",
+      author: "anik das",
+      site: "Unsplash",
+      pageUrl: "https://unsplash.com/photos/75brVfTOZ64",
+      checkedAt: "2026-12-14",
+    },
+    parts: {
+      shape: "원형",
+      color: "분홍·민트",
+      decoration: "윗면 퐁당 아기 신발 두 짝·젖병·아기 옷, 옆면 금박과 은색·분홍·빨강 구슬",
+      lettering: '아래 민트 받침에 "BABY SHOWER" 글자',
+    },
+    description:
+      '사진처럼 분홍 원형 케이크 윗면에 퐁당 아기 신발 두 짝과 젖병·아기 옷을 올리고, 옆에 금박과 구슬을 두른 뒤 아래 민트 받침에 "BABY SHOWER" 글자를 붙여 주세요.',
     magazine: null,
   },
   {
@@ -4605,6 +5767,41 @@ export const DESIGNS: Design[] = [
     magazine: null,
   },
   {
+    id: "lemon-curd-cream-stand",
+    name: "레몬 커드 크림",
+    occasions: [
+      ProductCategoryType.BIRTHDAY,
+      ProductCategoryType.THANKS,
+      ProductCategoryType.CONGRATS,
+      ProductCategoryType.SIMPLE,
+    ],
+    tagOccasions: [ProductCategoryType.SIMPLE],
+    style: "레몬",
+    seasonal: null,
+    keywords: ["레몬 케이크", "레몬 커드", "치즈케이크"],
+    image: {
+      file: "lemon-curd-cream-stand.jpg",
+      thumb: "lemon-curd-cream-stand-s.jpg",
+      width: 720,
+      height: 1080,
+    },
+    credit: {
+      kind: "FREE_PHOTO",
+      author: "Perspective Studio",
+      site: "Unsplash",
+      pageUrl: "https://unsplash.com/photos/LIwahMDIJMM",
+      checkedAt: "2026-12-14",
+    },
+    parts: {
+      shape: "원형 1단 미니 케이크(아래에 과자 바닥이 있는 치즈케이크 모양으로 보여요)",
+      color: "흰 옆면에 노란 레몬 커드 윗면",
+      decoration: "윗면에 노란 레몬 커드를 물결처럼 짜 올림",
+      lettering: null,
+    },
+    description: "사진처럼 흰 크림 옆면에 윗면은 노란 레몬 커드로 덮어 주세요.",
+    magazine: null,
+  },
+  {
     id: "mom-garland-topper",
     name: "엄마 가랜드",
     occasions: [
@@ -4698,6 +5895,41 @@ export const DESIGNS: Design[] = [
     },
     description:
       '사진처럼 흰 크림 작은 원형 케이크에 하늘색·분홍 크림을 붓 터치로 번지게 바르고, 윗면에 "BOY OR GIRL"을 하늘색·분홍 글씨로 세 줄 쓴 뒤 둘레에 분홍·하늘색 작은 점을 짜 주세요.',
+    magazine: null,
+  },
+  {
+    id: "mango-mini-rosemary-blue",
+    name: "망고 미니 크림",
+    occasions: [
+      ProductCategoryType.BIRTHDAY,
+      ProductCategoryType.THANKS,
+      ProductCategoryType.FRUIT,
+      ProductCategoryType.SIMPLE,
+    ],
+    tagOccasions: [ProductCategoryType.FRUIT],
+    style: "망고",
+    seasonal: null,
+    keywords: ["망고 케이크", "미니 케이크"],
+    image: {
+      file: "mango-mini-rosemary-blue.jpg",
+      thumb: "mango-mini-rosemary-blue-s.jpg",
+      width: 720,
+      height: 1080,
+    },
+    credit: {
+      kind: "FREE_PHOTO",
+      author: "Sergio Arreola",
+      site: "Pexels",
+      pageUrl: "https://www.pexels.com/photo/14781505/",
+      checkedAt: "2026-12-14",
+    },
+    parts: {
+      shape: "작은 원형 1단 케이크(높이가 높은 편)",
+      color: "흰 크림에 주황 망고, 파란 접시",
+      decoration: "윗면에 깍둑 썬 망고와 로즈마리 줄기, 아래 가장자리에 흰 크림 방울",
+      lettering: null,
+    },
+    description: "사진처럼 작은 흰 크림 케이크 윗면에 깍둑 썬 망고와 로즈마리를 올려 주세요.",
     magazine: null,
   },
   {
@@ -4807,6 +6039,41 @@ export const DESIGNS: Design[] = [
     magazine: null,
   },
   {
+    id: "cupcake-pink-ivory-lace",
+    name: "분홍 레이스 컵케이크",
+    occasions: [
+      ProductCategoryType.BIRTHDAY,
+      ProductCategoryType.THANKS,
+      ProductCategoryType.COUPLE,
+      ProductCategoryType.FLOWER,
+    ],
+    tagOccasions: [ProductCategoryType.FLOWER],
+    style: "컵케이크",
+    seasonal: null,
+    keywords: ["플라워 컵케이크", "분홍"],
+    image: {
+      file: "cupcake-pink-ivory-lace.jpg",
+      thumb: "cupcake-pink-ivory-lace-s.jpg",
+      width: 810,
+      height: 1080,
+    },
+    credit: {
+      kind: "FREE_PHOTO",
+      author: "Karina Kungla",
+      site: "Pexels",
+      pageUrl: "https://www.pexels.com/photo/18133679/",
+      checkedAt: "2026-12-14",
+    },
+    parts: {
+      shape: "컵케이크 4개(하나는 유리 뚜껑 받침 위)",
+      color: "분홍·아이보리 크림, 분홍 레이스 컵",
+      decoration: "분홍 장미와 아이보리 꽃을 나눠 짜 올리고 작은 진주 장식, 레이스 무늬 종이컵",
+      lettering: null,
+    },
+    description: "사진처럼 분홍 장미와 아이보리 꽃을 짜 올리고 레이스 종이컵에 담아 주세요.",
+    magazine: null,
+  },
+  {
     id: "three-tier-white-cherry",
     name: "체리 3단",
     occasions: [
@@ -4910,6 +6177,41 @@ export const DESIGNS: Design[] = [
     magazine: null,
   },
   {
+    id: "square-strawberry-shortcake",
+    name: "딸기 생크림 사각",
+    occasions: [
+      ProductCategoryType.BIRTHDAY,
+      ProductCategoryType.THANKS,
+      ProductCategoryType.FRUIT,
+    ],
+    tagOccasions: [ProductCategoryType.FRUIT],
+    style: "생크림",
+    seasonal: null,
+    keywords: ["생크림 케이크", "딸기", "사각 케이크", "쇼트케이크"],
+    image: {
+      file: "square-strawberry-shortcake.jpg",
+      thumb: "square-strawberry-shortcake-s.jpg",
+      width: 810,
+      height: 1080,
+    },
+    credit: {
+      kind: "FREE_PHOTO",
+      author: "Vicky Ng",
+      site: "Unsplash",
+      pageUrl: "https://unsplash.com/photos/-qQlfYB7pqM",
+      checkedAt: "2026-12-14",
+    },
+    parts: {
+      shape: "사각 케이크(시트 3장, 한 조각을 잘라 앞 접시에 놓음)",
+      color: "흰 생크림, 노란 시트, 빨간 딸기, 남색 블루베리",
+      decoration:
+        "윗면에 크림 방울과 반 자른 딸기·블루베리·로즈마리를 올리고 단면 사이에 딸기를 끼움",
+      lettering: null,
+    },
+    description: "사진처럼 사각 생크림 케이크 위에 크림 방울과 딸기·블루베리를 올려 주세요.",
+    magazine: null,
+  },
+  {
     id: "hot-pink-gold-bento",
     name: "진분홍 도시락",
     occasions: [
@@ -5002,6 +6304,40 @@ export const DESIGNS: Design[] = [
     },
     description:
       "사진처럼 네모난 몸통 케이크 전체를 흰 크림 털처럼 길게 짜서 복슬복슬한 강아지 모양으로 만들고, 앞쪽에 검은 눈 두 개와 코를 붙여 주세요.",
+    magazine: null,
+  },
+  {
+    id: "peach-slice-flower-cream",
+    name: "복숭아 꽃 생크림",
+    occasions: [
+      ProductCategoryType.BIRTHDAY,
+      ProductCategoryType.THANKS,
+      ProductCategoryType.FRUIT,
+    ],
+    tagOccasions: [ProductCategoryType.FRUIT],
+    style: "복숭아",
+    seasonal: null,
+    keywords: ["복숭아 케이크", "생크림"],
+    image: {
+      file: "peach-slice-flower-cream.jpg",
+      thumb: "peach-slice-flower-cream-s.jpg",
+      width: 1080,
+      height: 962,
+    },
+    credit: {
+      kind: "FREE_PHOTO",
+      author: "henu",
+      site: "Pixabay",
+      pageUrl: "https://pixabay.com/photos/cake-strawberry-cake-whipped-cream-221904/",
+      checkedAt: "2026-12-14",
+    },
+    parts: {
+      shape: "원형 1단 케이크(위에서 본 모습)",
+      color: "흰 생크림에 주황빛 복숭아",
+      decoration: "윗면 가운데에 복숭아 조각을 꽃처럼 둥글게 돌려 놓고 둘레에 생크림을 물결처럼 짬",
+      lettering: null,
+    },
+    description: "사진처럼 흰 생크림 위 가운데에 복숭아 조각을 꽃처럼 둥글게 돌려 올려 주세요.",
     magazine: null,
   },
   {
@@ -5110,6 +6446,43 @@ export const DESIGNS: Design[] = [
     magazine: null,
   },
   {
+    id: "tulip-piped-bouquet",
+    name: "튤립 꽃다발",
+    occasions: [
+      ProductCategoryType.BIRTHDAY,
+      ProductCategoryType.THANKS,
+      ProductCategoryType.CONGRATS,
+      ProductCategoryType.FLOWER,
+      ProductCategoryType.RIBBON,
+    ],
+    tagOccasions: [ProductCategoryType.FLOWER, ProductCategoryType.RIBBON],
+    style: "플라워",
+    seasonal: null,
+    keywords: ["앙금플라워", "앙금", "꽃 짜기"],
+    image: {
+      file: "tulip-piped-bouquet.jpg",
+      thumb: "tulip-piped-bouquet-s.jpg",
+      width: 944,
+      height: 1080,
+    },
+    credit: {
+      kind: "FREE_PHOTO",
+      author: "Lia Wijayanti",
+      site: "Pexels",
+      pageUrl: "https://www.pexels.com/photo/17589988/",
+      checkedAt: "2026-12-14",
+    },
+    parts: {
+      shape: "원형 케이크를 흰 종이로 감싼 꽃다발 모양",
+      color: "주황·연두 튤립, 흰 포장지, 아이보리 리본",
+      decoration: "윗면을 주황 튤립으로 빽빽하게 짜 채우고 흰 종이와 리본으로 꽃다발처럼 감쌈",
+      lettering: null,
+    },
+    description:
+      "사진처럼 윗면을 주황 튤립으로 빽빽하게 짜 채우고 흰 종이와 리본으로 꽃다발처럼 감싸 주세요.",
+    magazine: null,
+  },
+  {
     id: "heart-rust-engaged-bouquet",
     name: "약혼 하트 꽃다발",
     occasions: [
@@ -5213,6 +6586,38 @@ export const DESIGNS: Design[] = [
     magazine: null,
   },
   {
+    id: "buttercream-orange-blue-star-flower",
+    name: "주황 파랑 별꽃 짜기",
+    occasions: [ProductCategoryType.BIRTHDAY, ProductCategoryType.FLOWER],
+    tagOccasions: [ProductCategoryType.FLOWER],
+    style: "버터크림",
+    seasonal: null,
+    keywords: ["꽃 짜기", "수채화", "별깍지"],
+    image: {
+      file: "buttercream-orange-blue-star-flower.jpg",
+      thumb: "buttercream-orange-blue-star-flower-s.jpg",
+      width: 1080,
+      height: 720,
+    },
+    credit: {
+      kind: "FREE_PHOTO",
+      author: "Helena Lopes",
+      site: "Pexels",
+      pageUrl: "https://www.pexels.com/photo/27176367/",
+      checkedAt: "2026-12-14",
+    },
+    parts: {
+      shape: "원형 1단 케이크",
+      color: "흰색 바탕에 주황·하늘색 번짐",
+      decoration:
+        "옆면에 주황·하늘색을 물감처럼 번지게 바르고, 윗면 한쪽에 주황·파랑 작은 별꽃을 초승달 모양으로 짜 올림, 가늘고 긴 금색 초 1개",
+      lettering: null,
+    },
+    description:
+      "사진처럼 흰 버터크림 원형 케이크 옆면에 주황·하늘색을 물감처럼 번지게 바르고, 윗면 한쪽에 주황·파랑 작은 별꽃을 초승달 모양으로 짜 주세요.",
+    magazine: null,
+  },
+  {
     id: "pink-bow-pearl-drape",
     name: "진주 리본",
     occasions: [ProductCategoryType.BIRTHDAY, ProductCategoryType.RIBBON],
@@ -5312,6 +6717,37 @@ export const DESIGNS: Design[] = [
     },
     description:
       "사진처럼 원형 케이크 윗면을 갈색 가루로 고르게 덮고 잎 달린 딸기, 4등분한 무화과, 석류 알을 가운데가 봉긋하게 수북이 올린 뒤, 옆면은 흰 종이로 높게 감싸고 갈색 체크 리본을 한 바퀴 둘러 앞에서 나비 모양으로 묶어 주세요.",
+    magazine: null,
+  },
+  {
+    id: "matcha-dome-mousse",
+    name: "말차 돔 무스",
+    occasions: [ProductCategoryType.BIRTHDAY, ProductCategoryType.SIMPLE],
+    tagOccasions: [ProductCategoryType.SIMPLE],
+    style: "말차",
+    seasonal: null,
+    keywords: ["녹차", "그린티", "무스", "돔"],
+    image: {
+      file: "matcha-dome-mousse.jpg",
+      thumb: "matcha-dome-mousse-s.jpg",
+      width: 1080,
+      height: 607,
+    },
+    credit: {
+      kind: "FREE_PHOTO",
+      author: "Div",
+      site: "Unsplash",
+      pageUrl: "https://unsplash.com/photos/x_L6AOVVdU4",
+      checkedAt: "2026-12-14",
+    },
+    parts: {
+      shape: "반구(돔) 모양 무스 케이크",
+      color: "연한 말차 초록",
+      decoration: "겉면 전체를 벨벳처럼 초록으로 덮고 진한 말차 가루를 흩뿌림",
+      lettering: null,
+    },
+    description:
+      "사진처럼 반구 모양 무스 케이크 겉면을 벨벳처럼 연한 초록으로 덮고 진한 말차 가루를 고르게 흩뿌려 주세요.",
     magazine: null,
   },
   {
@@ -5427,6 +6863,37 @@ export const DESIGNS: Design[] = [
     magazine: null,
   },
   {
+    id: "red-velvet-white-crumb-top",
+    name: "레드벨벳 흰 크림",
+    occasions: [ProductCategoryType.BIRTHDAY, ProductCategoryType.SIMPLE],
+    tagOccasions: [ProductCategoryType.SIMPLE],
+    style: "레드벨벳",
+    seasonal: null,
+    keywords: ["레드 벨벳"],
+    image: {
+      file: "red-velvet-white-crumb-top.jpg",
+      thumb: "red-velvet-white-crumb-top-s.jpg",
+      width: 1080,
+      height: 717,
+    },
+    credit: {
+      kind: "FREE_PHOTO",
+      author: "Caitlyn de Wild",
+      site: "Unsplash",
+      pageUrl: "https://unsplash.com/photos/jyeJVxCTUgI",
+      checkedAt: "2026-12-14",
+    },
+    parts: {
+      shape: "원형 2단 시트 케이크(한 조각을 잘라 앞에 둠)",
+      color: "흰색·빨강",
+      decoration: "겉면 흰 크림, 윗면에 빨간 시트 가루를 뿌림, 단면에 빨간 시트 2장",
+      lettering: null,
+    },
+    description:
+      "사진처럼 빨간 레드벨벳 시트 사이와 겉면을 흰 크림으로 덮고, 윗면에 빨간 시트 가루를 흩뿌려 주세요.",
+    magazine: null,
+  },
+  {
     id: "whole-strawberry-rustic",
     name: "통딸기 가득",
     occasions: [ProductCategoryType.BIRTHDAY, ProductCategoryType.FRUIT],
@@ -5525,6 +6992,37 @@ export const DESIGNS: Design[] = [
     },
     description:
       "사진처럼 아이보리 크림 높은 원형 케이크 윗면 둘레를 프릴로 짜고 긴 꼭지 달린 빨간 체리를 올린 뒤, 옆면 위쪽에 꼰 줄 모양 짜기를 물결처럼 늘어뜨리고 사이사이 세로 프릴을 달고, 아래 둘레는 큰 조개 모양으로 짜 주세요.",
+    magazine: null,
+  },
+  {
+    id: "cheese-tangerine-ring",
+    name: "귤 치즈케이크",
+    occasions: [ProductCategoryType.BIRTHDAY, ProductCategoryType.FRUIT],
+    tagOccasions: [ProductCategoryType.FRUIT],
+    style: "치즈",
+    seasonal: null,
+    keywords: ["치즈케이크", "레어치즈", "귤", "감귤"],
+    image: {
+      file: "cheese-tangerine-ring.jpg",
+      thumb: "cheese-tangerine-ring-s.jpg",
+      width: 810,
+      height: 1080,
+    },
+    credit: {
+      kind: "FREE_PHOTO",
+      author: "Irina Yankovaya",
+      site: "Pexels",
+      pageUrl: "https://www.pexels.com/photo/11012709/",
+      checkedAt: "2026-12-14",
+    },
+    parts: {
+      shape: "원형 1단 레어 치즈케이크(과자 바닥)",
+      color: "흰색·주황",
+      decoration: "윗면 둘레에 귤 조각을 빙 둘러 얹고 가운데 로즈메리 잎",
+      lettering: null,
+    },
+    description:
+      "사진처럼 과자 바닥 위 흰 레어 치즈케이크 윗면 둘레에 귤 조각을 빙 둘러 얹고 가운데에 로즈메리 잎을 올려 주세요.",
     magazine: null,
   },
   {
@@ -5629,6 +7127,38 @@ export const DESIGNS: Design[] = [
     magazine: null,
   },
   {
+    id: "tiramisu-ladyfinger-charlotte",
+    name: "레이디핑거 티라미수",
+    occasions: [ProductCategoryType.BIRTHDAY, ProductCategoryType.THANKS],
+    tagOccasions: [],
+    style: "티라미수",
+    seasonal: null,
+    keywords: ["티라미스", "샤를로트", "레이디핑거"],
+    image: {
+      file: "tiramisu-ladyfinger-charlotte.jpg",
+      thumb: "tiramisu-ladyfinger-charlotte-s.jpg",
+      width: 720,
+      height: 1080,
+    },
+    credit: {
+      kind: "FREE_PHOTO",
+      author: "Serghey Savchuk",
+      site: "Unsplash",
+      pageUrl: "https://unsplash.com/photos/laR96zKlwvU",
+      checkedAt: "2026-12-14",
+    },
+    parts: {
+      shape: "원형 1단 케이크(옆을 레이디핑거로 두름, 한 조각 잘라 냄)",
+      color: "코코아 갈색·크림색",
+      decoration:
+        "옆면에 레이디핑거를 세워 두름, 윗면 크림 방울 짜기에 코코아 가루, 아래 초콜릿 시트",
+      lettering: null,
+    },
+    description:
+      "사진처럼 옆면에 레이디핑거를 세워 두른 원형 티라미수 윗면에 크림을 방울 모양으로 촘촘히 짜고 코코아 가루를 뿌려 주세요.",
+    magazine: null,
+  },
+  {
     id: "naked-cherry-pile",
     name: "체리 네이키드",
     occasions: [ProductCategoryType.BIRTHDAY, ProductCategoryType.FRUIT],
@@ -5718,6 +7248,38 @@ export const DESIGNS: Design[] = [
     },
     description:
       "사진처럼 흰 크림 원형 케이크 옆면에 빨강·분홍 크림을 붓질하듯 문질러 물감 같은 무늬를 내고, 윗면 가장자리에 슈가파우더 뿌린 크랜베리를 한 줄로 빙 두른 뒤, 그 안쪽에 타임 줄기를 동그랗게 놓고 윗면에 흰 가루를 뿌려 주세요.",
+    magazine: null,
+  },
+  {
+    id: "carrot-orange-slice-crumb",
+    name: "당근 오렌지 크럼",
+    occasions: [ProductCategoryType.BIRTHDAY, ProductCategoryType.FRUIT],
+    tagOccasions: [ProductCategoryType.FRUIT],
+    style: "당근",
+    seasonal: null,
+    keywords: ["당근케이크", "캐롯케이크", "오렌지"],
+    image: {
+      file: "carrot-orange-slice-crumb.jpg",
+      thumb: "carrot-orange-slice-crumb-s.jpg",
+      width: 720,
+      height: 1080,
+    },
+    credit: {
+      kind: "FREE_PHOTO",
+      author: "Yulia Oliinychenko",
+      site: "Pexels",
+      pageUrl: "https://www.pexels.com/photo/19651223/",
+      checkedAt: "2026-12-14",
+    },
+    parts: {
+      shape: "원형 1단 케이크(높이가 있는 편)",
+      color: "흰색·주황",
+      decoration:
+        "옆면에 당근 시트 가루, 윗면 흰 크림 소용돌이 결, 한쪽에 오렌지 조각과 주황 당근 모양 장식",
+      lettering: null,
+    },
+    description:
+      "사진처럼 원형 당근 케이크 옆면에 시트 가루를 묻히고 윗면 흰 크림에 소용돌이 결을 낸 뒤, 한쪽에 오렌지 조각과 당근 모양 장식을 올려 주세요.",
     magazine: null,
   },
   {
@@ -5823,6 +7385,47 @@ export const DESIGNS: Design[] = [
     magazine: null,
   },
   {
+    id: "heart-love-red-ribbons",
+    name: "러브 하트 리본",
+    occasions: [
+      ProductCategoryType.COUPLE,
+      ProductCategoryType.HEART,
+      ProductCategoryType.LETTERING,
+      ProductCategoryType.RIBBON,
+    ],
+    tagOccasions: [
+      ProductCategoryType.COUPLE,
+      ProductCategoryType.HEART,
+      ProductCategoryType.LETTERING,
+      ProductCategoryType.RIBBON,
+    ],
+    style: "하트",
+    seasonal: null,
+    keywords: ["발렌타인"],
+    image: {
+      file: "heart-love-red-ribbons.jpg",
+      thumb: "heart-love-red-ribbons-s.jpg",
+      width: 810,
+      height: 1080,
+    },
+    credit: {
+      kind: "FREE_PHOTO",
+      author: "liza litvenkova",
+      site: "Pexels",
+      pageUrl: "https://www.pexels.com/photo/34312065/",
+      checkedAt: "2026-12-14",
+    },
+    parts: {
+      shape: "하트",
+      color: "아이보리",
+      decoration: "가장자리 크림 테두리 짜기, 짙은 빨강 리본 여러 개, 작은 빨간 하트",
+      lettering: "빨간 글씨 \"ЛЮБЛЮ\"(러시아어 '사랑해')",
+    },
+    description:
+      "사진처럼 아이보리 하트 케이크 가장자리를 크림으로 둘러 짜고, 가운데에 빨간 글씨로 문구를 넣은 뒤 짙은 빨강 리본을 군데군데 달아 주세요.",
+    magazine: null,
+  },
+  {
     id: "first-birthday-one-bunting",
     name: "첫 생일 가랜드",
     occasions: [
@@ -5918,6 +7521,46 @@ export const DESIGNS: Design[] = [
     },
     description:
       "사진처럼 코코아 가루를 뿌린 초코 원형 케이크 위에 입체 사자와 판다 인형을 올리고, 초코 하트 판 두 개와 브라우니 조각을 꽂아 주세요.",
+    magazine: null,
+  },
+  {
+    id: "babyshower-daisy-cookie-plaque",
+    name: "데이지 쿠키 케이크",
+    occasions: [
+      ProductCategoryType.BABY,
+      ProductCategoryType.FLOWER,
+      ProductCategoryType.LETTERING,
+    ],
+    tagOccasions: [
+      ProductCategoryType.BABY,
+      ProductCategoryType.FLOWER,
+      ProductCategoryType.LETTERING,
+    ],
+    style: "베이비샤워",
+    seasonal: null,
+    keywords: ["데이지"],
+    image: {
+      file: "babyshower-daisy-cookie-plaque.jpg",
+      thumb: "babyshower-daisy-cookie-plaque-s.jpg",
+      width: 1080,
+      height: 720,
+    },
+    credit: {
+      kind: "FREE_PHOTO",
+      author: "Paloma Clarice",
+      site: "Pexels",
+      pageUrl: "https://www.pexels.com/photo/40499996/",
+      checkedAt: "2026-12-14",
+    },
+    parts: {
+      shape: "둥근 돔(링 케이크로 보여요)",
+      color: "분홍 아이싱·노랑·흰색",
+      decoration:
+        "분홍 아이싱 위 흰 데이지·노란 레몬 짜기와 초록 줄기, 아래 초록 잔디 크림, 데이지 쿠키",
+      lettering: "쿠키 명판에 분홍 글씨 \"Chá de Bebê\"(포르투갈어 '베이비샤워')",
+    },
+    description:
+      "사진처럼 둥근 케이크 위를 분홍 아이싱으로 덮고 흰 데이지·노란 레몬과 초록 줄기를 짜 넣은 뒤, 앞에 분홍 글씨 쿠키 명판과 데이지 쿠키를 곁들여 주세요.",
     magazine: null,
   },
   {
@@ -6023,6 +7666,41 @@ export const DESIGNS: Design[] = [
     magazine: null,
   },
   {
+    id: "lemon-blueberry-candle",
+    name: "레몬 블루베리 크림",
+    occasions: [
+      ProductCategoryType.BIRTHDAY,
+      ProductCategoryType.CONGRATS,
+      ProductCategoryType.FRUIT,
+    ],
+    tagOccasions: [ProductCategoryType.FRUIT],
+    style: "레몬",
+    seasonal: null,
+    keywords: ["레몬 케이크", "블루베리"],
+    image: {
+      file: "lemon-blueberry-candle.jpg",
+      thumb: "lemon-blueberry-candle-s.jpg",
+      width: 607,
+      height: 1080,
+    },
+    credit: {
+      kind: "FREE_PHOTO",
+      author: "EMİN GENCER",
+      site: "Pexels",
+      pageUrl: "https://www.pexels.com/photo/38993335/",
+      checkedAt: "2026-12-14",
+    },
+    parts: {
+      shape: "원형 1단 케이크(높이가 낮은 편)",
+      color: "흰 크림에 노란 레몬, 남색 블루베리, 초록 민트",
+      decoration:
+        "레몬 슬라이스를 윗면과 옆면에 붙이고 블루베리·민트 잎을 흩어 올림, 가늘고 긴 흰 초 하나",
+      lettering: null,
+    },
+    description: "사진처럼 흰 크림 케이크에 레몬 슬라이스와 블루베리, 민트 잎을 올려 주세요.",
+    magazine: null,
+  },
+  {
     id: "mint-pink-rosette-sprinkle",
     name: "민트 분홍 짜기",
     occasions: [ProductCategoryType.BIRTHDAY],
@@ -6118,6 +7796,41 @@ export const DESIGNS: Design[] = [
     },
     description:
       "사진처럼 흰 크림 원형 케이크 윗면 둘레에 블루베리를 무더기로 올리고 가운데 빨간 하트 초를 꽂은 뒤, 옆면을 파란 안개꽃과 흰 꽃으로 둘러 주세요.",
+    magazine: null,
+  },
+  {
+    id: "mango-glaze-cheesecake",
+    name: "망고 무스 치즈케이크",
+    occasions: [
+      ProductCategoryType.BIRTHDAY,
+      ProductCategoryType.THANKS,
+      ProductCategoryType.FRUIT,
+      ProductCategoryType.SIMPLE,
+    ],
+    tagOccasions: [ProductCategoryType.FRUIT],
+    style: "망고",
+    seasonal: null,
+    keywords: ["망고 케이크", "치즈케이크", "무스"],
+    image: {
+      file: "mango-glaze-cheesecake.jpg",
+      thumb: "mango-glaze-cheesecake-s.jpg",
+      width: 720,
+      height: 1080,
+    },
+    credit: {
+      kind: "FREE_PHOTO",
+      author: "Terence Koh",
+      site: "Pexels",
+      pageUrl: "https://www.pexels.com/photo/8997135/",
+      checkedAt: "2026-12-14",
+    },
+    parts: {
+      shape: "원형 1단 무스 케이크(아래에 과자 바닥)",
+      color: "아이보리 무스에 노란 망고 젤리 윗면",
+      decoration: "윗면을 망고 젤리로 덮고 한쪽에 망고 조각과 로즈마리를 올림",
+      lettering: null,
+    },
+    description: "사진처럼 아이보리 무스 위를 망고 젤리로 덮고 망고 조각과 로즈마리를 올려 주세요.",
     magazine: null,
   },
   {
@@ -6223,6 +7936,42 @@ export const DESIGNS: Design[] = [
     magazine: null,
   },
   {
+    id: "cupcake-sugar-rose-blossom",
+    name: "꽃 장식 컵케이크",
+    occasions: [
+      ProductCategoryType.WEDDING,
+      ProductCategoryType.BIRTHDAY,
+      ProductCategoryType.THANKS,
+      ProductCategoryType.FLOWER,
+    ],
+    tagOccasions: [ProductCategoryType.FLOWER],
+    style: "컵케이크",
+    seasonal: null,
+    keywords: ["플라워 컵케이크", "웨딩"],
+    image: {
+      file: "cupcake-sugar-rose-blossom.jpg",
+      thumb: "cupcake-sugar-rose-blossom-s.jpg",
+      width: 717,
+      height: 1080,
+    },
+    credit: {
+      kind: "FREE_PHOTO",
+      author: "Carpe Jugulum",
+      site: "Pexels",
+      pageUrl: "https://www.pexels.com/photo/5036076/",
+      checkedAt: "2026-12-14",
+    },
+    parts: {
+      shape: "컵케이크 여러 개(앞 하나가 주인공)",
+      color: "흰색·연분홍, 은색 레이스 컵",
+      decoration:
+        "앞 컵케이크에 분홍·흰 작은 꽃과 금색 진주를 소복이 올리고, 뒤 컵케이크에는 분홍 장미 하나씩(설탕 꽃으로 보여요)",
+      lettering: null,
+    },
+    description: "사진처럼 컵케이크 위에 분홍·흰 작은 꽃과 금색 진주를 소복이 올려 주세요.",
+    magazine: null,
+  },
+  {
     id: "ridged-carnation-fresh-ring",
     name: "카네이션 생화",
     occasions: [
@@ -6322,6 +8071,41 @@ export const DESIGNS: Design[] = [
     },
     description:
       "사진처럼 흰 크림 낮은 원형 케이크 윗면 가장자리를 따라 하늘색 장미·보라 수국·연두 잎을 반달 모양으로 짜고, 하늘·노랑 작은 크림 방울을 곁들여 주세요.",
+    magazine: null,
+  },
+  {
+    id: "cream-raspberry-orange",
+    name: "라즈베리 오렌지 생크림",
+    occasions: [
+      ProductCategoryType.BIRTHDAY,
+      ProductCategoryType.THANKS,
+      ProductCategoryType.FRUIT,
+    ],
+    tagOccasions: [ProductCategoryType.FRUIT],
+    style: "생크림",
+    seasonal: null,
+    keywords: ["생크림 케이크", "라즈베리", "과일 케이크"],
+    image: {
+      file: "cream-raspberry-orange.jpg",
+      thumb: "cream-raspberry-orange-s.jpg",
+      width: 1080,
+      height: 810,
+    },
+    credit: {
+      kind: "FREE_PHOTO",
+      author: "Adrian Frentescu",
+      site: "Pexels",
+      pageUrl: "https://www.pexels.com/photo/8135587/",
+      checkedAt: "2026-12-14",
+    },
+    parts: {
+      shape: "원형 1단 케이크(높이가 높은 편)",
+      color: "흰 크림에 빨간 라즈베리, 주황 오렌지",
+      decoration: "윗면 가장자리와 바닥에 라즈베리를 둘러 놓고 가운데에 오렌지·라임 슬라이스",
+      lettering: null,
+    },
+    description:
+      "사진처럼 흰 크림 케이크 둘레에 라즈베리를 두르고 가운데에 오렌지 슬라이스를 올려 주세요.",
     magazine: null,
   },
   {
@@ -6427,6 +8211,43 @@ export const DESIGNS: Design[] = [
     magazine: null,
   },
   {
+    id: "buttercream-rosette-fresh-roses",
+    name: "로제트 생화 장미",
+    occasions: [
+      ProductCategoryType.BIRTHDAY,
+      ProductCategoryType.WEDDING,
+      ProductCategoryType.FRESH_FLOWER,
+      ProductCategoryType.FLOWER,
+    ],
+    tagOccasions: [ProductCategoryType.FRESH_FLOWER],
+    style: "버터크림",
+    seasonal: null,
+    keywords: ["로제트", "장미", "생화"],
+    image: {
+      file: "buttercream-rosette-fresh-roses.jpg",
+      thumb: "buttercream-rosette-fresh-roses-s.jpg",
+      width: 720,
+      height: 1080,
+    },
+    credit: {
+      kind: "FREE_PHOTO",
+      author: "Connor Scott McManus",
+      site: "Pexels",
+      pageUrl: "https://www.pexels.com/photo/11783269/",
+      checkedAt: "2026-12-14",
+    },
+    parts: {
+      shape: "원형 케이크(가까이 찍어 윗부분만 보여요)",
+      color: "연분홍",
+      decoration:
+        "옆면 전체를 큰 소용돌이 장미(로제트) 모양으로 짜고, 윗면에 빨강·크림색 장미 생화와 잎을 모아 얹음",
+      lettering: null,
+    },
+    description:
+      "사진처럼 연분홍 버터크림으로 옆면 전체를 큰 소용돌이 장미 모양으로 짜고, 윗면에 빨강·크림색 장미 생화를 모아 올려 주세요.",
+    magazine: null,
+  },
+  {
     id: "rosette-band-purple-pink",
     name: "꽃띠 둘레",
     occasions: [
@@ -6528,6 +8349,38 @@ export const DESIGNS: Design[] = [
     magazine: null,
   },
   {
+    id: "matcha-tea-leaf-half-cut",
+    name: "녹차잎 크림 케이크",
+    occasions: [ProductCategoryType.BIRTHDAY],
+    tagOccasions: [],
+    style: "말차",
+    seasonal: null,
+    keywords: ["녹차", "그린티"],
+    image: {
+      file: "matcha-tea-leaf-half-cut.jpg",
+      thumb: "matcha-tea-leaf-half-cut-s.jpg",
+      width: 1080,
+      height: 720,
+    },
+    credit: {
+      kind: "FREE_PHOTO",
+      author: "Quang Nguyen Vinh",
+      site: "Pexels",
+      pageUrl: "https://www.pexels.com/photo/2147864/",
+      checkedAt: "2026-12-14",
+    },
+    parts: {
+      shape: "원형 케이크를 반으로 자른 모습(단면이 보여요)",
+      color: "흰색·연한 초록",
+      decoration:
+        "윗면 둘레에 흰 조개 짜기, 윗면 전체를 말린 녹차잎(씨앗으로도 보여요)으로 덮음, 단면에 연두 크림과 시트 층",
+      lettering: null,
+    },
+    description:
+      "사진처럼 원형 케이크 윗면 둘레에 흰 크림을 조개 모양으로 짜고, 윗면 안쪽을 녹차잎으로 덮은 뒤 시트 사이에 연두색 녹차 크림을 넣어 주세요.",
+    magazine: null,
+  },
+  {
     id: "rainbow-stripe-drip-swirl",
     name: "무지개 줄무늬",
     occasions: [ProductCategoryType.BIRTHDAY],
@@ -6618,6 +8471,41 @@ export const DESIGNS: Design[] = [
     },
     description:
       "사진처럼 민트 크림 원형 케이크 윗면 둘레에 민트 크림을 별 모양으로 짜고 그 위마다 꼭지 달린 빨간 체리를 올린 뒤, 옆면 아래쪽에 분홍·파랑·보라 스프링클을 붙여 주세요.",
+    magazine: null,
+  },
+  {
+    id: "red-velvet-mini-gypsophila",
+    name: "레드벨벳 미니 안개꽃",
+    occasions: [
+      ProductCategoryType.BIRTHDAY,
+      ProductCategoryType.FRESH_FLOWER,
+      ProductCategoryType.SIMPLE,
+    ],
+    tagOccasions: [ProductCategoryType.FRESH_FLOWER],
+    style: "레드벨벳",
+    seasonal: null,
+    keywords: ["레드 벨벳", "안개꽃", "미니 케이크", "네이키드"],
+    image: {
+      file: "red-velvet-mini-gypsophila.jpg",
+      thumb: "red-velvet-mini-gypsophila-s.jpg",
+      width: 720,
+      height: 1080,
+    },
+    credit: {
+      kind: "FREE_PHOTO",
+      author: "Pooria Shahriari",
+      site: "Unsplash",
+      pageUrl: "https://unsplash.com/photos/m9VeJGWCz00",
+      checkedAt: "2026-12-14",
+    },
+    parts: {
+      shape: "작은 원형 3단 네이키드 케이크",
+      color: "빨강·흰색",
+      decoration: "빨간 시트 겉면에 시트 가루, 시트 사이 흰 크림, 윗면에 안개꽃 한 송이",
+      lettering: null,
+    },
+    description:
+      "사진처럼 빨간 레드벨벳 시트 세 장 사이에 흰 크림을 넣은 작은 케이크 겉면에 빨간 시트 가루를 묻히고, 윗면에 안개꽃 한 송이를 올려 주세요.",
     magazine: null,
   },
   {
@@ -6718,6 +8606,36 @@ export const DESIGNS: Design[] = [
     },
     description:
       "사진처럼 모카 크림 네모 케이크 앞면에 흰 반달 위로 감은 눈과 속눈썹, 빨간 코, 흰 점을 붙여 사슴 얼굴을 만들고, 윗면에 갈색 크림을 짠 뒤 초콜릿 사슴뿔과 귀를 꽂아 주세요.",
+    magazine: null,
+  },
+  {
+    id: "cheese-raspberry-jelly-top",
+    name: "라즈베리 치즈케이크",
+    occasions: [ProductCategoryType.BIRTHDAY, ProductCategoryType.FRUIT],
+    tagOccasions: [ProductCategoryType.FRUIT],
+    style: "치즈",
+    seasonal: null,
+    keywords: ["치즈케이크", "산딸기", "라즈베리"],
+    image: {
+      file: "cheese-raspberry-jelly-top.jpg",
+      thumb: "cheese-raspberry-jelly-top-s.jpg",
+      width: 720,
+      height: 1080,
+    },
+    credit: {
+      kind: "FREE_PHOTO",
+      author: "Merve",
+      site: "Pexels",
+      pageUrl: "https://www.pexels.com/photo/16223357/",
+      checkedAt: "2026-12-14",
+    },
+    parts: {
+      shape: "원형 1단 치즈케이크(높이가 있는 편)",
+      color: "크림색·진한 빨강",
+      decoration: "윗면 전체에 라즈베리 젤리 층, 옆면 아래위에 시트 띠",
+      lettering: null,
+    },
+    description: "사진처럼 원형 치즈케이크 윗면 전체를 라즈베리 젤리로 덮어 주세요.",
     magazine: null,
   },
   {
@@ -6825,6 +8743,37 @@ export const DESIGNS: Design[] = [
     },
     description:
       '사진처럼 연민트 작은 원형 케이크 위에 흰 아기 양 인형을 앉히고, 옆에 연초록 체크무늬 숫자 "1"을 세워 주세요.',
+    magazine: null,
+  },
+  {
+    id: "tiramisu-ladyfinger-ring-dots",
+    name: "티라미수 크림 방울",
+    occasions: [ProductCategoryType.BIRTHDAY],
+    tagOccasions: [],
+    style: "티라미수",
+    seasonal: null,
+    keywords: ["티라미스", "레이디핑거", "코코아"],
+    image: {
+      file: "tiramisu-ladyfinger-ring-dots.jpg",
+      thumb: "tiramisu-ladyfinger-ring-dots-s.jpg",
+      width: 718,
+      height: 1080,
+    },
+    credit: {
+      kind: "FREE_PHOTO",
+      author: "Anete Lusina",
+      site: "Pexels",
+      pageUrl: "https://www.pexels.com/photo/29721409/",
+      checkedAt: "2026-12-14",
+    },
+    parts: {
+      shape: "원형 1단 케이크(케이크 틀 안, 가장자리에 레이디핑거)",
+      color: "코코아 갈색·크림색",
+      decoration: "윗면 전체에 동그란 크림 방울을 촘촘히 짜고 코코아 가루, 가장자리에 레이디핑거",
+      lettering: null,
+    },
+    description:
+      "사진처럼 가장자리에 레이디핑거를 두른 원형 티라미수 윗면 전체에 동그란 크림 방울을 촘촘히 짜고 코코아 가루를 뿌려 주세요.",
     magazine: null,
   },
   {
@@ -6937,6 +8886,37 @@ export const DESIGNS: Design[] = [
     magazine: null,
   },
   {
+    id: "carrot-bundt-icing-drip",
+    name: "당근 번트 아이싱",
+    occasions: [ProductCategoryType.BIRTHDAY, ProductCategoryType.SIMPLE],
+    tagOccasions: [],
+    style: "당근",
+    seasonal: null,
+    keywords: ["당근케이크", "캐롯케이크", "번트"],
+    image: {
+      file: "carrot-bundt-icing-drip.jpg",
+      thumb: "carrot-bundt-icing-drip-s.jpg",
+      width: 864,
+      height: 1080,
+    },
+    credit: {
+      kind: "FREE_PHOTO",
+      author: "Igor Alves",
+      site: "Pexels",
+      pageUrl: "https://www.pexels.com/photo/13188970/",
+      checkedAt: "2026-12-14",
+    },
+    parts: {
+      shape: "가운데가 빈 링(번트) 케이크",
+      color: "주황 갈색·흰색",
+      decoration: "윗면에 흰 아이싱을 흘러내리게 붓고 작은 주황 당근 그림을 군데군데",
+      lettering: null,
+    },
+    description:
+      "사진처럼 당근 링(번트) 케이크 윗면에 흰 아이싱을 흘러내리게 붓고 작은 주황 당근 모양을 군데군데 그려 주세요.",
+    magazine: null,
+  },
+  {
     id: "strawberry-pink-drip",
     name: "딸기 핑크 드립",
     occasions: [ProductCategoryType.BIRTHDAY, ProductCategoryType.FRUIT],
@@ -7036,6 +9016,37 @@ export const DESIGNS: Design[] = [
     },
     description:
       "사진처럼 흰 크림 원형 케이크 윗면을 소용돌이 결로, 옆면을 가로 줄 결로 다듬고 윗면 가장자리에 빨간 열매 송이 다섯 개를 띄엄띄엄 올려 주세요.",
+    magazine: null,
+  },
+  {
+    id: "red-heart-glaze-mousse",
+    name: "빨간 하트 무스",
+    occasions: [ProductCategoryType.COUPLE, ProductCategoryType.HEART, ProductCategoryType.SIMPLE],
+    tagOccasions: [ProductCategoryType.HEART],
+    style: "하트",
+    seasonal: null,
+    keywords: ["발렌타인", "무스"],
+    image: {
+      file: "red-heart-glaze-mousse.jpg",
+      thumb: "red-heart-glaze-mousse-s.jpg",
+      width: 720,
+      height: 1080,
+    },
+    credit: {
+      kind: "FREE_PHOTO",
+      author: "Rhamely",
+      site: "Unsplash",
+      pageUrl: "https://unsplash.com/photos/O-l3Hk_pjp0",
+      checkedAt: "2026-12-14",
+    },
+    parts: {
+      shape: "하트(무스 케이크)",
+      color: "빨강 광택",
+      decoration: "윗면 금박 조금, 옆면 시트 층이 보임",
+      lettering: null,
+    },
+    description:
+      "사진처럼 빨간 광택 글레이즈를 입힌 하트 모양 무스 케이크 윗면에 금박을 조금 올려 주세요.",
     magazine: null,
   },
   {
@@ -7144,6 +9155,42 @@ export const DESIGNS: Design[] = [
     magazine: null,
   },
   {
+    id: "candied-lemon-rosemary",
+    name: "레몬 로즈마리 크림",
+    occasions: [
+      ProductCategoryType.BIRTHDAY,
+      ProductCategoryType.THANKS,
+      ProductCategoryType.FRUIT,
+      ProductCategoryType.SIMPLE,
+    ],
+    tagOccasions: [ProductCategoryType.FRUIT, ProductCategoryType.SIMPLE],
+    style: "레몬",
+    seasonal: null,
+    keywords: ["레몬 케이크", "로즈마리"],
+    image: {
+      file: "candied-lemon-rosemary.jpg",
+      thumb: "candied-lemon-rosemary-s.jpg",
+      width: 720,
+      height: 1080,
+    },
+    credit: {
+      kind: "FREE_PHOTO",
+      author: "Kyrie Isaac",
+      site: "Unsplash",
+      pageUrl: "https://unsplash.com/photos/_N1KhttgZ7E",
+      checkedAt: "2026-12-14",
+    },
+    parts: {
+      shape: "원형 1단 케이크(높이가 높은 편)",
+      color: "아이보리 크림에 노란 레몬",
+      decoration: "윗면에 설탕에 조린 레몬 슬라이스를 둥글게 놓고 로즈마리 한 줄기를 올림",
+      lettering: null,
+    },
+    description:
+      "사진처럼 아이보리 크림을 자연스럽게 바르고 윗면에 레몬 슬라이스와 로즈마리를 올려 주세요.",
+    magazine: null,
+  },
+  {
     id: "berry-daisy-wreath-white",
     name: "베리 생화 화관",
     occasions: [
@@ -7246,6 +9293,40 @@ export const DESIGNS: Design[] = [
     },
     description:
       '사진처럼 가장자리를 초콜릿으로 두른 흰 크림 낮은 원형 케이크 둘레에 라즈베리·블랙베리·블랙커런트를 둥글게 올리고, 가운데 분홍 구름 모양 판에 흰 글씨로 "Happy Birthday"를 넣어 주세요.',
+    magazine: null,
+  },
+  {
+    id: "mango-chiffon-cream-drip",
+    name: "망고 크림 시폰",
+    occasions: [
+      ProductCategoryType.BIRTHDAY,
+      ProductCategoryType.THANKS,
+      ProductCategoryType.FRUIT,
+    ],
+    tagOccasions: [ProductCategoryType.FRUIT],
+    style: "망고",
+    seasonal: null,
+    keywords: ["망고 케이크", "시폰"],
+    image: {
+      file: "mango-chiffon-cream-drip.jpg",
+      thumb: "mango-chiffon-cream-drip-s.jpg",
+      width: 804,
+      height: 1080,
+    },
+    credit: {
+      kind: "FREE_PHOTO",
+      author: "SpotwizardLee",
+      site: "Pexels",
+      pageUrl: "https://www.pexels.com/photo/9201341/",
+      checkedAt: "2026-12-14",
+    },
+    parts: {
+      shape: "작은 원형 시폰 케이크(시트가 그대로 보이는 모양으로 보여요)",
+      color: "갈색 시트에 흰 크림, 주황 망고",
+      decoration: "윗면에 흰 크림을 흘러내리게 얹고 깍둑 썬 망고와 블루베리 하나를 올림",
+      lettering: null,
+    },
+    description: "사진처럼 시폰 케이크 위에 흰 크림을 흘러내리게 얹고 깍둑 썬 망고를 올려 주세요.",
     magazine: null,
   },
   {
@@ -7354,6 +9435,41 @@ export const DESIGNS: Design[] = [
     magazine: null,
   },
   {
+    id: "cupcake-baby-bear",
+    name: "곰돌이 BABY 컵케이크",
+    occasions: [
+      ProductCategoryType.BABY,
+      ProductCategoryType.BIRTHDAY,
+      ProductCategoryType.CHARACTER,
+      ProductCategoryType.LETTERING,
+    ],
+    tagOccasions: [ProductCategoryType.BABY, ProductCategoryType.LETTERING],
+    style: "컵케이크",
+    seasonal: null,
+    keywords: ["곰돌이", "아기", "베이비샤워"],
+    image: {
+      file: "cupcake-baby-bear.jpg",
+      thumb: "cupcake-baby-bear-s.jpg",
+      width: 1080,
+      height: 720,
+    },
+    credit: {
+      kind: "FREE_PHOTO",
+      author: "Th2city Santana",
+      site: "Pexels",
+      pageUrl: "https://www.pexels.com/photo/30484899/",
+      checkedAt: "2026-12-14",
+    },
+    parts: {
+      shape: "컵케이크 7개(둥근 쟁반 위)",
+      color: "흰 크림, 연갈색 곰, 노란 리본",
+      decoration: "폰던트로 만든 곰 얼굴에 노란 나비 리본, 일부는 'BABY' 글자 판",
+      lettering: "BABY",
+    },
+    description: "사진처럼 흰 크림 컵케이크 위에 곰 얼굴과 'BABY' 글자 장식을 올려 주세요.",
+    magazine: null,
+  },
+  {
     id: "green-dome-creature-cherry",
     name: "초록 캐릭터 입체",
     occasions: [ProductCategoryType.BIRTHDAY, ProductCategoryType.CHARACTER],
@@ -7456,6 +9572,42 @@ export const DESIGNS: Design[] = [
     magazine: null,
   },
   {
+    id: "cream-choco-drip-strawberry",
+    name: "초코 드립 생크림",
+    occasions: [
+      ProductCategoryType.BIRTHDAY,
+      ProductCategoryType.CONGRATS,
+      ProductCategoryType.FRUIT,
+    ],
+    tagOccasions: [ProductCategoryType.FRUIT],
+    style: "생크림",
+    seasonal: null,
+    keywords: ["생크림 케이크", "초코 드립", "딸기"],
+    image: {
+      file: "cream-choco-drip-strawberry.jpg",
+      thumb: "cream-choco-drip-strawberry-s.jpg",
+      width: 720,
+      height: 1080,
+    },
+    credit: {
+      kind: "FREE_PHOTO",
+      author: "Fran Jacquier",
+      site: "Unsplash",
+      pageUrl: "https://unsplash.com/photos/P8TqaZgqzTo",
+      checkedAt: "2026-12-14",
+    },
+    parts: {
+      shape: "원형 1단 케이크",
+      color: "흰 크림, 갈색 초콜릿, 빨간 딸기",
+      decoration:
+        "윗면 가장자리에 초콜릿을 흘러내리게 두르고 크림 짜기 위에 통딸기를 올림, 아래 가장자리 크림 테두리",
+      lettering: null,
+    },
+    description:
+      "사진처럼 흰 크림 케이크에 초콜릿을 흘러내리게 두르고 윗면에 통딸기를 올려 주세요.",
+    magazine: null,
+  },
+  {
     id: "pink-comb-macaron-meringue",
     name: "마카롱 핑크",
     occasions: [ProductCategoryType.BIRTHDAY, ProductCategoryType.COUPLE],
@@ -7551,6 +9703,37 @@ export const DESIGNS: Design[] = [
     },
     description:
       "사진처럼 탁한 분홍 벨벳 느낌 높은 원형 케이크 옆면에 금색 얼룩을 살짝 넣고, 윗면 가운데에 분홍·금색 구슬을 탑처럼 높이 쌓아 주세요.",
+    magazine: null,
+  },
+  {
+    id: "buttercream-white-spiral-top",
+    name: "흰 소용돌이 버터크림",
+    occasions: [ProductCategoryType.BIRTHDAY, ProductCategoryType.SIMPLE],
+    tagOccasions: [ProductCategoryType.SIMPLE],
+    style: "버터크림",
+    seasonal: null,
+    keywords: ["심플", "화이트", "미니멀", "텍스처"],
+    image: {
+      file: "buttercream-white-spiral-top.jpg",
+      thumb: "buttercream-white-spiral-top-s.jpg",
+      width: 721,
+      height: 1080,
+    },
+    credit: {
+      kind: "FREE_PHOTO",
+      author: "Mikhail Nilov",
+      site: "Pexels",
+      pageUrl: "https://www.pexels.com/photo/8245690/",
+      checkedAt: "2026-12-14",
+    },
+    parts: {
+      shape: "원형 1단 케이크(높이가 높은 편)",
+      color: "흰색",
+      decoration: "옆면은 매끈하게, 윗면만 스패출러로 가운데까지 소용돌이 결을 냄",
+      lettering: null,
+    },
+    description:
+      "사진처럼 흰 버터크림 원형 케이크 옆면은 매끈하게 바르고, 윗면만 스패출러로 가운데까지 소용돌이 무늬를 내 주세요.",
     magazine: null,
   },
   {
@@ -7651,6 +9834,37 @@ export const DESIGNS: Design[] = [
     },
     description:
       "사진처럼 흰 크림 높은 원형 케이크 옆면에 가로 결을 내고, 윗면 가장자리를 흰 별 모양으로 한 바퀴 짠 뒤 가운데를 알록달록 작은 스프링클로 채워 주세요.",
+    magazine: null,
+  },
+  {
+    id: "matcha-layer-slice-naked",
+    name: "말차 3단 시트 조각",
+    occasions: [ProductCategoryType.BIRTHDAY],
+    tagOccasions: [],
+    style: "말차",
+    seasonal: null,
+    keywords: ["녹차", "그린티", "네이키드", "조각 케이크"],
+    image: {
+      file: "matcha-layer-slice-naked.jpg",
+      thumb: "matcha-layer-slice-naked-s.jpg",
+      width: 720,
+      height: 1080,
+    },
+    credit: {
+      kind: "FREE_PHOTO",
+      author: "Yulia Oliinychenko",
+      site: "Pexels",
+      pageUrl: "https://www.pexels.com/photo/19534505/",
+      checkedAt: "2026-12-14",
+    },
+    parts: {
+      shape: "조각 케이크(뒤에 같은 네이키드 케이크 전체가 흐리게 보여요)",
+      color: "말차 초록·흰색",
+      decoration: "초록 시트 3장 사이 흰 크림, 뒤 케이크 윗면에 귤 조각과 허브",
+      lettering: null,
+    },
+    description:
+      "사진처럼 초록 말차 시트 세 장 사이에 흰 크림을 넣어 옆면 시트가 보이게(네이키드) 만들고, 윗면에 귤 조각과 허브를 올려 주세요.",
     magazine: null,
   },
   {
@@ -7764,6 +9978,38 @@ export const DESIGNS: Design[] = [
     magazine: null,
   },
   {
+    id: "red-velvet-white-cream-border",
+    name: "레드벨벳 크림 테두리",
+    occasions: [ProductCategoryType.BIRTHDAY],
+    tagOccasions: [],
+    style: "레드벨벳",
+    seasonal: null,
+    keywords: ["레드 벨벳"],
+    image: {
+      file: "red-velvet-white-cream-border.jpg",
+      thumb: "red-velvet-white-cream-border-s.jpg",
+      width: 1080,
+      height: 720,
+    },
+    credit: {
+      kind: "FREE_PHOTO",
+      author: "Bruce Tang",
+      site: "Unsplash",
+      pageUrl: "https://unsplash.com/photos/fxodEwTvn_0",
+      checkedAt: "2026-12-14",
+    },
+    parts: {
+      shape: "원형 케이크(가까이 찍어 일부만 보여요)",
+      color: "흰색·빨강",
+      decoration:
+        "옆면 흰 크림, 윗면 빨간 시트 가루, 윗면 둘레에 흰 크림 꽃 짜기, 단면에 빨간 시트 3장",
+      lettering: null,
+    },
+    description:
+      "사진처럼 빨간 레드벨벳 시트 사이와 옆면을 흰 크림으로 덮고, 윗면에 빨간 시트 가루를 뿌린 뒤 둘레에 흰 크림 꽃을 짜 주세요.",
+    magazine: null,
+  },
+  {
     id: "rainbow-stripe-bunting-one",
     name: "무지개 첫돌",
     occasions: [
@@ -7869,6 +10115,37 @@ export const DESIGNS: Design[] = [
     },
     description:
       '사진처럼 흰 크림 2단 원형 케이크 옆면을 가로 결로 바르고, 위에서 아래로 안개꽃을 흘러내리듯 두른 뒤, 맨 위에 금색 "Just Engaged" 손글씨 토퍼를 꽂아 주세요.',
+    magazine: null,
+  },
+  {
+    id: "cheese-basque-strawberry",
+    name: "바스크 치즈 딸기",
+    occasions: [ProductCategoryType.BIRTHDAY, ProductCategoryType.FRUIT],
+    tagOccasions: [ProductCategoryType.FRUIT],
+    style: "치즈",
+    seasonal: null,
+    keywords: ["바스크", "바스크치즈케이크", "치즈케이크", "딸기"],
+    image: {
+      file: "cheese-basque-strawberry.jpg",
+      thumb: "cheese-basque-strawberry-s.jpg",
+      width: 720,
+      height: 1080,
+    },
+    credit: {
+      kind: "FREE_PHOTO",
+      author: "Melike B",
+      site: "Pexels",
+      pageUrl: "https://www.pexels.com/photo/29831239/",
+      checkedAt: "2026-12-14",
+    },
+    parts: {
+      shape: "원형 1단 바스크 치즈케이크(겉이 까맣게 그을림)",
+      color: "짙은 갈색·노란 크림색",
+      decoration: "윗면 가운데 딸기 반쪽과 붉은 커런트",
+      lettering: null,
+    },
+    description:
+      "사진처럼 겉이 짙게 그을린 바스크 치즈케이크 윗면 가운데에 딸기 반쪽과 붉은 커런트를 모아 올려 주세요.",
     magazine: null,
   },
   {
@@ -7983,6 +10260,37 @@ export const DESIGNS: Design[] = [
     magazine: null,
   },
   {
+    id: "carrot-marzipan-walnut",
+    name: "당근 장식 호두",
+    occasions: [ProductCategoryType.BIRTHDAY, ProductCategoryType.SIMPLE],
+    tagOccasions: [],
+    style: "당근",
+    seasonal: null,
+    keywords: ["당근케이크", "캐롯케이크", "호두"],
+    image: {
+      file: "carrot-marzipan-walnut.jpg",
+      thumb: "carrot-marzipan-walnut-s.jpg",
+      width: 864,
+      height: 1080,
+    },
+    credit: {
+      kind: "FREE_PHOTO",
+      author: "Darren Halos",
+      site: "Pexels",
+      pageUrl: "https://www.pexels.com/photo/5121948/",
+      checkedAt: "2026-12-14",
+    },
+    parts: {
+      shape: "원형 1단 케이크(높이가 있는 편)",
+      color: "흰색",
+      decoration: "윗면 가운데 주황 당근 모양 장식 몇 개, 다진 호두를 흩뿌림",
+      lettering: null,
+    },
+    description:
+      "사진처럼 흰 크림치즈로 매끈하게 덮은 원형 당근 케이크 윗면 가운데에 주황 당근 모양 장식을 모아 얹고 다진 호두를 흩뿌려 주세요.",
+    magazine: null,
+  },
+  {
     id: "pink-rosette-sleeping-bear",
     name: "곰돌이 로제트",
     occasions: [
@@ -8093,6 +10401,37 @@ export const DESIGNS: Design[] = [
     magazine: null,
   },
   {
+    id: "pink-heart-rose-mousse",
+    name: "분홍 하트 무스",
+    occasions: [ProductCategoryType.COUPLE, ProductCategoryType.HEART, ProductCategoryType.SIMPLE],
+    tagOccasions: [ProductCategoryType.HEART, ProductCategoryType.SIMPLE],
+    style: "하트",
+    seasonal: null,
+    keywords: ["발렌타인", "무스"],
+    image: {
+      file: "pink-heart-rose-mousse.jpg",
+      thumb: "pink-heart-rose-mousse-s.jpg",
+      width: 864,
+      height: 1080,
+    },
+    credit: {
+      kind: "FREE_PHOTO",
+      author: "Дарья Сергунина",
+      site: "Pexels",
+      pageUrl: "https://www.pexels.com/photo/8217986/",
+      checkedAt: "2026-12-14",
+    },
+    parts: {
+      shape: "하트(무스 케이크)",
+      color: "분홍 광택",
+      decoration: "윗면 한쪽에 화이트초콜릿 조각과 말린 장미 꽃잎",
+      lettering: null,
+    },
+    description:
+      "사진처럼 분홍 광택 글레이즈를 입힌 하트 모양 무스 케이크 윗면 한쪽에 화이트초콜릿 조각과 말린 장미 꽃잎을 올려 주세요.",
+    magazine: null,
+  },
+  {
     id: "rustic-white-gold-one",
     name: "숫자 1 심플",
     occasions: [
@@ -8196,6 +10535,42 @@ export const DESIGNS: Design[] = [
     },
     description:
       '사진처럼 밀크초코 크림 원형 케이크 가장자리에 진한 초코를 흘리고, 윗면 왼쪽에 진한 갈색·연한 갈색 크림 장미와 별 모양 짜기를 반달처럼 모은 뒤, 오른쪽에 초코 필기체로 "Happy Birthday"를 두 줄로 써 주세요.',
+    magazine: null,
+  },
+  {
+    id: "mango-rose-mini-cheesecake",
+    name: "망고 장미 미니",
+    occasions: [
+      ProductCategoryType.BIRTHDAY,
+      ProductCategoryType.THANKS,
+      ProductCategoryType.FRUIT,
+    ],
+    tagOccasions: [ProductCategoryType.FRUIT],
+    style: "망고",
+    seasonal: null,
+    keywords: ["망고 케이크", "치즈케이크", "미니 케이크"],
+    image: {
+      file: "mango-rose-mini-cheesecake.jpg",
+      thumb: "mango-rose-mini-cheesecake-s.jpg",
+      width: 1080,
+      height: 720,
+    },
+    credit: {
+      kind: "FREE_PHOTO",
+      author: "RJ Trazona",
+      site: "Unsplash",
+      pageUrl: "https://unsplash.com/photos/IUiPtTKqWb0",
+      checkedAt: "2026-12-14",
+    },
+    parts: {
+      shape: "작은 원형 무스 케이크(1인용 크기, 아래에 과자 바닥)",
+      color: "연노랑 무스, 흰 크림, 주황 망고",
+      decoration:
+        "윗면 가장자리에 흰 크림을 뾰족하게 둘러 짜고 가운데에 망고를 장미처럼 말아 올림, 민트 잎",
+      lettering: null,
+    },
+    description:
+      "사진처럼 망고 무스 위 가장자리에 흰 크림을 두르고 가운데에 망고 장미를 올려 주세요.",
     magazine: null,
   },
   {
@@ -8305,6 +10680,41 @@ export const DESIGNS: Design[] = [
     magazine: null,
   },
   {
+    id: "retirement-gold-topper-cupcakes",
+    name: "은퇴 축하 컵케이크",
+    occasions: [
+      ProductCategoryType.CONGRATS,
+      ProductCategoryType.LETTERING,
+      ProductCategoryType.THANKS,
+    ],
+    tagOccasions: [ProductCategoryType.CONGRATS, ProductCategoryType.LETTERING],
+    style: "컵케이크",
+    seasonal: null,
+    keywords: ["퇴사", "은퇴"],
+    image: {
+      file: "retirement-gold-topper-cupcakes.jpg",
+      thumb: "retirement-gold-topper-cupcakes-s.jpg",
+      width: 1080,
+      height: 719,
+    },
+    credit: {
+      kind: "FREE_PHOTO",
+      author: "Matt Benson",
+      site: "Unsplash",
+      pageUrl: "https://unsplash.com/photos/zCrCoA9bfas",
+      checkedAt: "2026-12-14",
+    },
+    parts: {
+      shape: "컵케이크",
+      color: "금색·청회색·흰색",
+      decoration: "금색 유산지, 청회색·흰색 마블 크림 짜기",
+      lettering: '금색 반짝이 토퍼 "Happy Retirement"',
+    },
+    description:
+      '사진처럼 금색 유산지 컵케이크 위에 청회색과 흰색이 섞인 크림을 돌려 짜고, 금색 반짝이 "Happy Retirement" 토퍼를 꽂아 주세요.',
+    magazine: null,
+  },
+  {
     id: "coral-ruffle-flower-side",
     name: "코랄 러플 꽃",
     occasions: [ProductCategoryType.BIRTHDAY, ProductCategoryType.FLOWER],
@@ -8403,6 +10813,41 @@ export const DESIGNS: Design[] = [
     },
     description:
       "사진처럼 원형 케이크 전체를 장미 회오리 짜기로 덮고, 윗면은 아이보리, 옆면은 위 연분홍에서 아래 진분홍으로 점점 진하게 해 주세요.",
+    magazine: null,
+  },
+  {
+    id: "cream-ridge-strawberry-pile",
+    name: "딸기 수북 생크림",
+    occasions: [
+      ProductCategoryType.BIRTHDAY,
+      ProductCategoryType.THANKS,
+      ProductCategoryType.FRUIT,
+    ],
+    tagOccasions: [ProductCategoryType.FRUIT],
+    style: "생크림",
+    seasonal: null,
+    keywords: ["생크림 케이크", "딸기", "산딸기"],
+    image: {
+      file: "cream-ridge-strawberry-pile.jpg",
+      thumb: "cream-ridge-strawberry-pile-s.jpg",
+      width: 810,
+      height: 1080,
+    },
+    credit: {
+      kind: "FREE_PHOTO",
+      author: "Alisa Skripina",
+      site: "Pexels",
+      pageUrl: "https://www.pexels.com/photo/35552093/",
+      checkedAt: "2026-12-14",
+    },
+    parts: {
+      shape: "원형 1단 케이크(가까이 찍어 일부만 보임)",
+      color: "흰 생크림, 빨간 딸기",
+      decoration:
+        "옆면에 가로 줄무늬를 내고 윗면 가장자리 크림 방울 안쪽에 설탕 뿌린 딸기를 수북이, 바닥 둘레에 작은 산딸기를 놓음",
+      lettering: null,
+    },
+    description: "사진처럼 흰 생크림 옆면에 가로 줄무늬를 내고 윗면에 딸기를 수북이 올려 주세요.",
     magazine: null,
   },
   {
@@ -8507,6 +10952,37 @@ export const DESIGNS: Design[] = [
     magazine: null,
   },
   {
+    id: "cheese-rare-plain-white",
+    name: "레어 치즈케이크",
+    occasions: [ProductCategoryType.SIMPLE],
+    tagOccasions: [ProductCategoryType.SIMPLE],
+    style: "치즈",
+    seasonal: null,
+    keywords: ["치즈케이크", "레어치즈", "노베이크"],
+    image: {
+      file: "cheese-rare-plain-white.jpg",
+      thumb: "cheese-rare-plain-white-s.jpg",
+      width: 720,
+      height: 1080,
+    },
+    credit: {
+      kind: "FREE_PHOTO",
+      author: "Yulia Oliinychenko",
+      site: "Pexels",
+      pageUrl: "https://www.pexels.com/photo/19534469/",
+      checkedAt: "2026-12-14",
+    },
+    parts: {
+      shape: "원형 1단 레어 치즈케이크(과자 바닥)",
+      color: "흰색",
+      decoration: null,
+      lettering: null,
+    },
+    description:
+      "사진처럼 과자 바닥 위에 흰 레어 치즈케이크를 매끈하게 굳혀 장식 없이 만들어 주세요.",
+    magazine: null,
+  },
+  {
     id: "pink-drip-strawberry-whitechoc",
     name: "딸기 분홍 드립",
     occasions: [ProductCategoryType.BIRTHDAY, ProductCategoryType.FRUIT],
@@ -8604,6 +11080,37 @@ export const DESIGNS: Design[] = [
     magazine: null,
   },
   {
+    id: "carrot-real-carrot-spice",
+    name: "당근 올린 크림치즈",
+    occasions: [ProductCategoryType.BIRTHDAY],
+    tagOccasions: [],
+    style: "당근",
+    seasonal: null,
+    keywords: ["당근케이크", "캐롯케이크", "시나몬"],
+    image: {
+      file: "carrot-real-carrot-spice.jpg",
+      thumb: "carrot-real-carrot-spice-s.jpg",
+      width: 720,
+      height: 1080,
+    },
+    credit: {
+      kind: "FREE_PHOTO",
+      author: "Eva Bronzini",
+      site: "Pexels",
+      pageUrl: "https://www.pexels.com/photo/5741916/",
+      checkedAt: "2026-12-14",
+    },
+    parts: {
+      shape: "원형 1단 케이크(높이가 낮은 편)",
+      color: "흰색·주황",
+      decoration: "윗면 한쪽 둘레에 갈색 크럼·주황 열매·향신료, 가는 진짜 당근 하나를 꽂음",
+      lettering: null,
+    },
+    description:
+      "사진처럼 흰 크림치즈로 덮은 낮은 원형 당근 케이크 윗면 한쪽 둘레에 갈색 크럼과 주황 열매를 얹고, 가는 당근 하나를 꽂아 주세요.",
+    magazine: null,
+  },
+  {
     id: "rainbow-sponge-mini-naked",
     name: "무지개 시트",
     occasions: [ProductCategoryType.BIRTHDAY, ProductCategoryType.FRUIT],
@@ -8696,6 +11203,41 @@ export const DESIGNS: Design[] = [
     },
     description:
       '사진처럼 윤기 나는 빨간 코팅 작은 하트 모양 케이크 윗면 왼쪽에 흰 손글씨로 "love"를 쓰고, 오른쪽에 흰 설탕 알갱이를 대각선으로 뿌려 주세요.',
+    magazine: null,
+  },
+  {
+    id: "cupcake-glitter-heart-pick",
+    name: "하트 픽 컵케이크",
+    occasions: [
+      ProductCategoryType.COUPLE,
+      ProductCategoryType.BIRTHDAY,
+      ProductCategoryType.HEART,
+    ],
+    tagOccasions: [ProductCategoryType.HEART],
+    style: "컵케이크",
+    seasonal: null,
+    keywords: ["하트", "연인"],
+    image: {
+      file: "cupcake-glitter-heart-pick.jpg",
+      thumb: "cupcake-glitter-heart-pick-s.jpg",
+      width: 720,
+      height: 1080,
+    },
+    credit: {
+      kind: "FREE_PHOTO",
+      author: "Verda Yiğit",
+      site: "Pexels",
+      pageUrl: "https://www.pexels.com/photo/33404152/",
+      checkedAt: "2026-12-14",
+    },
+    parts: {
+      shape: "컵케이크 여러 개(투명 받침 위)",
+      color: "흰·분홍 크림, 빨간 테두리, 분홍 반짝이 하트",
+      decoration:
+        "흰 크림에 분홍을 섞어 소용돌이로 짜고 가장자리를 빨간 크림으로 두름, 분홍 반짝이 하트 픽",
+      lettering: null,
+    },
+    description: "사진처럼 흰·분홍 크림 컵케이크에 분홍 반짝이 하트 픽을 꽂아 주세요.",
     magazine: null,
   },
   {
@@ -8808,6 +11350,41 @@ export const DESIGNS: Design[] = [
     magazine: null,
   },
   {
+    id: "cream-almond-strawberry",
+    name: "딸기 아몬드 생크림",
+    occasions: [
+      ProductCategoryType.BIRTHDAY,
+      ProductCategoryType.THANKS,
+      ProductCategoryType.FRUIT,
+    ],
+    tagOccasions: [ProductCategoryType.FRUIT],
+    style: "생크림",
+    seasonal: null,
+    keywords: ["생크림 케이크", "딸기", "아몬드"],
+    image: {
+      file: "cream-almond-strawberry.jpg",
+      thumb: "cream-almond-strawberry-s.jpg",
+      width: 864,
+      height: 1080,
+    },
+    credit: {
+      kind: "FREE_PHOTO",
+      author: "Geovane Souza",
+      site: "Pexels",
+      pageUrl: "https://www.pexels.com/photo/15071188/",
+      checkedAt: "2026-12-14",
+    },
+    parts: {
+      shape: "원형 1단 케이크(작고 높이가 높은 편)",
+      color: "흰 크림, 빨간 딸기",
+      decoration:
+        "옆면에 흰 조각(머랭·아몬드 슬라이스로 보여요)을 붙이고 윗면에 통딸기를 수북이 올림",
+      lettering: null,
+    },
+    description: "사진처럼 흰 크림 옆면에 아몬드 조각을 붙이고 윗면에 통딸기를 올려 주세요.",
+    magazine: null,
+  },
+  {
     id: "mint-fondant-ruffle-flowers",
     name: "민트 꽃 세 송이",
     occasions: [
@@ -8906,6 +11483,40 @@ export const DESIGNS: Design[] = [
     },
     description:
       "사진처럼 흰 높은 원형 케이크 옆면에 파랑·청록·갈색 단추를 흩어 붙이고 아래에 파랑 띠를 두른 뒤, 윗면에 곰 옷 입은 아기 인형과 삼각 깃발 가랜드를 올려 주세요.",
+    magazine: null,
+  },
+  {
+    id: "cupcake-blue-butterfly",
+    name: "나비 하늘색 컵케이크",
+    occasions: [
+      ProductCategoryType.BIRTHDAY,
+      ProductCategoryType.BABY,
+      ProductCategoryType.CONGRATS,
+    ],
+    tagOccasions: [],
+    style: "컵케이크",
+    seasonal: null,
+    keywords: ["나비", "하늘색"],
+    image: {
+      file: "cupcake-blue-butterfly.jpg",
+      thumb: "cupcake-blue-butterfly-s.jpg",
+      width: 1080,
+      height: 720,
+    },
+    credit: {
+      kind: "FREE_PHOTO",
+      author: "Vidal Balielo Jr.",
+      site: "Pexels",
+      pageUrl: "https://www.pexels.com/photo/10949508/",
+      checkedAt: "2026-12-14",
+    },
+    parts: {
+      shape: "컵케이크 여러 개(케이크 받침 위)",
+      color: "하늘색 크림, 금색 컵, 흰·분홍 나비",
+      decoration: "하늘색 크림을 짜고 종이 나비 장식을 여러 개 꽂음, 금색 물결 종이컵",
+      lettering: null,
+    },
+    description: "사진처럼 하늘색 크림 컵케이크에 나비 장식을 올리고 금색 종이컵에 담아 주세요.",
     magazine: null,
   },
   {
@@ -9017,6 +11628,40 @@ export const DESIGNS: Design[] = [
     magazine: null,
   },
   {
+    id: "cupcake-assorted-four",
+    name: "여러 맛 컵케이크",
+    occasions: [
+      ProductCategoryType.BIRTHDAY,
+      ProductCategoryType.THANKS,
+      ProductCategoryType.CONGRATS,
+    ],
+    tagOccasions: [],
+    style: "컵케이크",
+    seasonal: null,
+    keywords: ["모둠 컵케이크"],
+    image: {
+      file: "cupcake-assorted-four.jpg",
+      thumb: "cupcake-assorted-four-s.jpg",
+      width: 1080,
+      height: 720,
+    },
+    credit: {
+      kind: "FREE_PHOTO",
+      author: "Acharaporn Kamornboonyarush",
+      site: "Pexels",
+      pageUrl: "https://www.pexels.com/photo/1028704/",
+      checkedAt: "2026-12-14",
+    },
+    parts: {
+      shape: "컵케이크 4개(앞 하나가 주인공)",
+      color: "아이보리·분홍·민트·보라 크림, 갈색·노랑 컵",
+      decoration: "크림을 소용돌이로 짜고 캐러멜 소스·견과·하트 사탕 등을 올림",
+      lettering: null,
+    },
+    description: "사진처럼 맛마다 다른 색 크림을 소용돌이로 짜고 토핑을 올린 컵케이크로 해 주세요.",
+    magazine: null,
+  },
+  {
     id: "teddy-balloon-blue-stars",
     name: "열기구 곰돌이",
     occasions: [
@@ -9086,6 +11731,40 @@ export const DESIGNS: Design[] = [
     },
     description:
       "사진처럼 흰 크림 2단 원형 케이크 두 단 사이에 투명 원통 칸을 넣어 흰 백합을 채우고, 윗단 위에도 흰 백합과 잎을 올린 뒤 각 단 아래를 흰 진주로 둘러 주세요.",
+    magazine: null,
+  },
+  {
+    id: "piped-flower-cupcakes",
+    name: "꽃 짜기 컵케이크",
+    occasions: [
+      ProductCategoryType.BIRTHDAY,
+      ProductCategoryType.THANKS,
+      ProductCategoryType.FLOWER,
+    ],
+    tagOccasions: [ProductCategoryType.FLOWER],
+    style: "컵케이크",
+    seasonal: null,
+    keywords: ["앙금플라워", "앙금", "꽃 짜기"],
+    image: {
+      file: "piped-flower-cupcakes.jpg",
+      thumb: "piped-flower-cupcakes-s.jpg",
+      width: 1080,
+      height: 720,
+    },
+    credit: {
+      kind: "FREE_PHOTO",
+      author: "Vy Huynh",
+      site: "Unsplash",
+      pageUrl: "https://unsplash.com/photos/8yuLwtkpB3w",
+      checkedAt: "2026-12-14",
+    },
+    parts: {
+      shape: "컵케이크 여러 개(앞 하나가 주인공)",
+      color: "주황·흰 꽃잎, 노란 수술, 초록 잎, 파란 컵",
+      decoration: "주황·흰 꽃을 촘촘히 짜 올리고 둘레에 초록 잎을 짬, 뒤 컵케이크는 파란·주황 장미",
+      lettering: null,
+    },
+    description: "사진처럼 컵케이크 위에 주황 꽃과 초록 잎을 촘촘히 짜 올려 주세요.",
     magazine: null,
   },
 ];
