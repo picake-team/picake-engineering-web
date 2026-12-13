@@ -5,14 +5,16 @@
  * 맨 위 줄(왼쪽 끝 동네 · 알림, 흰 판 검색창이 지나가면 돋보기, 내릴 때 붙는 건 이 줄만) → 위 탭(홈 · 기본 · 주문 제작 · 당일픽업 · 디자인 모음, 글자 14)
  *   — 홈 탭에서는 두 줄 바탕이 지금 배너의 맨 위 색을 따라가고, 흰 판이 맨 위 줄에 닿을 만큼 내리면 맨 위 줄은 흰색
  *   (손님 앱 1.0.2부터는 앱 상태 표시줄도 맨 위 줄과 같은 색)
- * → [홈 탭] 배너(화면 끝까지, 아래 흰 판이 30px 겹침) → 흰 판에 검색창 · 카테고리 15칸(5칸 × 3줄, 위 20 · 검색창 44 · 24 · 아래 32)
- *   → 회색 띠 → 어느 동네(명소 사진 두 줄, 누르면 그 동네 케이크 목록) → 어떤 날 → 이런 디자인(카드 줄 끝에 견적 카드)
+ * → [홈 탭] 배너(화면 끝까지, 아래 흰 판이 30px 겹침) → 흰 판에 검색창 · "요즘 뜨는" 띠(12-13, 순위가 있을 때만) · 카테고리 15칸
+ *   (5칸 × 3줄, 위 20 · 검색창 44 · 6 · 띠 40 · 6 · 아이콘 · 아래 32 — 띠가 없으면 검색창과 아이콘 사이 24)
+ *   → 회색 띠 → 어느 동네(명소 사진 두 줄, 누르면 그 동네 케이크 목록) → 이런 디자인(카드 줄 끝에 견적 카드)
+ *   (어떤 날 칸은 12-13 운영자 "주석 처리해서 안 보이게" — 코드는 남겨 둠)
  *   → 바로 예약할 수 있는 케이크(3열 6개, 고른 동네로 거르고 없으면 칸을 그리지 않음).
  *   회색 띠는 흰 판 아래 하나뿐이고 칸 사이는 흰 여백 46(11-30 동네·어떤 날, 12-06 이런 디자인 위아래도 뺌)
  * → [다른 탭] 그 탭 목록(기본·주문 제작·당일픽업은 고른 동네로 거른 케이크, 디자인 모음은 디자인 전체)
  * → 회색 띠 → 운영사 정보(모든 탭, 웹·앱 모두). 배너는 서버가 미리 받아 넘기면(initialBanners) 첫 HTML에 그림이 들어간다(LCP).
  */
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { BottomNav } from "@/apps/web-user/common/components/navigation/BottomNav";
 import { BusinessInfoFooter } from "@/apps/web-user/common/components/layouts/BusinessInfoFooter";
 import BannerSlider from "@/apps/web-user/features/home-banner/components/BannerSlider";
@@ -33,7 +35,7 @@ import {
   HomeTabProductGrid,
   HomeTabs,
   HomeTopBar,
-  OccasionGrid,
+  // OccasionGrid — "어떤 날" 칸은 12-13부터 안 보임(아래 주석)
   QuoteEndCard,
   RegionTiles,
   ReserveCakeSection,
@@ -41,6 +43,10 @@ import {
 } from "@/apps/web-user/features/home/components/HomeParts";
 import { parseHexColor, toneOf } from "@/apps/web-user/features/home/utils/home-top-tone.util";
 import { DEFAULT_STATUS_BAR, setAppStatusBar } from "@/apps/web-user/common/utils/webview.bridge";
+import { HomeTrendBand } from "@/apps/web-user/features/search-trend/components/HomeTrendBand";
+import { useSearchTrends } from "@/apps/web-user/features/search-trend/hooks/queries/useSearchTrends";
+import type { SearchTrends } from "@/apps/web-user/features/search-trend/types/search-trend.type";
+import { visibleTrendItems } from "@/apps/web-user/features/search-trend/utils/search-trend.util";
 
 /** 상품·디자인을 보고 뒤로 오면 보던 탭 그대로(새로 들어오면 "홈") */
 const HOME_TAB_KEY = "picake:homeTab";
@@ -76,10 +82,13 @@ function usePassedTopBar() {
 
 export default function HomeScreen({
   initialBanners,
+  initialTrends,
   magazineIds = [],
   showSeason = false,
 }: {
   initialBanners?: HomeBanner[];
+  /** 요즘 뜨는 검색어(서버가 미리 받아 띠가 첫 HTML에 들어간다 — 늦게 끼어들며 아이콘이 밀리지 않게) */
+  initialTrends?: SearchTrends | null;
   magazineIds?: string[];
   /** "어떤 날" 시즌 칸·크리스마스 아이콘을 보일지(11/1~12/25). 서버가 날짜로 정해 넘긴다(매거진과 같게) */
   showSeason?: boolean;
@@ -92,6 +101,9 @@ export default function HomeScreen({
   }, []);
 
   const [tab, setTab] = useState<HomeTabName>("home");
+  // 검색창 아래 "요즘 뜨는" 띠(12-13 운영자 34번). 순위가 없으면 띠도 사이도 없이 예전 그대로
+  const { data: trends } = useSearchTrends(initialTrends);
+  const trendItems = useMemo(() => visibleTrendItems(trends), [trends]);
   // 첫 그림은 서버와 같게 "홈", 붙은 뒤 뒤로 온 경우만 보던 탭으로
   useEffect(() => {
     try {
@@ -156,14 +168,16 @@ export default function HomeScreen({
               initialBanners={initialBanners}
               onActiveChange={(banner) => setBannerColor(parseHexColor(banner.topColor))}
             />
-            {/* 흰 판: 검색창(12-13 운영자 — 맨 위 줄에서 아이콘 위 예전 자리로) · 아이콘.
-                위 20 · 검색창 44 · 24 · 아이콘 · 아래 32(11-29~12-06 이 자리에 검색창이 있을 때와 같음) */}
+            {/* 흰 판: 검색창(12-13 운영자 — 맨 위 줄에서 아이콘 위 예전 자리로) · 요즘 뜨는 띠 · 아이콘.
+                위 20 · 검색창 44 · 24 · 아이콘 · 아래 32(11-29~12-06 이 자리에 검색창이 있을 때와 같음).
+                띠가 있으면 검색창 · 6 · 띠 40 · 6 · 아이콘 — 띠 글자 위아래가 검색창·아이콘과 16씩 같게 떨어진다 */}
             <div className="relative z-10 -mt-[30px] rounded-t-4xl bg-white px-5 pb-[32px] pt-[20px] shadow-[0_-4px_32px_0_rgba(0,0,0,0.15)]">
               <div ref={sheetTopRef} aria-hidden className="absolute inset-x-0 top-0 h-px" />
               <div ref={searchBoxRef}>
                 <HomeSearchBox />
               </div>
-              <div className="pt-[24px]">
+              {trendItems.length > 0 && <HomeTrendBand items={trendItems} />}
+              <div className={trendItems.length > 0 ? "pt-[6px]" : "pt-[24px]"}>
                 <CategoryTiles showSeason={showSeason} />
               </div>
             </div>
@@ -173,10 +187,12 @@ export default function HomeScreen({
               <SectionTitle title="어느 동네 케이크를 찾으세요?" />
               <RegionTiles />
             </section>
+            {/* 어떤 날 칸: 12-13 운영자 "주석 처리해서 UI에서 안 보이게". 다시 넣으려면 이 주석과 위 import 주석을 푼다
             <section className="pb-[18px] pt-[28px]">
               <SectionTitle title="어떤 날 케이크가 필요하세요?" />
               <OccasionGrid showSeason={showSeason} />
             </section>
+            */}
             {/* 제목은 주황 없이 검정(12-06 운영자) */}
             <DesignMagazineSection
               designIds={magazineIds}

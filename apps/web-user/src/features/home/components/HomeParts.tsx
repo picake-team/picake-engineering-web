@@ -485,13 +485,14 @@ const HOME_REGIONS: { depth1: string; label: string; image: string }[] = [
  * 사이는 어느 폭에서나 가로 20 · 세로 20 — 화면 양옆 여백 20과 같다(12-13 운영자 "칸은 살짝만 줄이고 사이는 조금만 더
  * 일관된 간격으로 늘려줘": 칸 −4 · 사이 +4라 칸 사이 거리는 그대로. 12-06 "좌우·위아래 간격 일정하게" 16,
  * 12-03 가로 12~14 · 세로 20). 폭마다 오른쪽 끝에 다음 칸이 걸쳐 보여 옆으로 밀 수 있음을 알린다
- * (12-01: 375에서 다음 칸이 2px만 보이던 것) — 그래서 칸 크기는 폭 구간마다 다르다:
- * - 421 위(아이폰 428 · 430 · 440, PC 638): 칸 59 — 여섯째 칸이 13~25px 보인다(PC는 다 들어감)
- * - 405~420(플립6 411 · 412 · 아이폰 414): 칸 66 — 다섯째 칸이 47~50px 보인다
- *   (사이 20에서 59면 다섯 칸이 딱 맞아 다음 칸이 안 보인다)
- * - 375~404(아이폰 375 · 390 · 393 · 402, 갤럭시 384): 칸 64 — 다섯째 칸이 19~46px 보인다
- * - 375 아래(360 등): 칸 59 — 다섯째 칸이 24px 보인다(320은 넷째 칸까지 딱 맞아 걸쳐 보이지 않음, 전과 같음)
- * 사진 반지름은 칸의 32%. 어떤 날 원도 같은 칸 · 사이(OccasionGrid)
+ * (12-01: 375에서 다음 칸이 2px만 보이던 것) — 그래서 칸 크기는 폭 구간마다 다르다.
+ * 12-13 저녁 운영자 "사각형 크기 좀만 줄여줘"로 한 번 더 줄임(사이 20은 그대로, 다음 칸이 걸쳐 보이는 크기 중 작은 쪽):
+ * - 421 위(아이폰 428 · 430 · 440, PC 638): 칸 55(전 59) — 여섯째 칸이 33~45px 보인다(PC는 다 들어감)
+ * - 400~420(아이폰 402 · 플립6 411 · 412 · 아이폰 414): 칸 53(전 64·66) — 여섯째 칸이 17~29px 보인다
+ *   (사이 20에서 56~63은 다섯 칸이 딱 맞거나 거의 다 보여 밀 수 있는지 모른다)
+ * - 375~399(아이폰 375 · 390 · 393, 갤럭시 384): 칸 61(전 64) — 다섯째 칸이 31~49px 보인다
+ * - 375 아래(360 등): 칸 55(전 59) — 다섯째 칸이 40px 보인다(320은 넷째 칸까지 딱 맞아 걸쳐 보이지 않음, 전과 같음)
+ * 사진 반지름은 칸의 32%. 어떤 날 원도 같은 칸 · 사이(OccasionGrid, 12-13부터 안 보임)
  */
 export function RegionTiles() {
   const { ref, isDragging, dragProps } = useDragScroll();
@@ -526,7 +527,7 @@ export function RegionTiles() {
       )}
     >
       {/* 안쪽 판에 양옆 여백(넘기는 칸의 끝 여백이 브라우저마다 빠지지 않게) */}
-      <div className="grid w-max grid-flow-col grid-rows-2 gap-x-[20px] gap-y-[20px] px-5 py-[2px] auto-cols-[59px] max-[420px]:auto-cols-[66px] max-[404px]:auto-cols-[64px] max-[374px]:auto-cols-[59px]">
+      <div className="grid w-max grid-flow-col grid-rows-2 gap-x-[20px] gap-y-[20px] px-5 py-[2px] auto-cols-[55px] max-[420px]:auto-cols-[53px] max-[399px]:auto-cols-[61px] max-[374px]:auto-cols-[55px]">
         {items.map((r) => (
           <Link
             key={r.label}
@@ -552,7 +553,7 @@ export function RegionTiles() {
                 src={`/images/home-region/${r.image}.jpg`}
                 alt=""
                 fill
-                sizes="66px"
+                sizes="61px"
                 draggable={false}
                 className="object-cover"
               />
