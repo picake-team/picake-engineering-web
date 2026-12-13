@@ -39,6 +39,11 @@ import {
   type ParsedSearchQuery,
 } from "@/apps/web-user/features/search/utils/search-query-parse.util";
 import { suggestSearchKeywords } from "@/apps/web-user/features/search/utils/search-suggest.util";
+import { useSearchTrends } from "@/apps/web-user/features/search-trend/hooks/queries/useSearchTrends";
+import {
+  SEARCH_FROM_HOME_TREND,
+  visibleTrendItems,
+} from "@/apps/web-user/features/search-trend/utils/search-trend.util";
 
 /** 필터 시트의 기본 정렬. 이 값과 다르면 정렬을 바꾼 것으로 본다 */
 const DEFAULT_SORT_BY: SearchSortBy = "distance";
@@ -153,11 +158,17 @@ export default function SearchPage() {
 
   // 검색어 없이 진입한 경우(홈의 검색 버튼 등)에는 바로 입력할 수 있도록 키보드를 올린다.
   // 홈 카테고리로 들어와 결과를 보는 중이면 키보드를 올리지 않는다.
+  // 홈 "요즘 뜨는" 띠로 온 경우도 순위를 보러 온 것이라 올리지 않는다(키보드가 순위를 가린다, 12-13)
   // 홈에서 미리 띄워둔 임시 입력은 실제 입력에 포커스를 넘긴 뒤 정리한다.
   useEffect(() => {
     // 디자인 탭으로 바로 온 경우(홈 매거진 "더 보기"·저장 탭)는 둘러보기라 키보드를 올리지 않는다(11-14).
     // 상품 탭으로 바로 온 경우(홈 새 화면 상품 칸 "더 보기")도 같다
-    if (!searchParams.get("q") && !enteredFromHome && !searchParams.get("tab")) {
+    if (
+      !searchParams.get("q") &&
+      !enteredFromHome &&
+      !searchParams.get("tab") &&
+      searchParams.get(SEARCH_FROM_PARAM) !== SEARCH_FROM_HOME_TREND
+    ) {
       inputRef.current?.focus({ preventScroll: true });
     }
     releaseSoftKeyboard();
@@ -274,6 +285,9 @@ export default function SearchPage() {
       searchTerm.trim() !== submittedTerm.trim() &&
       (!searchTerm.trim() || typingSuggestions.length > 0));
   const suggestionListOpen = showSuggestions && !!searchTerm.trim() && typingSuggestions.length > 0;
+  // 입력 전 "요즘 뜨는 검색어"(12-13). 못 받으면 추천 검색어가 그대로 나온다
+  const trendQuery = useSearchTrends();
+  const trendItems = useMemo(() => visibleTrendItems(trendQuery.data), [trendQuery.data]);
 
   return (
     <div className="w-full">
@@ -330,6 +344,11 @@ export default function SearchPage() {
           onClearRecent={() => {
             recentSearches.clear();
             trackEvent("engage_recent_search_delete", { scope: "all" });
+          }}
+          trend={{
+            items: trendItems,
+            basedOn: trendQuery.data?.basedOn ?? null,
+            pending: trendQuery.isPending,
           }}
         />
       )}

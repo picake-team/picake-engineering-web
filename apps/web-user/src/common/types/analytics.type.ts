@@ -281,14 +281,17 @@ export interface AnalyticsEventMap {
   /** 검색어 입력 후 검색 실행 (검색 버튼 클릭 또는 엔터) */
   request_search: { keyword: string };
   /**
-   * 검색 입력 아래에서 말을 골라 검색(2026-11-16): 최근 검색어 칩·추천 검색어 칩·자동완성 줄.
+   * 검색 입력 아래에서 말을 골라 검색(2026-11-16): 최근 검색어 칩·추천 검색어 칩·자동완성 줄,
+   * 12-13부터 검색 화면 "요즘 뜨는 검색어" 순위(trend).
    * 이어서 request_search(검색 화면)·request_map_search(지도 검색)도 나간다
    */
   engage_search_suggestion: {
     keyword: string;
-    source: "recent" | "recommended" | "suggestion";
+    source: "recent" | "recommended" | "suggestion" | "trend";
     page: "search" | "map";
   };
+  /** 홈 검색창 아래 "요즘 뜨는" 띠를 눌러 검색 화면 순위로(2026-12-13). 누를 때 보이던 말·순위 */
+  engage_home_trend: { keyword: string; rank: number };
   /** 최근 검색어 지우기(칩의 × 하나 또는 "전체 삭제") */
   engage_recent_search_delete: { scope: "one" | "all" };
   /** 검색 결과 화면 노출 (결과 0건 이상) */

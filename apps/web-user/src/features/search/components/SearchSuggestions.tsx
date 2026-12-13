@@ -6,12 +6,14 @@ import {
   recommendedSearchKeywords,
   type SearchSuggestion,
 } from "@/apps/web-user/features/search/utils/search-suggest.util";
+import { TrendRankList } from "@/apps/web-user/features/search-trend/components/TrendRankList";
+import type { SearchTrendItem } from "@/apps/web-user/features/search-trend/types/search-trend.type";
 
 /** 자동완성 목록 id(입력 칸의 aria-controls) */
 export const SEARCH_SUGGESTIONS_ID = "search-suggestions";
 
 /** 어디서 골랐는지(기록용) */
-export type SearchPickSource = "recent" | "recommended" | "suggestion";
+export type SearchPickSource = "recent" | "recommended" | "suggestion" | "trend";
 
 interface SearchSuggestionsProps {
   query: string;
@@ -21,6 +23,12 @@ interface SearchSuggestionsProps {
   onPick: (term: string, source: SearchPickSource) => void;
   onRemoveRecent: (term: string) => void;
   onClearRecent: () => void;
+  /**
+   * 검색 화면만: "요즘 뜨는 검색어"(2026-12-13). 순위가 있으면 추천 검색어 자리에 1~10위,
+   * 받는 중이면 그 자리를 비워 두고(추천 검색어가 보였다 바뀌지 않게), 못 받았거나 없으면 추천 검색어.
+   * 지도 검색은 넘기지 않아 추천 검색어 그대로
+   */
+  trend?: { items: SearchTrendItem[]; basedOn: string | null; pending: boolean };
 }
 
 /** 필터 창 둥근 칸과 같은 모양(SearchFilterSheet) */
@@ -29,7 +37,7 @@ const CHIP =
 const SECTION_TITLE = "flex h-[45px] items-center text-sm font-bold text-gray-900";
 
 /**
- * 검색 입력 아래: 비어 있으면 최근 검색어·추천 검색어, 치는 중이면 자동완성(2026-11-16).
+ * 검색 입력 아래: 비어 있으면 최근 검색어·추천 검색어(검색 화면은 12-13부터 요즘 뜨는 검색어), 치는 중이면 자동완성(2026-11-16).
  * 누르면 바로 찾는다. 입력 칸 포커스를 잃지 않게 누르기 전에 막는다(키보드가 내려가며 줄이 사라지지 않게).
  */
 export function SearchSuggestions({
@@ -39,6 +47,7 @@ export function SearchSuggestions({
   onPick,
   onRemoveRecent,
   onClearRecent,
+  trend,
 }: SearchSuggestionsProps) {
   const recommended = useMemo(() => recommendedSearchKeywords(), []);
   const keepFocus = (e: React.MouseEvent) => e.preventDefault();
@@ -110,21 +119,30 @@ export function SearchSuggestions({
           </div>
         </section>
       )}
-      <section className="mt-4 px-5">
-        <h2 className={SECTION_TITLE}>추천 검색어</h2>
-        <div className="flex flex-wrap gap-2">
-          {recommended.map((term) => (
-            <button
-              key={term}
-              type="button"
-              onClick={() => onPick(term, "recommended")}
-              className={CHIP}
-            >
-              {term}
-            </button>
-          ))}
-        </div>
-      </section>
+      {trend?.items.length ? (
+        <TrendRankList
+          items={trend.items}
+          basedOn={trend.basedOn}
+          titleClassName={SECTION_TITLE}
+          onPick={(item) => onPick(item.query, "trend")}
+        />
+      ) : trend?.pending ? null : (
+        <section className="mt-4 px-5">
+          <h2 className={SECTION_TITLE}>추천 검색어</h2>
+          <div className="flex flex-wrap gap-2">
+            {recommended.map((term) => (
+              <button
+                key={term}
+                type="button"
+                onClick={() => onPick(term, "recommended")}
+                className={CHIP}
+              >
+                {term}
+              </button>
+            ))}
+          </div>
+        </section>
+      )}
     </div>
   );
 }
