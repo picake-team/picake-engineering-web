@@ -29,8 +29,11 @@ interface SearchProductListSectionProps {
   sortBy?: MapListSortBy;
   /** 상품 상세 view_product_detail의 entry_point. 검색어 없이 홈 카테고리로 왔으면 "category" */
   entryPoint?: Extract<ProductEntryPoint, "search" | "category">;
-  /** 검색 결과 개수를 상위(검색 화면)로 보고 — 애널리틱스 이벤트용 */
-  onResultCountChange?: (count: number) => void;
+  /**
+   * 검색 결과 개수를 상위(검색 화면)로 보고 — 애널리틱스 이벤트용.
+   * 첫 쪽 상품 이름도 같이 준다(요즘 뜨는 검색어로 왔을 때 상품 이름이 맞는지 보고 탭을 고른다, 12-14)
+   */
+  onResultCountChange?: (count: number, names: string[]) => void;
 }
 
 /**
@@ -88,7 +91,9 @@ export function SearchProductListSection({
 
   // 개수가 같아도 새 결과를 받을 때마다 알린다(필터를 적용해 개수가 그대로면 "필터 적용" 이벤트가 빠지던 것)
   useEffect(() => {
-    if (totalCount != null) onResultCountChange?.(totalCount);
+    if (totalCount == null) return;
+    const firstPage = data?.pages[0]?.data as Product[] | undefined;
+    onResultCountChange?.(totalCount, firstPage?.map((p) => p.name) ?? []);
   }, [totalCount, dataUpdatedAt, onResultCountChange]);
 
   if (isError && !data) return <LoadErrorState fill onRetry={() => void refetch()} />;

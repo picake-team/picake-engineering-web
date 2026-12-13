@@ -27,6 +27,9 @@ export interface DesignParts {
   lettering: string | null;
 }
 
+/** 시즌 디자인의 날(2026-12-14 크리스마스 말고도 더함) */
+export type DesignSeason = "CHRISTMAS" | "NEW_YEAR" | "VALENTINE" | "WHITE_DAY" | "HALLOWEEN";
+
 export interface Design {
   id: string;
   name: string;
@@ -36,7 +39,13 @@ export interface Design {
   tagOccasions: ProductCategoryType[];
   /** 카드 둘째 줄의 모양 말(도시락·빈티지…) */
   style: string;
-  seasonal: "CHRISTMAS" | null;
+  /** 그 날 무렵에만 보이는 디자인(때는 design.util SEASON_WINDOWS). 시즌 디자인은 occasions에 SEASON이 있다 */
+  seasonal: DesignSeason | null;
+  /**
+   * 검색에만 쓰는 말(2026-12-14): 이름·모양 말에 없지만 손님이 그 디자인을 찾을 때 치는 말(퇴사 → "Happy Retirement" 레터링).
+   * 사진과 정직하게 맞는 말만 넣는다
+   */
+  keywords?: string[];
   image: { file: string; thumb: string; width: number; height: number };
   credit: DesignCredit;
   parts: DesignParts;

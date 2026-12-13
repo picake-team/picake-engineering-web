@@ -2,17 +2,21 @@ import { existsSync } from "fs";
 import path from "path";
 import { describe, expect, it } from "vitest";
 import { DESIGNS } from "@/apps/web-user/features/design/constants/designs.constant";
+import type { Design } from "@/apps/web-user/features/design/types/design.type";
 import { ProductCategoryType as C } from "@/apps/web-user/features/product/types/product.type";
 import {
   designCaption,
   designHashtags,
   getDesign,
+  isInSeason,
   searchDesigns,
 } from "@/apps/web-user/features/design/utils/design.util";
 
 // 크리스마스 디자인이 보이는 날(11월 1일~12월 25일)
 const IN_SEASON = new Date("2026-12-01T03:00:00Z");
 const names = (r: { items: { id: string }[] }) => r.items.map((d) => d.id);
+const strong = (d: Design) => [d.name, d.style, ...(d.keywords ?? [])].join(" ");
+const parts = (d: Design) => Object.values(d.parts).filter(Boolean).join(" ");
 
 describe("searchDesigns (11-15 카테고리 묶음)", () => {
   it("묶음끼리는 그리고: 생일 + 하트 = 생일이면서 하트인 디자인만", () => {
@@ -59,10 +63,83 @@ describe("searchDesigns (11-15 카테고리 묶음)", () => {
     expect(searchDesigns({ categories: [], q: "사진 케이크" }, IN_SEASON).matched).toBe(false);
   });
 
+  it("한 글자 말은 다른 말 속 글자로 맞지 않는다(돌 → 소용돌이·돌돌 말아, 12-14)", () => {
+    const r = searchDesigns({ categories: [], q: "돌 케이크" }, IN_SEASON);
+    expect(r.matched).toBe(true);
+    expect(names(r)).not.toContain("christmas-buche-wood-slice");
+    // 돌은 백일·돌 카테고리라 그 디자인은 나온다
+    expect(
+      r.items.every((d) => d.occasions.includes(C.BABY) || /(^|[^가-힣])돌/.test(strong(d))),
+    ).toBe(true);
+  });
+
+  it("맞는 정도 순: 이름·모양 말에 있는 디자인이 사진 설명에만 있는 것보다 먼저(12-14)", () => {
+    const r = searchDesigns({ categories: [], q: "빈티지 케이크" }, IN_SEASON);
+    const firstWeak = r.items.findIndex((d) => !strong(d).includes("빈티지"));
+    const lastStrong = r.items.map((d) => strong(d).includes("빈티지")).lastIndexOf(true);
+    expect(lastStrong).toBeGreaterThanOrEqual(0);
+    if (firstWeak >= 0) expect(firstWeak).toBeGreaterThan(lastStrong);
+  });
+
+  it("카테고리로만 맞는 디자인은 글자가 맞는 디자인 뒤에(웨딩 → 결혼·프로포즈)", () => {
+    const r = searchDesigns({ categories: [], q: "웨딩 케이크" }, IN_SEASON);
+    expect(r.matched).toBe(true);
+    const tiers = r.items.map((d) =>
+      strong(d).includes("웨딩") || parts(d).includes("웨딩") ? 0 : 1,
+    );
+    expect([...tiers].sort((a, b) => a - b)).toEqual(tiers);
+  });
+
+  it("'케이크'만으로는 거르지 않고, 붙여 쓴 말은 앞말로도 찾는다(떡케이크 → 떡)", () => {
+    expect(searchDesigns({ categories: [], q: "케이크" }, IN_SEASON).items.length).toBe(
+      searchDesigns({ categories: [], q: "" }, IN_SEASON).items.length,
+    );
+    const r = searchDesigns({ categories: [], q: "떡케이크" }, IN_SEASON);
+    expect(r.matched).toBe(true);
+    expect(r.items.every((d) => (strong(d) + parts(d)).includes("떡"))).toBe(true);
+  });
+
+  it("미니만 고르면 미니 디자인만", () => {
+    const r = searchDesigns({ categories: [], q: "", sizes: ["미니"] }, IN_SEASON);
+    expect(r.matched).toBe(true);
+    expect(r.items.length).toBeGreaterThan(0);
+    expect(r.items.every((d) => d.name.includes("미니") || d.parts.shape.includes("미니"))).toBe(
+      true,
+    );
+  });
+
   it("맞는 게 없으면 전체를 보이고 matched=false", () => {
     // 사진(사진을 인쇄해 올린 케이크)은 무료 사진이 없어 디자인이 아직 없다
     const r = searchDesigns({ categories: [C.PHOTO], q: "" }, IN_SEASON);
     expect(r.matched).toBe(false);
+  });
+});
+
+describe("시즌 디자인이 보이는 때(12-14)", () => {
+  const at = (iso: string) => new Date(`${iso}T03:00:00+09:00`);
+  const make = (seasonal: Design["seasonal"]) => ({ ...DESIGNS[0], seasonal }) as Design;
+
+  it("크리스마스 11-01~12-25", () => {
+    expect(isInSeason(make("CHRISTMAS"), at("2026-11-01"))).toBe(true);
+    expect(isInSeason(make("CHRISTMAS"), at("2026-12-25"))).toBe(true);
+    expect(isInSeason(make("CHRISTMAS"), at("2026-12-26"))).toBe(false);
+  });
+
+  it("신년은 해를 넘겨 12-01~01-31", () => {
+    expect(isInSeason(make("NEW_YEAR"), at("2026-11-30"))).toBe(false);
+    expect(isInSeason(make("NEW_YEAR"), at("2026-12-14"))).toBe(true);
+    expect(isInSeason(make("NEW_YEAR"), at("2027-01-31"))).toBe(true);
+    expect(isInSeason(make("NEW_YEAR"), at("2027-02-01"))).toBe(false);
+  });
+
+  it("발렌타인 01-15~02-14, 화이트데이 02-15~03-14, 할로윈 10월", () => {
+    expect(isInSeason(make("VALENTINE"), at("2027-02-14"))).toBe(true);
+    expect(isInSeason(make("VALENTINE"), at("2027-02-15"))).toBe(false);
+    expect(isInSeason(make("WHITE_DAY"), at("2027-02-15"))).toBe(true);
+    expect(isInSeason(make("WHITE_DAY"), at("2027-03-15"))).toBe(false);
+    expect(isInSeason(make("HALLOWEEN"), at("2027-10-31"))).toBe(true);
+    expect(isInSeason(make("HALLOWEEN"), at("2027-11-01"))).toBe(false);
+    expect(isInSeason(make(null), at("2027-07-01"))).toBe(true);
   });
 });
 
@@ -99,7 +176,7 @@ describe("디자인 모음 데이터(12-13 265장)", () => {
   it("해시태그 카테고리는 거르기 카테고리 안에 있고, 크리스마스 디자인은 시즌이다", () => {
     for (const d of DESIGNS) {
       for (const t of d.tagOccasions) expect(d.occasions, d.id).toContain(t);
-      if (d.seasonal === "CHRISTMAS") expect(d.occasions, d.id).toContain(C.SEASON);
+      if (d.seasonal) expect(d.occasions, d.id).toContain(C.SEASON);
       else expect(d.occasions, d.id).not.toContain(C.SEASON);
     }
   });
