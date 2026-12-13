@@ -1,7 +1,8 @@
 /**
- * 케이크 디자인 모음(기획 I-112) 콘텐츠 253장(11-14 처음 36장, 11-15 30장, 12-09 187장 더함). 사진은 public/images/designs/.
+ * 케이크 디자인 모음(기획 I-112) 콘텐츠 265장(11-14 처음 36장, 11-15 30장, 12-09 187장, 12-13 크리스마스 12장 더함). 사진은 public/images/designs/.
  * 상업 사용·수정이 되는 무료 사진(Unsplash·Pexels·Pixabay)이고, "사진에서 읽은 것"과 채울 값은
  * AI로 미리 읽어 운영자가 확인한다(11-14·11-15). 12-09 187장은 AI가 장마다 읽고 12-11 다시 한 장씩 대조했다(같은 케이크 5장 빼고, 받침의 가게 라벨 10곳은 판 색으로 지움).
+ * 12-13 크리스마스 12장은 한 색 배경·케이크 하나·색 2~3개·꾸밈 한 곳인 사진으로 골랐다(기존 디자인과 같은 케이크 3장은 뺌).
  * 가게 이름·로고·캐릭터·같은 케이크 다른 각도는 뺐다. 순서가 추천순이다(12-09부터 한국 가게에서 요즘 많이
  * 주문하는 모양 — 도시락·레터링·빈티지·드로잉 — 을 기존 순서 사이사이 앞쪽에 섞음).
  */
@@ -79,6 +80,36 @@ export const DESIGNS: Design[] = [
     magazine: null,
   },
   {
+    id: "christmas-sugar-stencil-tree",
+    name: "슈가파우더 트리",
+    occasions: [ProductCategoryType.SEASON, ProductCategoryType.SIMPLE],
+    tagOccasions: [ProductCategoryType.SEASON],
+    style: "크리스마스",
+    seasonal: "CHRISTMAS",
+    image: {
+      file: "christmas-sugar-stencil-tree.jpg",
+      thumb: "christmas-sugar-stencil-tree-s.jpg",
+      width: 720,
+      height: 1080,
+    },
+    credit: {
+      kind: "FREE_PHOTO",
+      author: "Daria",
+      site: "Unsplash",
+      pageUrl: "https://unsplash.com/photos/PW4tJOm0hJ0",
+      checkedAt: "2026-12-13",
+    },
+    parts: {
+      shape: "원형 케이크",
+      color: "코코아 갈색",
+      decoration: "윗면 가운데 슈가파우더로 찍은 트리 무늬",
+      lettering: null,
+    },
+    description:
+      "사진처럼 원형 케이크 윗면을 코코아 가루로 고르게 덮고, 가운데에 트리 모양 틀을 대고 슈가파우더를 뿌려 흰 트리 무늬를 찍어 주세요.",
+    magazine: null,
+  },
+  {
     id: "baegil-gold-lettering",
     name: "백일 레터링",
     occasions: [
@@ -149,6 +180,36 @@ export const DESIGNS: Design[] = [
     magazine: null,
   },
   {
+    id: "christmas-chocolate-red-berries",
+    name: "초코 빨간 열매",
+    occasions: [ProductCategoryType.SEASON, ProductCategoryType.FRUIT, ProductCategoryType.SIMPLE],
+    tagOccasions: [ProductCategoryType.SEASON, ProductCategoryType.FRUIT],
+    style: "크리스마스",
+    seasonal: "CHRISTMAS",
+    image: {
+      file: "christmas-chocolate-red-berries.jpg",
+      thumb: "christmas-chocolate-red-berries-s.jpg",
+      width: 1080,
+      height: 720,
+    },
+    credit: {
+      kind: "FREE_PHOTO",
+      author: "Katrin Bolovtsova",
+      site: "Pexels",
+      pageUrl: "https://www.pexels.com/photo/5702895/",
+      checkedAt: "2026-12-13",
+    },
+    parts: {
+      shape: "낮은 원형 케이크",
+      color: "초콜릿 갈색",
+      decoration: "윗면 가운데 빨간 열매 한 무더기와 침엽수 가지",
+      lettering: null,
+    },
+    description:
+      "사진처럼 낮은 원형 초콜릿 케이크 윗면 가운데에 빨간 열매를 한 무더기 올리고 침엽수 가지를 하나 꽂아 주세요.",
+    magazine: null,
+  },
+  {
     id: "vintage-pastel-rose",
     name: "파스텔 빈티지",
     occasions: [ProductCategoryType.BIRTHDAY, ProductCategoryType.FLOWER],
@@ -208,6 +269,36 @@ export const DESIGNS: Design[] = [
     },
     description:
       "사진처럼 흰 크림 하트 모양 케이크 윗면 가장자리와 아래 둘레를 흰 조개 모양으로 짜고, 윗면 가운데에 작은 금색 글자로 원하는 문구를 넣어 주세요.",
+    magazine: null,
+  },
+  {
+    id: "christmas-buche-wood-slice",
+    name: "부쉬 드 노엘",
+    occasions: [ProductCategoryType.SEASON, ProductCategoryType.SIMPLE],
+    tagOccasions: [ProductCategoryType.SEASON],
+    style: "크리스마스",
+    seasonal: "CHRISTMAS",
+    image: {
+      file: "christmas-buche-wood-slice.jpg",
+      thumb: "christmas-buche-wood-slice-s.jpg",
+      width: 720,
+      height: 1080,
+    },
+    credit: {
+      kind: "FREE_PHOTO",
+      author: "Katrin Bolovtsova",
+      site: "Pexels",
+      pageUrl: "https://www.pexels.com/photo/5702938/",
+      checkedAt: "2026-12-13",
+    },
+    parts: {
+      shape: "통나무 모양 롤케이크",
+      color: "초콜릿 갈색",
+      decoration: "단면에 보이는 흰 크림 소용돌이, 받침 둘레 침엽수 가지",
+      lettering: null,
+    },
+    description:
+      "사진처럼 초콜릿 시트에 흰 크림을 넣고 돌돌 말아 단면에 소용돌이가 보이는 통나무 모양 롤케이크를 나무 받침에 올리고 침엽수 가지를 곁들여 주세요.",
     magazine: null,
   },
   {
@@ -276,6 +367,36 @@ export const DESIGNS: Design[] = [
     },
     description:
       "사진처럼 흰 크림 원형 케이크 옆면에 빨간 체리 두 알과 초록 줄기를 크림으로 여러 개 그리고, 윗면 둘레에도 작은 체리를 그린 뒤 아래 둘레를 흰 구슬 모양으로 짜 주세요.",
+    magazine: null,
+  },
+  {
+    id: "christmas-strawberry-rosemary-wreath",
+    name: "딸기 리스",
+    occasions: [ProductCategoryType.SEASON, ProductCategoryType.FRUIT],
+    tagOccasions: [ProductCategoryType.SEASON, ProductCategoryType.FRUIT],
+    style: "크리스마스",
+    seasonal: "CHRISTMAS",
+    image: {
+      file: "christmas-strawberry-rosemary-wreath.jpg",
+      thumb: "christmas-strawberry-rosemary-wreath-s.jpg",
+      width: 720,
+      height: 1080,
+    },
+    credit: {
+      kind: "FREE_PHOTO",
+      author: "Tatyana Novoselova",
+      site: "Pexels",
+      pageUrl: "https://www.pexels.com/photo/11951378/",
+      checkedAt: "2026-12-13",
+    },
+    parts: {
+      shape: "원형 케이크",
+      color: "흰색",
+      decoration: "윗면 가장자리에 딸기와 로즈마리 가지로 두른 리스",
+      lettering: null,
+    },
+    description:
+      "사진처럼 흰 크림 원형 케이크 윗면 가장자리에 딸기와 로즈마리 가지를 둥글게 둘러 리스처럼 꾸며 주세요.",
     magazine: null,
   },
   {
@@ -348,6 +469,36 @@ export const DESIGNS: Design[] = [
     magazine: null,
   },
   {
+    id: "christmas-star-cookie-cream",
+    name: "별 쿠키",
+    occasions: [ProductCategoryType.SEASON],
+    tagOccasions: [ProductCategoryType.SEASON],
+    style: "크리스마스",
+    seasonal: "CHRISTMAS",
+    image: {
+      file: "christmas-star-cookie-cream.jpg",
+      thumb: "christmas-star-cookie-cream-s.jpg",
+      width: 720,
+      height: 1080,
+    },
+    credit: {
+      kind: "FREE_PHOTO",
+      author: "Kelli McClintock",
+      site: "Unsplash",
+      pageUrl: "https://unsplash.com/photos/VAOTGp0zPTk",
+      checkedAt: "2026-12-13",
+    },
+    parts: {
+      shape: "높은 원형 케이크",
+      color: "아이보리(시트가 살짝 비침)",
+      decoration: "윗면에 세워 꽂은 진저브레드 별 쿠키, 옆면에 흰 아이싱 쿠키",
+      lettering: null,
+    },
+    description:
+      "사진처럼 아이보리 크림을 얇게 발라 시트가 살짝 비치는 높은 원형 케이크 윗면에 진저브레드 별 쿠키를 세워 꽂고, 옆면에 흰 아이싱으로 그린 쿠키를 붙여 주세요.",
+    magazine: null,
+  },
+  {
     id: "heart-red-butterfly",
     name: "빨간 나비 하트",
     occasions: [
@@ -411,6 +562,37 @@ export const DESIGNS: Design[] = [
     description:
       '사진처럼 흰 크림 도시락 케이크 윗면에 검은 필기체로 "happy birthday"를 두 줄로 쓰고, 빈 곳에 빨간 작은 하트를 점처럼 흩어 찍어 주세요.',
     magazine: { order: 5, title: "혼자 먹기 좋은\n도시락 케이크", subtitle: "1~2명이 딱 좋아요" },
+  },
+  {
+    id: "christmas-tree-forest-cookie-house",
+    name: "숲속 쿠키 집",
+    occasions: [ProductCategoryType.SEASON],
+    tagOccasions: [ProductCategoryType.SEASON],
+    style: "크리스마스",
+    seasonal: "CHRISTMAS",
+    image: {
+      file: "christmas-tree-forest-cookie-house.jpg",
+      thumb: "christmas-tree-forest-cookie-house-s.jpg",
+      width: 810,
+      height: 1080,
+    },
+    credit: {
+      kind: "FREE_PHOTO",
+      author: "Zeinab Ghassemi",
+      site: "Pexels",
+      pageUrl: "https://www.pexels.com/photo/6469080/",
+      checkedAt: "2026-12-13",
+    },
+    parts: {
+      shape: "원형 케이크",
+      color: "흰색(시트가 비침)",
+      decoration:
+        "윗면에 침엽수 가지 트리 두 그루와 빨간 열매, 옆면 앞쪽에 진저브레드 집 쿠키, 둘레에 침엽수 가지",
+      lettering: null,
+    },
+    description:
+      "사진처럼 흰 크림을 얇게 발라 시트가 비치는 원형 케이크 윗면에 침엽수 가지로 만든 트리 두 그루와 빨간 열매를 올리고, 옆면 앞쪽에 진저브레드 집 쿠키를 붙인 뒤 둘레에 침엽수 가지를 깔아 주세요.",
+    magazine: null,
   },
   {
     id: "blue-calendar-birthday",
@@ -477,6 +659,36 @@ export const DESIGNS: Design[] = [
       title: "언제나 옳은\n딸기 케이크",
       subtitle: "아이보리 크림에 딸기 네 알",
     },
+  },
+  {
+    id: "christmas-buche-meringue-mushroom",
+    name: "머랭 버섯 부쉬",
+    occasions: [ProductCategoryType.SEASON],
+    tagOccasions: [ProductCategoryType.SEASON],
+    style: "크리스마스",
+    seasonal: "CHRISTMAS",
+    image: {
+      file: "christmas-buche-meringue-mushroom.jpg",
+      thumb: "christmas-buche-meringue-mushroom-s.jpg",
+      width: 720,
+      height: 1080,
+    },
+    credit: {
+      kind: "FREE_PHOTO",
+      author: "Alex Diffor",
+      site: "Unsplash",
+      pageUrl: "https://unsplash.com/photos/Hr8H_yNDju0",
+      checkedAt: "2026-12-13",
+    },
+    parts: {
+      shape: "통나무 모양 롤케이크",
+      color: "초콜릿 갈색",
+      decoration: "머랭으로 만든 버섯 여러 개와 로즈마리 가지",
+      lettering: null,
+    },
+    description:
+      "사진처럼 초콜릿 크림을 나무껍질처럼 바른 통나무 모양 롤케이크 위와 둘레에 머랭 버섯을 여러 개 세우고 로즈마리 가지를 곁들여 주세요.",
+    magazine: null,
   },
   {
     id: "night-sky-clouds-birthday",
@@ -547,6 +759,36 @@ export const DESIGNS: Design[] = [
     magazine: null,
   },
   {
+    id: "christmas-red-velvet-berries",
+    name: "레드벨벳 베리",
+    occasions: [ProductCategoryType.SEASON, ProductCategoryType.FRUIT],
+    tagOccasions: [ProductCategoryType.SEASON, ProductCategoryType.FRUIT],
+    style: "크리스마스",
+    seasonal: "CHRISTMAS",
+    image: {
+      file: "christmas-red-velvet-berries.jpg",
+      thumb: "christmas-red-velvet-berries-s.jpg",
+      width: 720,
+      height: 1080,
+    },
+    credit: {
+      kind: "FREE_PHOTO",
+      author: "Regina Ferraz",
+      site: "Pexels",
+      pageUrl: "https://www.pexels.com/photo/6133308/",
+      checkedAt: "2026-12-13",
+    },
+    parts: {
+      shape: "원형 케이크",
+      color: "레드벨벳 빨강·흰 크림",
+      decoration: "윗면 한쪽에 레드커런트·라즈베리·블랙베리·블루베리·딸기를 수북이, 레드벨벳 가루",
+      lettering: null,
+    },
+    description:
+      "사진처럼 레드벨벳 원형 케이크 윗면에 흰 크림을 바르고 레드커런트·라즈베리·블랙베리·블루베리·딸기를 한쪽에 수북이 올린 뒤 레드벨벳 가루를 뿌려 주세요.",
+    magazine: null,
+  },
+  {
     id: "mint-cherry-piping",
     name: "민트 체리",
     occasions: [ProductCategoryType.BIRTHDAY, ProductCategoryType.FRUIT],
@@ -608,6 +850,36 @@ export const DESIGNS: Design[] = [
     },
     description:
       '사진처럼 흰 크림 원형 도시락 케이크 윗면에 베이지 글씨로 "TODAY is my Birthday"를 둥글게 쓰고 작은 하트 하나를 그려 주세요.',
+    magazine: null,
+  },
+  {
+    id: "christmas-chocolate-drip-meringue",
+    name: "초코 드립 머랭",
+    occasions: [ProductCategoryType.SEASON],
+    tagOccasions: [ProductCategoryType.SEASON],
+    style: "크리스마스",
+    seasonal: "CHRISTMAS",
+    image: {
+      file: "christmas-chocolate-drip-meringue.jpg",
+      thumb: "christmas-chocolate-drip-meringue-s.jpg",
+      width: 720,
+      height: 1080,
+    },
+    credit: {
+      kind: "FREE_PHOTO",
+      author: "Sandie Clarke",
+      site: "Unsplash",
+      pageUrl: "https://unsplash.com/photos/zIFYwQkv_UI",
+      checkedAt: "2026-12-13",
+    },
+    parts: {
+      shape: "높은 원형 케이크",
+      color: "초콜릿 갈색·흰 윗면",
+      decoration: "옆면으로 흘러내린 흰 드립, 윗면 둘레에 빨간 머랭과 호랑가시 잎",
+      lettering: null,
+    },
+    description:
+      "사진처럼 초콜릿으로 덮은 높은 원형 케이크 윗면을 흰 크림으로 덮어 옆면으로 흘러내리게 하고, 윗면 둘레에 빨간 머랭과 호랑가시 잎 장식을 돌려 올려 주세요.",
     magazine: null,
   },
   {
@@ -684,6 +956,36 @@ export const DESIGNS: Design[] = [
     magazine: null,
   },
   {
+    id: "christmas-bundt-pomegranate",
+    name: "석류 번트",
+    occasions: [ProductCategoryType.SEASON, ProductCategoryType.FRUIT, ProductCategoryType.SIMPLE],
+    tagOccasions: [ProductCategoryType.SEASON, ProductCategoryType.FRUIT],
+    style: "크리스마스",
+    seasonal: "CHRISTMAS",
+    image: {
+      file: "christmas-bundt-pomegranate.jpg",
+      thumb: "christmas-bundt-pomegranate-s.jpg",
+      width: 826,
+      height: 1080,
+    },
+    credit: {
+      kind: "FREE_PHOTO",
+      author: "Yana Gorbunova",
+      site: "Unsplash",
+      pageUrl: "https://unsplash.com/photos/d1rf2yoF0eM",
+      checkedAt: "2026-12-13",
+    },
+    parts: {
+      shape: "가운데가 빈 링 모양 케이크(번트)",
+      color: "갈색·흰 아이싱",
+      decoration: "흘러내린 흰 아이싱과 석류알",
+      lettering: null,
+    },
+    description:
+      "사진처럼 가운데가 빈 링 모양 번트 케이크 위에 흰 아이싱을 흘러내리게 붓고 석류알을 뿌려 주세요.",
+    magazine: null,
+  },
+  {
     id: "pink-frill-lettering",
     name: "분홍 프릴",
     occasions: [ProductCategoryType.BIRTHDAY, ProductCategoryType.LETTERING],
@@ -742,6 +1044,36 @@ export const DESIGNS: Design[] = [
     },
     description:
       "사진처럼 연자주 크림 원형 케이크 윗면 테두리와 옆면을 베이지 조개·물결 모양으로 여러 줄 짜고, 가장자리와 옆면에 자주·보라 크림 장미와 초록 잎을 올린 뒤 윗면 안쪽에 흰 진주 알갱이를 뿌려 주세요.",
+    magazine: null,
+  },
+  {
+    id: "christmas-naked-eucalyptus",
+    name: "유칼립투스",
+    occasions: [ProductCategoryType.SEASON, ProductCategoryType.SIMPLE],
+    tagOccasions: [ProductCategoryType.SEASON],
+    style: "크리스마스",
+    seasonal: "CHRISTMAS",
+    image: {
+      file: "christmas-naked-eucalyptus.jpg",
+      thumb: "christmas-naked-eucalyptus-s.jpg",
+      width: 721,
+      height: 1080,
+    },
+    credit: {
+      kind: "FREE_PHOTO",
+      author: "Arina Krasnikova",
+      site: "Pexels",
+      pageUrl: "https://www.pexels.com/photo/6343184/",
+      checkedAt: "2026-12-13",
+    },
+    parts: {
+      shape: "원형 케이크",
+      color: "흰색(시트가 살짝 비침)",
+      decoration: "윗면에 유칼립투스 잎 한 다발",
+      lettering: null,
+    },
+    description:
+      "사진처럼 흰 크림을 거칠게 얇게 발라 시트가 살짝 비치는 원형 케이크 윗면에 유칼립투스 잎을 한 다발 올려 주세요.",
     magazine: null,
   },
   {
@@ -811,6 +1143,40 @@ export const DESIGNS: Design[] = [
     },
     description:
       "사진처럼 흰 크림 원형 케이크 윗면 가운데에 진분홍 장미와 초록 잎을 한 묶음으로 짜고 옆면 둘레에도 장미와 잎을 두른 뒤, 흰 진주 알갱이를 몇 개 올려 주세요.",
+    magazine: null,
+  },
+  {
+    id: "christmas-strawberry-charlotte",
+    name: "딸기 샤를로트",
+    occasions: [ProductCategoryType.SEASON, ProductCategoryType.FRUIT, ProductCategoryType.RIBBON],
+    tagOccasions: [
+      ProductCategoryType.SEASON,
+      ProductCategoryType.FRUIT,
+      ProductCategoryType.RIBBON,
+    ],
+    style: "크리스마스",
+    seasonal: "CHRISTMAS",
+    image: {
+      file: "christmas-strawberry-charlotte.jpg",
+      thumb: "christmas-strawberry-charlotte-s.jpg",
+      width: 1080,
+      height: 718,
+    },
+    credit: {
+      kind: "FREE_PHOTO",
+      author: "Fernando Oliveira",
+      site: "Pexels",
+      pageUrl: "https://www.pexels.com/photo/14780916/",
+      checkedAt: "2026-12-13",
+    },
+    parts: {
+      shape: "핑거 쿠키를 두른 원형 샤를로트 케이크",
+      color: "흰 크림·빨강",
+      decoration: "윗면 가득 자른 딸기, 둘레에 빨간 리본 매듭",
+      lettering: null,
+    },
+    description:
+      "사진처럼 둘레에 핑거 쿠키를 세워 두른 원형 샤를로트 케이크 윗면에 자른 딸기를 가득 올리고, 둘레를 빨간 리본으로 묶어 주세요.",
     magazine: null,
   },
   {
