@@ -91,13 +91,40 @@ function wordForms(token: string): string[] {
 /** 디자인 글을 말 단위로(한 글자 말은 말 머리에서만 맞춘다) */
 const splitWords = (text: string) => text.split(/[^0-9a-z가-힣]+/).filter(Boolean);
 
+/** 한 글자 말 뒤에 붙어도 같은 말로 보는 꼬리(꽃을·꽃처럼·돌 모양) */
+const ONE_SYLLABLE_TAILS = [
+  "",
+  "은",
+  "는",
+  "이",
+  "가",
+  "을",
+  "를",
+  "과",
+  "와",
+  "의",
+  "에",
+  "로",
+  "으로",
+  "처럼",
+  "만",
+  "도",
+  "모양",
+  "장식",
+];
+
 /**
- * 한 글자 말(돌·꽃·떡·쑥)은 다른 말 속 글자로 맞지 않게 말 머리에서만 찾는다
- * ("돌"이 "소용돌이"·"돌돌 말아"에 맞아 부쉬 드 노엘이 돌 케이크로 나오던 것, 12-14)
+ * 한 글자 말(돌·꽃·떡·쑥)은 다른 말 속 글자로 맞지 않게 한다
+ * ("돌"이 "소용돌이"·"돌돌 말아"에 맞아 부쉬 드 노엘이 돌 케이크로 나오던 것, 12-14).
+ * 이름·모양 말에서는 말 머리면 맞고(꽃다발), 사진 설명에서는 그 말 그대로일 때만 맞는다("돌려 놓고"는 돌이 아니다)
  */
-function textHas(text: string, form: string): boolean {
+function textHas(text: string, form: string, strict = false): boolean {
   if (form.length >= 2) return text.includes(form);
-  return splitWords(text).some((w) => w.startsWith(form) && !w.startsWith(form + form));
+  return splitWords(text).some((w) =>
+    strict
+      ? ONE_SYLLABLE_TAILS.some((tail) => w === form + tail)
+      : w.startsWith(form) && !w.startsWith(form + form),
+  );
 }
 
 /** 이름·모양 말·검색용 말·해시태그 이름: 여기서 맞으면 가장 먼저 */
@@ -131,7 +158,7 @@ function designMatchTier(
   for (const token of tokens) {
     const forms = wordForms(token);
     if (forms.some((f) => textHas(strong, f))) continue;
-    if (forms.some((f) => textHas(parts, f))) {
+    if (forms.some((f) => textHas(parts, f, true))) {
       worst = Math.max(worst, 1);
       continue;
     }
