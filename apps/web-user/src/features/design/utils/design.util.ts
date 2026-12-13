@@ -1,5 +1,9 @@
 import { DESIGNS } from "@/apps/web-user/features/design/constants/designs.constant";
-import type { Design, DesignPart } from "@/apps/web-user/features/design/types/design.type";
+import type {
+  Design,
+  DesignPart,
+  DesignSeason,
+} from "@/apps/web-user/features/design/types/design.type";
 import { ProductCategoryType } from "@/apps/web-user/features/product/types/product.type";
 import {
   PRODUCT_CATEGORY_GROUPS,
@@ -22,11 +26,30 @@ const BY_ID = new Map(DESIGNS.map((d) => [d.id, d]));
 export const getDesign = (id: string | null | undefined): Design | null =>
   (id && BY_ID.get(id)) || null;
 
-/** 크리스마스 디자인은 11월 1일 ~ 12월 25일에만 보인다 */
+/**
+ * 시즌 디자인이 보이는 때(한국 날짜, 처음·끝 날 포함)와 해시태그 이름.
+ * 크리스마스 11-01~12-25, 신년 12-01~01-31(해를 넘김), 발렌타인 01-15~02-14, 화이트데이 02-15~03-14, 할로윈 10월
+ */
+export const SEASON_WINDOWS: Record<
+  DesignSeason,
+  { from: [number, number]; to: [number, number]; label: string }
+> = {
+  CHRISTMAS: { from: [11, 1], to: [12, 25], label: "크리스마스" },
+  NEW_YEAR: { from: [12, 1], to: [1, 31], label: "신년" },
+  VALENTINE: { from: [1, 15], to: [2, 14], label: "발렌타인" },
+  WHITE_DAY: { from: [2, 15], to: [3, 14], label: "화이트데이" },
+  HALLOWEEN: { from: [10, 1], to: [10, 31], label: "할로윈" },
+};
+
+/** 시즌 디자인은 그 날 무렵에만 보인다(SEASON_WINDOWS) */
 export function isInSeason(d: Design, now = new Date()): boolean {
-  if (d.seasonal !== "CHRISTMAS") return true;
+  if (!d.seasonal) return true;
+  const { from, to } = SEASON_WINDOWS[d.seasonal];
   const [m, day] = kstMonthDay(now);
-  return m === 11 || (m === 12 && day <= 25);
+  const v = m * 100 + day;
+  const start = from[0] * 100 + from[1];
+  const end = to[0] * 100 + to[1];
+  return start <= end ? v >= start && v <= end : v >= start || v <= end;
 }
 
 export function visibleDesigns(now = new Date()): Design[] {
@@ -41,8 +64,118 @@ export function magazineDesigns(now = new Date()): Design[] {
 }
 
 /**
+ * 검색어에서 빼는 말: 모든 디자인에 해당해 거르는 힘이 없다(케이크·주문제작·커스텀…).
+ * 이런 말만 있으면 디자인 전체를 맞는 것으로 보인다(12-14 요즘 뜨는 "주문제작 케이크"·"커스텀 케이크")
+ */
+const CAKE_WORDS = new Set([
+  "케이크",
+  "케익",
+  "주문제작",
+  "주문",
+  "제작",
+  "커스텀",
+  "디자인",
+  "수제",
+  "맞춤",
+]);
+const CAKE_TAIL = /(케이크|케익)$/;
+
+/** 검색어 한 말을 디자인 글에서 찾을 꼴들("떡케이크" → 떡케이크·떡) */
+function wordForms(token: string): string[] {
+  const forms = [token];
+  const base = token.replace(CAKE_TAIL, "");
+  if (base && base !== token) forms.push(base);
+  return forms;
+}
+
+/** 디자인 글을 말 단위로(한 글자 말은 말 머리에서만 맞춘다) */
+const splitWords = (text: string) => text.split(/[^0-9a-z가-힣]+/).filter(Boolean);
+
+/** 한 글자 말 뒤에 붙어도 같은 말로 보는 꼬리(꽃을·꽃처럼·돌 모양) */
+const ONE_SYLLABLE_TAILS = [
+  "",
+  "은",
+  "는",
+  "이",
+  "가",
+  "을",
+  "를",
+  "과",
+  "와",
+  "의",
+  "에",
+  "로",
+  "으로",
+  "처럼",
+  "만",
+  "도",
+  "모양",
+  "장식",
+];
+
+/**
+ * 한 글자 말(돌·꽃·떡·쑥)은 다른 말 속 글자로 맞지 않게 한다
+ * ("돌"이 "소용돌이"·"돌돌 말아"에 맞아 부쉬 드 노엘이 돌 케이크로 나오던 것, 12-14).
+ * 이름·모양 말에서는 말 머리면 맞고(꽃다발), 사진 설명에서는 그 말 그대로일 때만 맞는다("돌려 놓고"는 돌이 아니다)
+ */
+function textHas(text: string, form: string, strict = false): boolean {
+  if (form.length >= 2) return text.includes(form);
+  return splitWords(text).some((w) =>
+    strict
+      ? ONE_SYLLABLE_TAILS.some((tail) => w === form + tail)
+      : w.startsWith(form) && !w.startsWith(form + form),
+  );
+}
+
+/** 이름·모양 말·검색용 말·해시태그 이름: 여기서 맞으면 가장 먼저 */
+function strongText(d: Design): string {
+  return [d.name, d.style, ...(d.keywords ?? []), ...d.tagOccasions.map((o) => tagLabel(d, o))]
+    .join(" ")
+    .toLowerCase();
+}
+
+/** 사진에서 읽은 것(모양·색·장식·글자). 설명 문장은 모두 "사진처럼 …"이라 넣지 않는다(11-15 검토) */
+function partsText(d: Design): string {
+  return Object.values(d.parts)
+    .filter((v): v is string => !!v)
+    .join(" ")
+    .toLowerCase();
+}
+
+/**
+ * 검색어와 맞는 정도(작을수록 위). 맞지 않으면 null.
+ * 0 이름·모양 말·검색용 말·해시태그 / 1 사진에서 읽은 것 / 2 같은 뜻 카테고리(사진으로 확실) / 3 같은 뜻 카테고리(넓게)
+ */
+function designMatchTier(
+  d: Design,
+  tokens: string[],
+  keywordCategory: ProductCategoryType | undefined,
+): number | null {
+  const strong = strongText(d);
+  const parts = partsText(d);
+  let worst = 0;
+  let allText = tokens.length > 0;
+  for (const token of tokens) {
+    const forms = wordForms(token);
+    if (forms.some((f) => textHas(strong, f))) continue;
+    if (forms.some((f) => textHas(parts, f, true))) {
+      worst = Math.max(worst, 1);
+      continue;
+    }
+    allText = false;
+    break;
+  }
+  if (allText) return worst;
+  if (keywordCategory && d.tagOccasions.includes(keywordCategory)) return 2;
+  if (keywordCategory && d.occasions.includes(keywordCategory)) return 3;
+  return null;
+}
+
+/**
  * 검색 결과 디자인 탭: 카테고리(묶음 안은 또는, 묶음끼리는 그리고) 또는 검색어로 거른다(맞는 게 없으면 전체).
- * 검색어가 카테고리와 같은 뜻이면(남친 → 연인·기념일) 그 카테고리 디자인도 찾는다(상품 검색과 같게)
+ * 검색어가 카테고리와 같은 뜻이면(남친 → 연인·기념일) 그 카테고리 디자인도 찾는다(상품 검색과 같게).
+ * 2026-12-14: 맞는 정도 순으로 세운다 — 이름·모양 말·검색용 말 → 사진에서 읽은 것 → 같은 뜻 카테고리.
+ * 같은 정도 안은 추천순(DESIGNS 순서) 그대로
  */
 export function searchDesigns(
   {
@@ -56,19 +189,21 @@ export function searchDesigns(
   let items = all;
   if (categories.length)
     items = items.filter((d) => matchesProductCategories(d.occasions, categories));
-  // 사이즈는 디자인에 "도시락"만 있다. 도시락만 골랐을 때만 거르고, 다른 사이즈가 섞이면 거르지 않는다
-  if (sizes.length && sizes.every((s) => s === LUNCHBOX))
-    items = items.filter((d) => d.style === LUNCHBOX || d.parts.shape.includes(LUNCHBOX));
+  // 사이즈는 디자인에 "도시락"·"미니"만 있다. 둘 중에서만 골랐을 때 거르고, 다른 사이즈가 섞이면 거르지 않는다
+  if (sizes.length && sizes.every((s) => DESIGN_SIZES.has(s)))
+    items = items.filter((d) => sizes.some((s) => designHasSize(d, s)));
   const trimmed = q.trim();
-  const words = trimmed.toLowerCase().split(/\s+/).filter(Boolean);
-  if (words.length) {
+  const tokens = trimmed
+    .toLowerCase()
+    .split(/\s+/)
+    .filter((w) => w && !CAKE_WORDS.has(w));
+  if (tokens.length) {
     const keywordCategory = productCategoryFromKeyword(trimmed);
-    items = items.filter((d) => {
-      if (keywordCategory && d.occasions.includes(keywordCategory)) return true;
-      // 설명 문장은 모두 "사진처럼 …"으로 시작해 "사진"(사진 케이크)으로 찾으면 전부 맞던 것을 뺀다(11-15 검토)
-      const text = [d.name, d.style, ...Object.values(d.parts)].join(" ").toLowerCase();
-      return words.every((w) => text.includes(w));
-    });
+    items = items
+      .map((d, index) => ({ d, index, tier: designMatchTier(d, tokens, keywordCategory) }))
+      .filter((x): x is { d: Design; index: number; tier: number } => x.tier !== null)
+      .sort((a, b) => a.tier - b.tier || a.index - b.index)
+      .map((x) => x.d);
   }
   return items.length ? { items, matched: true } : { items: all, matched: false };
 }
@@ -88,6 +223,13 @@ export function similarDesigns(design: Design, limit = 6, now = new Date()): Des
 }
 
 const LUNCHBOX = "도시락";
+const MINI = "미니";
+/** 디자인으로 거를 수 있는 사이즈(1호·2호처럼 사진으로 모르는 것은 거르지 않는다) */
+const DESIGN_SIZES = new Set([LUNCHBOX, MINI]);
+function designHasSize(d: Design, size: string): boolean {
+  if (size === LUNCHBOX) return d.style === LUNCHBOX || d.parts.shape.includes(LUNCHBOX);
+  return d.name.includes(size) || d.parts.shape.includes(size);
+}
 
 /** 상황 카테고리(무슨 날·누구에게) */
 const SITUATIONS = new Set<ProductCategoryType>(
@@ -95,9 +237,9 @@ const SITUATIONS = new Set<ProductCategoryType>(
     [],
 );
 
-/** 해시태그 이름. 시즌은 그 디자인의 시즌 이름(크리스마스) */
+/** 해시태그 이름. 시즌은 그 디자인의 시즌 이름(크리스마스·신년…) */
 function tagLabel(d: Design, value: ProductCategoryType): string {
-  if (value === ProductCategoryType.SEASON && d.seasonal === "CHRISTMAS") return "크리스마스";
+  if (value === ProductCategoryType.SEASON && d.seasonal) return SEASON_WINDOWS[d.seasonal].label;
   return PRODUCT_CATEGORY_LABEL[value] ?? value;
 }
 
