@@ -329,6 +329,8 @@ function QuoteNewContent() {
             : {
                 areaName: draft.area.name,
                 areaSido: draft.area.sido,
+                // 신월동처럼 같은 이름의 동이 여러 곳이라 운영자가 어디인지 알게 전체 이름도 보낸다
+                ...(draft.area.fullName ? { areaFullName: draft.area.fullName.slice(0, 60) } : {}),
                 areaLatitude: draft.area.latitude,
                 areaLongitude: draft.area.longitude,
                 ...(draft.distance === "SIDO"
