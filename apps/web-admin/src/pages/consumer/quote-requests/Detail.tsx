@@ -14,6 +14,7 @@ import {
   QUOTE_REQUEST_ENTRY_LABELS,
   photoPartsLabel,
   QUOTE_REQUEST_STATUS_LABELS,
+  areaPlaceOf,
   formatDateTime,
   useQuoteRequestDetail,
 } from "@/apps/web-admin/features/quote-request-management/quote-request-management";
@@ -41,9 +42,7 @@ export const QuoteRequestDetailPage: React.FC = () => {
   if (!data) return <EmptyState message="견적 요청을 찾을 수 없습니다." />;
 
   // 신월동처럼 같은 이름의 동이 여러 지역에 있어 시·군·구까지 쓴다(예전 요청은 시·도 + 동, 2026-12-15)
-  const areaPlace =
-    data.areaFullName ??
-    (data.areaName ? [data.areaSido, data.areaName].filter(Boolean).join(" ") : null);
+  const areaPlace = areaPlaceOf(data);
   const searchArea = areaPlace ?? data.stores[0]?.name ?? "";
   const kakaoSearchUrl = `https://map.kakao.com/?q=${encodeURIComponent(`${searchArea} 케이크`)}`;
   // 동네 중심 좌표에 핀을 꽂은 카카오맵(이름이 같아도 좌표는 하나)

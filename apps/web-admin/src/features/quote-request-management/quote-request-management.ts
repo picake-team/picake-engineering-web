@@ -94,6 +94,17 @@ export interface AdminQuoteRequestDetailDto extends AdminQuoteRequestListItemDto
 /** 견적 칸이 쓰는 요청 상세(SC-46) */
 export type AdminQuoteDetailDtoLike = AdminQuoteRequestDetailDto;
 
+/**
+ * 받을 동네 이름: "서울 강서구 화곡동". 화곡동·신월동처럼 같은 이름의 동이 여러 지역에 있어
+ * 시·군·구까지 쓴다(2026-12-15). 전체 이름이 없는 예전 요청은 "서울 화곡동", 이 가게에만 보낸 요청은 null
+ */
+export function areaPlaceOf(
+  req: Pick<AdminQuoteRequestDetailDto, "areaName" | "areaSido" | "areaFullName">,
+): string | null {
+  if (!req.areaName) return null;
+  return req.areaFullName || [req.areaSido, req.areaName].filter(Boolean).join(" ");
+}
+
 export interface AdminQuoteRequestListResponseDto {
   data: AdminQuoteRequestListItemDto[];
   meta: PaginationMetaDto;
