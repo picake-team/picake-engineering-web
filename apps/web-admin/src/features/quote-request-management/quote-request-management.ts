@@ -81,6 +81,8 @@ export interface AdminQuoteRequestDetailDto extends AdminQuoteRequestListItemDto
   onlyDesignatedStores: boolean;
   areaName: string | null;
   areaSido: string | null;
+  /** 손님이 고른 동네의 전체 이름(예: 서울 양천구 신월동). 2026-12-15 전 요청·옛 서버는 없음 */
+  areaFullName?: string | null;
   distanceKm: number | null;
   areaLatitude: number | null;
   areaLongitude: number | null;

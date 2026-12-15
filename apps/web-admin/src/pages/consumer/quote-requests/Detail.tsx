@@ -40,8 +40,17 @@ export const QuoteRequestDetailPage: React.FC = () => {
     return <ContentLoading variant="section" message="불러오는 중…" className="py-12" />;
   if (!data) return <EmptyState message="견적 요청을 찾을 수 없습니다." />;
 
-  const searchArea = data.areaName ?? data.stores[0]?.name ?? "";
+  // 신월동처럼 같은 이름의 동이 여러 지역에 있어 시·군·구까지 쓴다(예전 요청은 시·도 + 동, 2026-12-15)
+  const areaPlace =
+    data.areaFullName ??
+    (data.areaName ? [data.areaSido, data.areaName].filter(Boolean).join(" ") : null);
+  const searchArea = areaPlace ?? data.stores[0]?.name ?? "";
   const kakaoSearchUrl = `https://map.kakao.com/?q=${encodeURIComponent(`${searchArea} 케이크`)}`;
+  // 동네 중심 좌표에 핀을 꽂은 카카오맵(이름이 같아도 좌표는 하나)
+  const areaPinUrl =
+    !data.onlyDesignatedStores && data.areaLatitude != null && data.areaLongitude != null
+      ? `https://map.kakao.com/link/map/${encodeURIComponent(areaPlace ?? "받을 동네")},${data.areaLatitude},${data.areaLongitude}`
+      : null;
 
   return (
     <div className={LIST_SECTION_GAP}>
@@ -69,7 +78,22 @@ export const QuoteRequestDetailPage: React.FC = () => {
             </Row>
             <Row label="견적 마감">{data.summary.deadline}</Row>
             <Row label="픽업">{data.summary.pickup}</Row>
-            <Row label="받을 동네">{data.summary.area}</Row>
+            <Row label="받을 동네">
+              {data.summary.area}
+              {areaPinUrl && (
+                <>
+                  {" · "}
+                  <a
+                    href={areaPinUrl}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="text-primary underline"
+                  >
+                    지도에서 보기
+                  </a>
+                </>
+              )}
+            </Row>
             <Row label="케이크">{data.summary.cake}</Row>
             <Row label="예산">{data.summary.budget}</Row>
             <Row label="설명">{data.description ?? "-"}</Row>
