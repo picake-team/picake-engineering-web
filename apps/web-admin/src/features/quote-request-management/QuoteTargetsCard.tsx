@@ -16,6 +16,7 @@ import {
   type AdminAddStoreBody,
   type AdminQuoteDetailDtoLike,
   type AdminQuoteInputBody,
+  areaPlaceOf,
   type AdminQuoteTargetStatusDto,
   type QuoteDeclineReason,
   type QuoteSimilarity,
@@ -44,7 +45,9 @@ function kakaoPlaceIdFrom(url: string): string | undefined {
  * 입점 전 가게에는 가입 없이 금액만 남기면 된다는 말, 이미 입점한 가게에는 가입·입점 안내를 뺀다.
  */
 function contactText(req: AdminQuoteDetailDtoLike, linkUrl: string): string {
-  const area = req.areaName ? `${req.areaName} 근처 ` : "";
+  // 같은 이름의 동이 많아 시·구까지("서울 강서구 화곡동 근처", 2026-12-15)
+  const place = areaPlaceOf(req);
+  const area = place ? `${place} 근처 ` : "";
   return [
     "사장님, 안녕하세요. 케이크 주문 앱 픽케이크예요.",
     `${area}손님이 케이크 견적을 받고 싶어 해요.`,
