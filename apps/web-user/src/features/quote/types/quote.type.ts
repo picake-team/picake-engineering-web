@@ -45,6 +45,8 @@ export interface CreateQuoteRequestBody {
   shareContact?: boolean;
   areaName?: string;
   areaSido?: string;
+  /** 동네 전체 이름(예: 서울 양천구 신월동) — 같은 이름의 동이 여러 곳이라 운영자가 어디인지 알게 */
+  areaFullName?: string;
   areaLatitude?: number;
   areaLongitude?: number;
   distanceKm?: number;
