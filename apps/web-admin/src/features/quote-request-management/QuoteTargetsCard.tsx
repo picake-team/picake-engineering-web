@@ -42,20 +42,36 @@ function kakaoPlaceIdFrom(url: string): string | undefined {
 
 /**
  * 사장님께 보낼 연락 문구(SC-46 ⑥, 제안). 진짜 손님 요청이 있을 때만 쓴다.
- * 입점 전 가게에는 가입 없이 금액만 남기면 된다는 말, 이미 입점한 가게에는 가입·입점 안내를 뺀다.
+ * 손님이 낸 요청을 픽케이크가 대신 여쭙는 글이라 정중하게, 가입·입점 권유는 넣지 않는다(2026-12-16 운영자).
+ * 손님이 고른 가게와 운영자가 더한 가게는 연락하는 까닭이 달라 첫 문단을 나눈다.
  */
-function contactText(req: AdminQuoteDetailDtoLike, linkUrl: string): string {
+function contactText(
+  req: Pick<
+    AdminQuoteDetailDtoLike,
+    "areaName" | "areaSido" | "areaFullName" | "summary" | "photoUrls"
+  >,
+  store: Pick<AdminQuoteDetailDtoLike["stores"][number], "addedBy">,
+  linkUrl: string,
+): string {
   // 같은 이름의 동이 많아 시·구까지("서울 강서구 화곡동 근처", 2026-12-15)
   const place = areaPlaceOf(req);
-  const area = place ? `${place} 근처 ` : "";
+  const customer = place ? `${place} 근처 손님 한 분이` : "손님 한 분이";
+  const why =
+    store.addedBy === "CONSUMER"
+      ? `${customer} 저희 앱에서 사장님 가게를 골라 케이크 견적을 요청하셔서, 대신 여쭤보려고 연락드렸어요.`
+      : `${customer} 저희 앱으로 케이크 견적을 요청하셨어요. 가까운 곳에서 만들어 주실 가게를 찾다가 사장님 가게를 보고 여쭤보려고 연락드렸어요.`;
   return [
-    "사장님, 안녕하세요. 케이크 주문 앱 픽케이크예요.",
-    `${area}손님이 케이크 견적을 받고 싶어 해요.`,
+    "안녕하세요, 사장님. 케이크 예약 앱 픽케이크입니다.",
+    why,
+    "",
     `· 픽업: ${req.summary.pickup}`,
     `· 케이크: ${req.summary.cake}`,
     `· 예산: ${req.summary.budget}`,
-    "가입 없이 아래 링크에서 금액만 남겨 주시면 손님께 전해 드릴게요.",
+    "",
+    `${req.photoUrls.length > 0 ? "요청서와 참고 사진은" : "요청서는"} 아래 링크에서 보실 수 있어요. 따로 가입하지 않으셔도 되고, 가능하시면 금액만 남겨 주세요. 손님께 그대로 전해 드릴게요.`,
     linkUrl,
+    "",
+    '어려우시면 링크에서 "어려워요"를 눌러 주시거나 편하게 답장 주셔도 괜찮아요. 바쁘신 중에 읽어 주셔서 감사합니다.',
   ].join("\n");
 }
 
@@ -79,7 +95,7 @@ function StoreRow({
   const onCopy = async () => {
     try {
       const { linkUrl } = await link.mutateAsync(undefined);
-      await navigator.clipboard.writeText(contactText(req, linkUrl));
+      await navigator.clipboard.writeText(contactText(req, store, linkUrl));
       addAlert({
         severity: "success",
         message: "링크와 연락 문구를 복사했어요. 인스타 DM·카톡으로 보내 주세요.",
