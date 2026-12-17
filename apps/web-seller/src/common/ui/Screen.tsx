@@ -294,12 +294,12 @@ export function AppScreen({
       )}
     >
       {header ? (
-        // 운영자 대신 입력 띠(기획 I-41)가 있으면 그 아래에 붙는다
-        <header className="sticky top-[var(--act-as-band,0px)] z-20 bg-white pt-[env(safe-area-inset-top)]">
+        // 맨 위 띠(운영자 대신 입력·예시 스토어)가 있으면 그 아래에 붙는다. 띠가 상태 표시줄 자리를 덮으면 그 여백은 띠가 둔다
+        <header className="sticky top-[var(--act-as-band,0px)] z-20 bg-white pt-[var(--band-safe-top,env(safe-area-inset-top))]">
           {header}
         </header>
       ) : (
-        <div className="pt-[env(safe-area-inset-top)]" />
+        <div className="pt-[var(--band-safe-top,env(safe-area-inset-top))]" />
       )}
       <main className={cx("flex flex-1 flex-col gap-3 px-5 pb-6 pt-1", bodyClassName)}>
         {children}

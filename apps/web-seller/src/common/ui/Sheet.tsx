@@ -147,9 +147,10 @@ export function BottomSheet({
         tabIndex={-1}
         className={cx(
           "relative flex w-full flex-col bg-white text-ink-900 outline-none",
+          // 맨 위 띠(예시 스토어·대신 입력)가 있으면 그만큼 낮춰 창 머리가 띠 밑에 가리지 않게
           desktop
-            ? "max-h-[85dvh] max-w-[480px] rounded-sheet shadow-dialog"
-            : "mx-auto max-h-[90dvh] max-w-column rounded-t-sheet",
+            ? "max-h-[calc(85dvh-var(--act-as-band,0px))] max-w-[480px] rounded-sheet shadow-dialog"
+            : "mx-auto max-h-[calc(90dvh-var(--act-as-band,0px))] max-w-column rounded-t-sheet",
           leaving
             ? desktop
               ? "animate-fade-out"

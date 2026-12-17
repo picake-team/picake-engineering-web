@@ -26,7 +26,8 @@ function StoreCard({
   store: StoreResponseDto;
   switchable: boolean;
   onSwitch: () => void;
-  onShare: () => void;
+  /** 없으면 링크 보내기 버튼을 두지 않는다(예시 스토어 — 손님이 주문할 수 없는 가게) */
+  onShare?: () => void;
 }) {
   const stats = [
     { label: "좋아요", value: store.likeCount.toLocaleString("ko-KR") },
@@ -59,12 +60,14 @@ function StoreCard({
             {store.name}
           </span>
         )}
-        <CircleIconButton
-          icon="share"
-          label="손님에게 링크 보내기"
-          className="-m-0.5"
-          onClick={onShare}
-        />
+        {onShare ? (
+          <CircleIconButton
+            icon="share"
+            label="손님에게 링크 보내기"
+            className="-m-0.5"
+            onClick={onShare}
+          />
+        ) : null}
       </div>
       <div className="-mx-4 -mb-4 mt-1 grid grid-cols-3 border-t border-ink-100">
         {stats.map((s, i) => (
@@ -111,7 +114,7 @@ export const StoreDetailMenuMobilePage: React.FC = () => {
           store={store}
           switchable={stores.length > 1}
           onSwitch={() => setSwitchOpen(true)}
-          onShare={() => setShareOpen(true)}
+          onShare={store.isDemo ? undefined : () => setShareOpen(true)}
         />
       ) : (
         <span className="block h-[150px] animate-pulse rounded-card bg-ink-50" aria-busy="true" />

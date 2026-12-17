@@ -6,9 +6,13 @@
  * - ShellContext = "desktop": 화면 틀(AppScreen)은 아래 탭을 그리지 않고, 아래 창은 가운데 창이 된다.
  * - 위쪽 안내 띠·되돌리기 띠가 왼쪽 메뉴를 피해 본문 가운데에 오도록 메뉴 넓이를 --shell-left로 알린다.
  * - 스토어가 없는 주소(/mypage, /store/create)에서는 마지막으로 연 스토어로 메뉴를 그린다(스토어가 없으면 메뉴 없음).
+ * - 예시 스토어면 맨 위 칸(DemoStoreBand)을 그리고, 주소의 스토어가 내 목록에 없으면 첫 화면으로 보낸다(휴대폰과 같음).
  */
 import { Suspense, useEffect, useLayoutEffect } from "react";
-import { Outlet, useLocation } from "react-router-dom";
+import { Navigate, Outlet, useLocation } from "react-router-dom";
+import { ROUTES } from "@/apps/web-seller/common/constants/route-paths.constant";
+import { DemoStoreBand } from "@/apps/web-seller/features/store/components/DemoStoreBand";
+import { useMissingStore } from "@/apps/web-seller/features/store/hooks/useMissingStore";
 import { ShellContext } from "@/apps/web-seller/common/ui/shell";
 import { DesktopNav } from "@/apps/web-seller/common/components/layouts/DesktopNav";
 import { useMinWidth } from "@/apps/web-seller/common/hooks/useShowMobileScreens";
@@ -65,9 +69,13 @@ export function DesktopLayout() {
     };
   }, [navWidth]);
 
+  const missing = useMissingStore(pathStoreId);
+  if (missing) return <Navigate to={ROUTES.ROOT} replace />;
+
   return (
     <ShellContext.Provider value="desktop">
       <SellerNotificationScope>
+        <DemoStoreBand storeId={pathStoreId} />
         <div className="flex min-h-dvh bg-white">
           {navStoreId ? <DesktopNav storeId={navStoreId} expanded={expanded} /> : null}
           <div className="min-w-0 flex-1">

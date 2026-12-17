@@ -12,6 +12,10 @@ import {
 } from "@/apps/web-seller/features/store/types/store.dto";
 import { ROUTES } from "@/apps/web-seller/common/constants/paths.constant";
 import { storeQueryKeys } from "@/apps/web-seller/features/store/constants/storeQueryKeys.constant";
+import {
+  currentSellerSurface,
+  trackSellerEvent,
+} from "@/apps/web-seller/common/utils/analytics.util";
 
 // 스토어 생성 뮤테이션
 export function useCreateStore() {
@@ -22,13 +26,13 @@ export function useCreateStore() {
 
   return useMutation({
     mutationFn: (request: CreateStoreRequestDto) => storeApi.createStore(request),
-    onSuccess: (response) => {
+    onSuccess: async (response) => {
       addAlert({
         severity: "success",
         message: "스토어를 만들었어요",
       });
-      // 스토어 쿼리 무효화
-      queryClient.invalidateQueries({ queryKey: storeQueryKeys.all });
+      // 스토어 목록을 새로 받은 뒤 옮긴다: 서버가 예시 스토어를 지웠으니 옛 목록으로 첫 화면·메뉴를 그리지 않게
+      await queryClient.invalidateQueries({ queryKey: storeQueryKeys.all });
       // 휴대폰: 첫 상품 등록·알림 안내가 있는 홈으로. PC: 영업 캘린더부터 정한다
       navigate(
         inFrame ? ROUTES.STORE_DETAIL_HOME(response.id) : ROUTES.STORE_DETAIL_CALENDAR(response.id),
@@ -41,6 +45,28 @@ export function useCreateStore() {
         severity: "error",
         message: getApiMessage.error(error),
       });
+    },
+  });
+}
+
+/**
+ * 예시 스토어 열기(가입 뒤 스토어를 만들기 전에 먼저 둘러보기). 열면 예시 스토어 홈으로 간다.
+ * 시작 화면에서 부르므로 뒤로 가기로 시작 화면에 돌아오지 않게 바꿔 넣는다.
+ */
+export function useOpenDemoStore() {
+  const { addAlert } = useAlertStore();
+  const navigate = useNavigate();
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: () => storeApi.openDemoStore(),
+    onSuccess: async (response) => {
+      trackSellerEvent("success_demo_store_open", { surface: currentSellerSurface() });
+      await queryClient.invalidateQueries({ queryKey: storeQueryKeys.all });
+      navigate(ROUTES.STORE_DETAIL_HOME(response.id), { replace: true });
+    },
+    onError: (error) => {
+      addAlert({ severity: "error", message: getApiMessage.error(error) });
     },
   });
 }
