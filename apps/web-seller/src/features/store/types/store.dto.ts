@@ -91,6 +91,8 @@ export interface StoreResponseDto extends StoreAddressDto {
   instagramVisible?: boolean;
   phoneVisible?: boolean;
   businessNo: string;
+  /** 예시 스토어(가입 뒤 스토어를 만들기 전에 먼저 둘러보는 가게, 2026-12-17). 손님 목록·예약에서 빠진다 */
+  isDemo?: boolean;
   representativeName: string;
   openingDate: string;
   businessName: string;

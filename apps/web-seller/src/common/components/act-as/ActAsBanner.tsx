@@ -46,8 +46,11 @@ function ActAsBannerBar() {
       "--act-as-band",
       `calc(${ACT_AS_BAND_HEIGHT}px + env(safe-area-inset-top))`,
     );
+    // 띠가 상태 표시줄 자리까지 덮으므로 위쪽 줄은 그 여백을 다시 두지 않는다
+    root.style.setProperty("--band-safe-top", "0px");
     return () => {
       root.style.removeProperty("--act-as-band");
+      root.style.removeProperty("--band-safe-top");
     };
   }, []);
 

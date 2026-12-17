@@ -17,6 +17,7 @@ import { useAuthStore } from "@/apps/web-seller/features/auth/store/auth.store";
 import { useMypageWithdraw } from "@/apps/web-seller/features/mypage/hooks/mutations/useMypageMutation";
 import { orderApi } from "@/apps/web-seller/features/order/apis/order.api";
 import { OrderSortBy, OrderStatus } from "@/apps/web-seller/features/order/types/order.dto";
+import { hasOnlyDemoStores } from "@/apps/web-seller/features/store/utils/demo-store.util";
 import { useMyStores } from "@/apps/web-seller/features/store/hooks/queries/useMyStores";
 import { SELLER_LOGIN_METHODS_LABEL } from "@/apps/web-seller/features/auth/components/mobile/socialLogin";
 
@@ -41,15 +42,20 @@ export const MypageWithdrawMobilePage: React.FC = () => {
   const [agreed, setAgreed] = useState(false);
   const [confirmOpen, setConfirmOpen] = useState(false);
 
+  // 예시 스토어만 있으면(가입 뒤 둘러보기) 예시 주문은 탈퇴를 막지 않는다 — 서버도 같이 지운다
+  const onlyDemo = hasOnlyDemoStores(stores);
   // 내 모든 스토어의 진행 중 주문 수(상태마다 1건만 받아 전체 수를 본다)
   const active = useQueries({
     queries: ACTIVE_STATUSES.map((orderStatus) => ({
       queryKey: ["order", "list", "withdraw-check", orderStatus],
       queryFn: () =>
         orderApi.getOrders({ page: 1, limit: 1, sortBy: OrderSortBy.LATEST, orderStatus }),
+      enabled: !onlyDemo,
     })),
   });
-  const activeCount = active.reduce((sum, q) => sum + (q.data?.meta.totalItems ?? 0), 0);
+  const activeCount = onlyDemo
+    ? 0
+    : active.reduce((sum, q) => sum + (q.data?.meta.totalItems ?? 0), 0);
   const activeStoreId =
     active.map((q) => q.data?.data[0]?.storeId).find(Boolean) ?? readLastStoreId() ?? stores[0]?.id;
 

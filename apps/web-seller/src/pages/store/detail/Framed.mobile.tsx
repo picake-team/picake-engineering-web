@@ -71,8 +71,9 @@ export const StoreDetailEditMobilePage: React.FC = () => (
 /**
  * 스토어 만들기(SC-65·66, 디자인 8-E·8-F): 휴대폰 틀 안에서 진행 막대·단계 제목·가득 찬 버튼으로 그린다.
  * 위쪽 줄(기획 SC-65·66):
- * - 스토어가 없으면 1단계에 "←"가 없고 오른쪽 위 "로그아웃"(다른 계정으로 바꾸기)
- * - 스토어가 있으면(스토어 고르기 창에서 옴) "←"로 돌아간다. 앞 화면이 없으면 첫 화면(마지막 스토어 홈)
+ * - 스토어가 없으면 1단계 오른쪽 위 "로그아웃"(다른 계정으로 바꾸기). 가입 뒤 시작 화면에서 왔으면 "←"로 시작 화면에
+ *   돌아간다(예시 스토어를 고를 수 있게, 2026-12-17). 앞 화면이 없으면(주소로 바로 엶) "←"가 없다
+ * - 스토어가 있으면(스토어 고르기 창·예시 스토어 맨 위 칸에서 옴) "←"로 돌아간다. 앞 화면이 없으면 첫 화면(마지막 스토어 홈)
  * - 2단계의 "←"는 1단계로(넣은 값은 남는다)
  */
 export const StoreCreateMobilePage: React.FC = () => {
@@ -98,7 +99,7 @@ export const StoreCreateMobilePage: React.FC = () => {
   return (
     <MobileFrame
       title="스토어 만들기"
-      noBack={firstStep && noStore}
+      noBack={firstStep && noStore && !canGoBackInApp()}
       onBack={back}
       actions={
         firstStep && noStore ? (
