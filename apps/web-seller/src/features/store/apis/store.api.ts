@@ -38,6 +38,12 @@ export const storeApi = {
     return response.data.data;
   },
 
+  // 예시 스토어 열기(가입 뒤 먼저 둘러보기). 없으면 서버가 만들고, 있으면 그 스토어를 준다
+  openDemoStore: async (): Promise<CreateStoreResponseDto> => {
+    const response = await sellerClient.post("/store/demo");
+    return response.data.data;
+  },
+
   // 스토어 수정
   updateStore: async (
     storeId: string,

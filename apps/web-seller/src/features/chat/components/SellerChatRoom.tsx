@@ -436,13 +436,13 @@ export function SellerChatRoom({
           ? "h-full min-h-0 w-full"
           : desktop
             ? cx(DESKTOP_COLUMN_CLASS, "h-[calc(100dvh-var(--act-as-band,0px))]")
-            : cx(APP_COLUMN_CLASS, "h-dvh"),
+            : cx(APP_COLUMN_CLASS, "h-[calc(100dvh-var(--act-as-band,0px))]"),
       )}
     >
       <header
         className={cx(
           "shrink-0 border-b border-ink-100 bg-white",
-          !desktop && "pt-[env(safe-area-inset-top)]",
+          !desktop && "pt-[var(--band-safe-top,env(safe-area-inset-top))]",
         )}
       >
         <BackHeader

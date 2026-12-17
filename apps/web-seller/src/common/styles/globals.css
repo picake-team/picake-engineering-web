@@ -55,9 +55,16 @@ body {
   -moz-osx-font-smoothing: grayscale;
 }
 
-/* 운영자 대신 입력 중(기획 I-41)이면 맨 위 띠 높이만큼 내린다(띠가 없으면 0, ActAsBanner) */
+/* 맨 위 띠가 있으면 그 높이만큼 내린다(띠가 없으면 0): 운영자 대신 입력 중(기획 I-41, ActAsBanner)·예시 스토어(DemoStoreBand).
+   띠는 상태 표시줄 자리까지 덮고 --band-safe-top을 0으로 둔다(위쪽 줄이 그 여백을 다시 두지 않게) */
 body {
   padding-top: var(--act-as-band, 0px);
+}
+/* 띠는 인쇄하지 않으므로(print:hidden) 내린 자리도 두지 않는다(주문 인쇄 맨 위 빈칸) */
+@media print {
+  body {
+    padding-top: 0;
+  }
 }
 
 a {

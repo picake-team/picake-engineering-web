@@ -59,7 +59,7 @@ export const StoreWelcomeMobilePage: React.FC = () => {
     <div
       className={cx(
         APP_COLUMN_CLASS,
-        "flex min-h-dvh flex-col gap-3 bg-white px-5 pb-[max(20px,env(safe-area-inset-bottom))] pt-[calc(env(safe-area-inset-top)+40px)] font-app text-ink-900",
+        "flex min-h-dvh flex-col gap-3 bg-white px-5 pb-[max(20px,env(safe-area-inset-bottom))] pt-[calc(var(--band-safe-top,env(safe-area-inset-top))+40px)] font-app text-ink-900",
       )}
     >
       {/* 그림·제목 → 이유가 한 줄씩 차례로 올라온다(공용 움직임 값 rise, 80ms 간격) */}

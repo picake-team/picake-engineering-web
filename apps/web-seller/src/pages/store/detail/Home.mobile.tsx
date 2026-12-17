@@ -101,12 +101,16 @@ export const StoreDetailHomeMobilePage: React.FC = () => {
 
   const prefs = useNotificationPreferences(storeId);
   const pushStatus = usePushPermissionStore((st) => st.status);
-  // 앱에서 처음이면(알림을 아직 묻지 않았고 안내를 안 봤으면) 처음 사용 안내(SC-69)로
+  // 앱에서 처음이면(알림을 아직 묻지 않았고 안내를 안 봤으면) 처음 사용 안내(SC-69)로.
+  // 예시 스토어는 휴대폰 알림을 보내지 않으므로 묻지 않고, 진짜 스토어를 만든 뒤 처음 홈에서 묻는다
+  const storeLoaded = !!store;
+  const isDemo = store?.isDemo === true;
   useEffect(() => {
+    if (!storeLoaded || isDemo) return;
     if (isSellerAppWebView() && pushStatus === "notDetermined" && !hasSeenWelcome()) {
       navigate(ROUTES.STORE_DETAIL_WELCOME(storeId), { replace: true });
     }
-  }, [pushStatus, storeId, navigate]);
+  }, [storeLoaded, isDemo, pushStatus, storeId, navigate]);
 
   const products = useProductList({ storeId, limit: 1 });
   const noProducts = products.data?.pages[0]?.meta.totalItems === 0;
