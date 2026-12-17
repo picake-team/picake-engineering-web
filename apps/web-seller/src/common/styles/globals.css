@@ -60,6 +60,12 @@ body {
 body {
   padding-top: var(--act-as-band, 0px);
 }
+/* 띠는 인쇄하지 않으므로(print:hidden) 내린 자리도 두지 않는다(주문 인쇄 맨 위 빈칸) */
+@media print {
+  body {
+    padding-top: 0;
+  }
+}
 
 a {
   color: inherit;
