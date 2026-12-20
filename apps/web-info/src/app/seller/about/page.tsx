@@ -27,6 +27,8 @@ import {
   HeroTitle,
   PhotoHero,
 } from "@/apps/web-info/common/components/landing/PhotoHero";
+import { StatBand } from "@/apps/web-info/common/components/landing/StatBand";
+import { SITE_STATS } from "@/apps/web-info/common/constants/site-stats.constants";
 import { KakaoLink, PrimaryLink } from "@/apps/web-info/common/components/landing/Buttons";
 import { ShotVideo } from "@/apps/web-info/common/components/landing/ShotVideo";
 import { PcShot } from "@/apps/web-info/common/components/landing/Shots";
@@ -42,7 +44,6 @@ import {
 import { PAPER, SECTION_Y, WRAP } from "@/apps/web-info/common/components/landing/landing.styles";
 import {
   HelpList,
-  StatBand,
   TextWithPc,
   ZeroPrice,
 } from "@/apps/web-info/features/seller/components/SellerSections";
@@ -107,26 +108,6 @@ const SHARE_IMAGE = {
   height: 630,
   alt: "픽케이크 사장님 입점: 사진으로 묻는 손님께 금액만 보내세요",
   type: "image/jpeg",
-};
-
-/**
- * 첫 화면 아래 숫자 띠(운영자 2026-12-20: 문장 + 형광펜, 숫자에 "+"). 광고 속 숫자라 증명할 수 있어야 한다(표시광고법 5조).
- * 세는 법은 hq picake-data-report: 손님 화면(손님 웹·손님 앱, /partner 빼고)만 보고, 운영자 기기·운영자와 같은 날 같은 인터넷·로봇·
- * 스토어 검토 기기는 사람째 뺀다.
- * - "다녀간 손님" = 그 화면을 연 바깥 사람 수(2026-07-23부터). 2026-12-19까지 139명(한 주에 15명쯤 늘어남). "150명+"는 운영자가 정한
- *   문구라 올리기 전에 150명을 넘었는지 다시 세고, 넘기 전에는 올리지 않는다.
- * - "조회수" = 그 사람들이 화면을 연 횟수($pageview) 합. 2026-12-19까지 1,501회 → "1,500회+". 방문 수가 아니라서 "방문"이라고 쓰지 않는다.
- * 둘 다 쌓이기만 해서 한 번 맞으면 계속 맞다. "이용"·"주문"·"고객"으로 바꾸지 않는다(2026-09 공정위가 문의 수를 "○○만 명이 이용"으로
- * 쓴 업체를 제재). 숫자를 올리면 기준 달도 같이.
- * "+"가 "넘게"와 같은 뜻이라 "150명+ 넘게"처럼 같이 쓰지 않는다. "+"는 그 숫자부터 맞다(150명이면 맞음).
- */
-const STATS = {
-  // 0원은 바로 위 첫 화면 작은 줄에 있어 뺐다(운영자 2026-12-20)
-  lines: [
-    { before: "손님", value: "150명+", after: "다녀갔고" },
-    { before: "조회수는", value: "1,500회+", after: "쌓였어요" },
-  ],
-  asOf: "2026년 12월 기준",
 };
 
 /** 사용법 영상(public/videos/seller). 파일을 바꾸면 v를 올린다(브라우저가 옛 영상을 기억한다) */
@@ -340,7 +321,7 @@ export default function SellerAboutPage() {
         </PhotoHero>
 
         {/* 1-1. 숫자 띠: 다녀간 손님·조회수(운영자 2026-12-20 휴대폰 3B·PC 3A, "2단계"·"0원"은 뺌) */}
-        <StatBand lines={STATS.lines} asOf={STATS.asOf} />
+        <StatBand tone="light" {...SITE_STATS} />
 
         {/* 2. 고민: 사장님들이 들려준 어려움(R-03·R-04) */}
         <section aria-labelledby="pains-title" className={`${PAPER} ${SECTION_Y}`}>

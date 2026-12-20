@@ -14,6 +14,8 @@ import {
   HeroTitle,
   PhotoHero,
 } from "@/apps/web-info/common/components/landing/PhotoHero";
+import { StatBand } from "@/apps/web-info/common/components/landing/StatBand";
+import { SITE_STATS } from "@/apps/web-info/common/constants/site-stats.constants";
 import { PHONE_HERO } from "@/apps/web-info/common/components/landing/phone-hero";
 import { ShotVideo } from "@/apps/web-info/common/components/landing/ShotVideo";
 import {
@@ -286,6 +288,9 @@ export default function CustomerHomePage() {
             <AppDownloadButtons id={HERO_CTA_ID} openerId={HEADER_APP_ID} />
           </div>
         </PhotoHero>
+
+        {/* 1-1. 숫자 띠: 사장님 소개와 같은 문장·숫자(운영자 2026-12-20 "손님 쪽에도"). 휴대폰은 첫 화면 흰 바탕이 이어진다 */}
+        <StatBand {...SITE_STATS} />
 
         {/* 2. 고민: 손님이 겪는 번거로움(R-02·R-11) */}
         <section aria-labelledby="pains-title" className={`${PAPER} ${SECTION_Y}`}>

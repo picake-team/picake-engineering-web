@@ -18,10 +18,9 @@ interface PhotoHeroProps {
   children: ReactNode;
 }
 
-/** 형광펜 두 모양(`HERO_MARKER` 설명). 옅은 분홍빛은 밝은 바탕용, 기운 주황 띠는 어두운 사진용 */
+/** 형광펜 두 색(`HERO_MARKER` 설명). 모양은 같고(글자 아래쪽), 옅은 분홍빛은 밝은 바탕용, 진한 주황은 어두운 사진용 */
 const MARKER_SOFT = "linear-gradient(transparent 56%, rgba(255,101,62,0.38) 56%)";
-const MARKER_BAND =
-  "linear-gradient(-4deg, transparent 40%, #FF653E 40%, #FF653E 84%, transparent 84%)";
+const MARKER_SOLID = "linear-gradient(transparent 56%, #FF653E 56%)";
 
 /**
  * 글자 색·PC 형광펜. 휴대폰은 늘 흰·연한 회색 바탕이라 진한 글자와 옅은 형광펜, PC만 바탕에 따라 바뀐다
@@ -31,7 +30,7 @@ const TONE_VARS: Record<"dark" | "light", Record<string, string>> = {
   dark: {
     "--hero-fg": "#fff",
     "--hero-fg-muted": "rgba(255,255,255,0.8)",
-    "--hero-marker": MARKER_BAND,
+    "--hero-marker": MARKER_SOLID,
   },
   light: {
     "--hero-fg": "#2A1D18",
@@ -124,7 +123,8 @@ export const HERO_STRONG = "font-extrabold text-gray-900 md:text-[var(--hero-fg)
 /**
  * 첫 화면 형광펜(운영자 2026-11-25). 제목의 강조 낱말(`<em>`)과 작은 글의 0원(`<b>`)에 쓴다.
  * - 휴대폰(흰 바탕·진한 글자): 글자 아래쪽에 메인 주황(#FF653E)을 옅게 — 흰 바탕에서는 분홍빛으로 보인다(D안).
- * - PC 어두운 사진(손님 소개): 진한 주황 띠를 살짝 기울여(H5안). 옅게 깔면 어두운 사진 위에서 갈색으로 보여 진하게 했다.
+ * - PC 어두운 사진(손님 소개): 모양은 사장님 소개와 같게, 색은 예전 띠의 진한 주황 그대로(운영자 2026-12-20 — 그 전은
+ *   2026-11-25 H5안 살짝 기운 띠). 옅게 깔면 어두운 사진 위에서 갈색으로 보여 진하게 했다.
  * - PC 밝은 바탕(사장님 소개): 휴대폰과 같은 분홍빛(운영자 2026-12-20 "PC도 휴대폰처럼 핑크 형광").
  * PC 모양은 `PhotoHero`의 `--hero-marker`가 정한다. `HeroTitle`의 `[&_em]:` 이름에도 같은 값을 따로 적는다
  * (tailwind는 글자 그대로 적힌 이름만 만든다).
