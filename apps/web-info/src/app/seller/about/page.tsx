@@ -101,12 +101,15 @@ const PAGE_URL = `${SITE_BASE_URL}/seller/about`;
 /**
  * DM 미리보기 그림(1200×630 JPG). 원본 HTML은 picake-hq marketing/banners/2026-11-i49.
  * 그림을 바꾸면 `?v=`를 올린다(카카오톡·인스타그램이 그림 주소로 옛 그림을 기억한다).
+ * 2026-12-20 v6: 숫자 띠와 같은 숫자를 크게(운영자가 시안 셋 중 "숫자 크게"를 고름). 제목은 그림 아래 링크 제목으로 나와 그림에 되풀이하지 않는다.
+ * 숫자(`SITE_STATS`)를 바꾸면 그림도 다시 그린다 — 그림 설명(alt)은 그 숫자로 만든다.
  */
+const [VISITORS, VIEWS] = SITE_STATS.lines;
 const SHARE_IMAGE = {
-  url: `${SITE_BASE_URL}/images/og/seller-about.jpg?v=5`,
+  url: `${SITE_BASE_URL}/images/og/seller-about.jpg?v=6`,
   width: 1200,
   height: 630,
-  alt: "픽케이크 사장님 입점: 사진으로 묻는 손님께 금액만 보내세요",
+  alt: `픽케이크 사장님 입점: 지금까지 다녀간 손님 ${VISITORS.value}, 조회수는 ${VIEWS.value} 쌓였어요`,
   type: "image/jpeg",
 };
 
