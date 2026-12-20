@@ -78,6 +78,48 @@ export function HelpList({ items }: { items: readonly (readonly [string, string]
   );
 }
 
+/**
+ * 첫 화면 바로 아래 숫자 띠(운영자 2026-12-20). 숫자를 문장에 넣고 형광펜을 칠한다(첫 화면 "금액만"과 같은 분홍빛).
+ * - 휴대폰(3B): 첫 화면 회색이 그대로 이어지고, 얇은 선 아래에 두 줄
+ * - PC(3A): 흰 바탕에 한 줄(쉼표로 잇는다)
+ * 기준 달은 문장 밑에 작게 적는다.
+ */
+export function StatBand({
+  lines,
+  asOf,
+}: {
+  /** 줄마다 앞말·숫자(형광펜)·뒷말. 휴대폰은 줄을 나누고 PC는 쉼표로 잇는다 */
+  lines: { before: string; value: string; after: string }[];
+  asOf: string;
+}) {
+  return (
+    <section aria-label="숫자로 보는 픽케이크" className="bg-gray-50 pb-8 md:bg-white md:py-12">
+      <div className={WRAP}>
+        <div className="border-t border-[#DEDEDC] pt-7 text-center md:border-0 md:pt-0">
+          <p className="text-[clamp(18px,5.4vw,21px)] leading-[1.5] font-extrabold tracking-[-0.03em] text-balance text-gray-900 md:text-[28px] lg:text-[34px]">
+            {lines.map((line, index) => (
+              <span key={line.value}>
+                {index > 0 && (
+                  <>
+                    <span className="hidden md:inline">, </span>
+                    <br className="md:hidden" />
+                  </>
+                )}
+                {line.before}{" "}
+                <strong className="bg-[linear-gradient(transparent_56%,rgba(255,101,62,0.38)_56%)] px-0.5 font-extrabold whitespace-nowrap md:px-1">
+                  {line.value}
+                </strong>{" "}
+                {line.after}
+              </span>
+            ))}
+          </p>
+          <p className="mt-2.5 text-[12px] text-gray-600 md:mt-3.5 md:text-[13px]">{asOf}</p>
+        </div>
+      </div>
+    </section>
+  );
+}
+
 /** 0원 칸: 제목이 아니라 끝쪽에("0원이어도 기능을 보고 정하겠다", R-03) */
 export function ZeroPrice({ steps, note }: { steps: string; note: string }) {
   return (

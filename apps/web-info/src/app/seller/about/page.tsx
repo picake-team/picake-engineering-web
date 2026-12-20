@@ -42,6 +42,7 @@ import {
 import { PAPER, SECTION_Y, WRAP } from "@/apps/web-info/common/components/landing/landing.styles";
 import {
   HelpList,
+  StatBand,
   TextWithPc,
   ZeroPrice,
 } from "@/apps/web-info/features/seller/components/SellerSections";
@@ -81,7 +82,7 @@ import pcOrders from "@/apps/web-info/features/seller/assets/pc-orders.png";
  *   견적·주문서·카톡 주문 정리·상품 등록(PC)·가게 링크 다섯 칸. 로컬 테스트 서버의 예시 가게 "달콤스토어"를 실제로 눌러 녹화했다.
  *   카톡 대화 읽기 결과는 같은 대화를 실제 AI가 읽은 결과(AI Draft Smoke 2026-11-19)다. 찍는 법은 docs/web-info/README.md "사용법 영상".
  * 사진: 첫 화면 Unsplash 1786114352364-b354a97bfbce(짤주머니로 크림을 짜는 사장님, 얼굴 없음 — 사장님 앱 스토어 그림 1·2장과 같은 사진,
- *   운영자 2026-11-25 A안: 휴대폰·PC 같은 사진, 스토어와 같은 밝은 베이지 바탕). 상업 사용·수정 무료, 출처 표시 의무 없음.
+ *   운영자 2026-11-25 A안: 휴대폰·PC 같은 사진, 바탕은 그때 스토어와 같은 베이지 → 2026-12-20 연한 회색). 상업 사용·수정 무료, 출처 표시 의무 없음.
  *   예전 첫 화면 사진(PC 검정 리본 케이크 Pexels 30637504, 휴대폰 딸기 생크림)과 마지막 칸 꽃 사진은 2026-11-25 뺐다.
  */
 /**
@@ -101,11 +102,31 @@ const PAGE_URL = `${SITE_BASE_URL}/seller/about`;
  * 그림을 바꾸면 `?v=`를 올린다(카카오톡·인스타그램이 그림 주소로 옛 그림을 기억한다).
  */
 const SHARE_IMAGE = {
-  url: `${SITE_BASE_URL}/images/og/seller-about.jpg?v=4`,
+  url: `${SITE_BASE_URL}/images/og/seller-about.jpg?v=5`,
   width: 1200,
   height: 630,
   alt: "픽케이크 사장님 입점: 사진으로 묻는 손님께 금액만 보내세요",
   type: "image/jpeg",
+};
+
+/**
+ * 첫 화면 아래 숫자 띠(운영자 2026-12-20: 문장 + 형광펜, 숫자에 "+"). 광고 속 숫자라 증명할 수 있어야 한다(표시광고법 5조).
+ * 세는 법은 hq picake-data-report: 손님 화면(손님 웹·손님 앱, /partner 빼고)만 보고, 운영자 기기·운영자와 같은 날 같은 인터넷·로봇·
+ * 스토어 검토 기기는 사람째 뺀다.
+ * - "다녀간 손님" = 그 화면을 연 바깥 사람 수(2026-07-23부터). 2026-12-19까지 139명(한 주에 15명쯤 늘어남). "150명+"는 운영자가 정한
+ *   문구라 올리기 전에 150명을 넘었는지 다시 세고, 넘기 전에는 올리지 않는다.
+ * - "조회수" = 그 사람들이 화면을 연 횟수($pageview) 합. 2026-12-19까지 1,501회 → "1,500회+". 방문 수가 아니라서 "방문"이라고 쓰지 않는다.
+ * 둘 다 쌓이기만 해서 한 번 맞으면 계속 맞다. "이용"·"주문"·"고객"으로 바꾸지 않는다(2026-09 공정위가 문의 수를 "○○만 명이 이용"으로
+ * 쓴 업체를 제재). 숫자를 올리면 기준 달도 같이.
+ * "+"가 "넘게"와 같은 뜻이라 "150명+ 넘게"처럼 같이 쓰지 않는다. "+"는 그 숫자부터 맞다(150명이면 맞음).
+ */
+const STATS = {
+  // 0원은 바로 위 첫 화면 작은 줄에 있어 뺐다(운영자 2026-12-20)
+  lines: [
+    { before: "손님", value: "150명+", after: "다녀갔고" },
+    { before: "조회수는", value: "1,500회+", after: "쌓였어요" },
+  ],
+  asOf: "2026년 12월 기준",
 };
 
 /** 사용법 영상(public/videos/seller). 파일을 바꾸면 v를 올린다(브라우저가 옛 영상을 기억한다) */
@@ -289,8 +310,8 @@ export default function SellerAboutPage() {
       />
 
       <main className="bg-white text-gray-900">
-        {/* 1. 첫 화면: 사장님 사진(스토어 그림 1·2장과 같은 사진)에 밝은 베이지 바탕. 휴대폰은 사진 아래 글, PC는 왼쪽 글 | 오른쪽 사진 */}
-        {/* 운영자 2026-11-25: 머리말은 화면에서만 숨기고(검색용으로 남음) 강조는 형광펜(휴대폰 D안 분홍빛 · PC H5안 기운 주황 띠),
+        {/* 1. 첫 화면: 사장님 사진(스토어 그림 1·2장과 같은 사진)에 연한 회색 바탕. 휴대폰은 사진 아래 글, PC는 왼쪽 글 | 오른쪽 사진 */}
+        {/* 운영자 2026-11-25: 머리말은 화면에서만 숨기고(검색용으로 남음) 강조는 형광펜(휴대폰 D안 분홍빛, PC도 2026-12-20부터 같은 분홍빛),
             앱 안내 줄("앱은 안드로이드부터…")은 빼고(PC P4안 — 같은 말이 사장님 앱 칸에 있음), 휴대폰 사진은 아래 버튼 위까지 가득 */}
         <PhotoHero
           photo={photoHero}
@@ -317,6 +338,9 @@ export default function SellerAboutPage() {
             <SellerAppButtons cardSide="right" />
           </div>
         </PhotoHero>
+
+        {/* 1-1. 숫자 띠: 다녀간 손님·조회수(운영자 2026-12-20 휴대폰 3B·PC 3A, "2단계"·"0원"은 뺌) */}
+        <StatBand lines={STATS.lines} asOf={STATS.asOf} />
 
         {/* 2. 고민: 사장님들이 들려준 어려움(R-03·R-04) */}
         <section aria-labelledby="pains-title" className={`${PAPER} ${SECTION_Y}`}>
