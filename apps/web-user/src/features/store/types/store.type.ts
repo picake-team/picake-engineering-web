@@ -83,6 +83,15 @@ export interface StoreProductRepresentativeImage {
   imageUrl: string;
 }
 
+/** 가게 상세의 판매자 정보 칸(서버 `toStoreSellerInfo`). 사업자등록번호는 숫자 10자리 */
+export interface StoreSellerInfo {
+  businessName: string;
+  representativeName: string;
+  address: string;
+  phoneNumber: string | null;
+  businessNo: string;
+}
+
 export interface StoreInfo {
   id: string;
   userId: string;
@@ -99,16 +108,14 @@ export interface StoreInfo {
    * 채팅은 false면 가게·상품 화면 문의 창에서 뺀다(주문 화면은 늘 보임). 옛 응답에는 없다(없으면 켜짐)
    */
   chatInquiryVisible?: boolean;
+  /**
+   * 판매자 정보 칸(전자상거래법 제20조 제2항, hq 법무 LG-01). 가게 상세에만 온다(목록에는 없음).
+   * 전화는 문의 창의 phoneNumber와 달리 "손님에게 보이기"를 꺼도 온다. 심사용 가게·예시 스토어는 null
+   */
+  sellerInfo?: StoreSellerInfo | null;
   isLiked: boolean | null;
-  // 사업자 정보
-  businessNo: string;
-  representativeName: string;
-  openingDate: string;
-  businessName: string;
-  businessSector: string;
-  businessType: string;
-  // 통신판매사업자 정보
-  permissionManagementNumber: string | null;
+  // 사업자 정보 원본(사업자등록번호·대표자·개업일 등)은 서버가 손님에게 보내지 않는다(2026-12-21, 개인정보 최소 제공).
+  // 손님에게 보이는 판매자 정보는 위 sellerInfo(가게 상세만)
   // 주소/위치 정보
   address: string;
   roadAddress: string;

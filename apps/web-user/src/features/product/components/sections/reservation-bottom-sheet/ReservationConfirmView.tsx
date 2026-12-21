@@ -3,7 +3,10 @@
 import { Button } from "@/apps/web-user/common/components/buttons/Button";
 import { Icon } from "@/apps/web-user/common/components/icons";
 import { OrderItem } from "./types";
-import { type RefundCancellationPolicy } from "@/apps/web-user/features/store/types/store.type";
+import {
+  type RefundCancellationPolicy,
+  type StoreSellerInfo,
+} from "@/apps/web-user/features/store/types/store.type";
 import { ReservationContactAgreements } from "./ReservationContactAgreements";
 import { EmptyState } from "@/apps/web-user/common/components/fallbacks/EmptyState";
 import type { CustomOption } from "@/apps/web-user/features/product/types/product.type";
@@ -41,6 +44,8 @@ interface ReservationConfirmViewProps {
   handleToggleAllAgreements: (value: boolean) => void;
   /** 판매자 환불·취소 규정. 미정의면 안내 박스에서만 빈 메시지 노출 */
   refundCancellationPolicy?: RefundCancellationPolicy;
+  /** 판매자 정보(가게 상세 sellerInfo). 없으면 거래 당사자 칸에 문장만 */
+  sellerInfo?: StoreSellerInfo | null;
   /** 로그인 전이면 예약자 칸은 비워 둬도 된다고 알린다 */
   isAuthenticated?: boolean;
 }
@@ -70,6 +75,7 @@ export function ReservationConfirmView({
   allAgreed,
   handleToggleAllAgreements,
   refundCancellationPolicy,
+  sellerInfo,
   isAuthenticated = true,
 }: ReservationConfirmViewProps) {
   return (
@@ -200,6 +206,7 @@ export function ReservationConfirmView({
         allAgreed={allAgreed}
         handleToggleAllAgreements={handleToggleAllAgreements}
         refundCancellationPolicy={refundCancellationPolicy}
+        sellerInfo={sellerInfo}
         isAuthenticated={isAuthenticated}
       />
     </>

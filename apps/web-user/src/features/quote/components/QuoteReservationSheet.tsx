@@ -250,6 +250,7 @@ export function QuoteReservationSheet({
             setAgreeChange(v);
           }}
           refundCancellationPolicy={store?.refundCancellationPolicy}
+          sellerInfo={store?.sellerInfo}
         />
       </>
     ),
@@ -264,6 +265,7 @@ export function QuoteReservationSheet({
       agreeChange,
       allAgreed,
       store?.refundCancellationPolicy,
+      store?.sellerInfo,
     ],
   );
 

@@ -9,7 +9,9 @@ import {
   formatRefundRulePeriodLabel,
   visibleRefundRules,
   type RefundCancellationPolicy,
+  type StoreSellerInfo,
 } from "@/apps/web-user/features/store/types/store.type";
+import { sellerInfoLines } from "@/apps/web-user/features/store/utils/store-seller-info.util";
 
 interface ReservationContactAgreementsProps {
   reserverName: string;
@@ -26,6 +28,8 @@ interface ReservationContactAgreementsProps {
   handleToggleAllAgreements: (value: boolean) => void;
   /** 판매자 환불·취소 규정. 미정의면 안내 박스에서만 빈 메시지 노출 */
   refundCancellationPolicy?: RefundCancellationPolicy;
+  /** 판매자 정보(가게 상세 sellerInfo). 없으면(예시 가게·옛 응답) 거래 당사자 칸에 문장만 */
+  sellerInfo?: StoreSellerInfo | null;
   /** 로그인 전이면 예약자 칸은 비워 둬도 된다고 알린다 */
   isAuthenticated?: boolean;
   /** 견적으로 예약(기획 I-01)이면 옵션이 없어 "날짜 변경 규정"으로, 주문 제작 소요시간 안내는 빼고 */
@@ -49,10 +53,12 @@ export function ReservationContactAgreements({
   allAgreed,
   handleToggleAllAgreements,
   refundCancellationPolicy,
+  sellerInfo,
   isAuthenticated = true,
   variant = "product",
 }: ReservationContactAgreementsProps) {
   const refundRules = visibleRefundRules(refundCancellationPolicy);
+  const sellerLines = sellerInfoLines(sellerInfo);
   const isQuote = variant === "quote";
   return (
     <>
@@ -123,6 +129,14 @@ export function ReservationContactAgreements({
               {BUSINESS_INFO.name}는 통신판매중개자로서 통신판매의 당사자가 아니에요. 예약한
               케이크와 거래에 대한 책임은 가게에 있어요.
             </p>
+            {/* 판매자 정보(전자상거래법 제20조 ②: 청약 전까지 제공, hq 법무 LG-01). 가게·상품 화면에는 두지 않고 이 창 한 곳에만 */}
+            {sellerLines.length > 0 && (
+              <div className="mt-2 break-keep text-2sm leading-[1.7] text-gray-600">
+                {sellerLines.map((line) => (
+                  <p key={line}>{line}</p>
+                ))}
+              </div>
+            )}
           </div>
           <div>
             <h3 className="text-2sm font-bold text-gray-900 mb-1">결제 안내</h3>

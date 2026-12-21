@@ -2,6 +2,7 @@ import { CakeSizeOption, CustomOption } from "@/apps/web-user/features/product/t
 import type {
   StoreBusinessCalendar,
   RefundCancellationPolicy,
+  StoreSellerInfo,
 } from "@/apps/web-user/features/store/types/store.type";
 import type { OptionSelections } from "@/apps/web-user/features/product/utils/custom-option.util";
 import type { ReservationDraft } from "@/apps/web-user/features/product/utils/reservation-draft.util";
@@ -49,6 +50,8 @@ export interface ReservationBottomSheetProps {
   businessCalendar?: StoreBusinessCalendar;
   /** 판매자 환불·취소 규정 — 주문확인 단계 안내 박스에 노출 */
   refundCancellationPolicy?: RefundCancellationPolicy;
+  /** 판매자 정보(가게 상세 sellerInfo) — 주문확인 단계 "거래 당사자" 칸에 보인다(청약 전 제공) */
+  sellerInfo?: StoreSellerInfo | null;
   /** 로그인 전에 고른 내용(로그인하고 돌아왔을 때). 있으면 주문확인 화면부터 그대로 보인다 */
   initialDraft?: ReservationDraft | null;
   onClose: () => void;

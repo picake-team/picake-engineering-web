@@ -323,6 +323,7 @@ export default function ProductDetailScreen({
           pickupLongitude={data.pickupLongitude}
           businessCalendar={storeDetail?.businessCalendar}
           refundCancellationPolicy={data.storeRefundCancellationPolicy}
+          sellerInfo={storeDetail?.sellerInfo}
           initialDraft={resumeDraft}
           onClose={() => {
             setIsBottomSheetOpen(false);

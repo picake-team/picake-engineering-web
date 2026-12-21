@@ -44,6 +44,7 @@ export function ReservationBottomSheet({
   pickupLongitude,
   businessCalendar,
   refundCancellationPolicy,
+  sellerInfo,
   initialDraft,
   onClose,
 }: ReservationBottomSheetProps) {
@@ -387,6 +388,7 @@ export function ReservationBottomSheet({
       allAgreed={allAgreed}
       handleToggleAllAgreements={handleToggleAllAgreements}
       refundCancellationPolicy={refundCancellationPolicy}
+      sellerInfo={sellerInfo}
       isAuthenticated={isAuthenticated}
     />
   );
