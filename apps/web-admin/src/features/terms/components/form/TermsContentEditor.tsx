@@ -1,14 +1,13 @@
 import { useState } from "react";
-import { Eye, FileText } from "lucide-react";
+import { Eye } from "lucide-react";
 import { Button } from "@/apps/web-admin/common/components/buttons/Button";
 import { TERMS_TYPE_LABEL } from "@/apps/web-admin/features/terms/constants/terms.constant";
 import { TermsHtmlPreviewDialog } from "@/apps/web-admin/features/terms/components/dialog/TermsHtmlPreviewDialog";
 import type { TermsType } from "@/apps/web-admin/features/terms/types/terms.dto";
-import {
-  getTermsContentSample,
-  hasTermsContentSample,
-} from "@/apps/web-admin/features/terms/utils/terms-content-samples.util";
 
+// 약관 글의 정본은 picake-hq `legal/`(적용 중인 사본 terms/, 다음 버전 초안 drafts/)이다. 예전 "샘플 불러오기"는
+// 2026-11-04 글이 그대로 남아 새 버전에 옛 약관을 채울 위험이 있어 뺐다(hq 법무 LG-07, 2026-12-21).
+// 새 버전은 hq 워크플로 "법무 · 공지와 약관 올리기"로 올리거나 초안 HTML을 붙여 넣는다.
 interface TermsContentEditorProps {
   termsType: TermsType;
   title: string;
@@ -26,23 +25,8 @@ export function TermsContentEditor({
 }: TermsContentEditorProps) {
   const [previewOpen, setPreviewOpen] = useState(false);
 
-  const canLoadSample = hasTermsContentSample(termsType);
   const canPreview = value.trim().length > 0;
   const previewDialogTitle = title.trim() || TERMS_TYPE_LABEL[termsType];
-
-  const handleLoadSample = () => {
-    const sample = getTermsContentSample(termsType);
-    if (!sample) return;
-
-    if (value.trim()) {
-      const ok = window.confirm(
-        "선택한 약관 유형의 HTML 샘플로 내용을 채웁니다.\n기존에 입력한 내용은 사라집니다. 계속할까요?",
-      );
-      if (!ok) return;
-    }
-
-    onChange(sample);
-  };
 
   return (
     <div className="space-y-2">
@@ -58,19 +42,6 @@ export function TermsContentEditor({
           <Eye className="size-3.5" aria-hidden />
           미리보기
         </Button>
-        {canLoadSample && (
-          <Button
-            type="button"
-            variant="outline"
-            size="sm"
-            disabled={readOnly}
-            onClick={handleLoadSample}
-            className="h-8 shrink-0"
-          >
-            <FileText className="size-3.5" aria-hidden />
-            샘플 불러오기
-          </Button>
-        )}
       </div>
 
       <textarea
