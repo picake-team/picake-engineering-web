@@ -31,9 +31,9 @@ description: 약관·개인정보처리방침·통신판매업·사업자 정보
 | 고객센터 이메일    | picakeee@gmail.com                                                            | 위와 동일 출처                                                                          |
 | 도메인             | production: `picakes.com` / staging: `staging.picakes.com`                    |                                                                                         |
 
-**값을 화면에 쓰는 곳**(이 표가 바뀌면 같이 고친다): 손님 웹 홈 맨 아래 `apps/web-user/src/common/constants/site.constants.ts` `BUSINESS_INFO`, 사장님 PC 브라우저 로그인 아래(`BusinessInfoLines`) `apps/web-seller/src/common/constants/business-info.constant.ts`, 정보 사이트 소개 맨 아래 `apps/web-info/src/common/constants/site.constants.ts`(주소·전화 없음). 2026-11-17 네이버 로그인 검수가 "첫 화면에 사업자 정보 없음"으로 반려돼 손님·사장님 화면에 넣었다(전자상거래법 제10조, 법무 점검표 1·2번).
+**값을 화면에 쓰는 곳**(이 표가 바뀌면 같이 고친다): 손님 웹 홈 맨 아래 `apps/web-user/src/common/constants/site.constants.ts` `BUSINESS_INFO`, 사장님 PC 브라우저 로그인 아래(`BusinessInfoLines`) `apps/web-seller/src/common/constants/business-info.constant.ts`, 정보 사이트 소개 맨 아래 `apps/web-info/src/common/constants/site.constants.ts`(주소·전화 없음 — 정보 사이트는 주문하는 곳(전자상거래법 제2조의 사이버몰)이 아니라 제10조 표시 대상이 아니어서 손님 웹만큼 넣지 않는다, 2026-12-21 법무 LG-01 운영자 "과한 것 빼기"). 2026-11-17 네이버 로그인 검수가 "첫 화면에 사업자 정보 없음"으로 반려돼 손님·사장님 화면에 넣었다(전자상거래법 제10조, 법무 점검표 1·2번).
 
-**참고**: `apps/web-admin/src/features/terms/samples/consumer/`, `apps/web-admin/src/features/terms/samples/seller/`에 6종 약관의 "샘플약관" HTML이 이미 존재한다 (관리자 페이지 약관 등록 폼의 초안 채우기용, `terms-content-samples.util.ts`가 로드). 사업자정보나 약관 갱신 작업을 시작하기 전에 **먼저 이 폴더를 확인**하라 — 매번 새로 작성하지 말고 여기 있는 내용을 기준으로 보정하는 것이 원칙이다 (2026-08-04: 통신판매업신고번호 placeholder 채움, 신고증 기준 주소 보정, 애플 로그인 추가 반영 후 v1.2로 스테이징·프로덕션에 반영 완료. 그 뒤 버전(견적 요청 제3자 제공을 넣은 구매자 처리방침 등, 기획 I-46)은 picake-hq `legal/drafts/`·`legal/terms/`가 정본이라 지금 버전·시행일은 거기서 본다).
+**약관 글의 정본**: picake-hq `legal/terms/`(지금 적용 중인 글 — 매일 확인 봇이 관리자 DB에서 옮김)와 `legal/drafts/`(다음 버전 초안·시행 일정 `schedule.json`)다. 사업자정보나 약관을 고치기 전에 **먼저 거기서 지금 버전을 복사해** 보정한다(매번 새로 쓰지 않는다). 예전 web-admin 견본(`features/terms/samples/`, 2026-08-04 v1.2 기준)과 관리자 화면 "샘플 불러오기"는 옛 글을 새 버전에 채울 위험이 있어 2026-12-21 지웠다(법무 LG-07). 새 버전 등록·변경 공지는 hq 워크플로 "법무 · 공지와 약관 올리기"(`legal/scripts/legal-publish.js`, 관리자 API 키)로 한다.
 
 ## 2. 문서 타입별 법정 최소 요건
 
