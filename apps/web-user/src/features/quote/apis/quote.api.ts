@@ -46,8 +46,15 @@ export const quoteApi = {
     const response = await consumerClient.get(`/quote-requests/${id}/quotes`);
     return response.data.data;
   },
-  choose: async (id: string, quoteId: string): Promise<ChooseQuoteResponse> => {
-    const response = await consumerClient.post(`/quote-requests/${id}/choose`, { quoteId });
+  choose: async (
+    id: string,
+    quoteId: string,
+    expectedTotal: number,
+  ): Promise<ChooseQuoteResponse> => {
+    const response = await consumerClient.post(`/quote-requests/${id}/choose`, {
+      quoteId,
+      expectedTotal,
+    });
     return response.data.data;
   },
   /** 고른 견적으로 예약하기(기획 I-01). 예약신청 주문 ID를 돌려준다 */

@@ -69,6 +69,8 @@ export function useQuoteRequestDetail(id: string | null) {
     queryKey: quoteQueryKeys.detail(id ?? ""),
     queryFn: () => quoteApi.getDetail(id as string),
     enabled: !!id,
+    // 견적을 기다리다 화면으로 돌아오면 그사이 온 견적·마감이 보이게(12-23 검토)
+    refetchOnWindowFocus: "always",
   });
 }
 
@@ -100,14 +102,23 @@ export function useQuoteSection(id: string | null, enabled = true) {
       return section;
     },
     enabled: !!id && enabled,
+    refetchOnWindowFocus: "always",
   });
 }
 
 export function useChooseQuote() {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: ({ requestId, quoteId }: { requestId: string; quoteId: string }) =>
-      quoteApi.choose(requestId, quoteId),
+    mutationFn: ({
+      requestId,
+      quoteId,
+      expectedTotal,
+    }: {
+      requestId: string;
+      quoteId: string;
+      /** 손님이 본 합계. 그사이 가게가 고쳤으면 서버가 막고, 아래에서 바뀐 견적을 다시 읽는다 */
+      expectedTotal: number;
+    }) => quoteApi.choose(requestId, quoteId, expectedTotal),
     // 실패해도 다시 읽는다 — 요청 상태(마감·닫힘)까지 바뀌었을 수 있다(12-22 검토)
     onSettled: () => {
       queryClient.invalidateQueries({ queryKey: quoteQueryKeys.all });

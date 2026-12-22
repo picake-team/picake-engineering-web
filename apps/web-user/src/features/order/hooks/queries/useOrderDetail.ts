@@ -15,9 +15,12 @@ export function useOrderDetail(orderId: string) {
     queryFn: () => orderApi.getOrderById(orderId),
     // 비로그인 상태로 요청하면 401 이 되므로 토큰 복원 후 로그인 상태에서만 조회
     enabled: hasHydrated && isAuthenticated && !!orderId,
+    // 은행 앱에 다녀오는 사이 가게가 취소했거나 입금 마감이 지났을 수 있다 — 화면으로 돌아오면 늘 다시 읽는다(12-23 검토)
+    refetchOnWindowFocus: "always",
   });
 
-  useQueryErrorAlert(query);
+  // 뒤에서 다시 읽다 실패한 것(돌아온 직후 인터넷이 아직 안 붙음 등)은 보던 내용이 있으므로 창을 띄우지 않는다
+  useQueryErrorAlert({ isError: query.isError && !query.data, error: query.error });
   useRequireLogin(hasHydrated && !isAuthenticated);
 
   // 토큰 복원 전에는 로그인 여부를 알 수 없어 로딩으로 취급 (안내 문구 깜빡임 방지)

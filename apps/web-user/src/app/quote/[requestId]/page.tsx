@@ -53,7 +53,7 @@ import { QuoteReservationSheet } from "@/apps/web-user/features/quote/components
 function QuoteRequestDetailContent() {
   const router = useRouter();
   const { requestId } = useParams<{ requestId: string }>();
-  const { data, isLoading, isError } = useQuoteRequestDetail(requestId ?? null);
+  const { data, isLoading } = useQuoteRequestDetail(requestId ?? null);
   const {
     data: section,
     isLoading: sectionLoading,
@@ -112,7 +112,7 @@ function QuoteRequestDetailContent() {
     });
     const picked = picking;
     choose.mutate(
-      { requestId: data.id, quoteId: picking.id },
+      { requestId: data.id, quoteId: picking.id, expectedTotal: picking.total },
       {
         onSuccess: (res) => {
           trackEvent("success_quote_choose", {
@@ -156,7 +156,7 @@ function QuoteRequestDetailContent() {
         <p className="py-[40px] text-center text-sm text-gray-400">불러오는 중…</p>
       </div>
     );
-  if (isError || !data) {
+  if (!data) {
     return (
       <div>
         {header}
