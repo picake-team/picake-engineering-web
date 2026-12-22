@@ -5,7 +5,11 @@ const FALLBACK_MESSAGE = "일시적인 오류가 발생했어요. 잠시 후 다
 
 const getApiMessage = {
   error(error: any) {
-    const message = error?.response?.data?.data?.message || error?.response?.data?.message;
+    const raw = error?.response?.data?.data?.message || error?.response?.data?.message;
+    // 서버 입력 검사 오류는 문장 배열로 온다 — 관리자는 원인을 봐야 하니 숨기지 않고 이어 붙인다
+    const message = Array.isArray(raw)
+      ? raw.filter((m: unknown) => typeof m === "string").join(", ")
+      : raw;
 
     // 토큰 관련 서버 원문([ACCESS_TOKEN_INVALID] ...)이 그대로 노출되지 않도록 안내 문구로 대체
     if (typeof message === "string" && message.includes("ACCESS_TOKEN_INVALID")) {
