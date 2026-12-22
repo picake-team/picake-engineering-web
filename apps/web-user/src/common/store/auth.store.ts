@@ -8,6 +8,8 @@ import {
   unregisterPushDevice,
 } from "@/apps/web-user/common/utils/webview.bridge";
 import { getQueryClient } from "@/apps/web-user/common/config/query-client";
+import { clearPersonalDrafts } from "@/apps/web-user/common/utils/personal-drafts.util";
+import { decodeJwtPayload } from "@/apps/web-user/features/auth/utils/jwt.util";
 
 /**
  * 계정이 바뀌면 화면 캐시를 비운다. 채팅·주문·MY 캐시 키에 계정 구분이 없어, 새로고침 없이 다른 계정으로 들어가면
@@ -16,6 +18,11 @@ import { getQueryClient } from "@/apps/web-user/common/config/query-client";
 function clearAccountCache() {
   getQueryClient().clear();
 }
+
+const AUTH_STORAGE_KEY = "picake:auth";
+
+const tokenAccount = (token: string | null) =>
+  token ? (decodeJwtPayload<{ sub?: string }>(token)?.sub ?? null) : null;
 
 interface AuthState {
   // 상태
@@ -51,6 +58,7 @@ export const useAuthStore = create<AuthState>()(
           await unregisterPushDevice();
         }
         get().logout();
+        clearPersonalDrafts();
       },
 
       // 로그아웃 처리 (Zustand 상태 초기화). 로그인이 끝나(401) 로그아웃할 때는 이것만 부른다
@@ -68,7 +76,7 @@ export const useAuthStore = create<AuthState>()(
       },
     }),
     {
-      name: "picake:auth",
+      name: AUTH_STORAGE_KEY,
       partialize: (state) => ({
         isAuthenticated: state.isAuthenticated,
         accessToken: state.accessToken,
@@ -76,6 +84,35 @@ export const useAuthStore = create<AuthState>()(
     },
   ),
 );
+
+/**
+ * 다른 탭에서 로그인·로그아웃하면 이 탭도 맞춘다(12-23 검토). @returns 떼기
+ * - 한 탭에서 로그아웃해도 다른 탭은 새로고침 전까지 그대로 쓸 수 있었다(공용 PC)
+ * - 다른 계정으로 바뀌었으면 화면에 남은 앞 계정 내용이 섞이지 않게 처음부터 다시 연다
+ */
+export function syncAuthAcrossTabs(): () => void {
+  const onStorage = (event: StorageEvent) => {
+    if (event.key !== AUTH_STORAGE_KEY) return;
+    const before = tokenAccount(useAuthStore.getState().accessToken);
+    void useAuthStore.persist.rehydrate();
+    const after = tokenAccount(useAuthStore.getState().accessToken);
+    if (before === after) return;
+    if (before && after) window.location.reload();
+    else clearAccountCache();
+  };
+  window.addEventListener("storage", onStorage);
+  return () => window.removeEventListener("storage", onStorage);
+}
+
+/**
+ * 만료(401)를 받은 요청이 지금 저장된 로그인으로 보낸 것인지. 옛 탭이 만료된 출입증으로 보낸 요청의 401이
+ * 방금 다른 탭에서 새로 한 로그인을 지우지 않게, 저장소를 다시 읽고 견준다(12-23 검토)
+ */
+export function isCurrentLogin(sentAuthorization: unknown): boolean {
+  void useAuthStore.persist.rehydrate();
+  const token = useAuthStore.getState().accessToken;
+  return !token || typeof sentAuthorization !== "string" || sentAuthorization === `Bearer ${token}`;
+}
 
 // persist hydration 완료 여부를 별도로 관리
 export const useAuthHasHydrated = () => {

@@ -1,6 +1,8 @@
 "use client";
 
 import { LocationPermissionModal } from "@/apps/web-user/common/components/modals/LocationPermissionModal";
+import { useEffect } from "react";
+import { syncAuthAcrossTabs } from "@/apps/web-user/common/store/auth.store";
 import { useWebViewBridge } from "@/apps/web-user/common/utils/webview.bridge";
 
 /**
@@ -8,6 +10,7 @@ import { useWebViewBridge } from "@/apps/web-user/common/utils/webview.bridge";
  */
 export function AuthProvider({ children }: { children: React.ReactNode }) {
   useWebViewBridge(); // 웹뷰 브릿지 초기화 훅
+  useEffect(() => syncAuthAcrossTabs(), []);
 
   return (
     <>

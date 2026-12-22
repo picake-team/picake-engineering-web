@@ -1,5 +1,5 @@
 import axios, { AxiosError, AxiosResponse, InternalAxiosRequestConfig } from "axios";
-import { useAuthStore } from "@/apps/web-user/common/store/auth.store";
+import { isCurrentLogin, useAuthStore } from "@/apps/web-user/common/store/auth.store";
 import { useAlertStore } from "@/apps/web-user/common/store/alert.store";
 import { captureSentryApiError } from "@/apps/web-user/common/utils/sentry.util";
 import { PATHS } from "@/apps/web-user/common/constants/paths.constant";
@@ -46,6 +46,8 @@ const responseErrorHandler = async (error: AxiosError<{ data?: { message?: strin
 
   // 401 && ACCESS_TOKEN_INVALID 오류 처리
   if (status === 401 && message?.includes("ACCESS_TOKEN_INVALID")) {
+    // 그사이 다른 탭에서 새로 로그인했으면 그 로그인을 지우지 않는다(이 요청만 실패로 끝내고, 다음 요청부터 새 로그인을 씀)
+    if (!isCurrentLogin(error.config?.headers?.Authorization)) return Promise.reject(error);
     // 이 기기에서만 로그아웃한다. 서버의 알림 연결 해제는 같은 토큰이라 어차피 401이라 부르지 않는다
     useAuthStore.getState().logout();
     useAlertStore.getState().showAlert({
