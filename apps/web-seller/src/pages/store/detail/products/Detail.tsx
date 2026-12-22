@@ -6,9 +6,11 @@ import { PageTitle } from "@/apps/web-seller/common/components/layouts/MobileFra
 import { useFrameConfirm } from "@/apps/web-seller/common/components/layouts/useFrameConfirm";
 import { useParams } from "react-router-dom";
 import { ProductCreationForm } from "@/apps/web-seller/features/product/components/forms/ProductCreationForm";
-import { UpdateProductRequestDto } from "@/apps/web-seller/features/product/types/product.dto";
 import type { ProductForm } from "@/apps/web-seller/features/product/types/product.ui";
-import { productFormKey } from "@/apps/web-seller/features/product/utils/product-form.util";
+import {
+  productFormKey,
+  toUpdateProductRequest,
+} from "@/apps/web-seller/features/product/utils/product-form.util";
 import { useProductDetail } from "@/apps/web-seller/features/product/hooks/queries/useProductQuery";
 import {
   useUpdateProduct,
@@ -72,36 +74,8 @@ export const StoreDetailProductDetailPage: React.FC = () => {
     );
   }
 
-  const handleUpdate = async (data: ProductForm) => {
-    const request: UpdateProductRequestDto = {
-      name: data.name,
-      images: data.images,
-      originalPrice: data.originalPrice!,
-      salePrice: data.salePrice!,
-      salesStatus: data.salesStatus,
-      visibilityStatus: data.visibilityStatus,
-      cakeSizeOptions: data.cakeSizeOptions,
-      customOptions: data.customOptions,
-      productType: data.productType,
-      orderMethod: data.orderMethod,
-      productCategoryTypes: data.productCategoryTypes,
-      searchTags: data.searchTags,
-      detailDescription: data.detailDescription,
-      productNoticeFoodType: data.productNoticeFoodType,
-      productNoticeProducer: data.productNoticeProducer,
-      productNoticeOrigin: data.productNoticeOrigin,
-      productNoticeAddress: data.productNoticeAddress,
-      productNoticeManufactureDate: data.productNoticeManufactureDate,
-      productNoticeExpirationDate: data.productNoticeExpirationDate,
-      productNoticePackageCapacity: data.productNoticePackageCapacity,
-      productNoticePackageQuantity: data.productNoticePackageQuantity,
-      productNoticeIngredients: data.productNoticeIngredients,
-      productNoticeCalories: data.productNoticeCalories,
-      productNoticeSafetyNotice: data.productNoticeSafetyNotice,
-      productNoticeGmoNotice: data.productNoticeGmoNotice,
-      productNoticeImportNotice: data.productNoticeImportNotice,
-      productNoticeCustomerService: data.productNoticeCustomerService,
-    };
+  const handleUpdate = async (data: ProductForm, changed: ReadonlySet<keyof ProductForm>) => {
+    const request = toUpdateProductRequest(data, changed);
 
     await updateProductMutation.mutateAsync({
       productId,

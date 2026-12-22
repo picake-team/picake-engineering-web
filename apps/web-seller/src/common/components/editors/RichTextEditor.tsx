@@ -6,10 +6,13 @@ import { useUploadFile } from "@/apps/web-seller/features/upload/hooks/mutations
 
 export interface RichTextEditorProps {
   value: string;
-  onChange: (value: string) => void;
+  /** `byUser`: 사장님이 바꾼 것(글쓰기·사진 넣기)이면 true, 편집기가 받은 HTML을 자기 모양으로 정리한 것이면 false */
+  onChange: (value: string, byUser: boolean) => void;
   placeholder?: string;
   minHeight?: number;
   error?: boolean;
+  /** 글 안에 넣는 사진을 올리는 동안 true. 폼은 이 동안 저장을 막는다(올리는 중에 저장하면 그 사진이 빠진다) */
+  onUploadingChange?: (uploading: boolean) => void;
 }
 
 // 리치 텍스트 에디터 공용 컴포넌트
@@ -19,9 +22,16 @@ export const RichTextEditor: React.FC<RichTextEditorProps> = ({
   placeholder = "내용을 입력해 주세요.",
   minHeight = 400,
   error = false,
+  onUploadingChange,
 }) => {
   const quillRef = useRef<ReactQuill>(null);
   const uploadMutation = useUploadFile();
+  const isUploading = uploadMutation.isPending;
+  const onUploadingChangeRef = useRef(onUploadingChange);
+  onUploadingChangeRef.current = onUploadingChange;
+  useEffect(() => {
+    onUploadingChangeRef.current?.(isUploading);
+  }, [isUploading]);
 
   const modules = useMemo(
     () => ({
@@ -133,7 +143,7 @@ export const RichTextEditor: React.FC<RichTextEditorProps> = ({
               }
 
               // 이미지 삽입
-              editor.insertEmbed(range.index, "image", imageUrl);
+              editor.insertEmbed(range.index, "image", imageUrl, "user");
 
               // 커서를 이미지 다음으로 이동
               setTimeout(() => {
@@ -193,7 +203,7 @@ export const RichTextEditor: React.FC<RichTextEditorProps> = ({
         ref={quillRef}
         theme="snow"
         value={value || ""}
-        onChange={onChange}
+        onChange={(html, _delta, source) => onChange(html, source === "user")}
         modules={modules}
         formats={formats}
         placeholder={placeholder}

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { productFormKey, toProductForm } from "./product-form.util";
+import { productFormKey, toProductForm, toUpdateProductRequest } from "./product-form.util";
 import type { ProductResponseDto } from "@/apps/web-seller/features/product/types/product.dto";
 
 const product = {
@@ -49,5 +49,21 @@ describe("productFormKey — 상품을 다시 받아도 폼 값이 같으면 폼
     expect(form.cakeSizeOptions).toEqual([]);
     expect(form.detailDescription).toBe("");
     expect(form.orderMethod).toBe("RESERVATION");
+  });
+});
+
+describe("toUpdateProductRequest — 고친 칸만 보낸다", () => {
+  const form = toProductForm(product);
+
+  it("설명만 고치면 판매 상태·노출·가격은 보내지 않는다(다른 기기에서 멈춘 판매가 되살아나지 않게)", () => {
+    const edited = { ...form, detailDescription: "<p>새 설명</p>" };
+    expect(toUpdateProductRequest(edited, new Set(["detailDescription"]))).toEqual({
+      detailDescription: "<p>새 설명</p>",
+    });
+  });
+
+  it("케이크 종류를 바꾸면 주문 받는 방법도 같이 보낸다(서버가 둘을 맞춰 본다)", () => {
+    const request = toUpdateProductRequest(form, new Set(["productType"]));
+    expect(Object.keys(request).sort()).toEqual(["orderMethod", "productType"]);
   });
 });
