@@ -11,6 +11,7 @@ import BuildInfoLogger from "@/apps/web-user/common/components/debug/BuildInfoLo
 import { AuthProvider } from "@/apps/web-user/common/components/providers/AuthProvider";
 import { AlarmRealtimeListener } from "@/apps/web-user/features/alarm/components/AlarmRealtimeListener";
 import { LoginBottomSheet } from "@/apps/web-user/features/auth/components/LoginBottomSheet";
+import { LoginBounceSheet } from "@/apps/web-user/features/auth/components/LoginBounceSheet";
 import { useAuthHasHydrated, useAuthStore } from "@/apps/web-user/common/store/auth.store";
 import {
   isWebViewEnvironment,
@@ -116,6 +117,8 @@ export default function RootWrapperLayout({ children }: RootWrapperLayoutProps) 
         <div>{children}</div>
         <Alert />
         <LoginBottomSheet />
+        {/* 로그인이 튕긴 앱 안 브라우저(ChatGPT 아이폰 등)에서 다시 열렸을 때 "Safari로 열기" */}
+        <LoginBounceSheet />
         <PaymentPendingLaunchSheetGate />
       </div>
     </AuthProvider>

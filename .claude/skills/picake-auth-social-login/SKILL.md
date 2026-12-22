@@ -36,6 +36,14 @@ Picake는 구글·카카오 로그인을 **브릿지 없이 웹뷰에서 OAuth A
 - **앱 안 네이버 앱 로그인**: 네이버 로그인 화면의 "네이버 앱으로 로그인"은 `nidlogin://`(안드로이드)·`naversearchthirdlogin://`(iOS)를 연다 — 앱 껍데기 링크 규칙에 넣어야 앱 안에서 눌린다(앱 레포 `docs/bridge-contract.md`). 넣지 않아도 아이디·비밀번호 로그인은 된다.
 - **로컬 확인**: 네이버 키 없이도 화면은 볼 수 있다 — 웹을 `NEXT_PUBLIC_NAVER_CLIENT_ID`(사장님 `VITE_PUBLIC_NAVER_CLIENT_ID`)에 아무 값으로 띄우고, 브라우저에서 `nid.naver.com`을 같은 state로 콜백에 돌려보내는 가짜 응답과 서버 `naver/login`의 가짜 400(가입표)을 걸면 가입(실제 로컬 서버)까지 끝까지 확인된다. 실제 네이버 로그인은 키를 넣은 뒤 등록자(운영자) 네이버 아이디로.
 
+### 로그인이 튕기는 앱 안 브라우저 (2026-12-22)
+
+- **증상**: ChatGPT 아이폰 앱의 앱 안 브라우저는 우리 화면이 다른 사이트(카카오·애플 로그인 화면)로 넘어가는 순간 창이 닫히고, 손님이 링크를 다시 누르면 ChatGPT가 준 처음 주소(`/?utm_source=chatgpt.com`)가 **새 창**(sessionStorage 새로, localStorage·쿠키는 같음)에서 열린다. 처리 화면(`/auth/login/*`)에 한 번도 닿지 않는다(12-21 바깥 손님 카카오 3·애플 1번, PostHog `$window_id`가 매번 새 값). UA는 Safari와 같아(iOS 26은 OS 버전도 18_x로 고정) 미리 가려낼 수 없다. 우리 코드는 그 주소를 만들 곳이 없다(실패하면 늘 쿼리 없는 "/").
+- **알아채기**(`features/auth/utils/login-bounce.util.ts`): 로그인 버튼 세 곳(로그인 창·`/auth/login`·"이미 가입" 화면)이 넘어가기 직전 `markLoginStart(provider)` — 아이폰이면 기기 저장소 `picake:loginPending`에 `{kind, provider, from, at}`. 앱(웹뷰, `window.PicakeApp`)·아이폰 아닌 기기는 남기지 않는다(튕김은 아이폰에서만 봤고, PC는 로그인 화면을 둔 채 새 탭으로 사이트를 여는 일이 흔해 잘못 뜬다). 페이지를 새로 열 때 `LoginBounceSheet`가 `takeLoginBounce({pathname, navigationType, referrer, host})`로 한 번 보고 늘 지운다. 튕김이 아닌 것: `/auth/…`(성공·취소·오류 모두 처리 화면을 거침), 뒤로 가기·새로 고침(Navigation Timing `back_forward`·`reload`, bfcache로 되살아난 화면은 `pageshow`에서 지우기만), 로그인 회사(kakao·naver·google·apple.com)나 우리 사이트에서 넘어온 페이지와 약관 페이지 `/mypage/terms/…`(동의 화면의 약관 "보기"가 새 탭으로 연다), 1분이 지난 것. iframe 안에서는 표시를 건드리지 않는다. 새 로그인 버튼을 만들면 `markLoginStart`도 부른다.
+- **창**: 기본 아래 창, 제목 "Safari에서 로그인해 주세요" + 버튼 하나(본문에 둠 — 견적 "쓰던 요청서가 있어요" 창과 같은 모양). [Safari로 열기]는 누른 순간 주소(누른 화면, `/auth/…`면 홈)를 복사하고(`useOpenExternal`의 `copyNow` — 아이폰은 누른 순간에만 복사를 허락) `x-safari-https://`로 연다. 1.5초 안에 화면이 그대로면 띠 대신 같은 창을 [주소 복사]로 다시 띄운다(`message` 없이 `onFallback`). 열기가 ChatGPT 창만 닫고 끝났다가 다시 열려도(`kind: browser`) [주소 복사]로. 복사하면 띠 "Safari에 붙여 넣을 주소를 복사했어요". 이미 로그인한 사람에게는 안 뜬다.
+- **기록**: `fail_social_auth{fail_reason: bounced}` → `engage_login_browser{action: open|copy}` → `fail_login_browser{fail_reason: not_opened|came_back}`. `x-safari-https://`가 ChatGPT 안에서 Safari를 여는지는 기기로 확인하지 못했다 — `engage_login_browser{open}` 뒤에 `fail_login_browser`가 없으면 열린 것으로 본다(Safari가 열린 뒤 ChatGPT로 돌아가 1분 안에 링크를 다시 누르면 `came_back`으로도 잡혀 열린 수가 조금 적게 나온다). 다시 연 페이지가 `navigate`로 열린다는 것도 기기로는 못 봤다 — ChatGPT에서 온 손님이 로그인을 누른 뒤 새 창이 열렸는데 `bounced`가 없으면 의심한다.
+- **로컬·Vercel 미리 보기에서 시험할 때**: 애플 로그인은 돌아오는 주소가 picakes.com·staging으로 정해져 있어 그 주소의 표시가 지워지지 않는다 — 애플 로그인 뒤 1분 안에 로컬을 새로 열면 창이 뜰 수 있다.
+
 ### 구글 이름 미리 채우기·번호 칸 자동완성 (2026-11-16)
 
 - **구글 이름**: 서버가 구글 userinfo의 `name`(`scope=email profile`)을 `socialNameToDisplay`(앞뒤·겹친 공백 정리, 1~50자만, `utils/social-signup.util`)로 다듬어 가입표 `name`에 담는다. 손님 `GoogleRegisterVerificationScreen`·사장님 PC `GoogleAuthCallback`·사장님 휴대폰 `OAuthCallback.mobile`이 가입표에서 읽어 이름 칸을 채우고 고칠 수 있게 둔다(가입 API는 화면이 보낸 이름으로 가입). 구글은 실명을 확인하지 않아 영어 이름·별명도 올 수 있다. 애플은 지금처럼 `user` 폼 값(처음 인가 때만)으로 채운다.
@@ -58,7 +66,7 @@ Picake는 구글·카카오 로그인을 **브릿지 없이 웹뷰에서 OAuth A
 
 로그인·가입이 끝나면 `saveLastLoginProvider(provider)`로 이 기기에 마지막 방법을 남기고(손님 `features/auth/utils/last-login-provider.util.ts`, 사장님 같은 이름), 로그인 화면이 그 버튼에 "최근 로그인" 말풍선을 띄웁니다. 새 provider·새 로그인 성공 지점을 만들면 여기도 부르고, 심사용 로그인은 부르지 않습니다. 탈퇴하면 `clearLastLoginProvider()`.
 
-analytics 이벤트는 `request_social_auth` / `success_login` / `fail_social_auth` / `engage_social_select` / `success_signup`에 `provider` 필드로 구분해서 기록합니다. 새 provider도 동일 이벤트명에 `provider: "apple"`처럼 값만 추가합니다. 가입 이벤트(`request_signup`·`success_signup`)에는 `phone_source`(`kakao`·`naver`: 그 서비스가 준 번호로 문자 없이 / `sms`)와 `terms_source`(`kakao`: 카카오 간편가입 / `screen`)를 같이 보내고, `view_phone_verification`에는 카카오 `kakao_phone_offered`·네이버 `naver_phone_offered`를 붙입니다(기획 I-59·I-113).
+analytics 이벤트는 `request_social_auth` / `success_login` / `fail_social_auth` / `engage_social_select` / `success_signup`에 `provider` 필드로 구분해서 기록합니다. 로그인이 튕긴 앱 안 브라우저는 `fail_social_auth{fail_reason: bounced}`·`engage_login_browser`·`fail_login_browser`(위 "로그인이 튕기는 앱 안 브라우저"). 새 provider도 동일 이벤트명에 `provider: "apple"`처럼 값만 추가합니다. 가입 이벤트(`request_signup`·`success_signup`)에는 `phone_source`(`kakao`·`naver`: 그 서비스가 준 번호로 문자 없이 / `sms`)와 `terms_source`(`kakao`: 카카오 간편가입 / `screen`)를 같이 보내고, `view_phone_verification`에는 카카오 `kakao_phone_offered`·네이버 `naver_phone_offered`를 붙입니다(기획 I-59·I-113).
 
 ## 2. 백엔드 (`apps/backend/src/modules/auth`)
 

@@ -11,8 +11,15 @@ const LEAVE_TIMEOUT_MS = 1500;
 export interface ExternalFallback {
   /** 열리지 않았을 때 손님이 붙여 넣을 값(채널 이름·번호·주소) */
   copyText: string;
-  /** 복사한 뒤 보일 짧은 안내 */
-  message: string;
+  /** 복사한 뒤 보일 짧은 안내. 없으면 띠 없이 onFallback만(부르는 쪽이 대신할 길을 직접 보인다) */
+  message?: string;
+  /**
+   * 열기 전에 바로 복사한다. 아이폰은 누른 순간에만 복사를 허락해서 1.5초 뒤 복사는 막힐 수 있다 —
+   * 열기가 앱 안 브라우저를 닫아 버릴 수도 있는 곳(로그인 튕김 "Safari로 열기")에 쓴다
+   */
+  copyNow?: boolean;
+  /** 열리지 않았을 때(복사 뒤) */
+  onFallback?: () => void;
 }
 
 function copyQuietly(text: string) {
@@ -37,12 +44,16 @@ export function useOpenExternal() {
   const open = useCallback((url: string, fallback?: ExternalFallback) => {
     cleanupRef.current?.();
 
+    if (fallback?.copyNow) copyQuietly(fallback.copyText);
+    const showFallback = () => {
+      if (!fallback) return;
+      if (!fallback.copyNow) copyQuietly(fallback.copyText);
+      fallback.onFallback?.();
+      if (fallback.message) setMessage(fallback.message);
+    };
+
     if (isWebViewEnvironment()) {
-      openExternalUrl(url).catch(() => {
-        if (!fallback) return;
-        copyQuietly(fallback.copyText);
-        setMessage(fallback.message);
-      });
+      openExternalUrl(url).catch(showFallback);
       return;
     }
 
@@ -66,9 +77,8 @@ export function useOpenExternal() {
     };
     const timer = window.setTimeout(() => {
       cleanup();
-      if (left || document.hidden || !fallback) return;
-      copyQuietly(fallback.copyText);
-      setMessage(fallback.message);
+      if (left || document.hidden) return;
+      showFallback();
     }, LEAVE_TIMEOUT_MS);
     cleanupRef.current = cleanup;
 

@@ -20,6 +20,7 @@ import {
 } from "@/apps/web-user/features/auth/utils/oauth-login-url.util";
 import { useLoginSheetStore } from "@/apps/web-user/common/store/login-sheet.store";
 import { setPostLoginRedirect } from "@/apps/web-user/features/auth/utils/post-login-redirect.util";
+import { markLoginStart } from "@/apps/web-user/features/auth/utils/login-bounce.util";
 import { trackEvent } from "@/apps/web-user/common/utils/analytics.util";
 import { RecentLoginBubble } from "@/apps/web-user/features/auth/components/RecentLoginBubble";
 import { useLastLoginProvider } from "@/apps/web-user/features/auth/hooks/useLastLoginProvider";
@@ -77,6 +78,7 @@ export function LoginBottomSheet() {
               className={oauthKakaoLoginButtonClassName}
               onClick={() => {
                 setPostLoginRedirect();
+                markLoginStart("kakao");
                 trackEvent("engage_social_select", { provider: "kakao" });
               }}
             >
@@ -100,6 +102,7 @@ export function LoginBottomSheet() {
                 const fresh = getNaverOAuthLoginUrl();
                 if (fresh) e.currentTarget.href = fresh;
                 setPostLoginRedirect();
+                markLoginStart("naver");
                 trackEvent("engage_social_select", { provider: "naver" });
               }}
             >
@@ -114,6 +117,7 @@ export function LoginBottomSheet() {
               className={oauthGoogleLoginButtonClassName}
               onClick={() => {
                 setPostLoginRedirect();
+                markLoginStart("google");
                 trackEvent("engage_social_select", { provider: "google" });
               }}
             >
@@ -134,6 +138,7 @@ export function LoginBottomSheet() {
               className={oauthAppleLoginButtonClassName}
               onClick={() => {
                 setPostLoginRedirect();
+                markLoginStart("apple");
                 trackEvent("engage_social_select", { provider: "apple" });
               }}
             >
