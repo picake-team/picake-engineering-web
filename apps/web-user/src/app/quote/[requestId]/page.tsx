@@ -519,7 +519,8 @@ function QuoteRequestDetailContent() {
               loading={close.isPending}
               onClick={() =>
                 close.mutate(data.id, {
-                  onSuccess: () => setCloseOpen(false),
+                  // 실패하면 안내만 띄우고 창은 닫는다(다시 읽은 화면을 보게)
+                  onSettled: () => setCloseOpen(false),
                 })
               }
             >

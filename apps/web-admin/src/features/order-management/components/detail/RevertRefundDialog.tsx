@@ -81,8 +81,8 @@ export function RevertRefundDialog({ order, isBusy, onClose, onConfirm }: Revert
           <div className="rounded-md border border-amber-200 bg-amber-50 p-3 text-xs leading-relaxed text-amber-800">
             되돌리면 주문이 <b>취소환불대기</b>로 바뀌고 구매자·판매자에게 알림이 발송됩니다.
             <br />
-            환불 계좌는 비어 있으며 <b>구매자가 직접 입력</b>합니다. 실제 환불 송금은 판매자가
-            진행합니다.
+            환불 계좌는 구매자가 남긴 것이 있으면 그대로 쓰고, 없으면 <b>구매자가 직접 입력</b>
+            합니다. 실제 환불 송금은 판매자가 진행합니다.
           </div>
 
           <div className="space-y-1">

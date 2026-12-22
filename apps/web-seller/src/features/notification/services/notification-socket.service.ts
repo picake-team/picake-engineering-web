@@ -3,6 +3,7 @@ import { getAccessToken } from "@/apps/web-seller/common/utils/token.util";
 import { isActAsMode } from "@/apps/web-seller/common/utils/act-as.util";
 import type { SellerNotificationItem } from "@/apps/web-seller/features/notification/types/notification.dto";
 import { NOTIFICATION_SOCKET_SURFACE } from "@/apps/web-seller/features/notification/constants/notification.constants";
+import { retryAfterServerDisconnect } from "@/apps/web-seller/features/notification/utils/socket-server-disconnect.util";
 
 const API_BASE_URL = import.meta.env.VITE_PUBLIC_API_DOMAIN;
 
@@ -74,8 +75,11 @@ export function connectNotificationSocket(params: {
   socket.on("chat_updated", chatHandler);
   socket.on("connect", onConnect);
   socket.on("disconnect", onDisconnect);
+  // 서버가 끊으면(점검 모드·접속 확인 오류) socket.io가 다시 붙지 않아 새 예약 안내·알림음이 끊겼다(12-22 검토)
+  const detachRetry = retryAfterServerDisconnect(socket);
 
   return () => {
+    detachRetry();
     socket?.off("seller_notification", handler);
     socket?.off("chat_updated", chatHandler);
     socket?.off("connect", onConnect);
