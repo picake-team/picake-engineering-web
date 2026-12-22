@@ -77,6 +77,24 @@ const BARE_NO_WON_RE = new RegExp(String.raw`${NUM}\s*만(?![가-힣\d.])`);
 const won = (n: string) => Math.round(Number(n) * MAN);
 
 /**
+ * "N만원대"의 폭(만원). 5만원대는 5만~6만 아래, 10만원대는 10만~20만 아래, 15만원대는 15만~16만 아래, 100만원대는 100만~200만 아래.
+ * 예전엔 늘 1만 폭이라 "10만원대"가 10만~11만원만 찾았다(12-23)
+ */
+function bandWidthMan(n: string): number {
+  let value = Number(n);
+  if (!Number.isInteger(value) || value <= 0) return 1;
+  let width = 1;
+  while (value % 10 === 0) {
+    width *= 10;
+    value /= 10;
+  }
+  return width;
+}
+
+/** "N만원대"의 끝값(그 값은 다음 대라 1원 아래까지) */
+const bandEnd = (n: string) => won(n) + bandWidthMan(n) * MAN - 1;
+
+/**
  * 가격 말을 "N만원" 모양으로 맞춘다(11-16 검토 — 아래 모양은 못 알아듣고 친 말 그대로 검색해 결과가 0건이었다):
  * "3만5천원"·"3만5000원" → "3.5만원", 숫자 없는 "만원 이하" → "1만원 이하", "35,000원"·"35000원" → "3.5만원".
  * 숫자 뒤 "3 만원"은 그대로 두고(이미 3만원으로 읽음), "이만원"처럼 말에 붙은 만은 건드리지 않는다.
@@ -116,17 +134,19 @@ function takePrice(text: string, filter: StoreListFilter): string {
   const range = take(RANGE_RE);
   if (range) {
     filter.minPrice = won(range[1]);
-    filter.maxPrice = won(range[2]);
+    // "2~3만원대"는 3만원대 끝(3만 9999원)까지
+    filter.maxPrice = /대$/.test(range[0].trim()) ? bandEnd(range[2]) : won(range[2]);
   } else {
     const band = take(BAND_RE);
     if (band) {
       filter.minPrice = won(band[1]);
-      filter.maxPrice = won(band[1]) + MAN;
+      filter.maxPrice = bandEnd(band[1]);
     } else {
       const min = take(MIN_RE);
       const max = take(MAX_RE);
-      if (min) filter.minPrice = won(min[1]);
-      if (max) filter.maxPrice = won(max[1]);
+      // "초과"·"미만"은 그 값을 넣지 않는다("3만원 미만"에 3만원 상품이 나오던 것, 12-23)
+      if (min) filter.minPrice = won(min[1]) + (/초과/.test(min[0]) ? 1 : 0);
+      if (max) filter.maxPrice = won(max[1]) - (/미만/.test(max[0]) ? 1 : 0);
       if (!min && !max) {
         const bare = take(BARE_RE) ?? take(BARE_NO_WON_RE);
         if (bare) filter.maxPrice = won(bare[1]);
