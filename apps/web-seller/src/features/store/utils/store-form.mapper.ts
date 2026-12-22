@@ -4,7 +4,10 @@ import type {
   UpdateStoreRequestDto,
 } from "@/apps/web-seller/features/store/types/store.dto";
 import type { StoreForm } from "@/apps/web-seller/features/store/types/store.ui";
-import { normalizeRefundPolicyFromApi } from "@/apps/web-seller/features/store/utils/refund-cancellation-policy.util";
+import {
+  normalizeRefundPolicyFromApi,
+  trimRefundPolicyForSave,
+} from "@/apps/web-seller/features/store/utils/refund-cancellation-policy.util";
 
 export function storeResponseToStoreForm(store: StoreResponseDto): StoreForm {
   return {
@@ -62,6 +65,6 @@ export function storeFormToUpdateRequest(data: StoreForm): UpdateStoreRequestDto
     zonecode: data.zonecode,
     latitude: data.latitude,
     longitude: data.longitude,
-    refundCancellationPolicy: data.refundCancellationPolicy,
+    refundCancellationPolicy: trimRefundPolicyForSave(data.refundCancellationPolicy),
   };
 }

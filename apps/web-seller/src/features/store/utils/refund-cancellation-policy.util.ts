@@ -77,6 +77,18 @@ export function updateRefundRuleAt(
   return { rules };
 }
 
+/**
+ * 보낼 때 조건 글의 앞뒤 공백을 지운다. 검사는 공백을 지우고 500자를 세는데 보낼 때 그대로 두면,
+ * 끝에 공백이 붙은 글이 서버(원문 그대로 500자)에서 막혀 "일시적인 오류"가 났다(12-23 검토)
+ */
+export function trimRefundPolicyForSave(
+  policy: RefundCancellationPolicyDto,
+): RefundCancellationPolicyDto {
+  return {
+    rules: policy.rules.map((r) => ({ ...r, refundDescription: r.refundDescription.trim() })),
+  };
+}
+
 /** 폼 검증: 오류 메시지 또는 null */
 export function validateRefundCancellationPolicy(
   policy: RefundCancellationPolicyDto,

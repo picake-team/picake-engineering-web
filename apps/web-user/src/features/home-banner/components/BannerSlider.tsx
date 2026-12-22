@@ -15,6 +15,7 @@ import type {
 import { Skeleton } from "@/apps/web-user/common/components/skeleton/Skeleton";
 import { resolveBannerLink } from "@/apps/web-user/features/home-banner/utils/banner-link.util";
 import { trackEvent } from "@/apps/web-user/common/utils/analytics.util";
+import { openWebOutside } from "@/apps/web-user/common/utils/external-link.util";
 
 /** 정렬값 → object-position (이미지가 화면보다 넓을 때 잘리는 방향 제어) */
 const ALIGN_OBJECT_POSITION: Record<HomeBannerImageAlign, string> = {
@@ -157,9 +158,14 @@ export default function BannerSlider({
             <SwiperSlide key={banner.id}>
               {link ? (
                 link.kind === "external" ? (
+                  // 바깥 주소: 앱이면 휴대폰이 연다(앱 안 웹뷰는 새 창도 같은 화면이라 주소창 없이 열렸다, 12-23)
                   <a
                     href={link.href}
-                    onClick={onBannerClick}
+                    onClick={(event) => {
+                      onBannerClick();
+                      event.preventDefault();
+                      openWebOutside(link.href);
+                    }}
                     className="relative block h-full w-full"
                     target="_blank"
                     rel="noopener noreferrer"

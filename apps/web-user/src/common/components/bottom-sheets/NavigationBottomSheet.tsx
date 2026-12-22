@@ -2,6 +2,7 @@
 
 import { BottomSheet } from "@/apps/web-user/common/components/bottom-sheets/BottomSheet";
 import { BottomSheetOptionList } from "./BottomSheetOptionList";
+import { openWebOutside } from "@/apps/web-user/common/utils/external-link.util";
 
 interface NavigationBottomSheetProps {
   isOpen: boolean;
@@ -11,22 +12,23 @@ interface NavigationBottomSheetProps {
   storeName: string;
 }
 
+// 앱이면 휴대폰이 연다(지도 앱이 있으면 지도 앱) — 앱 안 웹뷰에서는 window.open도 같은 화면이라 지도 웹사이트가
+// 주문 화면 자리에 주소창 없이 열렸다(12-23 검토). 브라우저는 지금처럼 새 탭
 function openKakaoNavigation(lat: number, lng: number, name: string) {
   const encodedName = encodeURIComponent(name);
-  window.open(`https://map.kakao.com/link/to/${encodedName},${lat},${lng}`, "_blank");
+  openWebOutside(`https://map.kakao.com/link/to/${encodedName},${lat},${lng}`);
 }
 
 function openNaverNavigation(lat: number, lng: number, name: string) {
   const encodedName = encodeURIComponent(name);
-  window.open(
+  openWebOutside(
     `https://map.naver.com/p/directions/-/${lng},${lat},${encodedName},,PLACE_POI/-/transit`,
-    "_blank",
   );
 }
 
 function openAppleNavigation(lat: number, lng: number, name: string) {
   const encodedName = encodeURIComponent(name);
-  window.open(`https://maps.apple.com/?daddr=${lat},${lng}&q=${encodedName}`, "_blank");
+  openWebOutside(`https://maps.apple.com/?daddr=${lat},${lng}&q=${encodedName}`);
 }
 
 export function NavigationBottomSheet({

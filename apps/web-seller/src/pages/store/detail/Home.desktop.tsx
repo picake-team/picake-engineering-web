@@ -38,6 +38,7 @@ import { printOrdersPath } from "@/apps/web-seller/features/order/utils/order-pr
 import { canExportOrPrint } from "@/apps/web-seller/common/utils/pc-extras.util";
 import { useTodoTaskCounts } from "@/apps/web-seller/features/order/hooks/queries/useTodoTaskCounts";
 import { TodoTaskRows } from "@/apps/web-seller/features/home/components/TodoTaskRows";
+import { useWelcomeRedirect } from "@/apps/web-seller/features/notification/hooks/useWelcomeRedirect";
 
 function StatTile({
   label,
@@ -86,6 +87,8 @@ export const StoreDetailHomeDesktopPage: React.FC = () => {
 
   const { data: store } = useStoreDetail(storeId);
   const cal = calendarOrDefault(store?.businessCalendar);
+  // 아이패드·큰 태블릿 앱은 홈이 이 화면이라, 여기서도 처음 사용 안내(알림 허용)로 보낸다(브라우저는 그대로)
+  useWelcomeRedirect(storeId, store);
 
   // 처리할 일(주문 묶음 + 견적 요청 + 답할 채팅): 휴대폰 홈·PC 홈·PC 메뉴 공용
   const todo = useTodoTaskCounts(storeId);

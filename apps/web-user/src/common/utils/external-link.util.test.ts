@@ -75,4 +75,37 @@ describe("바깥 링크 열기", () => {
     );
     expect(loc.href).toBe("tel:01012345678");
   });
+
+  it("우리 화면 밖 웹 주소(길찾기·바깥 배너): 앱은 휴대폰이 열고, 못 열면 이 화면에서, 브라우저는 새 탭(12-23)", async () => {
+    const { openWebOutside } = await import("@/apps/web-user/common/utils/external-link.util");
+    const url = "https://map.naver.com/p/directions/-/127,37,가게,,PLACE_POI/-/transit";
+
+    const openExternal = vi.fn().mockResolvedValue(undefined);
+    const inApp = { location: { href: "" }, open: vi.fn(), PicakeApp: { openExternal } };
+    await withWindow(inApp, async () => {
+      openWebOutside(url);
+      await Promise.resolve();
+    });
+    expect(openExternal).toHaveBeenCalledWith(url);
+    expect(inApp.open).not.toHaveBeenCalled();
+    expect(inApp.location.href).toBe("");
+
+    const failing = vi.fn().mockRejectedValue(new Error("unsupported"));
+    const cannotOpen = {
+      location: { href: "" },
+      open: vi.fn(),
+      PicakeApp: { openExternal: failing },
+    };
+    await withWindow(cannotOpen, async () => {
+      openWebOutside(url);
+      await new Promise((resolve) => setTimeout(resolve, 0));
+    });
+    expect(cannotOpen.location.href).toBe(url);
+
+    const browser = { location: { href: "" }, open: vi.fn() };
+    await withWindow(browser, async () => {
+      openWebOutside(url);
+    });
+    expect(browser.open).toHaveBeenCalledWith(url, "_blank", "noopener,noreferrer");
+  });
 });

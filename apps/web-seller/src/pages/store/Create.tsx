@@ -23,6 +23,7 @@ import { REQUIRE_ONLINE_TRADING_REGISTRATION } from "@/apps/web-seller/features/
 import { defaultForm as defaultBusinessRegistrationForm } from "@/apps/web-seller/features/business/components/forms/BusinessRegistrationForm";
 import { defaultForm as defaultOnlineTradingCompanyDetailForm } from "@/apps/web-seller/features/business/components/forms/OnlineTradingCompanyDetailForm";
 import { defaultForm as defaultStoreForm } from "@/apps/web-seller/features/store/components/forms/StoreCreationForm";
+import { trimRefundPolicyForSave } from "@/apps/web-seller/features/store/utils/refund-cancellation-policy.util";
 
 interface StepData {
   businessRegistrationForm: BusinessRegistrationFormValues;
@@ -158,7 +159,7 @@ export const StoreCreatePage: React.FC<StoreCreatePageProps> = ({ step, onStepCh
       zonecode: data.zonecode,
       latitude: data.latitude,
       longitude: data.longitude,
-      refundCancellationPolicy: data.refundCancellationPolicy,
+      refundCancellationPolicy: trimRefundPolicyForSave(data.refundCancellationPolicy),
     });
   };
 
