@@ -35,7 +35,7 @@ describe("uploadApi.uploadFile — 큰 사진은 줄여서 올린다", () => {
 
   it("10MB 넘는 휴대폰 사진은 긴 변 1600px JPEG로 바꿔 올린다", async () => {
     await uploadApi.uploadFile(file("IMG_0001.PNG", "image/png", 12 * 1024 * 1024));
-    expect(shrinkPhoto).toHaveBeenCalledWith(expect.any(File), UPLOAD_MAX_SIDE);
+    expect(shrinkPhoto).toHaveBeenCalledWith(expect.any(File), { maxSide: UPLOAD_MAX_SIDE });
     const sent = sentFile();
     expect(sent.name).toBe("IMG_0001.jpg");
     expect(sent.type).toBe("image/jpeg");

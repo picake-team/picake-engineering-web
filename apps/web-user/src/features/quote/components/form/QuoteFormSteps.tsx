@@ -494,7 +494,9 @@ export function StepCake() {
     if (!picked.length || room <= 0) return;
     setAdding(true);
     try {
-      const results = await Promise.allSettled(picked.slice(0, room).map(shrinkPhoto));
+      const results = await Promise.allSettled(
+        picked.slice(0, room).map((file) => shrinkPhoto(file)),
+      );
       // 줄이는 동안 디자인 사진을 넣었을 수 있어 남은 칸을 다시 센다
       const left = QUOTE_LIMITS.MAX_PHOTOS - useQuoteDraftStore.getState().draft.photos.length;
       const shrunk = results.flatMap((r) => (r.status === "fulfilled" ? [r.value] : []));

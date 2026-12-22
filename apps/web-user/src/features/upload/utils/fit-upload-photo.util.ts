@@ -15,7 +15,7 @@ export async function fitPhotoForUpload(file: File): Promise<File> {
   if (!file.type.startsWith("image/") || file.type === "image/gif") return file;
   if (file.size <= UPLOAD_SHRINK_OVER_BYTES && PASS_THROUGH_TYPES.includes(file.type)) return file;
   try {
-    const dataUrl = await shrinkPhoto(file, UPLOAD_MAX_SIDE);
+    const dataUrl = await shrinkPhoto(file, { maxSide: UPLOAD_MAX_SIDE });
     const base = file.name.replace(/\.[^./\\]+$/, "") || "photo";
     return dataUrlToFile(dataUrl, `${base}.jpg`);
   } catch {
