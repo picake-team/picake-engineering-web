@@ -5,8 +5,9 @@
  * - 인터넷이 끊겨서 못 받았으면 새로고침하지 않는다(웹뷰 오류 화면이 뜨므로). 오류 화면이 연결되면 다시 연다.
  */
 
+/** 마지막 글은 사파리(아이폰 앱): 없어진 조각 주소에 index.html이 와서(vercel.json rewrites) "'text/html' is not a valid JavaScript MIME type." */
 const CHUNK_ERROR =
-  /Failed to fetch dynamically imported module|Importing a module script failed|error loading dynamically imported module|Unable to preload CSS/i;
+  /Failed to fetch dynamically imported module|Importing a module script failed|error loading dynamically imported module|Unable to preload CSS|is not a valid JavaScript MIME type/i;
 
 const RELOAD_AT_KEY = "picake-seller:chunk-reload-at";
 const RELOAD_GUARD_MS = 10_000;
@@ -39,7 +40,8 @@ export function reloadForChunkError(): boolean {
   try {
     sessionStorage.setItem(RELOAD_AT_KEY, String(now));
   } catch {
-    // 저장이 막혀도 한 번은 새로고침
+    // 저장이 막힌 브라우저는 "방금 했는지"를 알 수 없다 — 끝없이 새로고침할 수 있으니 하지 않고 오류 화면을 보인다
+    return false;
   }
   window.location.reload();
   return true;
