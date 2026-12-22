@@ -84,8 +84,8 @@ export const RefundCandidatesListPage: React.FC = () => {
       </div>
 
       <p className="text-sm text-muted-foreground">
-        취소완료된 주문 중 실제로 입금됐을 수 있는 건을 찾아 환불 처리로 되돌립니다. 입금자명이 남은
-        주문과 입금 기한 만료로 자동 취소된 주문이 위에 표시됩니다.
+        취소완료된 주문 중 실제로 입금됐을 수 있는 건을 찾아 환불 처리로 되돌립니다. 입금자명이나
+        환불 계좌를 남긴 주문과 입금 기한 만료로 자동 취소된 주문이 위에 표시됩니다.
       </p>
 
       {/* 필터 */}

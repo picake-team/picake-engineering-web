@@ -69,6 +69,10 @@ export function RevertRefundDialog({ order, isBusy, onClose, onConfirm }: Revert
               <dd className={order.depositorName ? "font-medium" : "text-muted-foreground"}>
                 {order.depositorName ?? "없음"}
               </dd>
+              <dt className="text-muted-foreground">환불 계좌</dt>
+              <dd className={order.refundBankName ? "font-medium" : "text-muted-foreground"}>
+                {order.refundBankName ? "구매자가 남김(입금했다고 신고)" : "없음"}
+              </dd>
               <dt className="text-muted-foreground">예약자</dt>
               <dd>
                 {order.reservationContactName ?? "—"} · {order.reservationPhone ?? "—"}

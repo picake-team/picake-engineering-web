@@ -55,10 +55,13 @@ export function RefundCandidateTable({ items, onRevert, isBusy }: RefundCandidat
                     </div>
                   )}
                 </td>
-                {/* 입금자명이 있으면 손님이 "입금했다"고 신고한 주문 — 통장 대조 1순위 */}
+                {/* 입금자명이나 환불 계좌가 있으면 손님이 "입금했다"고 신고한 주문 — 통장 대조 1순위.
+                    마감과 겹친 "이미 입금했어요" 취소는 입금자명 없이 환불 계좌만 남는다(P-20) */}
                 <td className={cn("px-4 py-3", LIST_TABLE_CELL)}>
                   {item.depositorName ? (
                     <span className="font-medium text-foreground">{item.depositorName}</span>
+                  ) : item.refundBankName ? (
+                    <span className="font-medium text-foreground">입금 신고(환불 계좌 남김)</span>
                   ) : (
                     <span className="text-muted-foreground">—</span>
                   )}
