@@ -100,15 +100,7 @@ export interface StoreInfo {
    */
   chatInquiryVisible?: boolean;
   isLiked: boolean | null;
-  // 사업자 정보
-  businessNo: string;
-  representativeName: string;
-  openingDate: string;
-  businessName: string;
-  businessSector: string;
-  businessType: string;
-  // 통신판매사업자 정보
-  permissionManagementNumber: string | null;
+  // 가게의 사업자 정보(사업자등록번호·대표자 등)는 손님 응답에 없다(서버 2026-12-21, 법무 LG-01). 판매자 화면에서만 받는다
   // 주소/위치 정보
   address: string;
   roadAddress: string;
