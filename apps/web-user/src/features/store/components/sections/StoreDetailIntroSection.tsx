@@ -13,6 +13,7 @@ import { useUserLocation } from "@/apps/web-user/common/hooks/useUserLocation";
 import { calculateDistance, formatDistance } from "@/apps/web-user/common/utils/distance.util";
 import { useAuthStore } from "@/apps/web-user/common/store/auth.store";
 import { useLoginSheetStore } from "@/apps/web-user/common/store/login-sheet.store";
+import { COPY_FAILED_MESSAGE, copyText } from "@/apps/web-user/common/utils/clipboard.util";
 
 interface StoreDetailIntroSectionProps {
   store: StoreInfo;
@@ -26,7 +27,8 @@ export function StoreDetailIntroSection({
 }: StoreDetailIntroSectionProps) {
   const [isExpanded, setIsExpanded] = useState(false);
   const [isAddressExpanded, setIsAddressExpanded] = useState(false);
-  const [showCopyToast, setShowCopyToast] = useState(false);
+  // 복사 결과(막히면 "복사했어요" 대신 길게 눌러 복사 안내, 12-23)
+  const [copyResult, setCopyResult] = useState<boolean | null>(null);
   const [isLiked, setIsLiked] = useState(store.isLiked ?? false);
   // 가게를 새로 받으면(로그인 상태로) 하트도 그 값으로 맞춘다
   useEffect(() => {
@@ -51,8 +53,7 @@ export function StoreDetailIntroSection({
       : null;
 
   const handleAddressCopy = () => {
-    navigator.clipboard.writeText(store.roadAddress);
-    setShowCopyToast(true);
+    void copyText(store.roadAddress).then(setCopyResult);
   };
 
   const handleLikeToggle = () => {
@@ -182,13 +183,13 @@ export function StoreDetailIntroSection({
         )}
       </div>
 
-      {showCopyToast && (
+      {copyResult !== null && (
         <Toast
-          message="주소가 복사됐어요!"
-          iconName="checkCircle"
-          iconClassName="text-green-400"
+          message={copyResult ? "주소가 복사됐어요!" : COPY_FAILED_MESSAGE}
+          iconName={copyResult ? "checkCircle" : "alertCircle"}
+          iconClassName={copyResult ? "text-green-400" : "text-red-400"}
           variant="row"
-          onClose={() => setShowCopyToast(false)}
+          onClose={() => setCopyResult(null)}
         />
       )}
 

@@ -19,26 +19,24 @@ import {
   PAYMENT_COMPLETE_MODAL,
 } from "@/apps/web-user/common/constants/messages.constant";
 import { trackEvent } from "@/apps/web-user/common/utils/analytics.util";
+import { COPY_FAILED_MESSAGE, copyText } from "@/apps/web-user/common/utils/clipboard.util";
 
 function isMobileDevice(): boolean {
   return /Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
 }
 
-function copyToClipboard(text: string) {
-  navigator.clipboard.writeText(text);
-}
-
 export function PaymentPendingCard({ order }: { order: OrderResponse }) {
   const router = useRouter();
   const countdown = usePaymentCountdown(order);
-  const [showCopyToast, setShowCopyToast] = useState(false);
+  // 복사 결과(막히면 "복사했어요" 대신 길게 눌러 복사 안내, 12-23)
+  const [copyResult, setCopyResult] = useState<boolean | null>(null);
   const [showSuccessToast, setShowSuccessToast] = useState(false);
   const [isEasyPayOpen, setIsEasyPayOpen] = useState(false);
   const [isPaymentSheetOpen, setIsPaymentSheetOpen] = useState(false);
   const [isConfirmOpen, setIsConfirmOpen] = useState(false);
   const [isAppOnlyModalOpen, setIsAppOnlyModalOpen] = useState(false);
   const [depositorName, setDepositorName] = useState("");
-  const handleCloseCopyToast = useCallback(() => setShowCopyToast(false), []);
+  const handleCloseCopyToast = useCallback(() => setCopyResult(null), []);
   const handleCloseSuccessToast = useCallback(() => setShowSuccessToast(false), []);
   const { mutate: paymentComplete, isPending: isCompleting } = usePaymentComplete();
   const bankName = getBankLabel(order.storeBankName);
@@ -92,8 +90,7 @@ export function PaymentPendingCard({ order }: { order: OrderResponse }) {
                   aria-label="계좌번호 복사"
                   onClick={(e) => {
                     e.stopPropagation();
-                    copyToClipboard(accountNumber);
-                    setShowCopyToast(true);
+                    void copyText(accountNumber).then(setCopyResult);
                   }}
                   className="p-0 border-none bg-transparent w-5 h-5 flex items-center justify-center cursor-pointer"
                 >
@@ -222,12 +219,12 @@ export function PaymentPendingCard({ order }: { order: OrderResponse }) {
           />,
           document.body,
         )}
-      {showCopyToast &&
+      {copyResult !== null &&
         createPortal(
           <Toast
-            message="계좌번호를 복사했어요"
-            iconName="checkCircle"
-            iconClassName="text-green-400"
+            message={copyResult ? "계좌번호를 복사했어요" : COPY_FAILED_MESSAGE}
+            iconName={copyResult ? "checkCircle" : "alertCircle"}
+            iconClassName={copyResult ? "text-green-400" : "text-red-400"}
             duration={3000}
             onClose={handleCloseCopyToast}
           />,

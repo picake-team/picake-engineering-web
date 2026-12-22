@@ -15,6 +15,7 @@ import { Toast } from "@/apps/web-user/common/components/toast/Toast";
 import { LoadErrorState } from "@/apps/web-user/common/components/fallbacks/LoadErrorState";
 import { trackEvent } from "@/apps/web-user/common/utils/analytics.util";
 import { formatSelectedOptionValue } from "@/apps/web-user/features/product/utils/custom-option.util";
+import { COPY_FAILED_MESSAGE, copyText } from "@/apps/web-user/common/utils/clipboard.util";
 
 const formatDateTime = (dateString: string | null) => {
   if (!dateString) return "";
@@ -51,7 +52,8 @@ export default function ReservationCompletePage() {
     router.push("/");
   };
   const [openIndexes, setOpenIndexes] = useState<Set<number>>(new Set());
-  const [showCopyToast, setShowCopyToast] = useState(false);
+  // 복사 결과(막히면 "복사했어요" 대신 길게 눌러 복사 안내, 12-23)
+  const [copyResult, setCopyResult] = useState<boolean | null>(null);
   const cardRefs = useRef<(HTMLDivElement | null)[]>([]);
 
   // 주문 상세조회
@@ -135,8 +137,7 @@ export default function ReservationCompletePage() {
 
   const handleAddressCopy = () => {
     if (!pickupAddressText) return;
-    navigator.clipboard.writeText(pickupAddressText);
-    setShowCopyToast(true);
+    void copyText(pickupAddressText).then(setCopyResult);
   };
 
   return (
@@ -350,13 +351,13 @@ export default function ReservationCompletePage() {
         <Icon name="close" width={24} height={24} className="text-white" />
       </button>
 
-      {showCopyToast && (
+      {copyResult !== null && (
         <Toast
-          message="복사했어요"
-          iconName="checkCircle"
-          iconClassName="text-green-400"
+          message={copyResult ? "복사했어요" : COPY_FAILED_MESSAGE}
+          iconName={copyResult ? "checkCircle" : "alertCircle"}
+          iconClassName={copyResult ? "text-green-400" : "text-red-400"}
           variant="row"
-          onClose={() => setShowCopyToast(false)}
+          onClose={() => setCopyResult(null)}
         />
       )}
     </div>
