@@ -174,6 +174,7 @@ hotfix/xxx (긴급 수정 브랜치)
 - `[WEB-SELLER]` - Web Seller
 - `[WEB-USER]` - Web User
 - `[WEB-ADMIN]` - Web Admin
+- `[WEB-INFO]` - Web Info(소개 사이트)
 
 #### 커밋 타입
 

@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { getFirstOptionImageUrl } from "@/apps/web-user/features/product/utils/custom-option.util";
 import { useInfiniteScroll } from "@/apps/web-user/common/hooks/useInfiniteScroll";
 import Image from "next/image";
@@ -245,6 +245,12 @@ export function PastOrderList() {
   const orders = [...(data?.pages.flatMap((p) => p.data) ?? [])]
     .sort((a, b) => new Date(b.pickupDate).getTime() - new Date(a.pickupDate).getTime())
     .filter((o) => filterByTab(o, activeFilter));
+  const waitingForMatches = orders.length === 0 && !!hasNextPage;
+
+  // 거른 결과가 비었는데 더 받을 쪽이 있으면 이어 받는다 — 받아 둔 10건 안에서만 찾아 "예약 내역이 없어요"가 뜨던 것(12-23)
+  useEffect(() => {
+    if (waitingForMatches && !isFetchingNextPage && !isError) void fetchNextPage();
+  }, [waitingForMatches, isFetchingNextPage, isError, fetchNextPage]);
 
   if (isError && !data) {
     return <LoadErrorState fill onRetry={() => void refetch()} />;
@@ -282,7 +288,11 @@ export function PastOrderList() {
   return (
     <div>
       <PastOrderFilterBar activeFilter={activeFilter} onChange={setActiveFilter} />
-      {orders.length === 0 ? (
+      {waitingForMatches ? (
+        <div className="flex justify-center py-8">
+          <div className="loading-spinner-small" />
+        </div>
+      ) : orders.length === 0 ? (
         <EmptyState message="예약 내역이 없어요" fill />
       ) : (
         <div className="flex flex-col gap-12 pt-2">

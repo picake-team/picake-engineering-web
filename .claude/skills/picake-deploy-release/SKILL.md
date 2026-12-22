@@ -42,9 +42,14 @@ git fetch "$REMOTE" --tags --quiet
 인자나 요청으로 지정됐으면 그것을 씁니다. 없으면 **마지막 staging 태그 이후의 변경 경로**로 판단합니다.
 
 ```bash
-LAST=$(git tag --list "web-user/staging-v*" --sort=-v:refname | head -1)
-git diff --name-only "$LAST"..HEAD | awk -F/ '/^apps\//{print $2}' | sort -u
+for APP in web-user web-seller web-admin web-info; do
+  LAST=$(git tag --list "$APP/staging-v*" --sort=-v:refname | head -1)
+  P=("apps/$APP"); grep -q '"workspace:' "apps/$APP/package.json" && P+=("packages")
+  git diff --quiet "$LAST"..HEAD -- "${P[@]}" || echo "$APP"
+done
 ```
+
+앱마다 그 앱의 마지막 staging 태그와 비교합니다(전에는 web-user 태그 하나로 모든 앱을 봐서, web-user만 최근에 배포했으면 다른 앱 변경이 빠졌다 — 12-23 검토). `packages/`(공통 디자인 값)가 바뀌면 그것을 쓰는 앱(web-user·web-seller·web-info)도 배포 대상입니다(배포 워크플로의 변경 목록과 같은 규칙).
 
 | 변경 경로            | 프로젝트     |
 | -------------------- | ------------ |
@@ -53,7 +58,7 @@ git diff --name-only "$LAST"..HEAD | awk -F/ '/^apps\//{print $2}' | sort -u
 | `apps/web-admin/**`  | `web-admin`  |
 | `apps/web-info/**`   | `web-info`   |
 
-`apps/` 밖(루트 설정 등)만 바뀌면 결과가 비어 나옵니다. 이때는 어느 앱을 배포할지 사용자에게 확인합니다.
+그래도 비어 있으면(루트 설정만 바뀜) 어느 앱을 배포할지 사용자에게 확인합니다.
 
 ## 4. 버전 계산 (마지막 태그 +1)
 

@@ -24,6 +24,8 @@ export async function GET(request: NextRequest) {
         headers: {
           Authorization: `KakaoAK ${KAKAO_REST_API_KEY}`,
         },
+        // 카카오가 멈추면 함수가 끝날 때까지 붙잡히지 않게 5초에 끊는다(12-23 검토)
+        signal: AbortSignal.timeout(5000),
       },
     );
 
