@@ -9,7 +9,8 @@ import { StatusPill } from "@/apps/web-seller/common/ui/Badge";
 import { StepBar } from "@/apps/web-seller/common/ui/Surface";
 import { PickerButton } from "@/apps/web-seller/common/ui/Field";
 import { DateRangeSheet } from "@/apps/web-seller/common/ui/DateRangeSheet";
-import { formatKeyMonthDayWeek, kstDateKey } from "@/apps/web-seller/common/utils/kst-date.util";
+import { formatKeyMonthDayWeek } from "@/apps/web-seller/common/utils/kst-date.util";
+import { useKstTodayKey } from "@/apps/web-seller/common/hooks/useKstTodayKey";
 import { OrderSortBy } from "@/apps/web-seller/features/order/types/order.dto";
 import {
   FINISHED_ORDER_STATUSES,
@@ -97,7 +98,8 @@ export function OrderFindSheet({
   onClose: () => void;
 }) {
   const [draft, setDraft] = useState<OrderFindState>(value);
-  const [todayKey] = useState(() => kstDateKey(new Date()));
+  // 켜 둔 채 자정이 지나도 오늘 주문을 고를 수 있게(처음 연 날에 묶어 두면 다음 날 오늘이 막혔다, 12-23 검토)
+  const todayKey = useKstTodayKey();
   useEffect(() => {
     if (open) setDraft(value);
   }, [open, value]);

@@ -7,6 +7,7 @@
  * - 아래 버튼(기본 "이 기간 보기")은 종료일까지 골라야 누를 수 있다. 하루만 보려면 같은 날을 두 번 누른다
  */
 import { useEffect, useState } from "react";
+import { useKstTodayKey } from "@/apps/web-seller/common/hooks/useKstTodayKey";
 import { BottomSheet } from "@/apps/web-seller/common/ui/Sheet";
 import { Button } from "@/apps/web-seller/common/ui/Button";
 import { Icon } from "@/apps/web-seller/common/ui/icons";
@@ -48,16 +49,17 @@ export function DateRangeSheet({
   applyLabel?: string;
   onApply: (start: string, end: string) => void;
 }) {
-  const [todayKey] = useState(() => kstDateKey(new Date()));
+  // 켜 둔 채 자정이 지나면 "오늘" 표시도 옮긴다(12-23 검토)
+  const todayKey = useKstTodayKey();
   const [draft, setDraft] = useState<Draft>({ start: start ?? null, end: end ?? null });
   const [month, setMonth] = useState(() => monthStartKey(end ?? start ?? todayKey));
 
-  // 열 때마다 지금 기간으로 다시 시작
+  // 열 때마다 지금 기간으로 다시 시작. 여는 순간의 오늘을 쓴다 — todayKey에 묶으면 연 채로 자정이 지날 때 고르던 것이 지워진다
   useEffect(() => {
     if (!open) return;
     setDraft({ start: start ?? null, end: end ?? null });
-    setMonth(monthStartKey(end ?? start ?? todayKey));
-  }, [open, start, end, todayKey]);
+    setMonth(monthStartKey(end ?? start ?? kstDateKey(new Date())));
+  }, [open, start, end]);
 
   const pick = (key: string) =>
     setDraft((d) =>
