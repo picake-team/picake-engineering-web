@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import {
   BOTTOM_SHEET_EXIT_MS,
@@ -80,11 +80,14 @@ function LaunchInfoRow({
 function LaunchSheetView({
   isOpen,
   order,
+  stillPending,
   onClose,
   onPaid,
 }: {
   isOpen: boolean;
   order: OrderResponse;
+  /** 다시 읽은 예약이 아직 입금대기인지(마감·가게 취소로 끝났으면 false) */
+  stillPending: boolean;
   onClose: () => void;
   onPaid: () => void;
 }) {
@@ -92,6 +95,12 @@ function LaunchSheetView({
   const countdown = usePaymentCountdown(order);
   const { mutate: paymentComplete, isPending } = usePaymentComplete();
   const [isConfirmOpen, setIsConfirmOpen] = useState(false);
+
+  // 띄워 둔 사이 입금 마감이 지나거나 가게가 취소하면 닫는다 — 끝난 예약에 "입금하러 가기"가 남던 것(12-23 검토).
+  // 입금자명을 적는 중이면 그대로 둔다(마감 뒤에도 "입금했어요"를 남길 수 있어야 한다, P-20)
+  useEffect(() => {
+    if (isOpen && !stillPending && !isConfirmOpen && !isPending) onClose();
+  }, [isOpen, stillPending, isConfirmOpen, isPending, onClose]);
 
   const extraCount = order.orderItems.length - 1;
   const productLabel = extraCount > 0 ? `${order.productName} 외 ${extraCount}` : order.productName;
@@ -194,6 +203,7 @@ export function PaymentPendingLaunchSheet() {
   const [targetOrder, setTargetOrder] = useState<OrderResponse | null>(null);
   const [showPaidToast, setShowPaidToast] = useState(false);
   const decidedRef = useRef(false);
+  const closeSheet = useCallback(() => setTargetOrder(null), []);
 
   useEffect(() => {
     if (decidedRef.current) return;
@@ -230,6 +240,15 @@ export function PaymentPendingLaunchSheet() {
     writeShownIds([...shownIds.filter((id) => pendingIds.includes(id)), next.order.id]);
   }, [isLoading, data]);
 
+  const stillPending =
+    !targetOrder ||
+    !data ||
+    data.pages.some((page) =>
+      page.data.some(
+        (order) => order.id === targetOrder.id && order.orderStatus === OrderStatus.PAYMENT_PENDING,
+      ),
+    );
+
   // 닫힌 뒤에도 내려가는 움직임이 끝날 때까지 그 예약으로 창을 그려 둔다
   const launchSheet = usePresence(!!targetOrder, BOTTOM_SHEET_EXIT_MS, targetOrder);
 
@@ -239,7 +258,8 @@ export function PaymentPendingLaunchSheet() {
         <LaunchSheetView
           isOpen={!!targetOrder}
           order={launchSheet.content}
-          onClose={() => setTargetOrder(null)}
+          stillPending={stillPending}
+          onClose={closeSheet}
           onPaid={() => {
             setTargetOrder(null);
             setShowPaidToast(true);

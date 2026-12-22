@@ -114,6 +114,8 @@ export function PaymentPendingInfo({ order }: { order: OrderResponse }) {
             {
               label: isCompleting ? "처리 중..." : "입금 완료했어요",
               onClick: () => {
+                // 보내는 중에 또 누르면 두 번째가 "할 수 없는 작업"으로 끝난다(주문 상세와 같은 막기)
+                if (isCompleting) return;
                 trackEvent("engage_payment_complete", { reservation_id: order.id });
                 setIsPaymentSheetOpen(true);
               },
@@ -143,6 +145,7 @@ export function PaymentPendingInfo({ order }: { order: OrderResponse }) {
         cancelVariant="primary"
         onConfirm={() => setIsConfirmOpen(false)}
         onCancel={() => {
+          if (isCompleting) return;
           paymentComplete(
             { orderId: order.id, depositorName },
             { onSuccess: () => setShowSuccessToast(true) },
