@@ -8,6 +8,7 @@ import { useParams } from "react-router-dom";
 import { ProductCreationForm } from "@/apps/web-seller/features/product/components/forms/ProductCreationForm";
 import { UpdateProductRequestDto } from "@/apps/web-seller/features/product/types/product.dto";
 import type { ProductForm } from "@/apps/web-seller/features/product/types/product.ui";
+import { productFormKey } from "@/apps/web-seller/features/product/utils/product-form.util";
 import { useProductDetail } from "@/apps/web-seller/features/product/hooks/queries/useProductQuery";
 import {
   useUpdateProduct,
@@ -30,41 +31,12 @@ export const StoreDetailProductDetailPage: React.FC = () => {
     confirmLabel: "삭제하기",
   });
 
-  // ProductResponseDto를 ProductForm으로 변환. 화면이 다시 그려질 때마다 폼이 초기화되지 않게 상품이 바뀔 때만 만든다
+  // ProductResponseDto를 ProductForm으로 변환. 폼 칸 값이 실제로 바뀔 때만 새로 만든다 —
+  // 화면이 다시 그려지거나 네이버 연결·해제처럼 폼에 없는 값만 바뀌어 다시 받을 때 쓰던 내용이 지워지지 않게
+  const formKey = useMemo(() => (product ? productFormKey(product) : null), [product]);
   const productForm = useMemo<ProductForm | null>(
-    () =>
-      product
-        ? {
-            images: product.images || [],
-            name: product.name,
-            originalPrice: product.originalPrice,
-            salePrice: product.salePrice,
-            salesStatus: product.salesStatus,
-            visibilityStatus: product.visibilityStatus,
-            cakeSizeOptions: (product.cakeSizeOptions as any) || [],
-            customOptions: product.customOptions ?? [],
-            productType: product.productType,
-            orderMethod: product.orderMethod ?? "RESERVATION",
-            productCategoryTypes: product.productCategoryTypes ?? [],
-            searchTags: product.searchTags ?? [],
-            detailDescription: product.detailDescription ?? "",
-            productNoticeFoodType: product.productNoticeFoodType,
-            productNoticeProducer: product.productNoticeProducer,
-            productNoticeOrigin: product.productNoticeOrigin,
-            productNoticeAddress: product.productNoticeAddress,
-            productNoticeManufactureDate: product.productNoticeManufactureDate,
-            productNoticeExpirationDate: product.productNoticeExpirationDate,
-            productNoticePackageCapacity: product.productNoticePackageCapacity,
-            productNoticePackageQuantity: product.productNoticePackageQuantity,
-            productNoticeIngredients: product.productNoticeIngredients,
-            productNoticeCalories: product.productNoticeCalories,
-            productNoticeSafetyNotice: product.productNoticeSafetyNotice,
-            productNoticeGmoNotice: product.productNoticeGmoNotice,
-            productNoticeImportNotice: product.productNoticeImportNotice,
-            productNoticeCustomerService: product.productNoticeCustomerService,
-          }
-        : null,
-    [product],
+    () => (formKey ? (JSON.parse(formKey) as ProductForm) : null),
+    [formKey],
   );
 
   if (!storeId || !productId) {

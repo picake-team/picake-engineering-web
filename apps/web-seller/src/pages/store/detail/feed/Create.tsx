@@ -28,6 +28,8 @@ export const StoreDetailFeedCreatePage: React.FC = () => {
   const [imageUrls, setImageUrls] = useState<string[]>([]);
   const [titleError, setTitleError] = useState("");
   const [contentError, setContentError] = useState("");
+  // 사진을 올리는 동안은 등록하지 않는다(그 사진이 빠진 채 등록되던 것)
+  const [photosUploading, setPhotosUploading] = useState(false);
 
   if (!storeId) {
     return (
@@ -39,6 +41,7 @@ export const StoreDetailFeedCreatePage: React.FC = () => {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (photosUploading) return;
 
     // 유효성 검사
     let isValid = true;
@@ -72,10 +75,14 @@ export const StoreDetailFeedCreatePage: React.FC = () => {
   const submitButton = (
     <Button
       type="submit"
-      disabled={createFeedMutation.isPending}
+      disabled={createFeedMutation.isPending || photosUploading}
       className={inFrame ? FRAME_SUBMIT_BUTTON_CLASS : undefined}
     >
-      {createFeedMutation.isPending ? "등록 중..." : "등록하기"}
+      {createFeedMutation.isPending
+        ? "등록 중..."
+        : photosUploading
+          ? "사진 올리는 중…"
+          : "등록하기"}
     </Button>
   );
 
@@ -117,6 +124,7 @@ export const StoreDetailFeedCreatePage: React.FC = () => {
                 height={160}
                 enableDragDrop={true}
                 showMinResolutionHint={false}
+                onUploadingChange={setPhotosUploading}
               />
             </div>
 
