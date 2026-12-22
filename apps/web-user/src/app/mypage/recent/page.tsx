@@ -8,30 +8,14 @@ import Header from "@/apps/web-user/common/components/headers/Header";
 import { useRecentProducts } from "@/apps/web-user/features/recent/hooks/queries/useRecentProducts";
 import { useInfiniteScroll } from "@/apps/web-user/common/hooks/useInfiniteScroll";
 import { flattenAndDeduplicateInfiniteData } from "@/apps/web-user/common/utils/pagination.util";
-import { Product } from "@/apps/web-user/features/product/types/product.type";
+import { SalesStatus } from "@/apps/web-user/features/product/types/product.type";
+import type { RecentProduct } from "@/apps/web-user/features/recent/apis/recent.api";
+import { groupRecentProductsByViewedDate } from "@/apps/web-user/features/recent/utils/recent-group.util";
 import { PATHS } from "@/apps/web-user/common/constants/paths.constant";
 import { Icon } from "@/apps/web-user/common/components/icons";
 import { formatAddress } from "@/apps/web-user/common/utils/address.util";
 import { RecentProductsSkeleton } from "@/apps/web-user/common/components/skeleton/RecentProductsSkeleton";
 import { EmptyState } from "@/apps/web-user/common/components/fallbacks/EmptyState";
-
-function formatDateLabel(dateStr: string): string {
-  const date = new Date(dateStr);
-  const year = date.getFullYear();
-  const month = String(date.getMonth() + 1).padStart(2, "0");
-  const day = String(date.getDate()).padStart(2, "0");
-  return `${year}.${month}.${day}`;
-}
-
-function groupProductsByDate(products: Product[]): { date: string; items: Product[] }[] {
-  const map = new Map<string, Product[]>();
-  for (const product of products) {
-    const key = formatDateLabel(String(product.updatedAt));
-    if (!map.has(key)) map.set(key, []);
-    map.get(key)!.push(product);
-  }
-  return Array.from(map.entries()).map(([date, items]) => ({ date, items }));
-}
 
 export default function RecentPage() {
   const router = useRouter();
@@ -41,8 +25,8 @@ export default function RecentPage() {
 
   useInfiniteScroll({ hasNextPage, isFetchingNextPage, fetchNextPage, loadMoreRef });
 
-  const products = flattenAndDeduplicateInfiniteData<Product>(data);
-  const groupedProducts = useMemo(() => groupProductsByDate(products), [products]);
+  const products = flattenAndDeduplicateInfiniteData<RecentProduct>(data);
+  const groupedProducts = useMemo(() => groupRecentProductsByViewedDate(products), [products]);
 
   return (
     <div>
@@ -65,19 +49,25 @@ export default function RecentPage() {
                       onClick={() => router.push(PATHS.PRODUCT.DETAIL(product.id))}
                       className="flex items-center gap-3 w-full text-left"
                     >
-                      <div className="w-[96px] h-[96px] rounded-xl overflow-hidden bg-gray-100 shrink-0">
+                      <div className="relative w-[96px] h-[96px] rounded-xl overflow-hidden bg-gray-100 shrink-0">
                         {product.images && product.images.length > 0 ? (
                           <Image
                             src={product.images[0]}
                             alt={product.name}
                             width={96}
                             height={96}
-                            className="w-full h-full object-cover"
+                            className={`w-full h-full object-cover ${product.salesStatus === SalesStatus.DISABLE ? "opacity-60" : ""}`}
                           />
                         ) : (
                           <div className="w-full h-full flex items-center justify-center text-gray-400 text-sm">
                             No Image
                           </div>
+                        )}
+                        {/* 다른 상품 목록 카드(CakeListItem)와 같게 판매중지를 보인다(P-03, 12-23) */}
+                        {product.salesStatus === SalesStatus.DISABLE && (
+                          <span className="absolute left-1.5 top-1.5 rounded-full bg-gray-900/70 px-[6px] py-[2px] text-2xs font-bold text-white">
+                            판매중지
+                          </span>
                         )}
                       </div>
                       <div className="flex-1 min-w-0 py-1">
