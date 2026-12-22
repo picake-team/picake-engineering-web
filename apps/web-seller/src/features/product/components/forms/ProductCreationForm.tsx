@@ -325,9 +325,11 @@ export const ProductCreationForm: React.FC<Props> = ({
 
   // 서버 답을 기다리는 동안 다시 누르면 상품이 두 번 만들어지지 않게
   const [saving, setSaving] = useState(false);
+  // 사진을 올리는 동안은 저장하지 않는다(그 사진이 빠진 채 저장되고 화면을 나가던 것, 직접 적은 주문과 같게)
+  const [photosUploading, setPhotosUploading] = useState(false);
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    if (saving) return;
+    if (saving || photosUploading) return;
     setSubmitted(true);
     const next = validateProductForm(form);
     setErrors(next);
@@ -431,6 +433,7 @@ export const ProductCreationForm: React.FC<Props> = ({
                 maxImages={8}
                 enableDragDrop
                 showMinResolutionHint={false}
+                onUploadingChange={setPhotosUploading}
               />
               {errors.images && <p className="mt-2 text-sm text-destructive">{errors.images}</p>}
             </FormSection>
@@ -767,10 +770,18 @@ export const ProductCreationForm: React.FC<Props> = ({
           )}
           <Button
             type="submit"
-            disabled={isDeleting || saving}
+            disabled={isDeleting || saving || photosUploading}
             className={cn(FRAME_SUBMIT_BUTTON_CLASS, blockingCount > 0 && "flex-[2]")}
           >
-            {saving ? (isEdit ? "저장하는 중…" : "등록하는 중…") : isEdit ? "저장하기" : "등록하기"}
+            {saving
+              ? isEdit
+                ? "저장하는 중…"
+                : "등록하는 중…"
+              : photosUploading
+                ? "사진 올리는 중…"
+                : isEdit
+                  ? "저장하기"
+                  : "등록하기"}
           </Button>
         </FrameSubmitBar>
       ) : null}
@@ -799,8 +810,8 @@ export const ProductCreationForm: React.FC<Props> = ({
                 삭제
               </Button>
             )}
-            <Button type="submit" disabled={isDeleting}>
-              {isEdit ? "저장하기" : "등록하기"}
+            <Button type="submit" disabled={isDeleting || photosUploading}>
+              {photosUploading ? "사진 올리는 중…" : isEdit ? "저장하기" : "등록하기"}
             </Button>
           </div>
         </div>

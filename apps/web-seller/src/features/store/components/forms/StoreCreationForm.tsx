@@ -184,9 +184,11 @@ export const StoreCreationForm: React.FC<Props> = ({
     }
   };
 
+  // 로고를 올리는 동안은 저장하지 않는다(로고가 빠진 채 저장되던 것)
+  const [logoUploading, setLogoUploading] = useState(false);
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    if (submitting) return;
+    if (submitting || logoUploading) return;
     setSubmitted(true);
     const next = validateStoreForm(form);
     setErrors(next);
@@ -222,6 +224,7 @@ export const StoreCreationForm: React.FC<Props> = ({
               maxImages={1}
               enableDragDrop
               showMinResolutionHint={false}
+              onUploadingChange={setLogoUploading}
             />
           </Field>
           <Field label="스토어 이름" required error={errors.name}>
@@ -381,9 +384,11 @@ export const StoreCreationForm: React.FC<Props> = ({
           <Button
             type="submit"
             className={cn(FRAME_SUBMIT_BUTTON_CLASS, errorKeys.length > 0 && "flex-[2]")}
-            disabled={submitting}
+            disabled={submitting || logoUploading}
           >
-            {submitButtonText || (initialValue ? "저장하기" : "등록하기")}
+            {logoUploading
+              ? "사진 올리는 중…"
+              : submitButtonText || (initialValue ? "저장하기" : "등록하기")}
           </Button>
         </FrameSubmitBar>
       ) : (
@@ -402,8 +407,10 @@ export const StoreCreationForm: React.FC<Props> = ({
               고칠 곳 {errorKeys.length}개 보기
             </button>
           )}
-          <Button type="submit" className="ml-auto" disabled={submitting}>
-            {submitButtonText || (initialValue ? "저장하기" : "등록하기")}
+          <Button type="submit" className="ml-auto" disabled={submitting || logoUploading}>
+            {logoUploading
+              ? "사진 올리는 중…"
+              : submitButtonText || (initialValue ? "저장하기" : "등록하기")}
           </Button>
         </div>
       )}

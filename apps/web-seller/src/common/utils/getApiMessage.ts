@@ -8,7 +8,13 @@ const getApiMessage = {
     const raw = error?.response?.data?.data?.message || error?.response?.data?.message;
     // 입력 검사(class-validator) 오류는 메시지가 배열이다 — 첫 줄만 쓰고 아래 영어 거르기를 받게 한다
     // (배열은 거르지 않아 "reason must be shorter than…" 같은 영어 원문이 창에 보이던 것, 11-16 검토)
-    const message = Array.isArray(raw) ? raw.find((m: unknown) => typeof m === "string") : raw;
+    // 여러 줄이면 한국어 줄을 먼저 고른다. 안쪽 칸 검사 오류는 "customOptions.0.옵션값은 …"처럼 칸 경로가 앞에 붙어 와서
+    // 한국어 앞의 경로는 뗀다(12-23)
+    const first = Array.isArray(raw)
+      ? (raw.find((m: unknown) => typeof m === "string" && /[가-힣]/.test(m)) ??
+        raw.find((m: unknown) => typeof m === "string"))
+      : raw;
+    const message = typeof first === "string" ? first.replace(/^[\w.]+\.(?=[가-힣])/, "") : first;
 
     // 토큰 관련 서버 원문([ACCESS_TOKEN_INVALID] ...)이 그대로 노출되지 않도록 안내 문구로 대체
     if (typeof message === "string" && message.includes("ACCESS_TOKEN_INVALID")) {

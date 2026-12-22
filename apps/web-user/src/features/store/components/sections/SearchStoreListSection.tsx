@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, useMemo, useEffect } from "react";
+import { useRef, useEffect } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -22,10 +22,7 @@ import { useAuthStore } from "@/apps/web-user/common/store/auth.store";
 import { useLoginSheetStore } from "@/apps/web-user/common/store/login-sheet.store";
 import { EmptyState } from "@/apps/web-user/common/components/fallbacks/EmptyState";
 import { LoadErrorState } from "@/apps/web-user/common/components/fallbacks/LoadErrorState";
-import {
-  sortStoresForMapList,
-  type MapListSortBy,
-} from "@/apps/web-user/features/store/utils/map.util";
+import type { MapListSortBy } from "@/apps/web-user/features/store/utils/map.util";
 import type { ProductEntryPoint } from "@/apps/web-user/common/types/analytics.type";
 
 interface SearchStoreListSectionProps {
@@ -69,14 +66,17 @@ export function SearchStoreListSection({
   } = useStoreList({
     search,
     ...filter,
-    // "거리순"은 내 위치를 알 때만 서버 거리순, 모르면(거부했거나 받기 전) 인기순
+    // "거리순"은 내 위치를 알 때만 서버 거리순, 모르면(거부했거나 받기 전) 인기순.
+    // "별점순"은 서버 별점순(받은 20곳 안에서만 다시 줄 세우면 다음 쪽을 받을 때마다 자리가 바뀌었다, 12-23)
     ...(sortBy === "distance" && userLocation
       ? {
           sortBy: "distance",
           latitude: userLocation.latitude,
           longitude: userLocation.longitude,
         }
-      : { sortBy: "popular" }),
+      : sortBy === "review"
+        ? { sortBy: "rating_avg" }
+        : { sortBy: "popular" }),
     regions,
     enabled: isRegionSettled,
   });
@@ -99,14 +99,7 @@ export function SearchStoreListSection({
 
   useInfiniteScroll({ hasNextPage, isFetchingNextPage, fetchNextPage, loadMoreRef });
 
-  const rawStores = flattenAndDeduplicateInfiniteData<StoreInfo>(data);
-  const stores = useMemo(
-    () =>
-      sortBy === "review"
-        ? sortStoresForMapList(rawStores, "review", userLocation ?? null)
-        : rawStores,
-    [rawStores, sortBy, userLocation],
-  );
+  const stores = flattenAndDeduplicateInfiniteData<StoreInfo>(data);
 
   if (isLoading) return <></>;
 

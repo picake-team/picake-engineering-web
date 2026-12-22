@@ -15,6 +15,7 @@ import { InfoRow } from "@/apps/web-seller/common/ui/List";
 import { cx } from "@/apps/web-seller/common/ui/cx";
 import { ROUTES } from "@/apps/web-seller/common/constants/route-paths.constant";
 import { useAlertStore } from "@/apps/web-seller/common/store/alert.store";
+import { normalizePhone } from "@/apps/web-seller/common/utils/validator.util";
 import getApiMessage from "@/apps/web-seller/common/utils/getApiMessage";
 import googleIcon from "@/apps/web-seller/assets/images/google.png";
 import kakaoIcon from "@/apps/web-seller/assets/images/kakaotalk.png";
@@ -232,8 +233,10 @@ function SignUp({
   const termsFromKakao = provider === "kakao" && hasAllKakaoSellerTerms(hints.terms);
   const [terms, setTerms] = useState<SellerTermsAgreementState>(INITIAL_SELLER_TERMS_STATE);
   const [submitting, setSubmitting] = useState(false);
-  const { data: activeTerms } = useSellerActiveTerms();
+  const { data: activeTerms, refetch: refetchTerms } = useSellerActiveTerms();
   const docIds = useMemo(() => mapSellerActiveTermsToDocIds(activeTerms ?? {}), [activeTerms]);
+  // 인증에 성공한 번호. 가입 요청이 실패해 다시 누를 때 이미 쓴 인증번호를 또 확인해 실패하지 않게(12-23)
+  const verifiedPhoneRef = useRef<string | null>(null);
 
   const nameError = name && name.trim().length > 50 ? AUTH_ERROR_MESSAGES.NAME_MAX_LENGTH : null;
   const termsOk = termsFromKakao || isRequiredSellerTermsAllChecked(terms);
@@ -251,6 +254,8 @@ function SignUp({
 
   const submit = async () => {
     if (!ready || submitting) return;
+    // 약관을 다시 받는 동안 두 번 눌러도 한 번만
+    setSubmitting(true);
     let termsPart: {
       agreedToTerms?: boolean;
       agreedToPrivacy?: boolean;
@@ -258,12 +263,23 @@ function SignUp({
       termsDocumentIds?: string[];
     } = {};
     if (!termsFromKakao) {
-      const termsDocumentIds = buildSellerTermsDocumentIds(terms, docIds);
+      // 약관을 못 받아 왔으면 그 자리에서 한 번 더(한 번 실패하면 화면을 나가기 전까지 가입이 막혔다, 12-23)
+      let termsDocumentIds = buildSellerTermsDocumentIds(terms, docIds);
+      if (!termsDocumentIds) {
+        const refreshed = (await refetchTerms()).data;
+        if (refreshed) {
+          termsDocumentIds = buildSellerTermsDocumentIds(
+            terms,
+            mapSellerActiveTermsToDocIds(refreshed),
+          );
+        }
+      }
       if (!termsDocumentIds) {
         addAlert({
           severity: "warning",
           message: "약관을 불러오지 못했어요. 잠시 뒤 다시 시도해 주세요.",
         });
+        setSubmitting(false);
         return;
       }
       termsPart = {
@@ -273,7 +289,6 @@ function SignUp({
         termsDocumentIds,
       };
     }
-    setSubmitting(true);
     try {
       // 네이버는 약관이 늘 화면 체크(termsPart가 비지 않음)
       const naverTerms = {
@@ -298,7 +313,9 @@ function SignUp({
                 ...termsPart,
               })
           : await (async () => {
-              const phone = await v.verifyCode();
+              const typed = normalizePhone(v.phone);
+              const phone = verifiedPhoneRef.current === typed ? typed : await v.verifyCode();
+              verifiedPhoneRef.current = phone;
               if (provider === "apple") {
                 return await authApi.appleRegister({
                   registerToken: identity.registerToken,

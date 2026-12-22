@@ -12,6 +12,8 @@ import { useStoreRegions } from "@/apps/web-user/features/store/hooks/queries/us
 import { pickMapStartCenter } from "@/apps/web-user/features/store/utils/map-start-center.util";
 import { readStoredRegion } from "@/apps/web-user/common/utils/region-storage.util";
 import { useCallback, useEffect, useRef, useState } from "react";
+import { useAlertStore } from "@/apps/web-user/common/store/alert.store";
+import getApiMessage from "@/apps/web-user/common/utils/getApiMessage";
 import Script from "next/script";
 import { useRouter, useSearchParams } from "next/navigation";
 import { BottomNav } from "@/apps/web-user/common/components/navigation/BottomNav";
@@ -93,6 +95,7 @@ declare global {
 
 export default function MapPageClient() {
   const router = useRouter();
+  const { showAlert } = useAlertStore();
   const searchParams = useSearchParams();
   const searchQuery = searchParams.get("q")?.trim() || null;
   const kakaoJavascriptKey = process.env.NEXT_PUBLIC_KAKAO_JAVASCRIPT_KEY;
@@ -1053,8 +1056,11 @@ export default function MapPageClient() {
           map.setCenter(center);
         }
         openListSheet({ deferInWebView: true });
-      } catch {
+      } catch (error) {
+        if (cancelled) return;
         searchStoresRef.current = null;
+        // 실패를 알린다 — 조용히 넘기면 검색 전 모든 가게 표시가 검색 결과처럼 남았다(12-23)
+        showAlert({ type: "error", title: "오류", message: getApiMessage.error(error) });
       }
     })();
     return () => {
@@ -1068,6 +1074,7 @@ export default function MapPageClient() {
     drawPlatformStoreMarkers,
     openListSheet,
     closeListSheet,
+    showAlert,
   ]);
 
   // 검색 결과 0건 + 위치가 늦게 도착할 때 지도 중심만 이동 (목록 시트 높이는 유지)
