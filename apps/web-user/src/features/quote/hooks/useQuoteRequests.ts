@@ -77,7 +77,8 @@ export function useCloseQuoteRequest() {
   const { showAlert } = useAlertStore();
   return useMutation({
     mutationFn: (id: string) => quoteApi.close(id),
-    onSuccess: () => {
+    // 실패해도(그사이 마감·고름으로 끝남) 다시 읽는다 — 끝난 요청에 "닫기"가 그대로 남던 것(12-22 검토)
+    onSettled: () => {
       queryClient.invalidateQueries({ queryKey: quoteQueryKeys.all });
     },
     onError: (error) => {
@@ -107,7 +108,8 @@ export function useChooseQuote() {
   return useMutation({
     mutationFn: ({ requestId, quoteId }: { requestId: string; quoteId: string }) =>
       quoteApi.choose(requestId, quoteId),
-    onSuccess: () => {
+    // 실패해도 다시 읽는다 — 요청 상태(마감·닫힘)까지 바뀌었을 수 있다(12-22 검토)
+    onSettled: () => {
       queryClient.invalidateQueries({ queryKey: quoteQueryKeys.all });
     },
   });

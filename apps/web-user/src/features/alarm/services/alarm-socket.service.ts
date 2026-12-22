@@ -1,6 +1,7 @@
 import { io, type Socket } from "socket.io-client";
 import { useAuthStore } from "@/apps/web-user/common/store/auth.store";
 import type { AlarmNotificationItem } from "@/apps/web-user/features/alarm/types/alarm.type";
+import { retryAfterServerDisconnect } from "@/apps/web-user/features/alarm/utils/socket-server-disconnect.util";
 
 const API_BASE_URL = process.env.NEXT_PUBLIC_API_DOMAIN;
 
@@ -67,8 +68,11 @@ export function connectAlarmSocket(params: {
   socket.on("connect", onConnect);
   socket.on("disconnect", onDisconnect);
   socket.on("connect_error", onDisconnect);
+  // 서버가 끊으면(점검 모드·접속 확인 오류) socket.io가 다시 붙지 않아 실시간 알림이 끊겼다(12-22 검토)
+  const detachRetry = retryAfterServerDisconnect(socket);
 
   return () => {
+    detachRetry();
     socket?.off("chat_updated", chatHandler);
     socket?.off("connect", onConnect);
     socket?.off("disconnect", onDisconnect);
