@@ -4,6 +4,8 @@
  * 12-17까지 가입한 바깥 사장님 3명이 모두 스토어 만들기 첫 단계(사업자 정보)에서 10초 안에 나가, 가입하자마자
  * 사업자 정보를 묻는 대신 무엇을 할 수 있는지 먼저 보여 준다. 모양은 처음 사용 안내(Welcome)와 같다.
  */
+import { useEffect } from "react";
+import { useQueryClient } from "@tanstack/react-query";
 import { useNavigate } from "react-router-dom";
 import { APP_COLUMN_CLASS } from "@/apps/web-seller/common/ui/Screen";
 import { Button } from "@/apps/web-seller/common/ui/Button";
@@ -17,6 +19,7 @@ import {
   trackSellerEvent,
 } from "@/apps/web-seller/common/utils/analytics.util";
 import { useOpenDemoStore } from "@/apps/web-seller/features/store/hooks/mutations/useStoreMutation";
+import { storeQueryKeys } from "@/apps/web-seller/features/store/constants/storeQueryKeys.constant";
 
 const FEATURES = ["예약 신청 확인 · 입금 확인", "견적 보내기 · 채팅", "픽업 달력 · 직접 적은 주문"];
 
@@ -25,6 +28,19 @@ export function SellerStartScreen() {
   const openDemo = useOpenDemoStore();
   // 앱 안(아이패드 포함)은 휴대폰 모양 그대로(로그인 화면과 같은 기준)
   const wide = !useShowMobileScreens() && !isSellerAppWebView();
+
+  // 이 화면에 머문 채 다른 기기(PC 등)에서 스토어를 만들면, 앱·탭으로 돌아올 때 목록을 새로 받아 그 스토어로 옮긴다
+  // (창으로 돌아올 때 다시 받기가 꺼져 있어 "예시 스토어 둘러보기"를 눌러도 막히기만 하던 것, 12-22 검토 — 예시 칸과 같게)
+  const queryClient = useQueryClient();
+  useEffect(() => {
+    const refresh = () => {
+      if (document.visibilityState === "visible") {
+        void queryClient.invalidateQueries({ queryKey: storeQueryKeys.lists() });
+      }
+    };
+    document.addEventListener("visibilitychange", refresh);
+    return () => document.removeEventListener("visibilitychange", refresh);
+  }, [queryClient]);
 
   const createStore = () => {
     trackSellerEvent("engage_store_create", { from: "start", surface: currentSellerSurface() });

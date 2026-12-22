@@ -24,6 +24,8 @@ import {
   kakaoAuthorizeUrl,
   naverAuthorizeUrl,
   refreshAppleHrefOnClick,
+  refreshGoogleHrefOnClick,
+  refreshKakaoHrefOnClick,
   refreshNaverHrefOnClick,
 } from "@/apps/web-seller/features/auth/components/mobile/socialLogin";
 import { NaverLogoIcon } from "@/apps/web-seller/common/components/icons/NaverLogoIcon";
@@ -105,7 +107,11 @@ export const LoginMobilePage: React.FC = () => {
       </div>
       {wide ? <div className="h-10" /> : null}
       <div className="flex flex-col gap-3" role="group" aria-label="로그인">
-        <a href={kakaoAuthorizeUrl()} className={cx(BTN, "bg-kakao text-ink-900")}>
+        <a
+          href={kakaoAuthorizeUrl()}
+          onClick={refreshKakaoHrefOnClick}
+          className={cx(BTN, "bg-kakao text-ink-900")}
+        >
           <img src={kakaoIcon} alt="" width={20} height={20} className={SOCIAL_LOGIN_ICON_CLASS} />
           카카오로 시작하기
           {lastProvider === "kakao" && <RecentLoginBubble />}
@@ -123,6 +129,7 @@ export const LoginMobilePage: React.FC = () => {
         ) : null}
         <a
           href={googleAuthorizeUrl()}
+          onClick={refreshGoogleHrefOnClick}
           className={cx(BTN, "border border-ink-100 bg-white text-ink-900")}
         >
           <img src={googleIcon} alt="" width={20} height={20} className={SOCIAL_LOGIN_ICON_CLASS} />

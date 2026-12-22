@@ -15,7 +15,8 @@ export function getKakaoOAuthLoginUrl(): string | null {
   if (!clientId) return null;
   const redirectUri = `${window.location.origin}${PATHS.AUTH.KAKAO_REDIRECT_URI}`;
   // 카카오 간편가입: 손님 약관만 보여 준다(사장님과 카카오 앱을 같이 써서). 태그는 backend KAKAO_SERVICE_TERMS.consumer와 같게
-  return `https://kauth.kakao.com/oauth/authorize?client_id=${clientId}&redirect_uri=${encodeURIComponent(redirectUri)}&response_type=code&service_terms=${KAKAO_CONSUMER_SERVICE_TERMS}`;
+  // state: 이 탭이 시작한 로그인인지 콜백에서 확인한다(네이버와 같은 값, 12-22 검토)
+  return `https://kauth.kakao.com/oauth/authorize?client_id=${clientId}&redirect_uri=${encodeURIComponent(redirectUri)}&response_type=code&service_terms=${KAKAO_CONSUMER_SERVICE_TERMS}&state=${getOrCreateNaverOAuthState()}`;
 }
 
 /**
@@ -45,7 +46,8 @@ export function getGoogleOAuthLoginUrl(): string | null {
   const clientId = process.env.NEXT_PUBLIC_GOOGLE_CLIENT_ID;
   if (!clientId) return null;
   const redirectUri = `${window.location.origin}${PATHS.AUTH.GOOGLE_REDIRECT_URI}`;
-  return `https://accounts.google.com/o/oauth2/v2/auth?client_id=${clientId}&redirect_uri=${encodeURIComponent(redirectUri)}&response_type=code&scope=email+profile&prompt=select_account`;
+  // state: 이 탭이 시작한 로그인인지 콜백에서 확인한다(네이버와 같은 값, 12-22 검토)
+  return `https://accounts.google.com/o/oauth2/v2/auth?client_id=${clientId}&redirect_uri=${encodeURIComponent(redirectUri)}&response_type=code&scope=email+profile&prompt=select_account&state=${getOrCreateNaverOAuthState()}`;
 }
 
 /**
@@ -73,5 +75,7 @@ export function getAppleOAuthLoginUrl(): string | null {
   const clientId = process.env.NEXT_PUBLIC_APPLE_CLIENT_ID;
   if (!clientId) return null;
   const redirectUri = `${getAppleRedirectBaseUrl()}${PATHS.AUTH.APPLE_REDIRECT_URI}`;
-  return `https://appleid.apple.com/auth/authorize?client_id=${clientId}&redirect_uri=${encodeURIComponent(redirectUri)}&response_type=code&response_mode=form_post&scope=${encodeURIComponent("name email")}`;
+  // state: 애플이 form_post 바디로 돌려주면 route.ts가 콜백 주소로 넘기고 콜백 화면이 확인한다(네이버와 같은 값, 12-22 검토).
+  // 로컬(dev)은 staging 주소로 돌아와 그 탭에 값이 없으므로 막힌다 — 애플 로그인 확인은 staging에서
+  return `https://appleid.apple.com/auth/authorize?client_id=${clientId}&redirect_uri=${encodeURIComponent(redirectUri)}&response_type=code&response_mode=form_post&scope=${encodeURIComponent("name email")}&state=${getOrCreateNaverOAuthState()}`;
 }

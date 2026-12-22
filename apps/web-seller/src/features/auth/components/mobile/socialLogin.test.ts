@@ -1,6 +1,8 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import {
   appleAuthorizeUrl,
+  googleAuthorizeUrl,
+  kakaoAuthorizeUrl,
   sellerAppleRedirectUri,
 } from "@/apps/web-seller/features/auth/components/mobile/socialLogin";
 import { isNaverOAuthStateValid } from "@/apps/web-seller/features/auth/utils/naver-oauth-state.util";
@@ -53,5 +55,30 @@ describe("사장님 애플 로그인 주소(2026-11-26)", () => {
     expect(state).toMatch(/^[0-9a-f]{32}$/);
     // 콜백에서 확인할 값으로 이 탭에 저장돼 있다
     expect(isNaverOAuthStateValid(state)).toBe(true);
+  });
+});
+
+describe("사장님 구글·카카오 로그인 주소에도 이 탭의 state(12-22 검토)", () => {
+  beforeEach(() => {
+    vi.stubGlobal("window", {
+      sessionStorage: memoryStorage(),
+      location: { origin: "https://seller.picakes.com" },
+    });
+  });
+  afterEach(() => {
+    vi.unstubAllGlobals();
+  });
+
+  it("구글·카카오 주소에 state가 붙고, 콜백에서 확인할 값으로 이 탭에 저장돼 있다", () => {
+    for (const build of [googleAuthorizeUrl, kakaoAuthorizeUrl]) {
+      const url = new URL(build());
+      const state = url.searchParams.get("state") ?? "";
+      expect(state).toMatch(/^[0-9a-f]{32}$/);
+      expect(isNaverOAuthStateValid(state)).toBe(true);
+    }
+    // 돌아오는 주소는 그대로(콜백 화면)
+    expect(new URL(kakaoAuthorizeUrl()).searchParams.get("redirect_uri")).toBe(
+      "https://seller.picakes.com/auth/login/kakao",
+    );
   });
 });

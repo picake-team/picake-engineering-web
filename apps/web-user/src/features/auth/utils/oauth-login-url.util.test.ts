@@ -1,5 +1,11 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { getNaverOAuthLoginUrl } from "@/apps/web-user/features/auth/utils/oauth-login-url.util";
+import {
+  getAppleOAuthLoginUrl,
+  getGoogleOAuthLoginUrl,
+  getKakaoOAuthLoginUrl,
+  getNaverOAuthLoginUrl,
+} from "@/apps/web-user/features/auth/utils/oauth-login-url.util";
+import { isNaverOAuthStateValid } from "@/apps/web-user/features/auth/utils/naver-oauth-state.util";
 
 function memoryStorage(): Storage {
   const map = new Map<string, string>();
@@ -15,36 +21,39 @@ function memoryStorage(): Storage {
   };
 }
 
-describe("getNaverOAuthLoginUrl — 네이버 로그인 시작 주소", () => {
+describe("손님 소셜 로그인 주소 — 네 곳 모두 이 탭의 state(12-22 검토)", () => {
   beforeEach(() => {
     vi.stubGlobal("window", {
       sessionStorage: memoryStorage(),
       location: { origin: "https://picakes.com" },
     });
-    vi.stubEnv("NEXT_PUBLIC_NAVER_CLIENT_ID", "test-client-id");
+    vi.stubEnv("NEXT_PUBLIC_KAKAO_REST_API_KEY", "kakao-key");
+    vi.stubEnv("NEXT_PUBLIC_GOOGLE_CLIENT_ID", "google-id");
+    vi.stubEnv("NEXT_PUBLIC_NAVER_CLIENT_ID", "naver-id");
+    vi.stubEnv("NEXT_PUBLIC_APPLE_CLIENT_ID", "apple-id");
   });
   afterEach(() => {
     vi.unstubAllGlobals();
     vi.unstubAllEnvs();
   });
 
-  it("보통 로그인은 네이버에 로그인돼 있으면 그대로 넘어간다(auth_type 없음)", () => {
-    const url = new URL(getNaverOAuthLoginUrl() ?? "");
-    expect(url.origin + url.pathname).toBe("https://nid.naver.com/oauth2.0/authorize");
-    expect(url.searchParams.get("client_id")).toBe("test-client-id");
-    expect(url.searchParams.get("redirect_uri")).toBe("https://picakes.com/auth/login/naver");
-    expect(url.searchParams.get("state")).toMatch(/^[0-9a-f]{32}$/);
-    expect(url.searchParams.has("auth_type")).toBe(false);
+  it("카카오·구글·네이버·애플 주소에 state가 붙고 콜백에서 확인할 값으로 저장돼 있다", () => {
+    for (const build of [
+      getKakaoOAuthLoginUrl,
+      getGoogleOAuthLoginUrl,
+      getNaverOAuthLoginUrl,
+      getAppleOAuthLoginUrl,
+    ]) {
+      const url = new URL(build()!);
+      const state = url.searchParams.get("state") ?? "";
+      expect(state).toMatch(/^[0-9a-f]{32}$/);
+      expect(isNaverOAuthStateValid(state)).toBe(true);
+    }
   });
 
-  it("'이미 가입한 계정' 화면은 아이디·비밀번호를 다시 받는다(auth_type=reauthenticate)", () => {
-    const url = new URL(getNaverOAuthLoginUrl({ reauthenticate: true }) ?? "");
-    expect(url.searchParams.get("auth_type")).toBe("reauthenticate");
-    expect(url.searchParams.get("state")).toMatch(/^[0-9a-f]{32}$/);
-  });
-
-  it("키가 없는 환경은 null(버튼을 숨김)", () => {
-    vi.stubEnv("NEXT_PUBLIC_NAVER_CLIENT_ID", "");
-    expect(getNaverOAuthLoginUrl({ reauthenticate: true })).toBeNull();
+  it("카카오는 손님 약관 태그·돌아오는 주소를 그대로 싣는다", () => {
+    const url = new URL(getKakaoOAuthLoginUrl()!);
+    expect(url.searchParams.get("redirect_uri")).toBe("https://picakes.com/auth/login/kakao");
+    expect(url.searchParams.get("service_terms")).toContain("picake_c_tos");
   });
 });

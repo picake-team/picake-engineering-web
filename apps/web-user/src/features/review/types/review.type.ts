@@ -11,14 +11,13 @@ export enum ReviewSortBy {
 }
 
 /**
- * 후기 정보
+ * 후기 정보(공개 후기). 쓴 손님의 회원 ID·주문 ID는 서버가 싣지 않는다(12-22 — 내 후기에만)
  */
 export interface Review {
   id: string;
   productId: string;
   storeId: string;
   storeName: string;
-  userId: string;
   rating: number;
   content: string;
   imageUrls: string[];
@@ -32,6 +31,7 @@ export interface Review {
  * 내 후기 정보 (상품 정보 포함)
  */
 export interface MyReview extends Review {
+  userId: string;
   orderId: string | null;
   order: OrderResponse | null;
   productName: string;
