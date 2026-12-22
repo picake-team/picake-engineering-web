@@ -20,6 +20,7 @@ import type {
   QuoteCakeSize,
   QuoteRequestEntry,
 } from "@/apps/web-user/features/quote/types/quote.type";
+import { isBrokenDraftPhoto } from "@/apps/web-user/features/quote/utils/quote-photo.util";
 
 /** 넣은 가게(화면 표시용 정보 포함) */
 export interface QuoteDraftStore {
@@ -125,6 +126,17 @@ export function withAutoFill(draft: QuoteDraft): QuoteDraft {
 }
 
 /**
+ * 기기에 남은 옛 요청서를 지금 모양으로. 1: 직접 올린 사진이 0~2픽셀로 줄어 남은 것(12-23 새벽~아침)을 뺀다 —
+ * 그대로 두면 고친 뒤에도 그 요청서는 "보내지 못했어요"만 나온다.
+ */
+export function migrateQuoteDraft(persisted: unknown, version: number): unknown {
+  const state = persisted as { draft?: QuoteDraft } | null | undefined;
+  if (version >= 1 || !state?.draft) return persisted;
+  const photos = (state.draft.photos ?? []).filter((p) => !isBrokenDraftPhoto(p));
+  return { ...state, draft: { ...state.draft, photos } };
+}
+
+/**
  * 쓰던 요청서. 로그인(카카오·구글·애플)이 다른 사이트를 다녀오므로 기기에 남긴다.
  * 사진이 커서 저장 공간이 모자라면 사진 없이 남긴다.
  */
@@ -154,6 +166,8 @@ export const useQuoteDraftStore = create<QuoteDraftState>()(
     }),
     {
       name: QUOTE_DRAFT_STORAGE_KEY,
+      version: 1,
+      migrate: (persisted, version) => migrateQuoteDraft(persisted, version) as QuoteDraftState,
       storage: createJSONStorage(() => ({
         getItem: (name) => window.localStorage.getItem(name),
         setItem: (name, value) => {
