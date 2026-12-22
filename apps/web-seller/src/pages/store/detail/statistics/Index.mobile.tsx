@@ -20,9 +20,9 @@ import { cx } from "@/apps/web-seller/common/ui/cx";
 import {
   addDaysToKey,
   formatKeyMonthDayWeek,
-  kstDateKey,
   mondayOfKey,
 } from "@/apps/web-seller/common/utils/kst-date.util";
+import { useFollowToday, useKstTodayKey } from "@/apps/web-seller/common/hooks/useKstTodayKey";
 import { useStatisticsOverviewQuery } from "@/apps/web-seller/features/statistics/hooks/queries/useStatisticsOverviewQuery";
 import {
   STATISTICS_ACCUMULATED_DAY_OFFSET,
@@ -169,12 +169,17 @@ function hourlyValues(rows: OrderStatisticsHourlyDto[]) {
 export const StoreDetailStatisticsMobilePage: React.FC = () => {
   const { storeId = "" } = useParams<{ storeId: string }>();
   const [params] = useSearchParams();
-  const [today] = useState(() => kstDateKey(new Date()));
+  // 켜 둔 채 자정이 지나거나 다음 날 다시 열어도 "오늘"이 어제에 머물지 않게(12-23)
+  const today = useKstTodayKey();
   // 처음엔 오늘 포함 최근 7일(지금 PC와 같음, 칩 "최근 7일"이 켜짐), 홈 "이번 주 매출"에서 오면 이번주
   const [preset, setPreset] = useState<Preset>(params.get("range") === "week" ? "week" : "recent7");
   const [range, setRange] = useState(() =>
     rangeFor(params.get("range") === "week" ? "week" : "recent7", today),
   );
+  // 오늘이 바뀌면 고른 칩(오늘·최근 7일·이번 주…)의 기간도 새 오늘로. 직접 고른 기간은 그대로
+  useFollowToday(today, (_prev, next) => {
+    if (preset !== "custom") setRange(rangeFor(preset, next));
+  });
   const [sheetOpen, setSheetOpen] = useState(false);
   const [rankBy, setRankBy] = useState<"revenue" | "orders">("revenue");
   const [chartsOpen, setChartsOpen] = useState(false);

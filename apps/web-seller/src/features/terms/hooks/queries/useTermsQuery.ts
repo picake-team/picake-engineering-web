@@ -29,6 +29,8 @@ export function useSellerActiveTerms() {
         SELLER_TERMS_TYPES.map((type, index) => [type, docs[index]]),
       ) as Record<TermsType, TermsDocumentResponseDto>;
     },
+    // 가입 화면이 이것 없이는 가입을 못 하므로 잠깐 끊긴 것(배포·느린 망)은 다시 받는다
+    retry: 2,
   });
 
   return query;

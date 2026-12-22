@@ -25,6 +25,24 @@ describe("getApiMessage.error", () => {
     ).toBe("일시적인 오류가 발생했어요. 잠시 후 다시 시도해 주세요.");
   });
 
+  it("안쪽 칸 검사 오류: 한국어 줄을 먼저 고르고 앞에 붙은 칸 경로는 뗀다(12-23)", () => {
+    expect(
+      getApiMessage.error({
+        response: {
+          status: 400,
+          data: {
+            data: {
+              message: [
+                "customOptions.1.name must be shorter than or equal to 30 characters",
+                "customOptions.0.옵션값은 20개까지 넣을 수 있어요.",
+              ],
+            },
+          },
+        },
+      }),
+    ).toBe("옵션값은 20개까지 넣을 수 있어요.");
+  });
+
   it("서버가 준 한국어 문구는 그대로", () => {
     const error = {
       response: { status: 400, data: { data: { message: "주문이 있는 상품은 지울 수 없어요." } } },
