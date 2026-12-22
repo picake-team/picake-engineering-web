@@ -50,8 +50,20 @@ export type SignupTermsSource = "kakao" | "screen";
 /** 기존 계정과 중복으로 판단된 기준 */
 export type DuplicateAccountType = "social" | "phone_number";
 
-/** 소셜 로그인 인증 실패 사유 */
-export type SocialAuthFailReason = "cancel" | "network_error" | "auth_error";
+/**
+ * 소셜 로그인 인증 실패 사유.
+ * bounced: 로그인 화면으로 넘어간 뒤 처리 화면에 돌아오지 못하고 사이트가 다시 열림 —
+ * ChatGPT 아이폰 앱 안 브라우저처럼 다른 사이트로 넘어가면 창이 닫히는 곳(2026-12-22, `login-bounce.util`)
+ */
+export type SocialAuthFailReason = "cancel" | "network_error" | "auth_error" | "bounced";
+
+/** 로그인이 튕긴 브라우저에서 고른 길 — open: "Safari로 열기", copy: "주소 복사" */
+export type LoginBrowserAction = "open" | "copy";
+/**
+ * "Safari로 열기"가 안 된 까닭 — not_opened: 1.5초 안에 화면이 그대로(주소 복사로 대신),
+ * came_back: 앱 안 브라우저가 닫혔다가 2분 안에 사이트가 다시 열림(Safari가 열리지 않은 것으로 본다)
+ */
+export type LoginBrowserFailReason = "not_opened" | "came_back";
 
 /** 핸드폰 번호 인증 실패 사유 */
 export type PhoneVerificationFailReason = "invalid_code" | "expired_code" | "duplicate_number";
@@ -195,6 +207,10 @@ export interface AnalyticsEventMap {
   };
   /** 소셜 로그인 인증 실패 */
   fail_social_auth: { provider: OAuthProvider; fail_reason: SocialAuthFailReason };
+  /** 로그인이 튕긴 뒤 뜬 창에서 "Safari로 열기"·"주소 복사"를 누름(provider는 튕긴 로그인) */
+  engage_login_browser: { provider: OAuthProvider; action: LoginBrowserAction };
+  /** "Safari로 열기"가 안 됨 */
+  fail_login_browser: { provider: OAuthProvider; fail_reason: LoginBrowserFailReason };
   /** 중복가입 안내 화면 > 로그인 버튼 클릭 */
   engage_duplicate_login: { provider: OAuthProvider };
 
