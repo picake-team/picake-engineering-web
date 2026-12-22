@@ -56,6 +56,12 @@ export const ImageMultiUpload: React.FC<ImageMultiUploadProps> = ({
   // 올리기를 시작할 때 복사해 둔 목록이 아니라 늘 이 값에 붙인다
   const valueRef = useRef(value);
   valueRef.current = value;
+  // 다음 장은 화면을 다시 그리기 전에 이어서 돈다 — 목록을 바꿀 때 바로 맞춰 두지 않으면 늘 한 장 적게 세어
+  // 한도보다 1장 더 붙고, 도는 표시가 방금 올린 사진 위에 떴다(12-23 검토)
+  const changeUrls = (urls: string[]) => {
+    valueRef.current = urls;
+    onChange?.(urls);
+  };
   // 여러 장을 고르면 한 장씩 올리므로 사이사이 잠깐 쉬는 때가 있어 묶음 전체를 하나로 센다
   const [batchUploading, setBatchUploading] = useState(false);
   const onUploadingChangeRef = useRef(onUploadingChange);
@@ -125,8 +131,7 @@ export const ImageMultiUpload: React.FC<ImageMultiUploadProps> = ({
     try {
       const response = await uploadMutation.mutateAsync(file);
       // 단일 이미지 모드에서는 기존 이미지를 교체, 다중 이미지 모드에서는 추가
-      const newUrls = isSingleMode ? [response.fileUrl] : [...valueRef.current, response.fileUrl];
-      onChange?.(newUrls);
+      changeUrls(isSingleMode ? [response.fileUrl] : [...valueRef.current, response.fileUrl]);
       return response.fileUrl;
     } catch (error) {
       // 서버가 알려 준 한국어 이유(파일 형식 등)는 그대로, 그 밖에는 안내 문구(영어 원문을 보이지 않음)
@@ -212,8 +217,7 @@ export const ImageMultiUpload: React.FC<ImageMultiUploadProps> = ({
   const handleDelete = (e: React.MouseEvent, index: number) => {
     e.preventDefault();
     e.stopPropagation();
-    const newUrls = value.filter((_, i) => i !== index);
-    onChange?.(newUrls);
+    changeUrls(valueRef.current.filter((_, i) => i !== index));
     clearError(index);
   };
 
@@ -315,7 +319,7 @@ export const ImageMultiUpload: React.FC<ImageMultiUploadProps> = ({
               <AppButton
                 onClick={() => {
                   if (mainPick !== null && value[mainPick]) {
-                    onChange?.([value[mainPick], ...value.filter((_, i) => i !== mainPick)]);
+                    changeUrls([value[mainPick], ...value.filter((_, i) => i !== mainPick)]);
                     setUploadErrors({});
                   }
                   setMainPick(null);

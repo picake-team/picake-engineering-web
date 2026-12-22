@@ -276,6 +276,8 @@ export function QuoteLinkScreen({ token }: { token: string }) {
   const [editing, setEditing] = useState(false);
   const [form, setForm] = useState<FormState | null>(null);
   const [sending, setSending] = useState(false);
+  /** 사진을 올리는 동안. 이때 보내면 그 사진이 빠진 견적이 간다 */
+  const [photosBusy, setPhotosBusy] = useState(false);
   const [formError, setFormError] = useState<string | null>(null);
   const [declineOpen, setDeclineOpen] = useState(false);
   const [declining, setDeclining] = useState(false);
@@ -383,21 +385,31 @@ export function QuoteLinkScreen({ token }: { token: string }) {
   };
 
   const onPickPhotos = async (files: FileList | null) => {
-    if (!files) return;
-    const room = PHOTOS_MAX - form.photos.length;
-    const urls: string[] = [];
-    for (const f of Array.from(files).slice(0, room)) {
-      try {
-        const shrunk = await shrinkPhoto(f);
-        urls.push(
-          await quoteLinkApi.uploadPhoto(token, dataUrlToFile(shrunk, `quote-${Date.now()}.jpg`)),
-        );
-      } catch (e) {
-        setFormError(getApiMessage.error(e));
-      }
-    }
-    set({ photos: [...form.photos, ...urls].slice(0, PHOTOS_MAX) });
+    const picked = Array.from(files ?? []).slice(0, PHOTOS_MAX - form.photos.length);
     if (fileRef.current) fileRef.current.value = "";
+    if (picked.length === 0) return;
+    setPhotosBusy(true);
+    try {
+      for (const f of picked) {
+        try {
+          const shrunk = await shrinkPhoto(f);
+          const file = dataUrlToFile(shrunk, `quote-${Date.now()}.jpg`);
+          const url = await quoteLinkApi.uploadPhoto(token, file);
+          // 한 장씩 지금 목록에 붙인다 — 올리는 사이 뺀 사진이 되살아나지 않게
+          setForm((cur) =>
+            cur ? { ...cur, photos: [...cur.photos, url].slice(0, PHOTOS_MAX) } : cur,
+          );
+        } catch (e) {
+          setFormError(
+            isAxiosError(e)
+              ? getApiMessage.error(e)
+              : "열 수 없는 사진이 있어요. 다른 사진(JPG·PNG)으로 올려 주세요.",
+          );
+        }
+      }
+    } finally {
+      setPhotosBusy(false);
+    }
   };
 
   const onSubmit = async () => {
@@ -873,9 +885,16 @@ export function QuoteLinkScreen({ token }: { token: string }) {
                 size="lg"
                 className="w-full"
                 loading={sending}
+                disabled={photosBusy}
                 onClick={() => void onSubmit()}
               >
-                {sending ? "보내는 중…" : view.quote ? "고친 견적 보내기" : "이 견적 보내기"}
+                {sending
+                  ? "보내는 중…"
+                  : photosBusy
+                    ? "사진 올리는 중…"
+                    : view.quote
+                      ? "고친 견적 보내기"
+                      : "이 견적 보내기"}
               </Button>
             )}
           </span>

@@ -104,13 +104,12 @@ function QuoteSendSheet({
     if (!files) return;
     setUploading(true);
     try {
-      const urls: string[] = [];
       for (const f of Array.from(files).slice(0, PHOTOS_MAX - photos.length)) {
         const shrunk = await shrinkPhoto(f);
         const res = await uploadApi.uploadFile(dataUrlToFile(shrunk, `quote-${Date.now()}.jpg`));
-        urls.push(res.fileUrl);
+        // 한 장씩 붙인다 — 둘째 장이 실패해도 올라간 첫 장은 남게
+        setPhotos((p) => [...p, res.fileUrl].slice(0, PHOTOS_MAX));
       }
-      setPhotos((p) => [...p, ...urls].slice(0, PHOTOS_MAX));
     } catch (e) {
       setError(getApiMessage.error(e));
     } finally {
@@ -160,8 +159,15 @@ function QuoteSendSheet({
       footer={
         <div className="flex flex-col gap-2">
           {error ? <p className="text-caption font-semibold text-brand-ink">{error}</p> : null}
-          <Button block loading={sending} onClick={() => void onSubmit()}>
-            {sending ? "보내는 중" : q ? "고친 견적 보내기" : "이 견적 보내기"}
+          {/* 사진을 올리는 중에 보내면 그 사진이 빠진 견적이 간다 */}
+          <Button block loading={sending} disabled={uploading} onClick={() => void onSubmit()}>
+            {sending
+              ? "보내는 중"
+              : uploading
+                ? "사진 올리는 중…"
+                : q
+                  ? "고친 견적 보내기"
+                  : "이 견적 보내기"}
           </Button>
         </div>
       }
