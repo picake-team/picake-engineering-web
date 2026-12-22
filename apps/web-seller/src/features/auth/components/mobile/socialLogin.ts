@@ -2,13 +2,25 @@ import { ROUTES } from "@/apps/web-seller/common/constants/route-paths.constant"
 import { isProduction } from "@/apps/web-seller/common/utils/environment.util";
 import { getOrCreateNaverOAuthState } from "@/apps/web-seller/features/auth/utils/naver-oauth-state.util";
 
-/** 소셜 로그인 시작 주소(지금 PC 로그인과 같은 OAuth code flow) */
+/**
+ * 소셜 로그인 시작 주소(지금 PC 로그인과 같은 OAuth code flow). 구글·카카오도 이 탭의 state를 붙여 콜백에서 확인한다
+ * (네이버·애플과 같은 값 — 남이 자기 계정으로 시작한 로그인의 돌아오는 주소를 받지 않게, 12-22 검토)
+ */
 export function googleAuthorizeUrl(): string {
-  return `https://accounts.google.com/o/oauth2/v2/auth?client_id=${import.meta.env.VITE_PUBLIC_GOOGLE_CLIENT_ID}&redirect_uri=${window.location.origin}${ROUTES.AUTH.GOOGLE_REDIRECT_URI}&response_type=code&scope=email+profile&prompt=select_account`;
+  return `https://accounts.google.com/o/oauth2/v2/auth?client_id=${import.meta.env.VITE_PUBLIC_GOOGLE_CLIENT_ID}&redirect_uri=${window.location.origin}${ROUTES.AUTH.GOOGLE_REDIRECT_URI}&response_type=code&scope=email+profile&prompt=select_account&state=${getOrCreateNaverOAuthState()}`;
 }
 
 export function kakaoAuthorizeUrl(): string {
-  return `https://kauth.kakao.com/oauth/authorize?client_id=${import.meta.env.VITE_PUBLIC_KAKAO_RESTAPI_KEY}&redirect_uri=${window.location.origin}${ROUTES.AUTH.KAKAO_REDIRECT_URI}&response_type=code&service_terms=user_age_check,picake_s_tos,picake_s_privacy`;
+  return `https://kauth.kakao.com/oauth/authorize?client_id=${import.meta.env.VITE_PUBLIC_KAKAO_RESTAPI_KEY}&redirect_uri=${window.location.origin}${ROUTES.AUTH.KAKAO_REDIRECT_URI}&response_type=code&service_terms=user_age_check,picake_s_tos,picake_s_privacy&state=${getOrCreateNaverOAuthState()}`;
+}
+
+/** 구글·카카오 버튼을 누를 때 주소를 다시 만든다(state 30분 — 로그인 화면을 오래 띄워 둔 뒤 눌러도 막히지 않게, 네이버와 같음) */
+export function refreshGoogleHrefOnClick(event: { currentTarget: HTMLAnchorElement }): void {
+  event.currentTarget.href = googleAuthorizeUrl();
+}
+
+export function refreshKakaoHrefOnClick(event: { currentTarget: HTMLAnchorElement }): void {
+  event.currentTarget.href = kakaoAuthorizeUrl();
 }
 
 /**

@@ -1,5 +1,8 @@
 /**
- * 네이버 로그인 state — 로그인 요청에 붙이는 이 탭만의 임의 값(네이버 필수, 남이 만든 로그인 결과를 받지 않으려고).
+ * 소셜 로그인 state — 로그인 요청에 붙이는 이 탭만의 임의 값(네이버 필수, 남이 만든 로그인 결과를 받지 않으려고).
+ * 처음엔 네이버만 썼고, 2026-12-22 전체 검토에서 카카오·구글·애플도 같은 값을 붙여 콜백에서 확인한다(남이 자기 계정으로 시작한
+ * 로그인의 돌아오는 주소를 보내 손님을 그 계정으로 로그인시키는 일을 막으려고). 이름은 네이버 때 그대로 둔다(저장 키가 바뀌면
+ * 배포 순간 로그인 중이던 사람이 막힘).
  * 이 탭의 sessionStorage에 두고, 콜백에서 돌아온 state가 이 탭이 만든 값인지 먼저 확인한 뒤 서버에 code와 함께 보낸다.
  * 네이버 로그인은 같은 탭(앱 웹뷰·인앱 브라우저 포함, 네이버 앱으로 로그인해도 원래 화면이 이어 받음)으로 돌아와서 저장한 값이 남아 있다.
  *
@@ -99,4 +102,14 @@ export function consumeNaverOAuthState(used: string): void {
   } catch {
     // 지울 수 없으면 30분 뒤 저절로 못 쓰게 된다
   }
+}
+
+/**
+ * 소셜 로그인 콜백에서 주소의 state를 확인한다. 통과하면 지운다(같은 로그인 결과를 두 번 쓰지 않게).
+ * 취소하고 돌아온 경우(code 없음)는 지우지 않는다 — 다시 시도할 때 로그인 회사가 앞 시도의 state를 돌려줄 때가 있다.
+ */
+export function checkOAuthCallbackState(code: string | null, state: string | null): boolean {
+  const valid = isNaverOAuthStateValid(state);
+  if (code && state && valid) consumeNaverOAuthState(state);
+  return valid;
 }
