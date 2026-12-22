@@ -1,5 +1,6 @@
 "use client";
 
+import { Spinner } from "@/apps/web-user/common/components/spinners/Spinner";
 import { useState, useRef } from "react";
 import { useProductList } from "@/apps/web-user/features/product/hooks/queries/useProductList";
 import {
@@ -40,6 +41,7 @@ export function StoreDetailProductListSection({
     fetchNextPage,
     hasNextPage,
     isFetchingNextPage,
+    isFetchNextPageError,
     isLoading,
     isError,
     refetch,
@@ -54,6 +56,7 @@ export function StoreDetailProductListSection({
   useInfiniteScroll({
     hasNextPage,
     isFetchingNextPage,
+    isFetchNextPageError,
     fetchNextPage,
     loadMoreRef,
   });
@@ -91,7 +94,7 @@ export function StoreDetailProductListSection({
         <div ref={loadMoreRef} className="flex justify-center items-center py-8 min-h-[100px]">
           {isFetchingNextPage && (
             <div className="flex flex-col items-center gap-3 text-gray-500 text-sm">
-              <div className="loading-spinner-small" />
+              <Spinner size={16} className="text-gray-300" />
               <span>더 많은 상품을 불러오는 중...</span>
             </div>
           )}

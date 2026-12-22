@@ -1,5 +1,6 @@
 "use client";
 
+import { Spinner } from "@/apps/web-user/common/components/spinners/Spinner";
 import { useEffect, useRef, useState } from "react";
 import { getFirstOptionImageUrl } from "@/apps/web-user/features/product/utils/custom-option.util";
 import { useInfiniteScroll } from "@/apps/web-user/common/hooks/useInfiniteScroll";
@@ -229,15 +230,24 @@ function filterByTab(order: OrderResponse, filter: PastFilter): boolean {
 
 export function PastOrderList() {
   const [activeFilter, setActiveFilter] = useState<PastFilter>("ALL");
-  const { data, isLoading, isError, refetch, hasNextPage, isFetchingNextPage, fetchNextPage } =
-    useMyOrders({
-      type: "PAST",
-    });
+  const {
+    data,
+    isLoading,
+    isError,
+    refetch,
+    hasNextPage,
+    isFetchingNextPage,
+    isFetchNextPageError,
+    fetchNextPage,
+  } = useMyOrders({
+    type: "PAST",
+  });
   const loadMoreRef = useRef<HTMLDivElement>(null);
 
   useInfiniteScroll({
     hasNextPage,
     isFetchingNextPage,
+    isFetchNextPageError,
     fetchNextPage,
     loadMoreRef,
   });
@@ -249,8 +259,8 @@ export function PastOrderList() {
 
   // 거른 결과가 비었는데 더 받을 쪽이 있으면 이어 받는다 — 받아 둔 10건 안에서만 찾아 "예약 내역이 없어요"가 뜨던 것(12-23)
   useEffect(() => {
-    if (waitingForMatches && !isFetchingNextPage && !isError) void fetchNextPage();
-  }, [waitingForMatches, isFetchingNextPage, isError, fetchNextPage]);
+    if (waitingForMatches && !isFetchingNextPage && !isFetchNextPageError) void fetchNextPage();
+  }, [waitingForMatches, isFetchingNextPage, isFetchNextPageError, fetchNextPage]);
 
   if (isError && !data) {
     return <LoadErrorState fill onRetry={() => void refetch()} />;
@@ -288,9 +298,12 @@ export function PastOrderList() {
   return (
     <div>
       <PastOrderFilterBar activeFilter={activeFilter} onChange={setActiveFilter} />
-      {waitingForMatches ? (
+      {waitingForMatches && isFetchNextPageError && !isFetchingNextPage ? (
+        // 이어 받다 끊기면 빈 화면에 멈추지 않고 다시 시도할 수 있게(12-23 검토)
+        <LoadErrorState fill onRetry={() => void fetchNextPage()} />
+      ) : waitingForMatches ? (
         <div className="flex justify-center py-8">
-          <div className="loading-spinner-small" />
+          <Spinner size={16} className="text-gray-300" />
         </div>
       ) : orders.length === 0 ? (
         <EmptyState message="예약 내역이 없어요" fill />

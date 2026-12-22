@@ -1,5 +1,6 @@
 "use client";
 
+import { Spinner } from "@/apps/web-user/common/components/spinners/Spinner";
 import { formatProductPrice } from "@/apps/web-user/features/product/utils/product-price.util";
 import { useRef, useMemo } from "react";
 import Image from "next/image";
@@ -21,9 +22,16 @@ export default function RecentPage() {
   const router = useRouter();
   const loadMoreRef = useRef<HTMLDivElement>(null);
 
-  const { data, fetchNextPage, hasNextPage, isFetchingNextPage, isLoading } = useRecentProducts();
+  const { data, fetchNextPage, hasNextPage, isFetchingNextPage, isFetchNextPageError, isLoading } =
+    useRecentProducts();
 
-  useInfiniteScroll({ hasNextPage, isFetchingNextPage, fetchNextPage, loadMoreRef });
+  useInfiniteScroll({
+    hasNextPage,
+    isFetchingNextPage,
+    isFetchNextPageError,
+    fetchNextPage,
+    loadMoreRef,
+  });
 
   const products = flattenAndDeduplicateInfiniteData<RecentProduct>(data);
   const groupedProducts = useMemo(() => groupRecentProductsByViewedDate(products), [products]);
@@ -115,7 +123,7 @@ export default function RecentPage() {
           <div ref={loadMoreRef} className="flex justify-center items-center py-8 min-h-[100px]">
             {isFetchingNextPage && (
               <div className="flex flex-col items-center gap-3 text-sm text-gray-400">
-                <div className="loading-spinner-small" />
+                <Spinner size={16} className="text-gray-300" />
                 <span>더 많은 상품을 불러오는 중...</span>
               </div>
             )}

@@ -15,14 +15,16 @@ export function StoreDetailReviewSection({ storeId }: StoreDetailReviewSectionPr
   const [sortBy, setSortBy] = useState<ReviewSortBy>(ReviewSortBy.LATEST);
   const loadMoreRef = useRef<HTMLDivElement>(null);
 
-  const { data, fetchNextPage, hasNextPage, isFetchingNextPage, isLoading } = useStoreReviews({
-    storeId,
-    sortBy,
-  });
+  const { data, fetchNextPage, hasNextPage, isFetchingNextPage, isFetchNextPageError, isLoading } =
+    useStoreReviews({
+      storeId,
+      sortBy,
+    });
 
   useInfiniteScroll({
     hasNextPage,
     isFetchingNextPage,
+    isFetchNextPageError,
     fetchNextPage,
     loadMoreRef,
   });

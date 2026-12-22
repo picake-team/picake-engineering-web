@@ -115,6 +115,7 @@ function GroupRows({
       <LoadMoreSentinel
         hasNext={Boolean(q.hasNextPage)}
         loading={q.isFetchingNextPage}
+        failed={q.isFetchNextPageError}
         onLoad={() => void q.fetchNextPage()}
       />
     </section>
@@ -180,6 +181,7 @@ function PastRows({
       <LoadMoreSentinel
         hasNext={Boolean(q.hasNextPage)}
         loading={q.isFetchingNextPage}
+        failed={q.isFetchNextPageError}
         onLoad={() => void q.fetchNextPage()}
       />
     </>
@@ -241,6 +243,7 @@ function SearchRows({
       <LoadMoreSentinel
         hasNext={Boolean(q.hasNextPage)}
         loading={q.isFetchingNextPage}
+        failed={q.isFetchNextPageError}
         onLoad={() => void q.fetchNextPage()}
       />
     </>

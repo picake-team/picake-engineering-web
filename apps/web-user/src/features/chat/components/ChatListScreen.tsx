@@ -23,6 +23,7 @@ export function ChatListScreen() {
   useInfiniteScroll({
     hasNextPage: list.hasNextPage,
     isFetchingNextPage: list.isFetchingNextPage,
+    isFetchNextPageError: list.isFetchNextPageError,
     fetchNextPage: () => void list.fetchNextPage(),
     loadMoreRef,
   });
