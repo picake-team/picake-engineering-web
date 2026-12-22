@@ -21,6 +21,7 @@ import {
 } from "@/apps/web-user/features/auth/utils/oauth-login-url.util";
 import type { DuplicateAccountPayload } from "@/apps/web-user/features/auth/types/auth.dto";
 import { trackEvent } from "@/apps/web-user/common/utils/analytics.util";
+import { markLoginStart } from "@/apps/web-user/features/auth/utils/login-bounce.util";
 
 type OAuthRegisterDuplicateAccountScreenProps = {
   payload: DuplicateAccountPayload;
@@ -52,6 +53,7 @@ export function OAuthRegisterDuplicateAccountScreen({
       });
       return;
     }
+    markLoginStart(provider);
     window.location.href = href;
   }, [provider, showAlert]);
 

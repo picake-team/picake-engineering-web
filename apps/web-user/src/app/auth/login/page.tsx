@@ -22,6 +22,7 @@ import { useAlertStore } from "@/apps/web-user/common/store/alert.store";
 import { trackEvent } from "@/apps/web-user/common/utils/analytics.util";
 import { RecentLoginBubble } from "@/apps/web-user/features/auth/components/RecentLoginBubble";
 import { useLastLoginProvider } from "@/apps/web-user/features/auth/hooks/useLastLoginProvider";
+import { markLoginStart } from "@/apps/web-user/features/auth/utils/login-bounce.util";
 import type { OAuthProvider } from "@/apps/web-user/common/types/analytics.type";
 
 /** 네이버 키가 있는 환경만 네이버 버튼(검수 승인 전 상용은 키를 넣지 않는다). 빌드 때 정해져 서버·화면이 같다 */
@@ -63,6 +64,7 @@ export default function LoginPage() {
       });
       return;
     }
+    markLoginStart(provider);
     window.location.href = url;
   };
 
