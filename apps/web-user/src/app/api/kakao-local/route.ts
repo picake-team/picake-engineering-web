@@ -13,12 +13,15 @@ import { shortSido } from "@/apps/web-user/common/constants/sido.constant";
 const KAKAO_REST_API_KEY = process.env.NEXT_PUBLIC_KAKAO_REST_API_KEY || "";
 const KAKAO_LOCAL = "https://dapi.kakao.com/v2/local";
 const PLACE_KEYWORD = "주문제작 케이크";
+const KAKAO_TIMEOUT_MS = 5000;
 
 async function kakao(path: string, params: Record<string, string>) {
   const url = `${KAKAO_LOCAL}${path}?${new URLSearchParams(params)}`;
   const res = await fetch(url, {
     headers: { Authorization: `KakaoAK ${KAKAO_REST_API_KEY}` },
     cache: "no-store",
+    // 카카오가 멈추면 함수가 끝날 때까지 붙잡히지 않게 5초에 끊고 "검색하지 못했어요."로 답한다(12-23 검토)
+    signal: AbortSignal.timeout(KAKAO_TIMEOUT_MS),
   });
   if (!res.ok) throw new Error(`kakao ${path} ${res.status}`);
   return res.json();
