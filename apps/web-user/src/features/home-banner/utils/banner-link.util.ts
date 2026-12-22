@@ -9,6 +9,7 @@ import { SITE_BASE_URL } from "@/apps/web-user/common/constants/site.constants";
  *   `next/link` 대신 주소창 이동인 까닭: `/partner`처럼 다른 도메인으로 보내는 주소는 클라이언트 이동이 RSC를 못 받아 오류를 남긴다.
  * - `/`로 시작하는 경로 → 앱 안 이동(`route`)
  * - 그 밖의 주소 → 새 창(`external`)
+ * - `picakes.com/…`처럼 https://를 빠뜨린 주소는 https://를 붙여 위 규칙대로(앱 안 경로로 읽으면 없는 페이지로 갔다, 12-23)
  */
 export type BannerLink =
   | { kind: "route"; href: string }
@@ -25,8 +26,9 @@ function siteHost(): string | null {
   }
 }
 
-export function resolveBannerLink(linkUrl: string): BannerLink {
-  if (!/^https?:\/\//i.test(linkUrl)) return { kind: "route", href: linkUrl };
+export function resolveBannerLink(rawLinkUrl: string): BannerLink {
+  if (rawLinkUrl.startsWith("/")) return { kind: "route", href: rawLinkUrl };
+  const linkUrl = /^https?:\/\//i.test(rawLinkUrl) ? rawLinkUrl : `https://${rawLinkUrl}`;
   try {
     const url = new URL(linkUrl);
     if (SAME_SITE_HOSTS.has(url.host) || url.host === siteHost()) {

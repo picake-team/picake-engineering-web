@@ -17,6 +17,14 @@ describe("resolveBannerLink", () => {
     expect(resolveBannerLink("/design")).toEqual({ kind: "route", href: "/design" });
   });
 
+  it("https://를 빠뜨린 주소는 붙여서 읽는다(앱 안 경로로 읽으면 없는 페이지, 12-23)", () => {
+    expect(resolveBannerLink("picakes.com/design")).toEqual({ kind: "page", href: "/design" });
+    expect(resolveBannerLink("instagram.com/picake")).toEqual({
+      kind: "external",
+      href: "https://instagram.com/picake",
+    });
+  });
+
   it("다른 사이트는 새 창", () => {
     expect(resolveBannerLink("https://info.picakes.com/seller/about")).toEqual({
       kind: "external",

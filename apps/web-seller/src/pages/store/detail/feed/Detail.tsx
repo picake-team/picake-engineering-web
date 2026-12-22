@@ -44,6 +44,8 @@ export const StoreDetailFeedDetailPage: React.FC = () => {
   const [imageUrls, setImageUrls] = useState<string[]>([]);
   const [titleError, setTitleError] = useState("");
   const [contentError, setContentError] = useState("");
+  // 사진을 올리는 동안은 저장하지 않는다(그 사진이 빠진 채 저장되던 것)
+  const [photosUploading, setPhotosUploading] = useState(false);
 
   // 피드 데이터 로드 시 폼 초기화
   React.useEffect(() => {
@@ -89,6 +91,7 @@ export const StoreDetailFeedDetailPage: React.FC = () => {
 
   const handleUpdate = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (photosUploading) return;
 
     // 유효성 검사
     let isValid = true;
@@ -136,8 +139,12 @@ export const StoreDetailFeedDetailPage: React.FC = () => {
       >
         삭제하기
       </Button>
-      <Button type="submit" disabled={updateFeedMutation.isPending}>
-        {updateFeedMutation.isPending ? "수정 중..." : "수정하기"}
+      <Button type="submit" disabled={updateFeedMutation.isPending || photosUploading}>
+        {updateFeedMutation.isPending
+          ? "수정 중..."
+          : photosUploading
+            ? "사진 올리는 중…"
+            : "수정하기"}
       </Button>
     </>
   );
@@ -180,6 +187,7 @@ export const StoreDetailFeedDetailPage: React.FC = () => {
                 height={160}
                 enableDragDrop={true}
                 showMinResolutionHint={false}
+                onUploadingChange={setPhotosUploading}
               />
             </div>
 
@@ -216,10 +224,14 @@ export const StoreDetailFeedDetailPage: React.FC = () => {
               >
                 <Button
                   type="submit"
-                  disabled={updateFeedMutation.isPending}
+                  disabled={updateFeedMutation.isPending || photosUploading}
                   className={FRAME_SUBMIT_BUTTON_CLASS}
                 >
-                  {updateFeedMutation.isPending ? "저장하는 중…" : "저장하기"}
+                  {updateFeedMutation.isPending
+                    ? "저장하는 중…"
+                    : photosUploading
+                      ? "사진 올리는 중…"
+                      : "저장하기"}
                 </Button>
               </FrameSubmitBar>
             ) : (

@@ -48,6 +48,24 @@ describe("getApiMessage.error(손님)", () => {
     ).toBe("올바른 한국 휴대폰 번호 형식이 아닙니다.");
   });
 
+  it("안쪽 칸 검사 오류: 한국어 줄을 먼저 고르고 앞에 붙은 칸 경로는 뗀다(12-23)", () => {
+    expect(
+      getApiMessage.error({
+        response: {
+          status: 400,
+          data: {
+            data: {
+              message: [
+                "items.1.quantity must not be less than 1",
+                "items.0.옵션을 다시 골라 주세요.",
+              ],
+            },
+          },
+        },
+      }),
+    ).toBe("옵션을 다시 골라 주세요.");
+  });
+
   it("응답 없는 실패는 연결·시간 초과 안내", () => {
     expect(getApiMessage.error({ code: "ERR_NETWORK" })).toBe("인터넷 연결을 확인해 주세요.");
     expect(getApiMessage.error({ code: "ECONNABORTED" })).toContain("요청 시간이 초과");

@@ -1,4 +1,4 @@
-import React, { useState, useRef } from "react";
+import React, { useEffect, useState, useRef } from "react";
 import getApiMessage from "@/apps/web-seller/common/utils/getApiMessage";
 import { BaseButton as Button } from "@/apps/web-seller/common/components/buttons/BaseButton";
 import { CloudUpload, Trash2 } from "lucide-react";
@@ -26,6 +26,8 @@ export interface ImageMultiUploadProps {
   height?: number | string; // 컨테이너 높이
   enableDragDrop?: boolean; // 드래그앤드롭 활성화 여부
   showMinResolutionHint?: boolean; // 최소 해상도 안내 문구 표시 여부
+  /** 사진을 올리는 동안 true. 폼은 이 동안 저장을 막는다(올리는 중에 저장하면 그 사진이 빠진 채 저장되던 것) */
+  onUploadingChange?: (uploading: boolean) => void;
 }
 
 export const ImageMultiUpload: React.FC<ImageMultiUploadProps> = ({
@@ -38,6 +40,7 @@ export const ImageMultiUpload: React.FC<ImageMultiUploadProps> = ({
   height,
   enableDragDrop = true,
   showMinResolutionHint = true,
+  onUploadingChange,
 }) => {
   const [uploadErrors, setUploadErrors] = useState<Record<number, string>>({});
   const [singleImageError, setSingleImageError] = useState<string | null>(null); // 단일 이미지 모드용 오류
@@ -49,6 +52,17 @@ export const ImageMultiUpload: React.FC<ImageMultiUploadProps> = ({
   // 실패는 사진 칸 아래 한 줄로만 알린다(위 안내와 두 번 겹치지 않게)
   const uploadMutation = useUploadFile({ silent: true });
   const inFrame = useInMobileFrame();
+  // 지금 사진 목록. 여러 장을 차례로 올리는 사이 사장님이 지운 사진이 다음 장이 붙을 때 되살아나지 않게
+  // 올리기를 시작할 때 복사해 둔 목록이 아니라 늘 이 값에 붙인다
+  const valueRef = useRef(value);
+  valueRef.current = value;
+  // 여러 장을 고르면 한 장씩 올리므로 사이사이 잠깐 쉬는 때가 있어 묶음 전체를 하나로 센다
+  const [batchUploading, setBatchUploading] = useState(false);
+  const onUploadingChangeRef = useRef(onUploadingChange);
+  onUploadingChangeRef.current = onUploadingChange;
+  useEffect(() => {
+    onUploadingChangeRef.current?.(batchUploading);
+  }, [batchUploading]);
 
   const isSingleMode = maxImages === 1;
 
@@ -79,11 +93,7 @@ export const ImageMultiUpload: React.FC<ImageMultiUploadProps> = ({
   };
 
   // 공통 파일 처리 핸들러 (단일 파일)
-  const processFile = async (
-    file: File,
-    index?: number,
-    currentUrls: string[] = value,
-  ): Promise<string | null> => {
+  const processFile = async (file: File, index?: number): Promise<string | null> => {
     if (!file) return null;
 
     // 파일 타입 유효성 검증
@@ -101,7 +111,7 @@ export const ImageMultiUpload: React.FC<ImageMultiUploadProps> = ({
     }
 
     // 최대 이미지 개수 유효성 검증
-    const maxImagesError = validateMaxImages(currentUrls.length, maxImages);
+    const maxImagesError = validateMaxImages(valueRef.current.length, maxImages);
     if (maxImagesError) {
       setError(maxImagesError, index);
       return null;
@@ -109,13 +119,13 @@ export const ImageMultiUpload: React.FC<ImageMultiUploadProps> = ({
 
     // 오류 초기화 및 업로드 상태 설정
     clearError(index);
-    const targetIndex = isSingleMode ? 0 : (index ?? currentUrls.length);
+    const targetIndex = isSingleMode ? 0 : (index ?? valueRef.current.length);
     setUploadingIndex(targetIndex);
 
     try {
       const response = await uploadMutation.mutateAsync(file);
       // 단일 이미지 모드에서는 기존 이미지를 교체, 다중 이미지 모드에서는 추가
-      const newUrls = isSingleMode ? [response.fileUrl] : [...currentUrls, response.fileUrl];
+      const newUrls = isSingleMode ? [response.fileUrl] : [...valueRef.current, response.fileUrl];
       onChange?.(newUrls);
       return response.fileUrl;
     } catch (error) {
@@ -137,27 +147,24 @@ export const ImageMultiUpload: React.FC<ImageMultiUploadProps> = ({
     const fileArray = Array.from(files);
     if (fileArray.length === 0) return;
 
-    if (isSingleMode) {
-      await processFile(fileArray[0], 0);
+    setBatchUploading(true);
+    try {
+      if (isSingleMode) {
+        await processFile(fileArray[0], 0);
+        return;
+      }
+
+      for (const file of fileArray) {
+        if (valueRef.current.length >= maxImages) {
+          setError(`사진은 ${maxImages}장까지 올릴 수 있어요.`, valueRef.current.length);
+          break;
+        }
+        await processFile(file, valueRef.current.length);
+      }
+    } finally {
+      setBatchUploading(false);
       resetFileInput();
-      return;
     }
-
-    let currentUrls = [...value];
-
-    for (const file of fileArray) {
-      if (currentUrls.length >= maxImages) {
-        setError(`사진은 ${maxImages}장까지 올릴 수 있어요.`, currentUrls.length);
-        break;
-      }
-
-      const uploadedUrl = await processFile(file, currentUrls.length, currentUrls);
-      if (uploadedUrl) {
-        currentUrls = [...currentUrls, uploadedUrl];
-      }
-    }
-
-    resetFileInput();
   };
 
   // 파일 선택 핸들러

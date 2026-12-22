@@ -56,7 +56,7 @@ export function connectNotificationSocket(params: {
   const handler = (raw: unknown) => {
     if (!raw || typeof raw !== "object") return;
     const item = raw as SellerNotificationItem;
-    // 다른 표면·다른 스토어 이벤트는 무시 (서버도 필터하지만 이중 방어)
+    // 서버는 이 계정의 알림을 모두 보내므로 다른 표면·다른 스토어 것은 버린다
     if (item.appSurface !== NOTIFICATION_SOCKET_SURFACE) return;
     if (item.storeId !== params.storeId) return;
     params.onNotification(item);

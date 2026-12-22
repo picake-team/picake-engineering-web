@@ -30,7 +30,7 @@ describe("parseSearchQuery", () => {
     });
     expect(parseSearchQuery("레터링 5만원대").filter).toMatchObject({
       minPrice: 50000,
-      maxPrice: 60000,
+      maxPrice: 59999,
     });
     expect(parseSearchQuery("레터링 3만원 이상").filter).toMatchObject({ minPrice: 30000 });
     expect(parseSearchQuery("레터링 4만원").filter).toMatchObject({ maxPrice: 40000 });
@@ -57,6 +57,22 @@ describe("parseSearchQuery", () => {
     expect(parseSearchQuery("100일 케이크 2.5만원").filter).toMatchObject({ maxPrice: 25000 });
   });
 
+  it("N만원대는 그 대 끝까지(10만원대는 10만~20만 아래), 미만·초과는 그 값을 빼고(12-23)", () => {
+    expect(parseSearchQuery("2단 10만원대").filter).toMatchObject({
+      minPrice: 100000,
+      maxPrice: 199999,
+    });
+    expect(parseSearchQuery("15만원대").filter).toEqual({ minPrice: 150000, maxPrice: 159999 });
+    expect(parseSearchQuery("20만원대").filter).toEqual({ minPrice: 200000, maxPrice: 299999 });
+    expect(parseSearchQuery("2~3만원대 레터링").filter).toMatchObject({
+      minPrice: 20000,
+      maxPrice: 39999,
+    });
+    expect(parseSearchQuery("3만원 미만").filter).toEqual({ maxPrice: 29999 });
+    expect(parseSearchQuery("3만원 초과").filter).toEqual({ minPrice: 30001 });
+    expect(parseSearchQuery("3만원 이하").filter).toEqual({ maxPrice: 30000 });
+  });
+
   it("만·천 섞인 금액, 숫자 없는 만원, 원 단위 숫자도 가격으로(11-16 검토)", () => {
     expect(parseSearchQuery("3만5천원 이하")).toEqual({ keyword: "", filter: { maxPrice: 35000 } });
     expect(parseSearchQuery("레터링 3만 5천원 이하").filter).toMatchObject({ maxPrice: 35000 });
@@ -73,7 +89,7 @@ describe("parseSearchQuery", () => {
     });
     expect(parseSearchQuery("레터링 만원대").filter).toMatchObject({
       minPrice: 10000,
-      maxPrice: 20000,
+      maxPrice: 19999,
     });
     // 숫자와 만 사이 띄어쓰기는 원래대로 3만원
     expect(parseSearchQuery("3 만원 이하").filter).toEqual({ maxPrice: 30000 });

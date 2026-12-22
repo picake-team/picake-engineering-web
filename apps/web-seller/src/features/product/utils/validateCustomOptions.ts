@@ -27,6 +27,10 @@ function getOptionError(option: CustomOptionDto, sameNameCount: number): string 
   if (isSelectType(option.type)) {
     const choices = option.choices ?? [];
     if (choices.length === 0) return "옵션값을 1개 이상 추가해 주세요.";
+    // 네이버 상품 가져오기·AI 초안처럼 버튼을 거치지 않고 들어온 것도(서버가 영어 오류로 막았다)
+    if (choices.length > CUSTOM_OPTION_LIMITS.MAX_CHOICES) {
+      return `옵션값은 ${CUSTOM_OPTION_LIMITS.MAX_CHOICES}개까지 넣을 수 있어요.`;
+    }
     if (choices.some((choice) => !choice.label.trim())) return "비어 있는 옵션값이 있어요.";
     const labels = choices.map((choice) => choice.label.trim());
     if (new Set(labels).size !== labels.length) return "같은 이름의 옵션값이 있어요.";
