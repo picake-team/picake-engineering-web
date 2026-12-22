@@ -103,7 +103,7 @@ export function AppleRegisterVerificationScreen() {
 
   useEffect(() => {
     // 가입표(로그인 때 서버가 확인한 소셜 ID가 들어 있음, 30분) — 가입은 이 값으로만 한다
-    const registerToken = readRegisterTicket("apple", searchParams.get("registerToken"));
+    const registerToken = readRegisterTicket("apple");
     if (!registerToken) {
       router.replace(PATHS.HOME);
       setBooting(false);

@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useState, type ChangeEvent } from "react";
-import { useRouter, useSearchParams } from "next/navigation";
+import { useRouter } from "next/navigation";
 import Image from "next/image";
 import { Loader2 } from "lucide-react";
 import Header from "@/apps/web-user/common/components/headers/Header";
@@ -100,7 +100,6 @@ export function NaverRegisterVerificationScreen() {
 function TicketPhoneRegisterScreen({ provider }: { provider: TicketPhoneProvider }) {
   const { purpose, idPrefix } = PROVIDER_CONFIG[provider];
   const router = useRouter();
-  const searchParams = useSearchParams();
   const sendPhoneVerificationMutation = useSendPhoneVerification();
   const verifyPhoneCodeMutation = useVerifyPhoneCode();
 
@@ -154,7 +153,7 @@ function TicketPhoneRegisterScreen({ provider }: { provider: TicketPhoneProvider
 
   useEffect(() => {
     // 가입표(로그인 때 서버가 확인한 소셜 ID가 들어 있음, 30분) — 가입은 이 값으로만 한다
-    const registerToken = readRegisterTicket(provider, searchParams.get("registerToken"));
+    const registerToken = readRegisterTicket(provider);
     if (!registerToken) {
       router.replace(PATHS.HOME);
       setBooting(false);
@@ -190,7 +189,7 @@ function TicketPhoneRegisterScreen({ provider }: { provider: TicketPhoneProvider
         ? { provider, kakao_phone_offered: !!fromTicket.phone }
         : { provider, naver_phone_offered: !!fromTicket.phone },
     );
-  }, [provider, router, searchParams, showAlert]);
+  }, [provider, router, showAlert]);
 
   const validateDisplayName = useCallback((value: string) => {
     const t = value.trim();

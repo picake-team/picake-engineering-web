@@ -58,10 +58,17 @@ describe("가입표 읽기(카카오 한 번에 가입 화면용)", () => {
   });
 });
 
-describe("가입표 넘기기(주소 대신 이 탭에)", () => {
+describe("가입표 넘기기(이 탭에만)", () => {
   afterEach(() => vi.unstubAllGlobals());
 
-  it("저장되면 탭에서 읽고, 지우면 주소 값으로", () => {
+  // 예전에는 두 번째 인자로 주소의 registerToken을 받아, 이 탭에 저장한 가입표가 없으면 그 값을 썼다 —
+  // 남이 자기 소셜 계정으로 받은 가입표를 링크로 건네면 그 소셜 계정에 묶인 계정이 만들어졌다(12-22 검토)
+  const readWithUrlValue = readRegisterTicket as (
+    provider: "kakao" | "google",
+    fromUrl?: string | null,
+  ) => string | null;
+
+  it("이 탭에 저장한 가입표만 읽는다 — 지우면 주소 값이 있어도 null", () => {
     const store = new Map<string, string>();
     vi.stubGlobal("window", {
       sessionStorage: {
@@ -71,13 +78,13 @@ describe("가입표 넘기기(주소 대신 이 탭에)", () => {
       },
     });
     expect(saveRegisterTicket("kakao", "T1")).toBe(true);
-    expect(readRegisterTicket("kakao", "FROM-URL")).toBe("T1");
+    expect(readWithUrlValue("kakao", "FROM-URL")).toBe("T1");
     clearRegisterTicket("kakao");
-    expect(readRegisterTicket("kakao", "FROM-URL")).toBe("FROM-URL");
-    expect(readRegisterTicket("kakao", null)).toBeNull();
+    expect(readWithUrlValue("kakao", "FROM-URL")).toBeNull();
+    expect(readRegisterTicket("kakao")).toBeNull();
   });
 
-  it("저장소를 못 쓰는 브라우저면 false — 콜백이 주소로 넘긴다", () => {
+  it("저장소를 못 쓰는 브라우저면 저장은 false, 읽기는 null(주소 값을 쓰지 않음)", () => {
     vi.stubGlobal("window", {
       sessionStorage: {
         setItem: () => {
@@ -90,7 +97,7 @@ describe("가입표 넘기기(주소 대신 이 탭에)", () => {
       },
     });
     expect(saveRegisterTicket("google", "T2")).toBe(false);
-    expect(readRegisterTicket("google", "FROM-URL")).toBe("FROM-URL");
+    expect(readWithUrlValue("google", "FROM-URL")).toBeNull();
   });
 });
 
@@ -133,7 +140,7 @@ describe("가입표 받은 시각·로그인하면 지우기", () => {
     saveRegisterTicket("kakao", "K1");
     saveRegisterTicket("google", "G1");
     expect(readRegisterTicketSavedAt("kakao", "K1")).toEqual(expect.any(Number));
-    // 주소로 넘어온 다른 가입표면 받은 시각을 모른다
+    // 저장한 것과 다른 가입표면 받은 시각을 모른다
     expect(readRegisterTicketSavedAt("kakao", "OTHER")).toBeNull();
     clearAllRegisterTickets();
     expect(store.size).toBe(0);

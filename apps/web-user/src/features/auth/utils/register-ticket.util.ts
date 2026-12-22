@@ -5,7 +5,9 @@ export type RegisterTicketProvider = "kakao" | "naver" | "google" | "apple";
 /**
  * 가입표(registerToken)를 로그인 콜백 → 가입 화면으로 넘긴다.
  * 가입표에는 카카오가 준 전화번호·이름이 들어 있을 수 있어 주소(쿼리)에 싣지 않고 이 탭의 sessionStorage에 둔다.
- * 저장이 안 되는 브라우저(사생활 보호 모드 등)는 예전처럼 주소로 넘긴다.
+ * 가입 화면은 이 탭에 둔 가입표만 쓴다 — 주소로 받던 대비책은 남이 자기 소셜 계정으로 받은 가입표를 링크로 건네
+ * 그 소셜 계정에 묶인 계정을 만들게 하는 길이라 없앴다(12-22 검토, P-30 "이 탭에서 시작한 로그인의 결과만").
+ * 저장이 안 되면 콜백이 state 확인 실패처럼 다시 로그인하게 한다.
  */
 const KEY = (provider: RegisterTicketProvider) => `picake:register-ticket:${provider}`;
 /** 이 기기가 가입표를 받은 시각(기기 시계) — 남은 시간을 기기 시계가 틀려도 맞게 세려고 */
@@ -13,7 +15,7 @@ const SAVED_AT_KEY = (provider: RegisterTicketProvider) =>
   `picake:register-ticket:${provider}:saved-at`;
 const PROVIDERS: readonly RegisterTicketProvider[] = ["kakao", "naver", "google", "apple"];
 
-/** 저장했으면 true — false면 주소로 넘긴다 */
+/** 저장했으면 true — false면 가입을 이어 갈 수 없다(콜백이 다시 로그인하게 함) */
 export function saveRegisterTicket(provider: RegisterTicketProvider, token: string): boolean {
   try {
     window.sessionStorage.setItem(KEY(provider), token);
@@ -24,7 +26,7 @@ export function saveRegisterTicket(provider: RegisterTicketProvider, token: stri
   }
 }
 
-/** 이 가입표를 이 기기가 받은 시각. 저장된 가입표가 이것과 같을 때만(주소로 넘어온 다른 가입표면 null) */
+/** 이 가입표를 이 기기가 받은 시각. 저장된 가입표가 이것과 같을 때만(아니면 null) */
 export function readRegisterTicketSavedAt(
   provider: RegisterTicketProvider,
   token: string,
@@ -38,19 +40,13 @@ export function readRegisterTicketSavedAt(
   }
 }
 
-/** 저장한 가입표, 없으면 주소의 registerToken(저장이 안 됐거나 배포 사이에 넘어온 경우) */
-export function readRegisterTicket(
-  provider: RegisterTicketProvider,
-  fromQuery: string | null | undefined,
-): string | null {
+/** 이 탭에 저장한 가입표. 없으면 null — 주소의 registerToken은 받지 않는다(위 설명) */
+export function readRegisterTicket(provider: RegisterTicketProvider): string | null {
   try {
-    const saved = window.sessionStorage.getItem(KEY(provider));
-    if (saved) return saved;
+    return window.sessionStorage.getItem(KEY(provider)) || null;
   } catch {
-    // 저장소를 못 쓰면 주소에서
+    return null;
   }
-  const q = fromQuery?.trim();
-  return q ? q : null;
 }
 
 export function clearRegisterTicket(provider: RegisterTicketProvider): void {

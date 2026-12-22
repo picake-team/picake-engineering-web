@@ -79,18 +79,22 @@ function KakaoAuthCallbackContent() {
         const { registerToken, message } = err?.response?.data?.data || {};
 
         if (isServerAuthMessage(message, "PHONE_VERIFICATION_REQUIRED") && registerToken) {
-          const params = new URLSearchParams();
           // 가입표: 서버가 확인한 소셜 ID(카카오는 번호·이름도)가 들어 있어 가입은 이 값으로만 한다(30분).
-          // 주소에 싣지 않고 이 탭에 둔다 — 저장이 안 되는 브라우저만 주소로
+          // 이 탭에만 둔다 — 저장이 안 되면 state 확인 실패처럼 다시 로그인하게 한다. 주소로 넘기던 대비책은
+          // 남이 자기 소셜 계정으로 받은 가입표를 링크로 건네는 길이라 없앴다(12-22 검토)
           if (!saveRegisterTicket("kakao", registerToken)) {
-            params.set("registerToken", registerToken);
+            clearPostLoginRedirect();
+            trackEvent("fail_social_auth", { provider: "kakao", fail_reason: "auth_error" });
+            router.replace(PATHS.HOME);
+            showAlert({
+              type: "error",
+              title: "오류",
+              message: "로그인을 확인하지 못했어요. 다시 로그인해 주세요.",
+            });
+            return;
           }
           // 회원가입으로 이어지므로 복귀 경로는 유지 (가입 완료 후 사용)
-          router.replace(
-            params.toString()
-              ? `${PATHS.AUTH.KAKAO_REGISTER}?${params.toString()}`
-              : PATHS.AUTH.KAKAO_REGISTER,
-          );
+          router.replace(PATHS.AUTH.KAKAO_REGISTER);
         } else {
           clearPostLoginRedirect();
           trackEvent("fail_social_auth", {
