@@ -67,6 +67,8 @@ export function useOpenDemoStore() {
     },
     onError: (error) => {
       addAlert({ severity: "error", message: getApiMessage.error(error) });
+      // 다른 기기에서 이미 스토어를 만들었으면(400) 목록을 새로 받아 첫 화면이 그 스토어로 옮긴다(12-22 검토)
+      void queryClient.invalidateQueries({ queryKey: storeQueryKeys.lists() });
     },
   });
 }
