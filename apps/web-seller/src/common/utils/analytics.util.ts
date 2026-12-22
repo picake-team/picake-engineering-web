@@ -4,7 +4,7 @@ import { sellerSurface } from "@/apps/web-seller/common/utils/webview.bridge";
 
 /**
  * 판매자 웹 PostHog 커스텀 이벤트(손님 웹 `trackEvent`와 같은 정책: 키가 없으면 보내지 않고, 실패해도 화면은 그대로).
- * 이름은 이벤트 텍소노미 규칙(행동_대상)을 따른다.
+ * 이름은 이벤트 텍소노미 규칙(행동_대상)을 따른다. 행동은 view_·engage_·request_·success_·fail_ 다섯 가지뿐이다(click_ 같은 다른 말을 쓰지 않는다).
  */
 export interface SellerAnalyticsEventMap {
   /** 판매자가 주문 상태를 바꿈(I-48 성공 기준: 앱에서 바꾼 비율) */
@@ -44,9 +44,10 @@ export interface SellerAnalyticsEventMap {
     surface: "app" | "mobile_web" | "pc";
   };
   /**
-   * 스토어 만들기를 누름. start = 가입 뒤 시작 화면 "바로 스토어 만들기", demo_band = 예시 스토어 맨 위 "내 스토어 만들기"
+   * 스토어 만들기를 누름. start = 가입 뒤 시작 화면 "바로 스토어 만들기", demo_band = 예시 스토어 맨 위 "내 스토어 만들기".
+   * 2026-12-22 규칙에 맞게 이름을 바꿈 — 그 전 기록은 click_store_create
    */
-  click_store_create: {
+  engage_store_create: {
     from: "start" | "demo_band";
     surface: "app" | "mobile_web" | "pc";
   };

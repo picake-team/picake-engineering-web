@@ -54,7 +54,7 @@ function DemoStoreBandBar() {
   }, [queryClient]);
 
   const create = () => {
-    trackSellerEvent("click_store_create", { from: "demo_band", surface: currentSellerSurface() });
+    trackSellerEvent("engage_store_create", { from: "demo_band", surface: currentSellerSurface() });
     navigate(ROUTES.STORE_CREATE);
   };
 

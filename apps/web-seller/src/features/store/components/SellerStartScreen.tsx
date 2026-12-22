@@ -27,7 +27,7 @@ export function SellerStartScreen() {
   const wide = !useShowMobileScreens() && !isSellerAppWebView();
 
   const createStore = () => {
-    trackSellerEvent("click_store_create", { from: "start", surface: currentSellerSurface() });
+    trackSellerEvent("engage_store_create", { from: "start", surface: currentSellerSurface() });
     navigate(ROUTES.STORE_CREATE);
   };
 
