@@ -24,5 +24,6 @@ export const ReservationBottomSheet = dynamic(loadReservationBottomSheet, {
  * 그래서 마운트는 열릴 때만 하고, 청크는 idle 시점이나 버튼 hover/touch 시점에 미리 받습니다.
  */
 export function preloadReservationBottomSheet() {
-  void loadReservationBottomSheet();
+  // 미리 받기는 실패해도 된다 — 시트를 열 때 다시 받고, 그때도 실패하면 ErrorFallback이 새로고침한다
+  loadReservationBottomSheet().catch(() => undefined);
 }

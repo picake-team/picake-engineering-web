@@ -1,6 +1,11 @@
 "use client";
 
+import { useEffect, useState } from "react";
 import { FallbackProps } from "react-error-boundary";
+import {
+  isChunkLoadError,
+  reloadForChunkError,
+} from "@/apps/web-user/common/utils/chunk-reload.util";
 
 interface ErrorFallbackProps extends FallbackProps {
   error: unknown;
@@ -8,14 +13,20 @@ interface ErrorFallbackProps extends FallbackProps {
 }
 
 export function ErrorFallback({ error, resetErrorBoundary }: ErrorFallbackProps) {
+  // 새 버전이 배포돼 옛 화면 조각을 못 받은 것이면 오류 창 대신 한 번 새로고침해 새 버전으로 연다(사장님 웹과 같음)
+  const [reloading, setReloading] = useState(() => isChunkLoadError(error));
+  useEffect(() => {
+    if (reloading && !reloadForChunkError()) setReloading(false);
+  }, [reloading]);
+
   const handleRetry = () => {
     resetErrorBoundary();
   };
 
-  // error를 Error 타입으로 안전하게 변환
+  if (reloading) return null;
+
   // 화면에는 영어 원문(Error.message)을 보이지 않는다(손님 앱 디자인 기준 "오류에 영어 원문 X", 11-18 검토).
   // 원문은 Sentry가 받는다.
-  void error;
   const errorMessage = "화면을 불러오지 못했어요. 잠시 뒤 다시 시도해 주세요.";
 
   return (
