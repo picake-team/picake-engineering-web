@@ -85,7 +85,6 @@ export interface StoreProductRepresentativeImage {
 
 export interface StoreInfo {
   id: string;
-  userId: string;
   logoImageUrl?: string;
   name: string;
   description?: string;
@@ -104,7 +103,7 @@ export interface StoreInfo {
   // 주소/위치 정보
   address: string;
   roadAddress: string;
-  detailAddress: string;
+  // 상세 주소(동·호수)는 손님 가게 응답에 없다 — 예약한 뒤 주문 화면에서 본다(서버 12-22)
   zonecode: string;
   latitude: number;
   longitude: number;

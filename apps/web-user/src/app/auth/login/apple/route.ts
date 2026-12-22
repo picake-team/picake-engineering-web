@@ -33,8 +33,13 @@ export async function POST(request: Request) {
   const code = formData.get("code");
   const error = formData.get("error");
   const user = formData.get("user");
+  const state = formData.get("state");
 
   const callbackUrl = new URL(PATHS.AUTH.APPLE_CALLBACK, request.url);
+  // 로그인을 시작한 탭의 state — 콜백 화면이 이 탭이 만든 값인지 확인한다(취소로 돌아와도 넘겨 둠, 12-22 검토)
+  if (typeof state === "string" && state) {
+    callbackUrl.searchParams.set("state", state);
+  }
 
   if (typeof code === "string" && code) {
     callbackUrl.searchParams.set("code", code);

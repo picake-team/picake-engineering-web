@@ -129,6 +129,5 @@ export interface FindAccountRequestDto {
 
 export interface FindAccountResponseDto {
   loginType: "google" | "kakao" | "naver" | "apple";
-  loginId: string;
   loginEmail: string | null;
 }

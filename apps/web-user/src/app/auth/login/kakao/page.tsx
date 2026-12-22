@@ -1,6 +1,6 @@
 "use client";
 
-import { Suspense, useEffect } from "react";
+import { Suspense, useEffect, useRef } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { authApi } from "@/apps/web-user/features/auth/apis/auth.api";
 import { useAuthStore } from "@/apps/web-user/common/store/auth.store";
@@ -20,20 +20,38 @@ import {
   saveRegisterTicket,
 } from "@/apps/web-user/features/auth/utils/register-ticket.util";
 import { saveLastLoginProvider } from "@/apps/web-user/features/auth/utils/last-login-provider.util";
+import { checkOAuthCallbackState } from "@/apps/web-user/features/auth/utils/naver-oauth-state.util";
 
 function KakaoAuthCallbackContent() {
   const router = useRouter();
   const searchParams = useSearchParams();
   const login = useAuthStore((s) => s.login);
   const { showAlert } = useAlertStore();
+  // code·state는 한 번만 쓴다 — 효과가 다시 돌아도 두 번째는 건너뜀(state를 이미 써서 실패로 보이지 않게, 네이버와 같음)
+  const handledRef = useRef(false);
 
   useEffect(() => {
+    if (handledRef.current) return;
+    handledRef.current = true;
     const code = searchParams.get("code");
+    // 이 탭이 시작한 로그인인지(남이 자기 계정으로 시작한 로그인의 돌아오는 주소를 받지 않게, 12-22 검토)
+    const stateValid = checkOAuthCallbackState(code, searchParams.get("state"));
     if (!code) {
       clearPostLoginRedirect();
       // 카카오 인증 화면에서 사용자가 취소한 경우 code 없이 리다이렉트됨
       trackEvent("fail_social_auth", { provider: "kakao", fail_reason: "cancel" });
       router.replace(PATHS.HOME);
+      return;
+    }
+    if (!stateValid) {
+      clearPostLoginRedirect();
+      trackEvent("fail_social_auth", { provider: "kakao", fail_reason: "auth_error" });
+      router.replace(PATHS.HOME);
+      showAlert({
+        type: "error",
+        title: "오류",
+        message: "로그인을 확인하지 못했어요. 다시 로그인해 주세요.",
+      });
       return;
     }
 

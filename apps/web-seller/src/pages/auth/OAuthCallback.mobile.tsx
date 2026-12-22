@@ -57,6 +57,8 @@ import {
   appleAuthorizeUrl,
   naverAuthorizeUrl,
   refreshAppleHrefOnClick,
+  refreshGoogleHrefOnClick,
+  refreshKakaoHrefOnClick,
   refreshNaverReauthHrefOnClick,
   SELLER_APPLE_LOGIN_ENABLED,
   SELLER_NAVER_LOGIN_ENABLED,
@@ -78,11 +80,6 @@ interface SocialIdentity {
   registerToken: string;
   /** 애플이 처음 인가 때만 주는 이름(서버 콜백이 주소로 넘김) — 가입 화면 이름 칸을 채운다(심사 4) */
   name?: string;
-}
-
-/** 이 탭이 만든 state를 확인해야 하는 소셜(남이 만든 로그인 결과를 받지 않게) */
-function checksState(provider: Provider): provider is "naver" | "apple" {
-  return provider === "naver" || provider === "apple";
 }
 
 interface ExistingAccount {
@@ -191,6 +188,7 @@ function SocialLoginButton({ via }: { via: ExistingAccount["via"] }) {
   return (
     <a
       href={google ? googleAuthorizeUrl() : kakaoAuthorizeUrl()}
+      onClick={google ? refreshGoogleHrefOnClick : refreshKakaoHrefOnClick}
       className={cx(
         "relative flex h-12 w-full items-center justify-center rounded-control text-body font-bold text-ink-900",
         google ? "border border-ink-100 bg-white" : "bg-kakao",
@@ -484,28 +482,26 @@ function OAuthCallbackMobile({ provider }: { provider: Provider }) {
       : null;
   const [identity, setIdentity] = useState<SocialIdentity | null>(initial);
   const [existing, setExisting] = useState<ExistingAccount | null>(null);
-  // 확인을 마친 네이버 state(로그인 요청에 같이 보냄)
+  // 확인을 마친 state(네이버는 로그인 요청에 같이 보냄)
   const naverStateRef = useRef("");
   // 애플이 처음 인가 때만 주는 이름 — 주소를 지우기 전에 읽어 둔다
   const appleNameRef = useRef(provider === "apple" ? (params.get("appleName") ?? "").trim() : "");
 
   useOAuthCodeOnce(code, async (c) => {
-    if (checksState(provider)) {
-      // 네이버·애플: 주소의 state가 이 탭이 만든 값과 같을 때만(남이 만든 로그인 결과를 받지 않게)
-      const state = params.get("state");
-      if (!state || !isNaverOAuthStateValid(state)) {
-        clearPendingOAuthRegister();
-        navigate(ROUTES.AUTH.LOGIN, { replace: true });
-        addAlert({
-          severity: "error",
-          message: "로그인을 확인하지 못했어요. 다시 로그인해 주세요.",
-        });
-        return;
-      }
-      // 통과한 state만 지운다(취소·실패로 돌아온 값은 다시 시도할 때 쓴다)
-      consumeNaverOAuthState(state);
-      naverStateRef.current = state;
+    // 네 소셜 모두: 주소의 state가 이 탭이 만든 값과 같을 때만(남이 만든 로그인 결과를 받지 않게 — 구글·카카오는 12-22 검토에서 더함)
+    const state = params.get("state");
+    if (!state || !isNaverOAuthStateValid(state)) {
+      clearPendingOAuthRegister();
+      navigate(ROUTES.AUTH.LOGIN, { replace: true });
+      addAlert({
+        severity: "error",
+        message: "로그인을 확인하지 못했어요. 다시 로그인해 주세요.",
+      });
+      return;
     }
+    // 통과한 state만 지운다(취소·실패로 돌아온 값은 다시 시도할 때 쓴다)
+    consumeNaverOAuthState(state);
+    naverStateRef.current = state;
     try {
       const login_ = PROVIDER[provider].login;
       const data = login_ ? await login_(c) : await authApi.naverLogin(c, naverStateRef.current);

@@ -1,5 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import {
+  checkOAuthCallbackState,
   consumeNaverOAuthState,
   getOrCreateNaverOAuthState,
   isNaverOAuthStateValid,
@@ -104,5 +105,32 @@ describe("naver-oauth-state.util — 네이버 로그인 state", () => {
     expect(isNaverOAuthStateValid("any")).toBe(false);
     expect(isNaverOAuthStateValid("")).toBe(false);
     expect(() => consumeNaverOAuthState("any")).not.toThrow();
+  });
+});
+
+describe("checkOAuthCallbackState — 카카오·구글·애플 콜백도 같은 state 확인(12-22 검토)", () => {
+  beforeEach(() => {
+    vi.stubGlobal("window", { sessionStorage: memoryStorage() });
+  });
+  afterEach(() => {
+    vi.unstubAllGlobals();
+  });
+
+  it("이 탭이 만든 값이면 통과하고 지운다 — 같은 돌아오는 주소는 두 번 통과하지 못한다", () => {
+    const state = getOrCreateNaverOAuthState();
+    expect(checkOAuthCallbackState("code-1", state)).toBe(true);
+    expect(checkOAuthCallbackState("code-1", state)).toBe(false);
+  });
+
+  it("남이 만든 값·값 없음은 막는다", () => {
+    getOrCreateNaverOAuthState();
+    expect(checkOAuthCallbackState("code-1", "0".repeat(32))).toBe(false);
+    expect(checkOAuthCallbackState("code-1", null)).toBe(false);
+  });
+
+  it("취소하고 돌아오면(code 없음) 지우지 않아 다시 시도할 때 같은 값이 통과한다", () => {
+    const state = getOrCreateNaverOAuthState();
+    expect(checkOAuthCallbackState(null, state)).toBe(true);
+    expect(checkOAuthCallbackState("code-2", state)).toBe(true);
   });
 });
