@@ -4,7 +4,7 @@
  * 고른 날 픽업은 주간 달력 바로 아래(날짜를 누르면 그 자리에서 바뀜, 기획 I-42 11-17). 직접 적은 주문도
  * 같은 달력(회색 점)·목록(시각 순)·매출에 섞는다.
  */
-import React, { useEffect, useMemo, useState } from "react";
+import React, { useMemo, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
 import { useQueryClient } from "@tanstack/react-query";
 import { AppScreen, HomeHeader } from "@/apps/web-seller/common/ui/Screen";
@@ -39,9 +39,7 @@ import { useSellerNotifications } from "@/apps/web-seller/features/notification/
 import { useFollowToday, useKstTodayKey } from "@/apps/web-seller/common/hooks/useKstTodayKey";
 import { PushOffBanner } from "@/apps/web-seller/features/notification/components/mobile/PushOffBanner";
 import { useNotificationPreferences } from "@/apps/web-seller/features/notification/hooks/queries/useNotificationQuery";
-import { usePushPermissionStore } from "@/apps/web-seller/common/store/push-permission.store";
-import { isSellerAppWebView } from "@/apps/web-seller/common/utils/webview.bridge";
-import { hasSeenWelcome } from "@/apps/web-seller/features/notification/utils/welcome.util";
+import { useWelcomeRedirect } from "@/apps/web-seller/features/notification/hooks/useWelcomeRedirect";
 import { useTodoTaskCounts } from "@/apps/web-seller/features/order/hooks/queries/useTodoTaskCounts";
 import { TodoTaskRows } from "@/apps/web-seller/features/home/components/TodoTaskRows";
 
@@ -100,17 +98,8 @@ export const StoreDetailHomeMobilePage: React.FC = () => {
   });
 
   const prefs = useNotificationPreferences(storeId);
-  const pushStatus = usePushPermissionStore((st) => st.status);
-  // 앱에서 처음이면(알림을 아직 묻지 않았고 안내를 안 봤으면) 처음 사용 안내(SC-69)로.
-  // 예시 스토어는 휴대폰 알림을 보내지 않으므로 묻지 않고, 진짜 스토어를 만든 뒤 처음 홈에서 묻는다
-  const storeLoaded = !!store;
-  const isDemo = store?.isDemo === true;
-  useEffect(() => {
-    if (!storeLoaded || isDemo) return;
-    if (isSellerAppWebView() && pushStatus === "notDetermined" && !hasSeenWelcome()) {
-      navigate(ROUTES.STORE_DETAIL_WELCOME(storeId), { replace: true });
-    }
-  }, [storeLoaded, isDemo, pushStatus, storeId, navigate]);
+  // 앱에서 처음이면 처음 사용 안내(SC-69)로(PC 홈과 같이 씀)
+  useWelcomeRedirect(storeId, store);
 
   const products = useProductList({ storeId, limit: 1 });
   const noProducts = products.data?.pages[0]?.meta.totalItems === 0;
