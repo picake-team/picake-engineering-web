@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Toast } from "@/apps/web-user/common/components/toast/Toast";
 import { openExternalUrl } from "@/apps/web-user/common/utils/external-link.util";
+import { copyFallbackMessage, copyText } from "@/apps/web-user/common/utils/clipboard.util";
 import { isWebViewEnvironment } from "@/apps/web-user/common/utils/webview.bridge";
 
 /** 이 시간 안에 화면이 내려가지 않으면 바깥 앱이 열리지 않은 것으로 본다(간편 입금과 같음) */
@@ -22,14 +23,6 @@ export interface ExternalFallback {
   onFallback?: () => void;
 }
 
-function copyQuietly(text: string) {
-  try {
-    void navigator.clipboard?.writeText(text).catch(() => undefined);
-  } catch {
-    // 복사가 막힌 환경: 안내만 보인다
-  }
-}
-
 /**
  * 카카오톡 채팅·인스타·메일·전화 같은 바깥 앱 열기 + 열리지 않았을 때 대신할 길(값 복사 + 안내).
  * 앱에서는 앱이 열었는지 답해 주므로 열지 못했을 때(열 앱이 없음)만 대신할 길을 보인다.
@@ -44,16 +37,19 @@ export function useOpenExternal() {
   const open = useCallback((url: string, fallback?: ExternalFallback) => {
     cleanupRef.current?.();
 
-    if (fallback?.copyNow) copyQuietly(fallback.copyText);
-    const showFallback = () => {
+    // 누른 순간 복사(아이폰은 이때만 허락)는 결과를 들고 있다가 안내를 고를 때 쓴다
+    const copiedNow = fallback?.copyNow ? copyText(fallback.copyText) : null;
+    const showFallback = async () => {
       if (!fallback) return;
-      if (!fallback.copyNow) copyQuietly(fallback.copyText);
+      const copied = await (copiedNow ?? copyText(fallback.copyText));
       fallback.onFallback?.();
-      if (fallback.message) setMessage(fallback.message);
+      // 복사가 막혔으면 "복사했어요" 대신 값을 보인다(12-23 검토)
+      if (fallback.message)
+        setMessage(copyFallbackMessage(fallback.message, fallback.copyText, copied));
     };
 
     if (isWebViewEnvironment()) {
-      openExternalUrl(url).catch(showFallback);
+      openExternalUrl(url).catch(() => void showFallback());
       return;
     }
 
@@ -78,7 +74,7 @@ export function useOpenExternal() {
     const timer = window.setTimeout(() => {
       cleanup();
       if (left || document.hidden) return;
-      showFallback();
+      void showFallback();
     }, LEAVE_TIMEOUT_MS);
     cleanupRef.current = cleanup;
 

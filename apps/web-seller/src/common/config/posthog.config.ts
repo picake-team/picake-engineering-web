@@ -1,5 +1,6 @@
 import type { CaptureResult, PostHog } from "posthog-js";
 import { isActAsMode } from "@/apps/web-seller/common/utils/act-as.util";
+import { isSyntheticBrowser } from "@/apps/web-seller/common/utils/synthetic-traffic.util";
 
 const POSTHOG_KEY = import.meta.env.VITE_PUBLIC_POSTHOG_KEY;
 const POSTHOG_HOST = import.meta.env.VITE_PUBLIC_POSTHOG_HOST || "https://us.i.posthog.com";
@@ -116,9 +117,10 @@ export function isReplayBlockedPath(pathname: string | null | undefined): boolea
  * PostHog를 켰는지(키가 있을 때만).
  * 운영자 대신 입력 중인 탭(기획 I-41)은 켜지 않는다 — 운영자 행동이 사장님 행동으로 잡혀
  * "사장님이 직접 입력한 수"가 망가지고, 사장님 회원 번호로 묶이기 때문이다(들어오기 주소부터 끈다)
+ * 브라우저 자동화·Lighthouse 같은 합성 접속도 켜지 않는다(손님 웹과 같게, synthetic-traffic.util)
  */
 function isPostHogEnabled(): boolean {
-  return typeof window !== "undefined" && !!POSTHOG_KEY && !isActAsMode();
+  return typeof window !== "undefined" && !!POSTHOG_KEY && !isActAsMode() && !isSyntheticBrowser();
 }
 
 /**

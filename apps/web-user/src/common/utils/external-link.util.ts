@@ -20,6 +20,18 @@ export function openExternalUrl(url: string): Promise<void> {
 }
 
 /**
+ * 우리 화면 밖 웹 주소(지도 길찾기·홈 배너의 바깥 주소)를 연다. 앱이면 휴대폰이 열고(그 주소를 받는 앱이 있으면 그 앱 —
+ * 네이버·카카오·애플 지도 등), 앱이 열지 못하면 지금처럼 이 화면에서. 브라우저면 새 탭.
+ * 앱 안 웹뷰는 새 창 요청(`window.open`·`target=_blank`)도 같은 화면에 열어(앱 약속 bridge-contract), 주소창 없는
+ * 바깥 페이지가 우리 화면처럼 보였다(12-23 검토 — 픽업하러 가는 길찾기·바깥 배너)
+ */
+export function openWebOutside(url: string): void {
+  openExternalUrl(url).catch(() => {
+    window.location.href = url;
+  });
+}
+
+/**
  * 가게 카카오톡 채널 1:1 채팅 주소. 사장님은 채널 ID(예: "_xeaCon")를 적지만 주소 전체를 붙여 넣는 경우도 받는다.
  * 비었거나 알아볼 수 없으면 null
  */

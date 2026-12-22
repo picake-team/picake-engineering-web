@@ -20,6 +20,7 @@ import { useUploadFile } from "@/apps/web-seller/features/upload/hooks/mutations
 import { SELLER_VERIFICATION_STATUS_LABEL } from "@/apps/web-seller/features/mypage/constants/mypage.ui";
 import type { SellerMypageProfileResponseDto } from "@/apps/web-seller/features/mypage/types/mypage.dto";
 import { useLogout } from "@/apps/web-seller/features/auth/hooks/mutations/useAuthMutation";
+import { canSaveProfile } from "@/apps/web-seller/features/mypage/utils/profile-form.util";
 
 function formatPhone(phone: string) {
   // 휴대폰 번호가 아닌 값(심사용 계정 표시 등)은 그대로 보여 주지 않는다
@@ -74,10 +75,7 @@ function ProfileEditSheet({
   const [nickname, setNickname] = useState(profile.nickname ?? "");
   const [imageUrl, setImageUrl] = useState(profile.profileImageUrl ?? "");
 
-  const changed =
-    name.trim() !== (profile.name ?? "") ||
-    nickname.trim() !== (profile.nickname ?? "") ||
-    imageUrl !== (profile.profileImageUrl ?? "");
+  const canSave = canSaveProfile(profile, { name, nickname, imageUrl });
 
   const save = async () => {
     const body: { name?: string; nickname?: string; profileImageUrl?: string | null } = {};
@@ -100,11 +98,7 @@ function ProfileEditSheet({
           <Button variant="secondary" onClick={onClose} disabled={update.isPending}>
             돌아가기
           </Button>
-          <Button
-            onClick={() => void save()}
-            disabled={!changed || !name.trim()}
-            loading={update.isPending}
-          >
+          <Button onClick={() => void save()} disabled={!canSave} loading={update.isPending}>
             저장하기
           </Button>
         </ButtonPair>

@@ -38,7 +38,9 @@ export function useUserLocation() {
 
   const refresh = useCallback((): Promise<void> => {
     if (isWebViewEnvironment()) {
-      return requestLocationFromApp({ userInitiated: true });
+      // 위치 권한 창은 거부했을 때만(브라우저와 같게). 휴대폰 위치가 꺼졌거나 5초 안에 못 받은 것까지
+      // "위치 권한을 확인할 수 없어요"로 보였다(권한은 이미 허용, 12-23 검토)
+      return requestLocationFromApp({ userInitiated: true, permissionModalOnlyWhenDenied: true });
     }
 
     if (!navigator.geolocation) {

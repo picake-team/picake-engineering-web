@@ -15,6 +15,9 @@ import { useKeyboardOpen } from "@/apps/web-user/common/hooks/useKeyboardOpen";
 import type { WritableReviewOrderItem } from "@/apps/web-user/features/review/types/review.type";
 import { IosCustomSchemeRedirect } from "@/apps/web-user/common/components/deep-link/IosCustomSchemeRedirect";
 
+/** 후기 글 최대 글자 수 — 서버 REVIEW_CONTENT_MAX_LENGTH와 같다 */
+const REVIEW_CONTENT_MAX_LENGTH = 2000;
+
 const MAX_IMAGES = 5;
 
 /**
@@ -183,9 +186,11 @@ export default function ReviewWritePage() {
         {/* 후기 작성 */}
         <div className="mt-8">
           <p className="text-sm font-bold text-gray-900 mb-2">후기 작성</p>
+          {/* 서버 한도 2,000자(넘으면 "일시적인 오류"만 보였다, 12-23) */}
           <textarea
             value={content}
             onChange={(e) => setContent(e.target.value)}
+            maxLength={REVIEW_CONTENT_MAX_LENGTH}
             placeholder="케이크 맛, 디자인에 대한 후기를 작성해주세요."
             className="w-full h-36 p-4 border border-gray-200 rounded-md text-sm text-gray-900 placeholder:text-gray-400 resize-none focus:outline-none focus:border-primary"
           />

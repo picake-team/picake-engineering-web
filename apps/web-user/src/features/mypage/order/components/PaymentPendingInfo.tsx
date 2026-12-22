@@ -17,6 +17,7 @@ import {
   PAYMENT_COMPLETE_MODAL,
 } from "@/apps/web-user/common/constants/messages.constant";
 import { trackEvent } from "@/apps/web-user/common/utils/analytics.util";
+import { COPY_FAILED_MESSAGE, copyText } from "@/apps/web-user/common/utils/clipboard.util";
 
 function isMobileDevice(): boolean {
   return /Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
@@ -29,16 +30,16 @@ export function PaymentPendingInfo({ order }: { order: OrderResponse }) {
   const [isConfirmOpen, setIsConfirmOpen] = useState(false);
   const [isEasyPayOpen, setIsEasyPayOpen] = useState(false);
   const [isAppOnlyModalOpen, setIsAppOnlyModalOpen] = useState(false);
-  const [showCopyToast, setShowCopyToast] = useState(false);
+  // 복사 결과(막히면 "복사했어요" 대신 길게 눌러 복사 안내, 12-23)
+  const [copyResult, setCopyResult] = useState<boolean | null>(null);
   const [showSuccessToast, setShowSuccessToast] = useState(false);
   const [depositorName, setDepositorName] = useState("");
 
   const handleCopyAccountNumber = () => {
-    navigator.clipboard.writeText(order.storeBankAccountNumber ?? "");
-    setShowCopyToast(true);
+    void copyText(order.storeBankAccountNumber ?? "").then(setCopyResult);
   };
 
-  const handleCloseCopyToast = useCallback(() => setShowCopyToast(false), []);
+  const handleCloseCopyToast = useCallback(() => setCopyResult(null), []);
   const handleCloseSuccessToast = useCallback(() => setShowSuccessToast(false), []);
 
   return (
@@ -177,11 +178,11 @@ export function PaymentPendingInfo({ order }: { order: OrderResponse }) {
         amount={order.totalPrice}
       />
 
-      {showCopyToast && (
+      {copyResult !== null && (
         <Toast
-          message="복사했어요"
-          iconName="checkCircle"
-          iconClassName="text-green-400"
+          message={copyResult ? "복사했어요" : COPY_FAILED_MESSAGE}
+          iconName={copyResult ? "checkCircle" : "alertCircle"}
+          iconClassName={copyResult ? "text-green-400" : "text-red-400"}
           variant="row"
           onClose={handleCloseCopyToast}
         />

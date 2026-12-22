@@ -3,6 +3,7 @@ import { getBankLabel } from "@/apps/web-user/common/utils/bank.util";
 import { OrderResponse, OrderStatus } from "@/apps/web-user/features/order/types/order.type";
 import { OrderDetailSectionTitle } from "./OrderDetailSectionTitle";
 import { PaymentPendingActions } from "./PaymentPendingActions";
+import { copyText } from "@/apps/web-user/common/utils/clipboard.util";
 
 const UNPAID_STATUSES: OrderStatus[] = [
   OrderStatus.RESERVATION_REQUESTED,
@@ -47,7 +48,7 @@ export function PaymentInfoSection({ order }: PaymentInfoSectionProps) {
                 </span>
                 <button
                   type="button"
-                  onClick={() => navigator.clipboard.writeText(order.storeBankAccountNumber ?? "")}
+                  onClick={() => void copyText(order.storeBankAccountNumber ?? "")}
                   className="text-gray-400 w-4 h-4 shrink-0"
                   aria-label="계좌번호 복사"
                 >
