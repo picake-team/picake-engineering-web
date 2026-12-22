@@ -16,7 +16,11 @@ import {
   buildOptionSummary,
   textToHtml,
 } from "@/apps/web-seller/features/product/utils/naver-product.util";
-import { splitBySellerCheckMark } from "@/apps/web-seller/features/product/utils/ai-draft.util";
+import {
+  AI_DRAFT_INPUT_LIMITS,
+  buildDescriptionDraftRequest,
+  splitBySellerCheckMark,
+} from "@/apps/web-seller/features/product/utils/ai-draft.util";
 
 interface Props {
   open: boolean;
@@ -70,12 +74,12 @@ export function AiDescriptionDialog({ open, onClose, storeId, form, sourceText, 
     try {
       const result = await draftMutation.mutateAsync({
         storeId,
-        request: {
-          productName: form.name.trim(),
-          sourceText: source.trim() || undefined,
-          sellerFacts: facts.trim() || undefined,
-          optionSummary: optionSummary || undefined,
-        },
+        request: buildDescriptionDraftRequest({
+          productName: form.name,
+          source,
+          facts,
+          optionSummary,
+        }),
       });
       setDraft(result);
     } catch {
@@ -185,7 +189,7 @@ export function AiDescriptionDialog({ open, onClose, storeId, form, sourceText, 
             rows={4}
             className={inFrame ? undefined : "min-h-24 p-2"}
             value={source}
-            maxLength={4000}
+            maxLength={AI_DRAFT_INPUT_LIMITS.SOURCE}
             onChange={(e) => setSource(e.target.value)}
             placeholder="네이버 설명이나 인스타 글을 붙여 넣으세요. 네이버에서 가져오면 자동으로 들어가요."
           />
@@ -200,7 +204,7 @@ export function AiDescriptionDialog({ open, onClose, storeId, form, sourceText, 
             rows={3}
             className={inFrame ? undefined : "min-h-20 p-2"}
             value={facts}
-            maxLength={2000}
+            maxLength={AI_DRAFT_INPUT_LIMITS.FACTS}
             onChange={(e) => setFacts(e.target.value)}
             placeholder="예: 동물성 생크림, 제철 무화과 / 우유·밀·계란 포함 / 냉장 보관, 당일 드시는 걸 권장"
           />

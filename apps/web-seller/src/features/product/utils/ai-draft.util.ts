@@ -1,3 +1,35 @@
+import type { ProductDescriptionDraftRequestDto } from "@/apps/web-seller/features/product/types/product-naver.dto";
+
+/**
+ * AI 초안 요청 칸 길이 한도 — 서버 product-naver.constants `PRODUCT_AI_DRAFT_LIMITS`와 같다.
+ * 칸의 maxLength는 타이핑만 막고, 네이버에서 가져온 설명·예약 안내나 옵션 요약은 넘을 수 있다.
+ */
+export const AI_DRAFT_INPUT_LIMITS = {
+  NAME: 100,
+  SOURCE: 4000,
+  FACTS: 2000,
+  OPTIONS: 1000,
+} as const;
+
+/**
+ * 보낼 요청을 만든다. 한도를 넘는 글은 앞에서부터 잘라 보낸다 — 전에는 그대로 보내 서버가 400으로 막았고,
+ * 영어 검사 메시지라 "일시적인 오류"로만 보여 다시 눌러도 계속 실패했다(12-22 검토).
+ */
+export function buildDescriptionDraftRequest(input: {
+  productName: string;
+  source: string;
+  facts: string;
+  optionSummary: string;
+}): ProductDescriptionDraftRequestDto {
+  const cut = (text: string, max: number) => text.trim().slice(0, max).trim();
+  return {
+    productName: cut(input.productName, AI_DRAFT_INPUT_LIMITS.NAME),
+    sourceText: cut(input.source, AI_DRAFT_INPUT_LIMITS.SOURCE) || undefined,
+    sellerFacts: cut(input.facts, AI_DRAFT_INPUT_LIMITS.FACTS) || undefined,
+    optionSummary: cut(input.optionSummary, AI_DRAFT_INPUT_LIMITS.OPTIONS) || undefined,
+  };
+}
+
 /** AI가 판매자 확인을 부탁할 때 쓰는 표시 (서버와 같음) */
 export const SELLER_CHECK_MARK = "[판매자 확인 필요]";
 
