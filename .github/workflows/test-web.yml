@@ -42,7 +42,8 @@ jobs:
           fi
 
           # packages/(공통 디자인 값 등)가 바뀌면 그 패키지를 쓰는 앱이 있으므로 test가 있는 모든 앱을 돈다
-          if echo "$CHANGED" | grep -qE "^apps/${{ matrix.app }}/|^packages/|^\.github/workflows/test-web\.yml$" && [ "$HAS_TEST_SCRIPT" = "true" ]; then
+          # 루트 package.json·yarn.lock·.yarnrc.yml·.yarn/도 모든 앱에 들어가는 판을 바꾼다(resolutions 보안 판, 12-22)
+          if echo "$CHANGED" | grep -qE "^apps/${{ matrix.app }}/|^packages/|^\.github/workflows/test-web\.yml$|^package\.json$|^yarn\.lock$|^\.yarnrc\.yml$|^\.yarn/" && [ "$HAS_TEST_SCRIPT" = "true" ]; then
             echo "run=true" >> "$GITHUB_OUTPUT"
           else
             echo "run=false" >> "$GITHUB_OUTPUT"
