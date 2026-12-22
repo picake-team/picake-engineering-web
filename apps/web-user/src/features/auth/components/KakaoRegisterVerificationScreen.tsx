@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useState, type ChangeEvent } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState, type ChangeEvent } from "react";
 import { useRouter } from "next/navigation";
 import Image from "next/image";
 import { Loader2 } from "lucide-react";
@@ -38,11 +38,7 @@ import {
   type TermsAgreementState,
 } from "@/apps/web-user/features/auth/components/TermsAgreementSection";
 import { useAlertStore } from "@/apps/web-user/common/store/alert.store";
-import { useConsumerActiveTerms } from "@/apps/web-user/features/terms/hooks/queries/useTermsQuery";
-import {
-  buildConsumerTermsDocumentIds,
-  mapConsumerActiveTermsToDocIds,
-} from "@/apps/web-user/features/terms/utils/terms-consent.util";
+import { useConsumerSignupTerms } from "@/apps/web-user/features/terms/hooks/queries/useTermsQuery";
 import { focusElementById, onEnterKey } from "@/apps/web-user/common/utils/enter-next.util";
 import { useKeyboardOpen } from "@/apps/web-user/common/hooks/useKeyboardOpen";
 import { trackEvent } from "@/apps/web-user/common/utils/analytics.util";
@@ -145,11 +141,9 @@ function TicketPhoneRegisterScreen({ provider }: { provider: TicketPhoneProvider
   const [codeExpiresAt, setCodeExpiresAt] = useState<string | null>(null);
   const [countdownTick, setCountdownTick] = useState(0);
   const [termsState, setTermsState] = useState<TermsAgreementState>(INITIAL_TERMS_STATE);
-  const { data: consumerActiveTerms } = useConsumerActiveTerms();
-  const activeTermsDocIds = useMemo(
-    () => mapConsumerActiveTermsToDocIds(consumerActiveTerms ?? {}),
-    [consumerActiveTerms],
-  );
+  const { resolveTermsDocumentIds } = useConsumerSignupTerms();
+  // 인증에 성공한 번호. 가입 요청이 실패해 다시 누를 때 이미 쓴 인증번호를 또 확인해 "인증 실패"가 나지 않게
+  const verifiedPhoneRef = useRef<string | null>(null);
 
   useEffect(() => {
     // 가입표(로그인 때 서버가 확인한 소셜 ID가 들어 있음, 30분) — 가입은 이 값으로만 한다
@@ -283,23 +277,26 @@ function TicketPhoneRegisterScreen({ provider }: { provider: TicketPhoneProvider
     }
     if (!isCodeSent || remainingSeconds <= 0) return;
     if (!phone || !verificationCode || phoneError || verificationCodeError) return;
-    const termsPart = buildTermsPart();
+    const termsPart = await buildTermsPart();
     if (!termsPart) return;
 
     const normalized = normalizePhone(phone);
-    try {
-      await verifyPhoneCodeMutation.mutateAsync({
-        phone: normalized,
-        verificationCode,
-        purpose,
-      });
-    } catch (error) {
-      trackEvent("fail_phone_verification", {
-        fail_reason: resolvePhoneVerificationFailReason(error),
-      });
-      return;
+    if (verifiedPhoneRef.current !== normalized) {
+      try {
+        await verifyPhoneCodeMutation.mutateAsync({
+          phone: normalized,
+          verificationCode,
+          purpose,
+        });
+      } catch (error) {
+        trackEvent("fail_phone_verification", {
+          fail_reason: resolvePhoneVerificationFailReason(error),
+        });
+        return;
+      }
+      verifiedPhoneRef.current = normalized;
+      trackEvent("success_phone_verification", { provider });
     }
-    trackEvent("success_phone_verification", { provider });
 
     trackEvent("request_signup", {
       provider,
@@ -319,10 +316,10 @@ function TicketPhoneRegisterScreen({ provider }: { provider: TicketPhoneProvider
    * 네이버는 늘 화면 체크.
    * 아니면 화면 체크 — 필수가 빠졌거나 약관을 못 불러왔으면 null(보내지 않음).
    */
-  const buildTermsPart = (): Partial<KakaoRegisterRequestDto> | null => {
+  const buildTermsPart = async (): Promise<Partial<KakaoRegisterRequestDto> | null> => {
     if (termsFromKakao) return {};
     if (!isRequiredTermsAllChecked(termsState)) return null;
-    const termsDocumentIds = buildConsumerTermsDocumentIds(termsState, activeTermsDocIds);
+    const termsDocumentIds = await resolveTermsDocumentIds(termsState);
     if (!termsDocumentIds) {
       showAlert({
         type: "warning",
@@ -344,7 +341,7 @@ function TicketPhoneRegisterScreen({ provider }: { provider: TicketPhoneProvider
   /** 소셜 번호로 가입 — 문자 인증 없이. 약관은 카카오에서 다 동의했으면 다시 받지 않는다 */
   const submitWithTicketPhone = async () => {
     if (!loginData) return;
-    const termsPart = buildTermsPart();
+    const termsPart = await buildTermsPart();
     if (!termsPart) return;
     trackEvent("request_signup", {
       provider,

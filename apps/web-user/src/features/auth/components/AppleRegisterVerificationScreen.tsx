@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useState, type ChangeEvent } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState, type ChangeEvent } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import Image from "next/image";
 import { Loader2 } from "lucide-react";
@@ -33,11 +33,7 @@ import {
   type TermsAgreementState,
 } from "@/apps/web-user/features/auth/components/TermsAgreementSection";
 import { useAlertStore } from "@/apps/web-user/common/store/alert.store";
-import { useConsumerActiveTerms } from "@/apps/web-user/features/terms/hooks/queries/useTermsQuery";
-import {
-  buildConsumerTermsDocumentIds,
-  mapConsumerActiveTermsToDocIds,
-} from "@/apps/web-user/features/terms/utils/terms-consent.util";
+import { useConsumerSignupTerms } from "@/apps/web-user/features/terms/hooks/queries/useTermsQuery";
 import { focusElementById, onEnterKey } from "@/apps/web-user/common/utils/enter-next.util";
 import { useKeyboardOpen } from "@/apps/web-user/common/hooks/useKeyboardOpen";
 import { trackEvent } from "@/apps/web-user/common/utils/analytics.util";
@@ -95,11 +91,9 @@ export function AppleRegisterVerificationScreen() {
   const [codeExpiresAt, setCodeExpiresAt] = useState<string | null>(null);
   const [countdownTick, setCountdownTick] = useState(0);
   const [termsState, setTermsState] = useState<TermsAgreementState>(INITIAL_TERMS_STATE);
-  const { data: consumerActiveTerms } = useConsumerActiveTerms();
-  const activeTermsDocIds = useMemo(
-    () => mapConsumerActiveTermsToDocIds(consumerActiveTerms ?? {}),
-    [consumerActiveTerms],
-  );
+  const { resolveTermsDocumentIds } = useConsumerSignupTerms();
+  // 인증에 성공한 번호. 가입 요청이 실패해 다시 누를 때 이미 쓴 인증번호를 또 확인해 "인증 실패"가 나지 않게
+  const verifiedPhoneRef = useRef<string | null>(null);
 
   useEffect(() => {
     // 가입표(로그인 때 서버가 확인한 소셜 ID가 들어 있음, 30분) — 가입은 이 값으로만 한다
@@ -228,22 +222,8 @@ export function AppleRegisterVerificationScreen() {
     if (!phone || !verificationCode || phoneError || verificationCodeError) return;
     if (!isRequiredTermsAllChecked(termsState)) return;
 
-    const normalized = normalizePhone(phone);
-    try {
-      await verifyPhoneCodeMutation.mutateAsync({
-        phone: normalized,
-        verificationCode,
-        purpose: PHONE_VERIFICATION_PURPOSE.APPLE_REGISTRATION,
-      });
-    } catch (error) {
-      trackEvent("fail_phone_verification", {
-        fail_reason: resolvePhoneVerificationFailReason(error),
-      });
-      return;
-    }
-    trackEvent("success_phone_verification", { provider: "apple" });
-
-    const termsDocumentIds = buildConsumerTermsDocumentIds(termsState, activeTermsDocIds);
+    // 약관을 먼저 확인한다(인증번호를 확인한 뒤에 약관이 없어 멈추면 그 번호를 다시 쓸 수 없었다)
+    const termsDocumentIds = await resolveTermsDocumentIds(termsState);
     if (!termsDocumentIds) {
       showAlert({
         type: "warning",
@@ -251,6 +231,24 @@ export function AppleRegisterVerificationScreen() {
         message: "약관 정보를 불러오지 못했어요. 잠시 후 다시 시도해 주세요.",
       });
       return;
+    }
+
+    const normalized = normalizePhone(phone);
+    if (verifiedPhoneRef.current !== normalized) {
+      try {
+        await verifyPhoneCodeMutation.mutateAsync({
+          phone: normalized,
+          verificationCode,
+          purpose: PHONE_VERIFICATION_PURPOSE.APPLE_REGISTRATION,
+        });
+      } catch (error) {
+        trackEvent("fail_phone_verification", {
+          fail_reason: resolvePhoneVerificationFailReason(error),
+        });
+        return;
+      }
+      verifiedPhoneRef.current = normalized;
+      trackEvent("success_phone_verification", { provider: "apple" });
     }
 
     trackEvent("request_signup", {

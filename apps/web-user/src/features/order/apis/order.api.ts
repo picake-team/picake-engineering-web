@@ -65,7 +65,7 @@ export const orderApi = {
   ): Promise<void> => {
     await consumerClient.patch(`/orders/${orderId}/reservation/items/${itemId}`, body);
   },
-  // 결제 후 환불 요청 (PAYMENT_COMPLETED, CONFIRMED, PICKUP_PENDING 상태)
+  // 결제 후 환불 요청 (서버가 받는 상태: PAYMENT_COMPLETED·CONFIRMED)
   requestRefund: async (
     orderId: string,
     body: {

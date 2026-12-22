@@ -5,7 +5,7 @@
 const MAX_SIDE = 1280;
 const QUALITY = 0.8;
 
-export async function shrinkPhoto(file: File): Promise<string> {
+export async function shrinkPhoto(file: File, maxSide: number = MAX_SIDE): Promise<string> {
   const bitmapUrl = URL.createObjectURL(file);
   try {
     const img = await new Promise<HTMLImageElement>((resolve, reject) => {
@@ -14,12 +14,15 @@ export async function shrinkPhoto(file: File): Promise<string> {
       el.onerror = reject;
       el.src = bitmapUrl;
     });
-    const scale = Math.min(1, MAX_SIDE / Math.max(img.naturalWidth, img.naturalHeight));
+    const scale = Math.min(1, maxSide / Math.max(img.naturalWidth, img.naturalHeight));
     const canvas = document.createElement("canvas");
     canvas.width = Math.round(img.naturalWidth * scale);
     canvas.height = Math.round(img.naturalHeight * scale);
     const ctx = canvas.getContext("2d");
     if (!ctx) throw new Error("canvas");
+    // 투명한 PNG가 JPEG에서 검게 나오지 않게 흰 바탕부터
+    ctx.fillStyle = "#fff";
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
     ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
     return canvas.toDataURL("image/jpeg", QUALITY);
   } finally {
