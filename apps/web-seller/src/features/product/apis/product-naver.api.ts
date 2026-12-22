@@ -31,9 +31,11 @@ export const productNaverApi = {
     itemKey: string,
     indexes: number[],
   ): Promise<ImportNaverImagesResponseDto> => {
+    // 서버가 사진을 하나씩 받아 줄여 올린다(장당 최대 10초) — 기본 10초면 다 올라가도 화면이 끊고 채우기를 멈췄다(12-22 검토)
     const response = await sellerClient.post(
       `/store/${storeId}/naver-products/${encodeURIComponent(itemKey)}/images`,
       { indexes },
+      { timeout: 60_000 },
     );
     return response.data.data;
   },

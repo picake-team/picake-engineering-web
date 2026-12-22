@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useState, type ChangeEvent } from "react";
-import { useRouter, useSearchParams } from "next/navigation";
+import { useRouter } from "next/navigation";
 import Image from "next/image";
 import { Loader2 } from "lucide-react";
 import Header from "@/apps/web-user/common/components/headers/Header";
@@ -68,7 +68,6 @@ function formatCountdownMmSs(totalSeconds: number): string {
  */
 export function GoogleRegisterVerificationScreen() {
   const router = useRouter();
-  const searchParams = useSearchParams();
   const sendPhoneVerificationMutation = useSendPhoneVerification();
   const verifyPhoneCodeMutation = useVerifyPhoneCode();
 
@@ -104,7 +103,7 @@ export function GoogleRegisterVerificationScreen() {
 
   useEffect(() => {
     // 가입표(로그인 때 서버가 확인한 소셜 ID가 들어 있음, 30분) — 가입은 이 값으로만 한다
-    const registerToken = readRegisterTicket("google", searchParams.get("registerToken"));
+    const registerToken = readRegisterTicket("google");
     if (!registerToken) {
       router.replace(PATHS.HOME);
       setBooting(false);
@@ -134,7 +133,7 @@ export function GoogleRegisterVerificationScreen() {
     setGoogleLoginData({ registerToken });
     setBooting(false);
     trackEvent("view_phone_verification", { provider: "google" });
-  }, [router, searchParams, showAlert]);
+  }, [router, showAlert]);
 
   const validateDisplayName = useCallback((value: string) => {
     const t = value.trim();
