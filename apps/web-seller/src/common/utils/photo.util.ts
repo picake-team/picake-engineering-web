@@ -43,15 +43,16 @@ export function dataUrlToFile(dataUrl: string, name: string): File {
 
 /**
  * 올리기 전에 서버가 받을 크기로 맞춘다(손님 웹 fitPhotoForUpload와 같은 뜻). 작은 사진은 그대로, 큰 사진과 서버가 받지 않는
- * 형식(HEIC 등)은 긴 변 1600px JPEG로. 투명할 수 있는 PNG(로고)는 한도 안이면 그대로 두고 서버가 투명한 채로 줄인다.
- * 움직이는 GIF도 그대로. 브라우저가 읽지 못하면 원본을 보낸다(서버가 판단)
+ * 형식(HEIC 등)은 긴 변 1600px JPEG로. 투명할 수 있는 PNG(로고)·형식을 모르는 파일은 한도 안이면 그대로. 움직이는 GIF도 그대로. 브라우저가 읽지 못하면 원본을 보낸다(서버가 판단)
  */
 export async function fitPhotoForUpload(
   file: File,
   shrink: typeof shrinkPhoto = shrinkPhoto,
 ): Promise<File> {
   if (file.type === "image/gif") return file;
-  if (file.type === "image/png" && file.size <= UPLOAD_MAX_BYTES) return file;
+  // 투명할 수 있거나 형식을 모르는 파일은 한도 안이면 원본 그대로(서버가 내용으로 보고 투명한 채로 줄인다)
+  const keepAsIs = ["image/png", "", "application/octet-stream"].includes(file.type);
+  if (keepAsIs && file.size <= UPLOAD_MAX_BYTES) return file;
   const serverReads = ["image/jpeg", "image/jpg", "image/png", "image/webp"].includes(file.type);
   if (serverReads && file.size <= UPLOAD_SHRINK_OVER_BYTES) return file;
   try {

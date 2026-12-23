@@ -188,7 +188,7 @@ export const ImageMultiUpload: React.FC<ImageMultiUploadProps> = ({
     e.preventDefault();
     setIsDragging(false);
     const files = e.dataTransfer.files;
-    if (!files || files.length === 0) return;
+    if (!files || files.length === 0 || batchUploading) return;
     await processFiles(files);
   };
 
@@ -206,7 +206,8 @@ export const ImageMultiUpload: React.FC<ImageMultiUploadProps> = ({
   };
 
   const canAddMore = value.length < maxImages;
-  const isUploading = uploadMutation.isPending && uploadingIndex !== null;
+  // 줄이는 동안·여러 장 사이사이도 올리는 중이다(그때 또 고르면 두 묶음이 겹쳐 저장 잠금이 먼저 풀린다)
+  const isUploading = batchUploading;
 
   // 휴대폰 틀 안(판매자 앱 디자인 6-E·A91·8-F): 80 사진 칸 + 점선 "사진" 칸. 첫 장은 "대표", 지우기는 ×.
   // 긴 파일 형식 안내 대신 오류가 있을 때만 한 줄로 알린다.

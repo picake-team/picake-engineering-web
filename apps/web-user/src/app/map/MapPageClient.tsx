@@ -1210,7 +1210,8 @@ export default function MapPageClient() {
       <Script
         src={kakaoSdkUrl}
         strategy="afterInteractive"
-        onLoad={() => setKakaoLoaded(true)}
+        // 한 번 실패한 스크립트는 다시 받지 않는데, 다른 화면에 갔다 오면 onError가 아니라 onLoad를 부른다
+        onLoad={() => (window.kakao?.maps ? setKakaoLoaded(true) : setMapFailed(true))}
         onError={() => setMapFailed(true)}
       />
       {/* 컨테이너를 뷰포트보다 크게 만들어 화면 밖 타일을 미리 로드 (드래그 시 가장자리 회색 영역 완화).

@@ -26,9 +26,11 @@ describe("올리기 전에 사진 맞추기", () => {
     await expect(fitPhotoForUpload(huge, shrunk)).resolves.not.toBe(huge);
   });
 
-  it("형식을 모르는 파일은 바꿔 보고, 브라우저가 못 읽으면 원본을 보내 서버가 판단하게", async () => {
+  it("형식을 모르는 파일은 한도 안이면 원본 그대로(투명한 PNG일 수 있음), 브라우저가 못 읽는 사진도 원본 — 서버가 판단하게", async () => {
     const unknown = photo("1000012345", "", MB);
-    expect((await fitPhotoForUpload(unknown, shrunk)).name).toBe("1000012345.jpg");
+    await expect(fitPhotoForUpload(unknown, shrunk)).resolves.toBe(unknown);
+    const hugeUnknown = photo("1000012345", "", 15 * MB);
+    expect((await fitPhotoForUpload(hugeUnknown, shrunk)).name).toBe("1000012345.jpg");
     const heic = photo("a.heic", "image/heic", MB);
     const fail = vi.fn().mockRejectedValue(new Error("못 읽음"));
     await expect(fitPhotoForUpload(heic, fail)).resolves.toBe(heic);
