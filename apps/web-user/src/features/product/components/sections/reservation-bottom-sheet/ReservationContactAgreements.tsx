@@ -86,7 +86,7 @@ export function ReservationContactAgreements({
           <div className="py-3">
             <LabeledInput
               id="reserver-phone"
-              label="핸드폰번호"
+              label="휴대폰 번호"
               type="tel"
               inputMode="numeric"
               autoComplete="tel"

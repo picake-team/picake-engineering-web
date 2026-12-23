@@ -40,6 +40,8 @@ body::-webkit-scrollbar {
 }
 
 body {
+  /* 띄어쓰기 없는 긴 글·링크(사장님 메모의 인스타 주소 등)는 칸을 넘칠 때만 끊어 다음 줄로 — 바깥 틀이 잘라 끝이 안 보이던 것(12-23 검토) */
+  overflow-wrap: break-word;
   font-family:
     "Pretendard Variable",
     -apple-system,
@@ -155,4 +157,9 @@ textarea {
 
 .scrollbar-hide::-webkit-scrollbar {
   display: none;
+}
+
+/* 시각·금액·순위 칸은 좁거나 글자를 키워도 숫자 중간에서 끊지 않는다("21:0 / 0", "13,293,000 / 원" — 12-23 독립 검토) */
+.tabular-nums {
+  overflow-wrap: normal;
 }

@@ -98,7 +98,7 @@ export default function RootWrapperLayout({ children }: RootWrapperLayoutProps) 
         id="root-scroll-container"
         className="w-full sm:w-[640px] h-screen mx-auto sm:border-x border-gray-200 overflow-y-auto overflow-x-hidden scrollbar-hide"
       >
-        {children}
+        <main>{children}</main>
       </div>
     );
   }
@@ -114,7 +114,8 @@ export default function RootWrapperLayout({ children }: RootWrapperLayoutProps) 
         <Header variant={headerVariant} title={headerTitle} backFallbackPath={backFallbackPath} />
         {/* 동네(고른 동네·위치로 잡힌 동네)와 동네 고르기 창은 앱 전체에 하나(홈·검색이 같이 쓴다) */}
         <RegionController />
-        <div>{children}</div>
+        {/* 본문(화면 읽기가 머리줄을 건너뛰고 바로 온다). 화면 안에서는 main을 또 쓰지 않는다 */}
+        <main>{children}</main>
         <Alert />
         <LoginBottomSheet />
         {/* 로그인이 튕긴 앱 안 브라우저(ChatGPT 아이폰 등)에서 다시 열렸을 때 "Safari로 열기" */}

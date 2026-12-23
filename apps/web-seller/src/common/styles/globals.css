@@ -48,6 +48,9 @@ body {
 }
 
 body {
+  /* 화면 틀이 keep-all(한글을 단어 중간에서 안 끊음)이라 띄어쓰기 없는 상품명·링크는 한 줄로 뻗어 끝이 잘렸다 —
+     칸을 넘칠 때만 끊는다(12-23 검토: 주문 카드·주문 상세의 상품명과 고른 옵션) */
+  overflow-wrap: break-word;
   font-family:
     -apple-system, BlinkMacSystemFont, "Segoe UI", "Roboto", "Oxygen", "Ubuntu", "Cantarell",
     "Fira Sans", "Droid Sans", "Helvetica Neue", sans-serif;
@@ -231,4 +234,9 @@ textarea {
   to {
     transform: scaleX(0);
   }
+}
+
+/* 시각·금액·순위 칸은 좁거나 글자를 키워도 숫자 중간에서 끊지 않는다("21:0 / 0", "13,293,000 / 원" — 12-23 독립 검토) */
+.tabular-nums {
+  overflow-wrap: normal;
 }

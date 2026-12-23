@@ -86,7 +86,7 @@ export function OAuthRegisterDuplicateAccountScreen({
             </div>
             <div className="flex flex-row items-center gap-[40px]">
               <dt className="min-w-[80px] shrink-0 text-[14px] font-normal text-gray-500">
-                핸드폰 번호
+                휴대폰 번호
               </dt>
               <dd className="min-w-0 flex-1 text-left text-[14px] font-normal tabular-nums text-gray-900">
                 {payload.phone}

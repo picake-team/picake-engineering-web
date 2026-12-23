@@ -146,7 +146,7 @@ export const StoreDetailCalendarMobilePage: React.FC = () => {
             <span key={i}>{weekdayLabel(i)}</span>
           ))}
         </div>
-        <div className="grid grid-cols-7" role="grid" aria-label={`${y}년 ${m}월 달력`}>
+        <div className="grid grid-cols-7" role="group" aria-label={`${y}년 ${m}월 달력`}>
           {Array.from({ length: firstWeekday }, (_, i) => (
             <span key={`blank-${i}`} aria-hidden="true" />
           ))}

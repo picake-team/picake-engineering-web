@@ -182,7 +182,12 @@ export function InfoRow({
 }) {
   return (
     <div className={cx("flex min-h-11 items-center gap-3 font-app", className)}>
-      <span className={cx("w-16 shrink-0 text-sub text-ink-600", labelClassName)}>{label}</span>
+      {/* 이름표는 띄어쓴 곳에서만 넘긴다(글자를 키우면 "주문번 / 호"로 꺾이던 것) */}
+      <span
+        className={cx("w-16 shrink-0 text-sub text-ink-600 [overflow-wrap:normal]", labelClassName)}
+      >
+        {label}
+      </span>
       <span
         className={cx(
           "flex min-w-0 flex-1 flex-col gap-1 break-words font-semibold text-ink-900",

@@ -6,7 +6,7 @@ interface EmptyStateProps {
 }
 
 export const EmptyState: React.FC<EmptyStateProps> = ({
-  message = "데이터가 없습니다.",
+  message = "데이터가 없어요.",
   className,
 }) => {
   return (

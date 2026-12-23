@@ -2,6 +2,7 @@
 
 import { Suspense, useEffect, useMemo, useRef, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
+import { cutText } from "@/apps/web-user/common/utils/cut-text.util";
 import { Icon } from "@/apps/web-user/common/components/icons";
 import { Button } from "@/apps/web-user/common/components/buttons/Button";
 import { BottomSheet } from "@/apps/web-user/common/components/bottom-sheets/BottomSheet";
@@ -141,7 +142,7 @@ function readInit(params: URLSearchParams): Partial<QuoteDraft> | null {
         },
       ];
     }
-    const productName = params.get("productName")?.trim().slice(0, 50);
+    const productName = cutText(params.get("productName")?.trim() ?? "", 50) || undefined;
     if (productName) init.description = `${productName} 디자인으로 부탁드려요.`;
   }
   return init;
@@ -196,7 +197,7 @@ function QuoteNewContent() {
     if (hadDraftRef.current) {
       setPendingInit(init);
       // 아래에서 주소를 지우므로 이어 쓰기 창에 보일 상품 이름은 지금 담아 둔다
-      setPendingProductName(params.get("productName")?.trim().slice(0, 50) || null);
+      setPendingProductName(cutText(params.get("productName")?.trim() ?? "", 50) || null);
     } else {
       start(init);
       fillAreaFromStore(init);
@@ -419,7 +420,7 @@ function QuoteNewContent() {
           {position + 1}/{order.length}
         </span>
       </header>
-      <main
+      <div
         key={current}
         className={`flex flex-1 flex-col px-[20px] pt-[24px] motion-reduce:animate-none ${
           stepDirRef.current === "forward"
@@ -437,7 +438,7 @@ function QuoteNewContent() {
         {current === 6 && (
           <StepConfirm now={now} onEdit={(s) => setStep(order.includes(s) ? s : 1)} />
         )}
-      </main>
+      </div>
       <FixedFooter>
         <Button
           size="lg"
