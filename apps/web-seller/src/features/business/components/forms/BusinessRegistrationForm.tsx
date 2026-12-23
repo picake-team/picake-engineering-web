@@ -8,9 +8,12 @@ import {
   validateBusinessSector,
   validateBusinessType,
 } from "@/apps/web-seller/features/business/utils/validator.util";
+import {
+  toBusinessNoDigits,
+  toStartDateDigits,
+} from "@/apps/web-seller/features/business/utils/business-input.util";
 import { BaseButton as Button } from "@/apps/web-seller/common/components/buttons/BaseButton";
 import { BaseInput as Input } from "@/apps/web-seller/common/components/inputs/BaseInput";
-import { NumberInput } from "@/apps/web-seller/common/components/inputs/NumberInput";
 import { Label } from "@/apps/web-seller/common/components/labels/Label";
 import {
   FRAME_SUBMIT_BUTTON_CLASS,
@@ -33,13 +36,11 @@ export const defaultForm: BusinessRegistrationFormValues = {
   b_type: "", // 종목
 };
 
-const numericStringToValue = (s: string): number | undefined => {
-  if (s === "") return undefined;
-  const n = parseInt(s, 10);
-  return Number.isNaN(n) ? undefined : n;
+/** 숫자 칸은 붙여 넣은 하이픈·"년월일"을 정리해 숫자만 남긴다 */
+const CLEAN: Partial<Record<keyof BusinessRegistrationFormValues, (raw: string) => string>> = {
+  b_no: toBusinessNoDigits,
+  start_dt: toStartDateDigits,
 };
-
-const BUSINESS_NO_MAX_LENGTH = 10;
 
 export const BusinessRegistrationForm: React.FC<Props> = ({ onSubmit, initialValue, onChange }) => {
   const inFrame = useInMobileFrame();
@@ -89,25 +90,11 @@ export const BusinessRegistrationForm: React.FC<Props> = ({ onSubmit, initialVal
 
   const handleChange =
     (key: keyof BusinessRegistrationFormValues) => (e: React.ChangeEvent<HTMLInputElement>) => {
-      const value = e.target.value;
+      const value = CLEAN[key]?.(e.target.value) ?? e.target.value;
       const next = { ...form, [key]: value };
       setForm(next);
       onChange?.(next);
     };
-
-  const handleBNoChange = (v: number | undefined) => {
-    const value = v === undefined ? "" : String(v).slice(0, BUSINESS_NO_MAX_LENGTH);
-    const next = { ...form, b_no: value };
-    setForm(next);
-    onChange?.(next);
-  };
-
-  const handleStartDtChange = (v: number | undefined) => {
-    const value = v === undefined ? "" : String(v);
-    const next = { ...form, start_dt: value };
-    setForm(next);
-    onChange?.(next);
-  };
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -123,12 +110,11 @@ export const BusinessRegistrationForm: React.FC<Props> = ({ onSubmit, initialVal
           <Label className="after:content-['*'] after:ml-0.5 after:text-destructive">
             사업자등록번호
           </Label>
-          <NumberInput
-            value={numericStringToValue(form.b_no)}
-            onChange={handleBNoChange}
+          <Input
+            inputMode="numeric"
+            value={form.b_no}
+            onChange={handleChange("b_no")}
             placeholder="예: 1234567890 (숫자 10자리)"
-            min={0}
-            max={9999999999}
             className={errors.b_no ? "border-destructive" : ""}
           />
           {errors.b_no && <p className="text-sm text-destructive mt-1">{errors.b_no}</p>}
@@ -148,11 +134,11 @@ export const BusinessRegistrationForm: React.FC<Props> = ({ onSubmit, initialVal
         </div>
         <div>
           <Label className="after:content-['*'] after:ml-0.5 after:text-destructive">개업일</Label>
-          <NumberInput
-            value={numericStringToValue(form.start_dt)}
-            onChange={handleStartDtChange}
+          <Input
+            inputMode="numeric"
+            value={form.start_dt}
+            onChange={handleChange("start_dt")}
             placeholder="예: 20251030 (숫자 8자리)"
-            min={0}
             className={errors.start_dt ? "border-destructive" : ""}
           />
           {errors.start_dt && <p className="text-sm text-destructive mt-1">{errors.start_dt}</p>}

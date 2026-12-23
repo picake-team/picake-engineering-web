@@ -14,6 +14,10 @@ import { BaseButton as Button } from "@/apps/web-seller/common/components/button
 import { Dialog } from "@/apps/web-seller/common/components/dialogs/Dialog";
 import { FRAME_SUBMIT_BUTTON_CLASS } from "@/apps/web-seller/common/components/layouts/mobile-frame.context";
 import type { StoreForm } from "@/apps/web-seller/features/store/types/store.ui";
+import {
+  toInstagramId,
+  toKakaoChannelId,
+} from "@/apps/web-seller/features/store/utils/contact-channel.util";
 import { validateStorePhoneNumber } from "@/apps/web-seller/features/store/utils/validator.util";
 
 type ValueKey = "kakaoChannelId" | "instagramId" | "phoneNumber";
@@ -77,6 +81,19 @@ const CHANNELS: Channel[] = [
   },
 ];
 
+/** 주소를 붙여 넣어도 ID만 남기고, 손님 화면이 열 수 없는 값이면 창에서 바로 알린다 */
+const ID_RULES: Partial<Record<ValueKey, { toId: (raw: string) => string | null; error: string }>> =
+  {
+    kakaoChannelId: {
+      toId: toKakaoChannelId,
+      error: "채널 이름 말고 _로 시작하는 ID나 채널 주소를 적어 주세요. 예: _xeaCon",
+    },
+    instagramId: {
+      toId: toInstagramId,
+      error: "인스타그램 ID나 프로필 주소를 적어 주세요. 예: picake_official",
+    },
+  };
+
 interface Props {
   form: StoreForm;
   patch: (p: Partial<StoreForm>) => void;
@@ -89,6 +106,7 @@ interface Props {
 export function StoreContactChannels({ form, patch, phoneError, locked }: Props) {
   const [editing, setEditing] = useState<Channel | null>(null);
   const [draft, setDraft] = useState("");
+  const [idError, setIdError] = useState<string | null>(null);
   const inputRef = useRef<HTMLInputElement>(null);
 
   // 창이 열리면 칸에 초점(autoFocus는 창이 열릴 때 본체로 초점을 옮겨 소용없다). 이 효과는 창(자식) 효과 뒤에 돌아서
@@ -102,14 +120,27 @@ export function StoreContactChannels({ form, patch, phoneError, locked }: Props)
   const errorOf = (c: Channel) => (c.value?.key === "phoneNumber" ? phoneError : undefined);
   // 저장을 눌러 고칠 곳이 생긴 뒤에는 창 안에서도 적는 대로 다시 검사해 보인다
   const sheetError =
-    editing?.value?.key === "phoneNumber" && phoneError ? validateStorePhoneNumber(draft) : null;
+    editing?.value?.key === "phoneNumber" && phoneError ? validateStorePhoneNumber(draft) : idError;
 
   const open = (c: Channel) => {
     setDraft(c.value ? (form[c.value.key] ?? "") : "");
+    setIdError(null);
     setEditing(c);
   };
   const apply = () => {
-    if (editing?.value) patch({ [editing.value.key]: draft } as Partial<StoreForm>);
+    const key = editing?.value?.key;
+    const idRule = key && ID_RULES[key];
+    if (key && idRule && draft.trim()) {
+      const id = idRule.toId(draft);
+      if (!id) {
+        setIdError(idRule.error);
+        inputRef.current?.focus();
+        return;
+      }
+      patch({ [key]: id } as Partial<StoreForm>);
+    } else if (key) {
+      patch({ [key]: draft } as Partial<StoreForm>);
+    }
     setEditing(null);
   };
 
@@ -195,7 +226,10 @@ export function StoreContactChannels({ form, patch, phoneError, locked }: Props)
               inputMode={editing.value.tel ? "tel" : undefined}
               autoComplete={editing.value.tel ? "tel" : undefined}
               value={draft}
-              onChange={(e) => setDraft(e.target.value)}
+              onChange={(e) => {
+                setDraft(e.target.value);
+                setIdError(null);
+              }}
               className={sheetError ? "border-destructive" : undefined}
               onKeyDown={(e) => {
                 // 바깥 스토어 폼이 제출되지 않게 막고 창만 닫는다
@@ -205,7 +239,7 @@ export function StoreContactChannels({ form, patch, phoneError, locked }: Props)
                 }
               }}
             />
-            {sheetError && <p className="mt-1 text-sm text-destructive">{sheetError}</p>}
+            {sheetError && <p className="mt-1 break-keep text-sm text-destructive">{sheetError}</p>}
             {editing.help}
           </div>
         )}
