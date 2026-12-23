@@ -293,7 +293,7 @@ function CancelSection({ order }: { order: OrderResponseDto }) {
   reason("손님이 입금 전에 취소했어요", order.userCancelReason, true);
   reason("사장님이 예약을 취소했어요", order.sellerCancelReason);
   reason("손님이 환불을 요청했어요", order.refundRequestReason, true);
-  reason("사장님이 취소환불대기로 바꿈", order.sellerCancelRefundPendingReason);
+  reason("사장님이 예약을 취소하고 환불하기로 했어요", order.sellerCancelRefundPendingReason);
   if (order.sellerNoShowReason?.trim()) {
     rows.push({ label: "노쇼 사유", value: order.sellerNoShowReason.trim() });
   }

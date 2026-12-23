@@ -25,7 +25,7 @@ function formatPickupDate(dateString: string) {
 function getProductSummary(order: WritableReviewOrder) {
   const itemCount = order.orderItems.length;
   if (itemCount <= 1) return order.productName;
-  return `${order.productName} 외 ${itemCount - 1}`;
+  return `${order.productName} 외 ${itemCount - 1}개`;
 }
 
 export default function ReviewListPage() {

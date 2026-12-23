@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { Button } from "@/apps/web-user/common/components/buttons/Button";
 import { Icon } from "@/apps/web-user/common/components/icons";
+import { useEscapeKey } from "@/apps/web-user/common/hooks/useEscapeKey";
 import { cn } from "@/apps/web-user/common/lib/utils";
 import type { ConsumerQuote } from "@/apps/web-user/features/quote/types/quote.type";
 
@@ -29,6 +30,7 @@ export function QuoteCard({
   onChat: () => void;
 }) {
   const [viewer, setViewer] = useState<string | null>(null);
+  useEscapeKey(viewer !== null, () => setViewer(null));
   return (
     <article
       className={cn(

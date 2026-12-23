@@ -22,7 +22,7 @@ interface ReservationCalendarViewProps {
 }
 
 const PERIOD_LABELS: Record<MapPickupPeriodKind, string> = {
-  fullday: "하루종일",
+  fullday: "하루 종일",
   morning: "오전",
   afternoon: "오후",
 };

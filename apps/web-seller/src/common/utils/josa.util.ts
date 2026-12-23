@@ -1,33 +1,51 @@
 /**
- * 한국어 조사 고르기("초코 케이크를", "무화과 빵을"). 마지막 글자가 한글이 아니면 둘 다 쓴다("ABC을(를)").
+ * 한국어 조사 고르기("초코 케이크를", "무화과 빵을"). 이름 끝의 괄호·따옴표·문장부호·이모지는 건너뛰고 소리로 고른다.
+ * 숫자는 읽는 소리("2"는 이 → 를, "3"은 삼 → 을), 영어는 m·n·ng·l로 끝나면 받침이 있다고 본다("Topping을").
+ * 그 밖의 영어는 받침이 없다고 본다("Cake를") — "을(를)"을 그대로 보이지 않는다(판매자 앱 디자인 기준 "조사").
+ * 손님 웹 `common/utils/josa.util.ts`와 규칙이 같다.
  */
-function lastHangulHasBatchim(word: string): boolean | null {
-  const ch = word.trim().slice(-1);
-  if (!ch) return null;
-  const code = ch.charCodeAt(0);
-  if (code < 0xac00 || code > 0xd7a3) return null;
-  return (code - 0xac00) % 28 !== 0;
+type Final = "none" | "rieul" | "other";
+
+/** 영·일·이·삼·사·오·육·칠·팔·구(끝자리 0은 십·백·천·만 모두 받침이 있다) */
+const DIGIT_FINAL: Final[] = [
+  "other",
+  "rieul",
+  "none",
+  "other",
+  "none",
+  "none",
+  "other",
+  "rieul",
+  "rieul",
+  "none",
+];
+
+export function finalSoundOf(word: string): Final {
+  const bare = word.replace(/[^\p{L}\p{N}]+$/u, "");
+  const ch = bare.slice(-1);
+  if (!ch) return "none";
+  const syllable = ch.charCodeAt(0) - 0xac00;
+  if (syllable >= 0 && syllable <= 11171) {
+    const jong = syllable % 28;
+    return jong === 0 ? "none" : jong === 8 ? "rieul" : "other";
+  }
+  if (/[0-9]/.test(ch)) return DIGIT_FINAL[Number(ch)];
+  if (/l$/i.test(bare)) return "rieul";
+  if (/(m|n|ng)$/i.test(bare)) return "other";
+  return "none";
 }
 
 /** 을/를 */
 export function withEulReul(word: string): string {
-  const b = lastHangulHasBatchim(word);
-  if (b === null) return `${word}을(를)`;
-  return `${word}${b ? "을" : "를"}`;
+  return `${word}${finalSoundOf(word) === "none" ? "를" : "을"}`;
 }
 
 /** 은/는만 돌려준다(따옴표로 감싼 이름 뒤에 붙일 때: "'1호'는", "'초 추가'는") */
 export function eunNeun(word: string): string {
-  const b = lastHangulHasBatchim(word);
-  if (b === null) return "은(는)";
-  return b ? "은" : "는";
+  return finalSoundOf(word) === "none" ? "는" : "은";
 }
 
 /** 으로/로만 돌려준다(받침이 없거나 ㄹ 받침이면 "로": "'케이크'로", "'딸기 롤'로", "'초코 맛'으로") */
 export function euRo(word: string): string {
-  const ch = word.trim().slice(-1);
-  const b = lastHangulHasBatchim(word);
-  if (b === null) return "(으)로";
-  if (!b) return "로";
-  return (ch.charCodeAt(0) - 0xac00) % 28 === 8 ? "로" : "으로";
+  return finalSoundOf(word) === "other" ? "으로" : "로";
 }

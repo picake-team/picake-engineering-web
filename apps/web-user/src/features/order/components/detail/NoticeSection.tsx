@@ -29,7 +29,7 @@ export function NoticeSection({ refundCancellationPolicy, isQuote = false }: Not
           <p className="text-2sm text-gray-900">
             {isQuote
               ? "픽업 날짜는 예약신청 상태에서만 바꿀 수 있어요. 케이크 내용은 채팅으로 가게와 정해요."
-              : "옵션은 예약신청 상태에서만 바꿀 수 있어요."}
+              : "픽업 날짜와 옵션은 예약신청 상태에서만 바꿀 수 있어요."}
           </p>
           <p className="text-2sm text-gray-900">
             예약 상태: 예약신청 → 입금대기 → 입금완료 → 예약확정

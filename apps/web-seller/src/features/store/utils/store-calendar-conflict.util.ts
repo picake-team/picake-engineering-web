@@ -148,6 +148,6 @@ export function formatCalendarConflictMessage(conflicts: readonly CalendarOrderC
     lines.push(`· 외 ${conflicts.length - 5}건`);
   }
 
-  lines.push("", "해당 예약을 취소하거나 영업 시간을 조정한 뒤 다시 저장해 주세요.");
+  lines.push("", "해당 예약을 취소하거나 영업시간을 조정한 뒤 다시 저장해 주세요.");
   return lines.join("\n");
 }

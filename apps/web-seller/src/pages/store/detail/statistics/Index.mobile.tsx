@@ -234,8 +234,8 @@ export const StoreDetailStatisticsMobilePage: React.FC = () => {
         options={[
           { value: "today", label: "오늘" },
           { value: "recent7", label: "최근 7일" },
-          { value: "week", label: "이번주" },
-          { value: "month", label: "이번달" },
+          { value: "week", label: "이번 주" },
+          { value: "month", label: "이번 달" },
           { value: "recent90", label: "최근 90일" },
           { value: "custom", label: "직접 고르기" },
         ]}

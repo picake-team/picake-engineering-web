@@ -6,7 +6,10 @@ describe("withEulReul", () => {
     expect(withEulReul("맛")).toBe("맛을");
     expect(withEulReul("사이즈")).toBe("사이즈를");
     expect(withEulReul("초 추가")).toBe("초 추가를");
-    expect(withEulReul("Topping")).toBe("Topping를");
+    expect(withEulReul("Topping")).toBe("Topping을");
+    expect(withEulReul("Cake Room")).toBe("Cake Room을");
+    expect(withEulReul("케이크하우스 2")).toBe("케이크하우스 2를");
+    expect(withEulReul("달콤당(망원점)")).toBe("달콤당(망원점)을");
   });
 });
 

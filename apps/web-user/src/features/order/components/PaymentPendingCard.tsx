@@ -12,13 +12,11 @@ import { usePaymentComplete } from "@/apps/web-user/features/order/hooks/mutatio
 import { usePaymentCountdown } from "@/apps/web-user/features/order/hooks/usePaymentCountdown";
 import { Toast } from "@/apps/web-user/common/components/toast/Toast";
 import { Modal } from "@/apps/web-user/common/components/modals/Modal";
+import { PhoneOnlyPaymentModal } from "@/apps/web-user/common/components/modals/PhoneOnlyPaymentModal";
 import { getBankLabel } from "@/apps/web-user/common/utils/bank.util";
 import { EasyPaymentBottomSheet } from "@/apps/web-user/common/components/bottom-sheets/EasyPaymentBottomSheet";
 import { PaymentConfirmBottomSheet } from "@/apps/web-user/common/components/bottom-sheets/PaymentConfirmBottomSheet";
-import {
-  APP_ONLY_MODAL,
-  PAYMENT_COMPLETE_MODAL,
-} from "@/apps/web-user/common/constants/messages.constant";
+import { PAYMENT_COMPLETE_MODAL } from "@/apps/web-user/common/constants/messages.constant";
 import { trackEvent } from "@/apps/web-user/common/utils/analytics.util";
 import { COPY_FAILED_MESSAGE, copyText } from "@/apps/web-user/common/utils/clipboard.util";
 
@@ -142,21 +140,9 @@ export function PaymentPendingCard({ order }: { order: OrderResponse }) {
         </div>
       </div>
       {createPortal(
-        <Modal
+        <PhoneOnlyPaymentModal
           isOpen={isAppOnlyModalOpen}
           onClose={() => setIsAppOnlyModalOpen(false)}
-          title={APP_ONLY_MODAL.title}
-          description={APP_ONLY_MODAL.description}
-          confirmText="취소"
-          confirmVariant="outline"
-          cancelText="앱 다운로드"
-          cancelVariant="primary"
-          onConfirm={() => setIsAppOnlyModalOpen(false)}
-          onCancel={() => {
-            // 공식 앱 받기 입구(없는 도메인 pickcake.app으로 가던 것, 11-16 검토)
-            window.open(PATHS.APP_DOWNLOAD, "_blank");
-            setIsAppOnlyModalOpen(false);
-          }}
         />,
         document.body,
       )}

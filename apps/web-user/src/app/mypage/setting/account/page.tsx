@@ -130,7 +130,7 @@ export default function SettingAccountPage() {
         isOpen={isLogoutModalOpen}
         onClose={() => setIsLogoutModalOpen(false)}
         title="로그아웃"
-        description="정말 로그아웃 하시겠어요?"
+        description="로그아웃할까요?"
         confirmText="취소"
         confirmVariant="outline"
         onConfirm={() => {}}

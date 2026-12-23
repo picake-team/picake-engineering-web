@@ -31,7 +31,8 @@ import type {
   QuoteTargetState,
 } from "@/apps/web-seller/features/quote/types/quote.type";
 
-/** 견적 금액 상한 — 서버 QUOTE_LIMITS.UNIT_PRICE_MAX·PRICE_INVALID와 같다 */
+/** 견적 금액 한도 — 서버 QUOTE_LIMITS.UNIT_PRICE_MIN·MAX·PRICE_INVALID와 같다 */
+const QUOTE_UNIT_PRICE_MIN = 1_000;
 const QUOTE_UNIT_PRICE_MAX = 10_000_000;
 const QUOTE_PRICE_INVALID = "금액은 1,000원부터 1,000만 원까지 숫자로 적어 주세요.";
 
@@ -119,7 +120,8 @@ function QuoteSendSheet({
 
   const onSubmit = async () => {
     setError(null);
-    if (unit < 1000) return setError("금액을 적어 주세요");
+    if (!unit) return setError("금액을 적어 주세요");
+    if (unit < QUOTE_UNIT_PRICE_MIN) return setError(QUOTE_PRICE_INVALID);
     // 서버 한도(1,000만 원)를 먼저 — 0을 더 눌러 넘기면 "일시적인 오류"만 보였다(12-23)
     if (unit > QUOTE_UNIT_PRICE_MAX) return setError(QUOTE_PRICE_INVALID);
     if (!similarity) return setError("사진과 얼마나 비슷하게 만들 수 있는지 골라 주세요");
@@ -280,7 +282,7 @@ function QuoteSendSheet({
           )}
         </Field>
         <p className="text-caption text-ink-600">
-          보내면 손님에게 가게 이름·견적·메모가 보여요. 손님이 고르면 이 채팅방에서 주문을 정해요
+          보내면 손님에게 스토어 이름·견적·메모가 보여요. 손님이 고르면 이 채팅방에서 주문을 정해요
         </p>
       </div>
     </BottomSheet>

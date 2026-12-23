@@ -20,7 +20,7 @@ export const BANK_LIST: BankItem[] = [
   { value: "KB_KOOKMIN", label: "KB국민은행", imageUrl: "/images/banks/kb.png" },
   { value: "SHINHAN", label: "신한은행", imageUrl: "/images/banks/shinhan.png" },
   { value: "WOORI", label: "우리은행", imageUrl: "/images/banks/woori.png" },
-  { value: "HANA", label: "KEB하나은행", imageUrl: "/images/banks/hana.png" },
+  { value: "HANA", label: "하나은행", imageUrl: "/images/banks/hana.png" },
   { value: "NH_NONGHYUP", label: "NH농협은행", imageUrl: "/images/banks/nh.png" },
   { value: "IBK", label: "IBK기업은행", imageUrl: "/images/banks/ibk.png" },
   { value: "KDB", label: "KDB산업은행", imageUrl: "/images/banks/kdb.png" },
@@ -41,7 +41,7 @@ export const BANK_LIST: BankItem[] = [
 
   // 외국계
   { value: "SC_JEIL", label: "SC제일은행", imageUrl: "/images/banks/sc.png" },
-  { value: "CITI", label: "시티은행", imageUrl: "/images/banks/citi.png" },
+  { value: "CITI", label: "씨티은행", imageUrl: "/images/banks/citi.png" },
   { value: "SAVINGS_BANK", label: "SBI저축은행", imageUrl: "/images/banks/sbi.png" },
 
   // 기타

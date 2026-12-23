@@ -80,7 +80,7 @@ const QUICK_LINKS = [
 
 const TERMS_MENU = [
   { label: "서비스 이용약관", href: PATHS.TERMS.TERMS_OF_SERVICE },
-  { label: "위치정보 이용약관", href: PATHS.TERMS.LOCATION_TERMS },
+  { label: "위치기반서비스 이용약관", href: PATHS.TERMS.LOCATION_TERMS },
   { label: "개인정보 처리방침", href: PATHS.TERMS.PRIVACY_POLICY },
   { label: "개인정보 제3자 제공 동의", href: PATHS.TERMS.THIRD_PARTY_CONSENT },
 ] as const;

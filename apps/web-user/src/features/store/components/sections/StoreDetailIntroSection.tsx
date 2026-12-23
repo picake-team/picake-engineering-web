@@ -189,7 +189,7 @@ export function StoreDetailIntroSection({
 
       {copyResult !== null && (
         <Toast
-          message={copyResult ? "주소가 복사됐어요!" : COPY_FAILED_IN_BUTTON_MESSAGE}
+          message={copyResult ? "주소를 복사했어요" : COPY_FAILED_IN_BUTTON_MESSAGE}
           iconName={copyResult ? "checkCircle" : "alertCircle"}
           iconClassName={copyResult ? "text-green-400" : "text-red-400"}
           variant="row"

@@ -376,7 +376,7 @@ export const StoreNaverPlaceCard: React.FC<Props> = ({ storeId, connected, form,
                   }
                 >
                   <span className={inFrame ? "flex-1" : undefined}>
-                    네이버 영업시간 보기 (픽업 시간은 캘린더에서 정해요)
+                    네이버 영업시간 보기 (픽업 시간은 '영업시간'에서 정해요)
                   </span>
                   {inFrame ? (
                     <span className="shrink-0 text-ink-400 transition-transform group-open:rotate-180">

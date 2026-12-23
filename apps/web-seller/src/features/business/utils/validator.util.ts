@@ -15,7 +15,7 @@ export const validateBusinessNo = (businessNo: string): string | null => {
 
   // 자리 수 확인 (패턴 사용)
   if (!BUSINESS_NO_PATTERN.test(businessNo)) {
-    return "사업자 등록번호는 10자리 숫자로 입력해 주세요.";
+    return "사업자등록번호는 10자리 숫자로 입력해 주세요.";
   }
 
   return null;

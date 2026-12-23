@@ -226,7 +226,7 @@ export const StoreDetailCalendarMobilePage: React.FC = () => {
             manualFailed={month.manualFailed}
             onRetryOrders={month.refetchOrders}
             onRetryManual={month.refetchManual}
-            emptyText={selectedRule.isOpen ? "이 날은 픽업이 없어요" : "쉬는 날이라 픽업이 없어요"}
+            emptyText={selectedRule.isOpen ? "이날은 픽업이 없어요" : "쉬는 날이라 픽업이 없어요"}
             emptyClassName="text-sub text-ink-600"
             listClassName="-mt-1"
           />

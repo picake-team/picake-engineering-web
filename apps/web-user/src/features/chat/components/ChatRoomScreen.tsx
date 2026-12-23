@@ -5,6 +5,7 @@ import { Toast } from "@/apps/web-user/common/components/toast/Toast";
 import { useRouter } from "next/navigation";
 import { Icon } from "@/apps/web-user/common/components/icons";
 import { PATHS } from "@/apps/web-user/common/constants/paths.constant";
+import { useEscapeKey } from "@/apps/web-user/common/hooks/useEscapeKey";
 import { navigateBack } from "@/apps/web-user/common/utils/navigate-back.util";
 import { cn } from "@/apps/web-user/common/lib/utils";
 import { useAlertStore } from "@/apps/web-user/common/store/alert.store";
@@ -221,6 +222,7 @@ export function ChatRoomScreen({
   const [reportOpen, setReportOpen] = useState(false);
   const [reporting, setReporting] = useState(false);
   const [viewer, setViewer] = useState<string | null>(null);
+  useEscapeKey(viewer !== null, () => setViewer(null));
   const listRef = useRef<HTMLDivElement>(null);
   const atBottomRef = useRef(true);
   const [newBelow, setNewBelow] = useState(false);

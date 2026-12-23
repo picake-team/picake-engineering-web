@@ -29,7 +29,7 @@ export const CHAT_NO_REPLAY = "ph-no-capture";
 /** 채팅 이용 규칙(처음 보낼 때 한 번 동의). 바뀌면 서버 CHAT_RULES_VERSION을 올린다 */
 export const CHAT_RULES_LINES = [
   "욕설·괴롭힘·음란·광고·사기는 안 돼요",
-  "불편한 대화는 ⋯ 에서 신고·차단할 수 있어요",
+  "불편한 대화는 ⋯에서 신고·차단할 수 있어요",
   "신고된 대화는 Picake가 확인하고 가리거나 이용을 막을 수 있어요",
   "가게와 나눈 대화는 이 가게 사장님이 볼 수 있어요",
 ] as const;

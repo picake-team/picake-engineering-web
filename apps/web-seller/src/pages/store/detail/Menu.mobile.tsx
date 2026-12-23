@@ -31,8 +31,8 @@ function StoreCard({
 }) {
   const stats = [
     { label: "좋아요", value: store.likeCount.toLocaleString("ko-KR") },
-    { label: "평균 평점", value: store.totalReviewCount ? store.averageRating.toFixed(1) : "–" },
-    { label: "리뷰", value: `${store.totalReviewCount.toLocaleString("ko-KR")}건` },
+    { label: "평균 별점", value: store.totalReviewCount ? store.averageRating.toFixed(1) : "–" },
+    { label: "후기", value: `${store.totalReviewCount.toLocaleString("ko-KR")}건` },
   ];
   return (
     <div className="flex flex-col gap-3 overflow-hidden rounded-card border border-ink-100 p-4">

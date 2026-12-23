@@ -35,7 +35,7 @@ function formatPickupDate(pickupDate: string): string {
 function formatProductSummary(order: OrderResponse): string {
   const totalItems = order.orderItems.length;
   if (totalItems <= 1) return order.productName;
-  return `${order.productName} 외 ${totalItems - 1}`;
+  return `${order.productName} 외 ${totalItems - 1}개`;
 }
 
 export function OrderCardContent({ order }: { order: OrderResponse }) {
