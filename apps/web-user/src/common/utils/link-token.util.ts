@@ -11,6 +11,8 @@ const LINK_TOKEN_PATTERNS: [RegExp, string][] = [
   // 소셜 로그인 콜백 주소의 code·state(네이버 state는 취소하고 돌아오면 30분 동안 다시 쓰는 값, 11-16 밤 검토),
   // 애플 콜백의 appleName(애플이 처음 한 번 주는 실명 — app/auth/login/apple/route.ts가 실어 보냄, 11-26 검토)
   [/([?&](?:code|state|appleName)=)[^&#\s]+/g, "$1[token]"],
+  // 손님 위치(거리순·동네 찾기 요청) — 위치 약관 "서버에 저장하지 않습니다"(12-23 검토)
+  [/([?&](?:latitude|longitude)=)[^&#\s]+/g, "$1[좌표]"],
 ];
 
 export function scrubLinkToken(value: string): string {

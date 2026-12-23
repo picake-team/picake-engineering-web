@@ -1,5 +1,6 @@
 import { useMemo } from "react";
 import { useInfiniteQuery } from "@tanstack/react-query";
+import { coarseCoord } from "@/apps/web-user/common/utils/coarse-coords.util";
 import { keepPlaceholder } from "@/apps/web-user/common/utils/keep-placeholder.util";
 import { productApi } from "@/apps/web-user/features/product/apis/product.api";
 import { productQueryKeys } from "@/apps/web-user/features/product/constants/productQueryKeys.constant";
@@ -97,8 +98,8 @@ export function useProductList({
       }
       // 거리순은 기준점이 있어야 한다(서버가 없으면 400). 없으면 부르는 쪽이 인기순으로 보낸다
       if (sortBy === SortBy.DISTANCE && latitude != null && longitude != null) {
-        params.latitude = latitude;
-        params.longitude = longitude;
+        params.latitude = coarseCoord(latitude);
+        params.longitude = coarseCoord(longitude);
       }
       return productApi.getProducts(params);
     },

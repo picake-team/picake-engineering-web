@@ -4,6 +4,7 @@ import { useState, useCallback, useEffect } from "react";
 import { createPortal } from "react-dom";
 import Image from "next/image";
 import { useRouter } from "next/navigation";
+import { NO_REPLAY } from "@/apps/web-user/common/constants/replay.constant";
 import { Icon } from "@/apps/web-user/common/components/icons";
 import { PATHS } from "@/apps/web-user/common/constants/paths.constant";
 import { OrderResponse } from "@/apps/web-user/features/order/types/order.type";
@@ -84,7 +85,7 @@ export function PaymentPendingCard({ order }: { order: OrderResponse }) {
             <div className="flex items-center gap-8 mb-1">
               <span className="text-sm text-gray-500 w-[52px] shrink-0">계좌번호</span>
               <div className="flex items-center gap-1">
-                <span className="text-sm text-gray-900">{accountInfo}</span>
+                <span className={`${NO_REPLAY} text-sm text-gray-900`}>{accountInfo}</span>
                 <button
                   type="button"
                   aria-label="계좌번호 복사"

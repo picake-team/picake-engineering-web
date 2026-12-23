@@ -3,9 +3,9 @@
 import { useCallback, useSyncExternalStore } from "react";
 
 /** 최근 검색어: 이 기기에만 남긴다(서버에 보내지 않음). 검색 화면과 지도 검색이 같은 목록을 쓴다 */
-const RECENT_SEARCHES_KEY = "recentSearches";
+export const RECENT_SEARCHES_KEY = "recentSearches";
 const MAX_RECENT = 10;
-const CHANGE_EVENT = "picake:recent-searches";
+export const RECENT_SEARCHES_EVENT = "picake:recent-searches";
 const EMPTY: string[] = [];
 
 function readRaw(): string | null {
@@ -35,10 +35,10 @@ function getSnapshot(): string[] {
 const getServerSnapshot = () => EMPTY;
 
 function subscribe(onChange: () => void) {
-  window.addEventListener(CHANGE_EVENT, onChange);
+  window.addEventListener(RECENT_SEARCHES_EVENT, onChange);
   window.addEventListener("storage", onChange);
   return () => {
-    window.removeEventListener(CHANGE_EVENT, onChange);
+    window.removeEventListener(RECENT_SEARCHES_EVENT, onChange);
     window.removeEventListener("storage", onChange);
   };
 }
@@ -49,7 +49,7 @@ function write(items: string[]) {
   } catch {
     // 저장소를 막은 기기에서는 남기지 않는다
   }
-  window.dispatchEvent(new Event(CHANGE_EVENT));
+  window.dispatchEvent(new Event(RECENT_SEARCHES_EVENT));
 }
 
 /** 첫 그림부터 저장된 목록으로 그린다(빈 목록을 그렸다가 칩이 끼어들며 아래가 밀리지 않게) */

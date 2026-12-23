@@ -1,4 +1,5 @@
 import { useInfiniteQuery } from "@tanstack/react-query";
+import { coarseCoord } from "@/apps/web-user/common/utils/coarse-coords.util";
 import { storeApi } from "@/apps/web-user/features/store/apis/store.api";
 import { storeQueryKeys } from "@/apps/web-user/features/store/constants/storeQueryKeys.constant";
 import {
@@ -53,7 +54,7 @@ export function useStoreList({
         productCategoryTypes,
         sortBy,
         ...(sortBy === "distance" && latitude != null && longitude != null
-          ? { latitude, longitude }
+          ? { latitude: coarseCoord(latitude), longitude: coarseCoord(longitude) }
           : {}),
         ...(regions ? { regions } : {}),
       }),

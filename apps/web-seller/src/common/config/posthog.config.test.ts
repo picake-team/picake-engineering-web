@@ -48,3 +48,47 @@ describe("sanitizeEvent — 앱 버전", () => {
     expect(send({ surface: "pc" })).toEqual({ surface: "pc" });
   });
 });
+
+// 12-23 검토: posthog-js는 $current_url 말고도 처음 들어온 주소를 모든 이벤트와 사람 속성에 붙인다
+describe("sanitizeEvent — 주문 찾기에 친 손님 이름·번호", () => {
+  afterEach(() => {
+    vi.unstubAllGlobals();
+  });
+
+  it("주소가 어디에 실리든 찾은 말을 지운다", () => {
+    vi.stubGlobal("window", {});
+    const url = "https://seller.picakes.com/stores/1/orders?tab=todo&q=%ED%99%8D%EA%B8%B8%EB%8F%99";
+    const clean = "https://seller.picakes.com/stores/1/orders?tab=todo";
+    const event = sanitizeEvent({
+      uuid: "u",
+      event: "$pageview",
+      properties: {
+        token: "phc_x",
+        $current_url: url,
+        $session_entry_url: url,
+        $elements: [{ attr__href: url, nth_child: 2 }],
+        count: 3,
+      },
+      $set_once: { $initial_current_url: url },
+    } as unknown as CaptureResult)!;
+    expect(event.properties).toEqual({
+      token: "phc_x",
+      $current_url: clean,
+      $session_entry_url: clean,
+      $elements: [{ attr__href: clean, nth_child: 2 }],
+      count: 3,
+    });
+    expect(event.$set_once).toEqual({ $initial_current_url: clean });
+  });
+
+  it("녹화 조각은 훑지 않는다(크고, 주소는 녹화 설정이 따로 지운다)", () => {
+    vi.stubGlobal("window", {});
+    const data = [{ type: 3, data: { text: "?q=1" } }];
+    const event = sanitizeEvent({
+      uuid: "u",
+      event: "$snapshot",
+      properties: { $snapshot_data: data },
+    } as unknown as CaptureResult)!;
+    expect(event.properties.$snapshot_data).toBe(data);
+  });
+});

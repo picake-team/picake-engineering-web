@@ -71,3 +71,28 @@ describe("sanitizeEvent — 앱 버전", () => {
     );
   });
 });
+
+// 12-23 검토: 상용 이벤트에 처음 들어온 주소($session_entry_url)로 견적 링크 열쇠가 실려 있었다
+describe("sanitizeEvent — 견적 링크 열쇠", () => {
+  it("주소·길이 어디에 실리든 열쇠를 지우고, 검색어처럼 쓰는 값은 그대로 둔다", () => {
+    const event = sanitizeEvent({
+      uuid: "u",
+      event: "$autocapture",
+      properties: {
+        token: "phc_x",
+        $current_url: "https://picakes.com/search?q=하트",
+        $session_entry_url: "https://picakes.com/q/AbC_d-123456789012",
+        $session_entry_pathname: "/q/AbC_d-123456789012",
+        $elements: [{ attr__href: "/q/AbC_d-123456789012" }],
+      },
+      $set_once: { $initial_current_url: "https://picakes.com/q/AbC_d-123456789012" },
+    } as unknown as CaptureResult)!;
+    expect(JSON.stringify(event)).not.toContain("AbC_d-123456789012");
+    expect(event.properties).toMatchObject({
+      token: "phc_x",
+      $current_url: "https://picakes.com/search?q=하트",
+      $session_entry_url: "https://picakes.com/q/[token]",
+      $session_entry_pathname: "/q/[token]",
+    });
+  });
+});

@@ -1,3 +1,5 @@
+import { coarseCoord } from "@/apps/web-user/common/utils/coarse-coords.util";
+
 interface RegionDocument {
   region_type: "B" | "H";
   region_1depth_name: string; // 시/도
@@ -15,7 +17,9 @@ interface KakaoRegionResponse {
  */
 export async function reverseGeocode(latitude: number, longitude: number): Promise<string | null> {
   try {
-    const response = await fetch(`/api/geocode?latitude=${latitude}&longitude=${longitude}`);
+    const response = await fetch(
+      `/api/geocode?latitude=${coarseCoord(latitude)}&longitude=${coarseCoord(longitude)}`,
+    );
 
     if (!response.ok) {
       console.error("역지오코딩 API 호출 실패:", response.status);

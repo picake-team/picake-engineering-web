@@ -1,5 +1,6 @@
 "use client";
 
+import { NO_REPLAY } from "@/apps/web-user/common/constants/replay.constant";
 import { PATHS } from "@/apps/web-user/common/constants/paths.constant";
 import { useCallback, useState } from "react";
 import { OrderResponse } from "@/apps/web-user/features/order/types/order.type";
@@ -67,7 +68,9 @@ export function PaymentPendingInfo({ order }: { order: OrderResponse }) {
           {/* 계좌번호 */}
           <div className="flex items-center">
             <span className="w-[52px] text-sm/5 text-gray-500 shrink-0">계좌번호</span>
-            <span className="ml-8 text-sm text-gray-900">{order.storeBankAccountNumber}</span>
+            <span className={`${NO_REPLAY} ml-8 text-sm text-gray-900`}>
+              {order.storeBankAccountNumber}
+            </span>
             <button
               type="button"
               onClick={handleCopyAccountNumber}

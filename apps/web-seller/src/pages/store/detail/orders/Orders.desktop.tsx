@@ -11,6 +11,7 @@
  */
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useLocation, useParams } from "react-router-dom";
+import { NO_REPLAY } from "@/apps/web-seller/common/constants/replay.constant";
 import { PcPage, PcSplit } from "@/apps/web-seller/common/ui/PcPage";
 import { PaneContext } from "@/apps/web-seller/common/ui/shell";
 import { Button, HeaderIconButton } from "@/apps/web-seller/common/ui/Button";
@@ -226,6 +227,7 @@ function SearchRows({
     <>
       <OrderGroupRow
         label={`'${find.query.trim()}' 검색 결과`}
+        labelClassName={NO_REPLAY}
         count={q.total ?? q.orders.length}
         hint={SORT_LABEL[sortBy]}
       />

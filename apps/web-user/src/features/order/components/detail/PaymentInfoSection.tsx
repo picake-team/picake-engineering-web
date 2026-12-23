@@ -1,3 +1,4 @@
+import { NO_REPLAY } from "@/apps/web-user/common/constants/replay.constant";
 import { isDepositClaimOnly } from "@/apps/web-user/features/order/utils/refund-basis.util";
 import { Icon } from "@/apps/web-user/common/components/icons";
 import { getBankLabel } from "@/apps/web-user/common/utils/bank.util";
@@ -50,7 +51,7 @@ export function PaymentInfoSection({ order }: PaymentInfoSectionProps) {
             <div className="flex items-center gap-10 ">
               <dt className="w-[70px] text-sm text-gray-500 shrink-0">계좌번호</dt>
               <dd className="flex-1 min-w-0 flex items-center gap-1 text-sm text-gray-900">
-                <span className="truncate">
+                <span className={`${NO_REPLAY} truncate`}>
                   {getBankLabel(order.storeBankName)} {order.storeBankAccountNumber}
                 </span>
                 <button
