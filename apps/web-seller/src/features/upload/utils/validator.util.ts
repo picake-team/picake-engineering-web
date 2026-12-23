@@ -25,58 +25,16 @@ export const validateMaxImages = (currentImageCount: number, maxImages: number):
   return null;
 };
 
+/** 서버(UPLOAD_ERROR_MESSAGES.NOT_ALLOWED_PHOTO)와 같은 글 */
+const NOT_ALLOWED_PHOTO = "이 파일은 올릴 수 없어요. JPG·PNG 사진으로 골라 주세요.";
+
 /**
- * 파일 타입 유효성 검증 및 에러 메시지 반환
+ * 사진이 아닌 것이 분명한 파일만 먼저 막는다. 진짜 사진인지는 서버가 내용으로 본다 — 확장자 없는 이름을 주는
+ * 안드로이드 앱이 있어, 이름으로 막으면 멀쩡한 사진을 못 올렸다(12-23 검토)
  */
-export const validateFileType = (file: File, accept: string): string | null => {
-  if (!file || !accept) {
-    return null;
-  }
-
-  // accept 문자열을 확장자 배열로 변환
-  const acceptedExtensions = accept
-    .split(",")
-    .map((ext) => ext.trim().toLowerCase())
-    .filter((ext) => ext.length > 0);
-
-  if (acceptedExtensions.length === 0) {
-    return null; // accept가 비어있으면 검증하지 않음
-  }
-
-  // 파일명에서 확장자 추출
-  const fileName = file.name.toLowerCase();
-  const lastDotIndex = fileName.lastIndexOf(".");
-  const fileExtension =
-    lastDotIndex !== -1 && lastDotIndex < fileName.length - 1
-      ? fileName.substring(lastDotIndex)
-      : "";
-
-  // 확장자가 없으면 검증 실패
-  if (!fileExtension) {
-    const allowedTypes = acceptedExtensions
-      .map((ext) => (ext.startsWith(".") ? ext : ext.split("/")[1] || ext))
-      .join(", ");
-    return `${allowedTypes} 형식의 사진만 올릴 수 있어요.`;
-  }
-
-  // 확장자로만 검증
-  const isValidExtension = acceptedExtensions.some((accepted) => {
-    const normalizedAccepted = accepted.toLowerCase();
-
-    // 확장자로 매칭 (예: ".jpg", ".png")
-    if (normalizedAccepted.startsWith(".")) {
-      return fileExtension === normalizedAccepted;
-    }
-
-    return false;
-  });
-
-  if (!isValidExtension) {
-    const allowedTypes = acceptedExtensions
-      .map((ext) => (ext.startsWith(".") ? ext : ext.split("/")[1] || ext))
-      .join(", ");
-    return `${allowedTypes} 형식의 사진만 올릴 수 있어요.`;
-  }
-
+export const validateFileType = (file: File): string | null => {
+  if (file.type && !file.type.startsWith("image/")) return NOT_ALLOWED_PHOTO;
+  // 움직이는 사진은 상품·로고 칸에서 받지 않는다
+  if (file.type === "image/gif") return NOT_ALLOWED_PHOTO;
   return null;
 };

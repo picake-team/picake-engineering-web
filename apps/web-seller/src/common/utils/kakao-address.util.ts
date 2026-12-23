@@ -1,3 +1,4 @@
+import { captureSentryException } from "@/apps/web-seller/common/utils/sentry.util";
 import type { StoreAddressDto } from "@/apps/web-seller/features/store/types/store.dto";
 
 // 카카오 키
@@ -89,7 +90,13 @@ export async function findCoordinates(
         if (found) return found;
         break;
       } catch (error) {
-        console.error("주소를 좌표로 변환할 수 없습니다:", error);
+        // 키·한도 문제면 새 사장님이 모두 여기서 막히므로 남긴다(주소는 넣지 않음)
+        if (attempt > 0) {
+          captureSentryException(error, {
+            level: "warning",
+            tags: { module: "store", operation: "address-coordinates" },
+          });
+        }
       }
     }
   }

@@ -13,7 +13,7 @@ import { cx } from "@/apps/web-seller/common/ui/cx";
 import getApiMessage from "@/apps/web-seller/common/utils/getApiMessage";
 import { useAlertStore } from "@/apps/web-seller/common/store/alert.store";
 import { uploadApi } from "@/apps/web-seller/features/upload/apis/upload.api";
-import { dataUrlToFile, shrinkPhoto } from "@/apps/web-seller/features/chat/hooks/useChat";
+import { dataUrlToFile, shrinkPhoto } from "@/apps/web-seller/common/utils/photo.util";
 import { quoteApi } from "@/apps/web-seller/features/quote/apis/quote.api";
 import { CHAT_NO_REPLAY } from "@/apps/web-seller/features/chat/constants/chat.constants";
 import { trackSellerEvent } from "@/apps/web-seller/common/utils/analytics.util";

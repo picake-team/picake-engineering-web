@@ -36,7 +36,7 @@ import {
   monthStartKey,
 } from "@/apps/web-seller/common/utils/kst-date.util";
 import { uploadApi } from "@/apps/web-seller/features/upload/apis/upload.api";
-import { dataUrlToFile, shrinkPhoto } from "@/apps/web-seller/features/chat/hooks/useChat";
+import { dataUrlToFile, shrinkPhoto } from "@/apps/web-seller/common/utils/photo.util";
 
 import { useStoreDetail } from "@/apps/web-seller/features/store/hooks/queries/useStoreQuery";
 import {

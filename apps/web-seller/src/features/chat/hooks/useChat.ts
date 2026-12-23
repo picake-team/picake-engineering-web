@@ -13,6 +13,7 @@ import type {
   ChatThreadDetail,
   PendingChatMessage,
 } from "@/apps/web-seller/features/chat/types/chat.type";
+import { dataUrlToFile } from "@/apps/web-seller/common/utils/photo.util";
 
 /** 안 읽은 방·답할 방 수(아래 탭 숫자, 홈 "답할 채팅") */
 export function useSellerChatUnread(storeId: string | undefined) {
@@ -36,38 +37,6 @@ export function useSellerChatList(storeId: string, filter: "reply" | "all") {
     enabled: !!storeId,
     refetchInterval: CHAT_LIMITS.LIST_POLL_MS,
   });
-}
-
-/** 사진을 긴 쪽 1600px·JPEG로 줄인다(올리는 시간·저장 비용) */
-export async function shrinkPhoto(file: File, maxSide = 1600): Promise<string> {
-  const url = URL.createObjectURL(file);
-  try {
-    const img = await new Promise<HTMLImageElement>((resolve, reject) => {
-      const el = new Image();
-      el.onload = () => resolve(el);
-      el.onerror = reject;
-      el.src = url;
-    });
-    const scale = Math.min(1, maxSide / Math.max(img.naturalWidth, img.naturalHeight));
-    const canvas = document.createElement("canvas");
-    canvas.width = Math.round(img.naturalWidth * scale);
-    canvas.height = Math.round(img.naturalHeight * scale);
-    const ctx = canvas.getContext("2d");
-    if (!ctx) throw new Error("canvas");
-    ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
-    return canvas.toDataURL("image/jpeg", 0.82);
-  } finally {
-    URL.revokeObjectURL(url);
-  }
-}
-
-export function dataUrlToFile(dataUrl: string, name: string): File {
-  const [head, body] = dataUrl.split(",");
-  const mime = head.match(/data:(.*?);/)?.[1] ?? "image/jpeg";
-  const bytes = atob(body);
-  const arr = new Uint8Array(bytes.length);
-  for (let i = 0; i < bytes.length; i += 1) arr[i] = bytes.charCodeAt(i);
-  return new File([arr], name, { type: mime });
 }
 
 export function newClientId(): string {

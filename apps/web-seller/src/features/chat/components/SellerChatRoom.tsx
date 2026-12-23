@@ -23,7 +23,8 @@ import { ROUTES } from "@/apps/web-seller/common/constants/route-paths.constant"
 import { canGoBackInApp } from "@/apps/web-seller/common/hooks/useLeaveAfterSave";
 import { getOrderStatusLabel } from "@/apps/web-seller/features/order/utils/order-status-ui.util";
 import { chatApi } from "@/apps/web-seller/features/chat/apis/chat.api";
-import { shrinkPhoto, useSellerChatRoom } from "@/apps/web-seller/features/chat/hooks/useChat";
+import { shrinkPhoto } from "@/apps/web-seller/common/utils/photo.util";
+import { useSellerChatRoom } from "@/apps/web-seller/features/chat/hooks/useChat";
 import { QuoteRequestPanel } from "@/apps/web-seller/features/quote/components/QuoteRequestPanel";
 import {
   CHAT_LIMITS,

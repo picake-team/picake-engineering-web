@@ -13,7 +13,6 @@ describe("주소 → 스토어 위치", () => {
   });
 
   it("연결이 끊기면 한 번 더 묻고, 끝내 못 찾으면 null", async () => {
-    vi.spyOn(console, "error").mockImplementation(() => undefined);
     const once = vi.fn().mockRejectedValueOnce(new Error("끊김")).mockResolvedValue(HERE);
     await expect(findCoordinates(["서울 마포구 망원로 1"], once)).resolves.toEqual(HERE);
     const never = vi.fn().mockRejectedValue(new Error("끊김"));
