@@ -10,6 +10,7 @@
  */
 import { useStoreRegions } from "@/apps/web-user/features/store/hooks/queries/useStoreRegions";
 import { pickMapStartCenter } from "@/apps/web-user/features/store/utils/map-start-center.util";
+import { NO_REPLAY } from "@/apps/web-user/common/constants/replay.constant";
 import { readStoredRegion } from "@/apps/web-user/common/utils/region-storage.util";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useAlertStore } from "@/apps/web-user/common/store/alert.store";
@@ -1196,8 +1197,9 @@ export default function MapPageClient() {
   return (
     <div className="relative w-full h-screen">
       <Script src={kakaoSdkUrl} strategy="afterInteractive" onLoad={() => setKakaoLoaded(true)} />
-      {/* 컨테이너를 뷰포트보다 크게 만들어 화면 밖 타일을 미리 로드 (드래그 시 가장자리 회색 영역 완화) */}
-      <div className="relative h-full overflow-hidden">
+      {/* 컨테이너를 뷰포트보다 크게 만들어 화면 밖 타일을 미리 로드 (드래그 시 가장자리 회색 영역 완화).
+          "내 위치" 점과 그 주변 지도는 손님 위치라 녹화에 남기지 않는다(12-23 검토) */}
+      <div className={`relative h-full overflow-hidden ${NO_REPLAY}`}>
         <div
           ref={mapContainerRef}
           className="absolute"

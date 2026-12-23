@@ -153,6 +153,8 @@ export interface QuoteAreaOption {
   sido: string;
   latitude: number;
   longitude: number;
+  /** 동 이름이 아니라 역·명소 이름으로 찾은 것이면 그 이름("성수역 2호선") — 고르는 목록에만 보인다 */
+  near?: string;
 }
 
 /** 카카오 장소(입점 전 가게) 검색 결과 */

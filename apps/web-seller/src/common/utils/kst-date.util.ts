@@ -72,6 +72,12 @@ function yearPrefix(year: number): string {
   return year === kstParts(new Date()).year ? "" : `${year}년 `;
 }
 
+/** "11월 12일" (올해가 아니면 "2025년 12월 24일") */
+export function formatKstMonthDay(date: Date | string): string {
+  const p = kstParts(date);
+  return `${yearPrefix(p.year)}${p.month}월 ${p.day}일`;
+}
+
 /** "11월 12일(수)" (올해가 아니면 "2025년 12월 24일(수)") */
 export function formatKstMonthDayWeek(date: Date | string): string {
   const p = kstParts(date);
@@ -117,6 +123,16 @@ export function weekdayOfKey(key: string): number {
 /** 그 주 일요일(주간 달력은 일~토) */
 export function sundayOfKey(key: string): string {
   return addDaysToKey(key, -weekdayOfKey(key));
+}
+
+/** 보고 있는 주의 제목: "이번 주"·"다음 주"·"지난주", 더 멀면 "3주 뒤"·"2주 전"(다른 주로 넘겨도 "이번 주"로 남던 것) */
+export function weekTitle(weekStartKey: string, todayKey: string): string {
+  const diffMs = keyToUtc(weekStartKey).getTime() - keyToUtc(sundayOfKey(todayKey)).getTime();
+  const weeks = Math.round(diffMs / (7 * 86_400_000));
+  if (weeks === 0) return "이번 주";
+  if (weeks === 1) return "다음 주";
+  if (weeks === -1) return "지난주";
+  return weeks > 0 ? `${weeks}주 뒤` : `${-weeks}주 전`;
 }
 
 /** 그 주 월요일(이번 주 매출은 월요일부터) */

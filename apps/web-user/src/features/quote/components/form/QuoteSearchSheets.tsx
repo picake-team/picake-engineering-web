@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { BottomSheet } from "@/apps/web-user/common/components/bottom-sheets/BottomSheet";
 import { SearchBar } from "@/apps/web-user/common/components/search/SearchBar";
 import { storeApi } from "@/apps/web-user/features/store/apis/store.api";
@@ -12,7 +12,10 @@ import type {
 import type { QuoteDraftStore } from "@/apps/web-user/features/quote/store/quote-draft.store";
 import { distanceKm, formatKm } from "@/apps/web-user/features/quote/utils/quote-geo.util";
 
-/** 동네 찾기: 동 이름으로 찾는다 */
+/** 통신·카카오 오류. "찾지 못했어요"로 보이면 이름이 틀린 줄 알고 계속 고쳐 적는다 */
+const SEARCH_FAILED = "검색하지 못했어요. 잠시 후 다시 시도해 주세요.";
+
+/** 동네 찾기: 동 이름으로 찾고, 없으면 그 이름의 역·장소가 있는 동을 보인다("성수" → 성수동2가 · 성수역 2호선 근처) */
 export function AreaSearchSheet({
   isOpen,
   onClose,
@@ -26,34 +29,38 @@ export function AreaSearchSheet({
   const [items, setItems] = useState<QuoteAreaOption[]>([]);
   const [loading, setLoading] = useState(false);
   const [searched, setSearched] = useState(false);
+  const [failed, setFailed] = useState(false);
+  // 마지막에 누른 검색의 답만 쓴다 — 연달아 누르면 늦게 온 앞 답이 뒤 답을 덮을 수 있다
+  const latestSearch = useRef(0);
 
   useEffect(() => {
     if (!isOpen) {
+      latestSearch.current += 1;
       setQuery("");
       setItems([]);
+      setLoading(false);
       setSearched(false);
     }
   }, [isOpen]);
 
   const search = async (term: string) => {
     const q = term.trim();
-    setQuery(q);
     if (!q) return;
+    const current = ++latestSearch.current;
     setLoading(true);
-    try {
-      setItems(await quoteLocalApi.searchAreas(q));
-    } catch {
-      setItems([]);
-    } finally {
-      setLoading(false);
-      setSearched(true);
-    }
+    const found = await quoteLocalApi.searchAreas(q).catch(() => null);
+    if (current !== latestSearch.current) return;
+    setQuery(q);
+    setItems(found ?? []);
+    setFailed(found === null);
+    setLoading(false);
+    setSearched(true);
   };
 
   return (
     <BottomSheet isOpen={isOpen} onClose={onClose} title="동네 찾기" fullScreen>
       <div className="px-[20px] pt-[12px]">
-        <SearchBar placeholder="동 이름으로 찾기 (예: 연남동)" onSearch={search} />
+        <SearchBar placeholder="동·역 이름으로 찾기 (예: 연남동, 성수역)" onSearch={search} />
         <ul className="mt-[12px]">
           {items.map((item) => (
             <li key={`${item.fullName}-${item.latitude}`}>
@@ -63,7 +70,9 @@ export function AreaSearchSheet({
                 onClick={() => onSelect(item)}
               >
                 <span className="block text-sm font-bold text-gray-900">{item.name}</span>
-                <span className="block text-xs text-gray-500">{item.fullName}</span>
+                <span className="block text-xs text-gray-500">
+                  {item.near ? `${item.fullName} · ${item.near} 근처` : item.fullName}
+                </span>
               </button>
             </li>
           ))}
@@ -71,7 +80,9 @@ export function AreaSearchSheet({
         {loading && <p className="py-[24px] text-center text-sm text-gray-400">찾는 중…</p>}
         {!loading && searched && items.length === 0 && (
           <p className="py-[24px] text-center text-sm text-gray-500">
-            &quot;{query}&quot; 동네를 찾지 못했어요. 동 이름으로 찾아 주세요.
+            {failed
+              ? SEARCH_FAILED
+              : `"${query}" 동네를 찾지 못했어요. 동이나 역 이름으로 찾아 주세요.`}
           </p>
         )}
       </div>
@@ -98,10 +109,14 @@ export function StoreSearchSheet({
   const [items, setItems] = useState<StoreResult[]>([]);
   const [loading, setLoading] = useState(false);
   const [searched, setSearched] = useState(false);
+  const [failed, setFailed] = useState(false);
+  const latestSearch = useRef(0);
 
   useEffect(() => {
     if (!isOpen) {
+      latestSearch.current += 1;
       setItems([]);
+      setLoading(false);
       setSearched(false);
     }
   }, [isOpen]);
@@ -109,42 +124,42 @@ export function StoreSearchSheet({
   const search = async (term: string) => {
     const q = term.trim();
     if (!q) return;
+    const current = ++latestSearch.current;
     setLoading(true);
-    try {
-      const [picake, places] = await Promise.all([
-        storeApi.getList({ page: 1, limit: 10, search: q }).catch(() => null),
-        quoteLocalApi.searchPlaces(q, near ?? undefined).catch(() => [] as QuotePlaceOption[]),
-      ]);
-      const picakeItems: StoreResult[] = (picake?.data ?? []).map((s) => ({
-        key: `store:${s.id}`,
-        storeId: s.id,
-        name: s.name,
-        address: s.roadAddress || s.address,
-        latitude: s.latitude,
-        longitude: s.longitude,
-        isPicakeStore: true,
-        distanceText:
-          near && s.latitude && s.longitude
-            ? formatKm(distanceKm(near, { latitude: s.latitude, longitude: s.longitude }))
-            : undefined,
-      }));
-      const placeItems: StoreResult[] = places.map((p) => ({
-        key: `place:${p.kakaoPlaceId}`,
-        kakaoPlaceId: p.kakaoPlaceId,
-        name: p.name,
-        address: p.address,
-        latitude: p.latitude,
-        longitude: p.longitude,
-        phone: p.phone,
-        placeUrl: p.placeUrl,
-        isPicakeStore: false,
-        distanceText: near ? formatKm(distanceKm(near, p)) : undefined,
-      }));
-      setItems([...picakeItems, ...placeItems]);
-    } finally {
-      setLoading(false);
-      setSearched(true);
-    }
+    const [picake, places] = await Promise.all([
+      storeApi.getList({ page: 1, limit: 10, search: q }).catch(() => null),
+      quoteLocalApi.searchPlaces(q, near ?? undefined).catch((): QuotePlaceOption[] | null => null),
+    ]);
+    if (current !== latestSearch.current) return;
+    const picakeItems: StoreResult[] = (picake?.data ?? []).map((s) => ({
+      key: `store:${s.id}`,
+      storeId: s.id,
+      name: s.name,
+      address: s.roadAddress || s.address,
+      latitude: s.latitude,
+      longitude: s.longitude,
+      isPicakeStore: true,
+      distanceText:
+        near && s.latitude && s.longitude
+          ? formatKm(distanceKm(near, { latitude: s.latitude, longitude: s.longitude }))
+          : undefined,
+    }));
+    const placeItems: StoreResult[] = (places ?? []).map((p) => ({
+      key: `place:${p.kakaoPlaceId}`,
+      kakaoPlaceId: p.kakaoPlaceId,
+      name: p.name,
+      address: p.address,
+      latitude: p.latitude,
+      longitude: p.longitude,
+      phone: p.phone,
+      placeUrl: p.placeUrl,
+      isPicakeStore: false,
+      distanceText: near ? formatKm(distanceKm(near, p)) : undefined,
+    }));
+    setItems([...picakeItems, ...placeItems]);
+    setFailed(picake === null || places === null);
+    setLoading(false);
+    setSearched(true);
   };
 
   return (
@@ -182,7 +197,7 @@ export function StoreSearchSheet({
         {loading && <p className="py-[24px] text-center text-sm text-gray-400">찾는 중…</p>}
         {!loading && searched && items.length === 0 && (
           <p className="py-[24px] text-center text-sm text-gray-500">
-            가게를 찾지 못했어요. 이름을 다시 확인해 주세요.
+            {failed ? SEARCH_FAILED : "가게를 찾지 못했어요. 이름을 다시 확인해 주세요."}
           </p>
         )}
       </div>

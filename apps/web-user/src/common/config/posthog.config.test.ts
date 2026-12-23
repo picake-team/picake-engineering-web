@@ -123,6 +123,18 @@ describe("sanitizeEvent·sanitizeReplayUrl — 다른 웹에서 온 주소·자�
     expect(send({ $elements_chain: chain("abc") }).$elements_chain).toBe(chain("[token]"));
   });
 
+  it("녹화 조각의 내용은 그대로 두고, 같이 실린 사람 속성은 지운다", () => {
+    const data = [{ type: 3 }];
+    const event = sanitizeEvent({
+      uuid: "u",
+      event: "$snapshot",
+      properties: { $snapshot_data: data },
+      $set_once: { $initial_current_url: "https://picakes.com/q/AbC_d-123456789012" },
+    } as unknown as CaptureResult)!;
+    expect(event.properties.$snapshot_data).toBe(data);
+    expect(event.$set_once).toEqual({ $initial_current_url: "https://picakes.com/q/[token]" });
+  });
+
   it("녹화의 바깥 주소는 ? 뒤를 버리고, 우리 주소는 같은 규칙으로", () => {
     vi.stubGlobal("window", {
       location: { href: "https://picakes.com/map", hostname: "picakes.com" },

@@ -1,11 +1,15 @@
 import { NextRequest, NextResponse } from "next/server";
 import { shortSido } from "@/apps/web-user/common/constants/sido.constant";
+import {
+  areasFromPlaces,
+  isSidoName,
+} from "@/apps/web-user/features/quote/utils/area-from-place.util";
 
 /**
  * 견적 요청서(기획 I-46)의 동네·가게 찾기용 카카오 로컬 검색.
  * 키는 서버에만 두고, 화면은 필요한 값만 받는다. 기기 좌표는 동네로 바꾸는 데만 쓰고 저장하지 않는다.
  *
- * - type=area&query=연남동            → 동네 목록(이름·시도·중심 좌표)
+ * - type=area&query=연남동            → 동네 목록(이름·시도·중심 좌표). 동 이름으로 없으면 그 이름의 역·장소가 있는 동("성수", "홍대")
  * - type=coord&latitude=&longitude=  → 그 좌표의 동네(중심 좌표로 바꿔서 돌려줌)
  * - type=place&query=&latitude=&longitude= → 가게(카카오 장소) 목록, 좌표가 있으면 가까운 순
  * - type=count&latitude=&longitude=&radius= → 반경 안 "주문제작 케이크" 가게 수(대략)
@@ -59,6 +63,7 @@ type KakaoPlaceDoc = {
   y: string;
   phone: string;
   place_url: string;
+  category_group_code?: string;
 };
 
 /** 검색어는 50자까지, 좌표는 한국 근처 숫자만 받는다(키를 다른 용도로 쓰지 못하게) */
@@ -92,7 +97,12 @@ export async function GET(request: NextRequest) {
           };
         })
         .filter((item) => item.name);
-      return NextResponse.json({ items });
+      if (items.length > 0 || isSidoName(query)) return NextResponse.json({ items });
+      // 동 이름이 아니다(성수·홍대·강남역·신도시) → 그 이름의 장소로 한 번 더
+      const places = await kakao("/search/keyword.json", { query, size: "15" });
+      return NextResponse.json({
+        items: areasFromPlaces(query, places.documents as KakaoPlaceDoc[]),
+      });
     }
 
     if (type === "coord") {
@@ -105,7 +115,11 @@ export async function GET(request: NextRequest) {
         ? [
             {
               name: doc.region_3depth_name || doc.region_2depth_name,
-              fullName: doc.address_name,
+              // 이름으로 찾은 동네와 같은 모양("서울 성동구 성수동2가")
+              fullName: doc.address_name.replace(
+                doc.region_1depth_name,
+                shortSido(doc.region_1depth_name),
+              ),
               sido: shortSido(doc.region_1depth_name),
               latitude: Number(doc.y),
               longitude: Number(doc.x),

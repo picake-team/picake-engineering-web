@@ -82,7 +82,8 @@ export function SearchBar({
 
   return (
     <form onSubmit={handleSubmit} className="w-full max-w-full">
-      <div className={CONTAINER_CLASS}>
+      {/* 돋보기·여백을 눌러도 입력 칸에 커서가 가게 label로(12-23 — 눌러도 반응이 없어 연달아 누른 손님이 있었다) */}
+      <label className={`${CONTAINER_CLASS} cursor-text`}>
         <Icon name="search" width={20} height={20} className="text-gray-800 shrink-0" />
         <input
           type="search"
@@ -90,9 +91,11 @@ export function SearchBar({
           value={searchTerm}
           onChange={(e) => handleChange(e.target.value)}
           placeholder={placeholder}
+          // 글자가 없는 label 안이라 placeholder가 이름이 되지 않는다
+          aria-label={placeholder}
           className="flex-1 text-sm bg-transparent outline-none [&::-webkit-search-cancel-button]:hidden [&::-webkit-search-decoration]:hidden"
         />
-      </div>
+      </label>
     </form>
   );
 }

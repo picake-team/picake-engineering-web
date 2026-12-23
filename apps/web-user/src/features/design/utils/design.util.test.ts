@@ -99,6 +99,27 @@ describe("searchDesigns (11-15 카테고리 묶음)", () => {
     expect(r.items.every((d) => (strong(d) + parts(d)).includes("떡"))).toBe(true);
   });
 
+  it("말이 여럿인데 모두 맞는 디자인이 없으면 하나라도 맞는 것을, 많이 맞는 순으로(12-23)", () => {
+    // 초코도 빈티지도 있지만 둘 다인 사진은 없다(12-08 손님이 네 번 찾고 결과가 없었다)
+    const r = searchDesigns({ categories: [], q: "초코 빈티지 케이크" }, IN_SEASON);
+    expect(r.matched).toBe(true);
+    expect(r.items.every((d) => /초코|빈티지/.test(strong(d) + parts(d)))).toBe(true);
+
+    const three = searchDesigns({ categories: [], q: "보라 꽃 공룡" }, IN_SEASON);
+    const hits = three.items.map(
+      (d) => ["보라", "꽃"].filter((w) => (strong(d) + parts(d)).includes(w)).length,
+    );
+    expect(hits[0]).toBe(2);
+    expect(hits.lastIndexOf(2)).toBeLessThan(three.items.length);
+  });
+
+  it("모두 맞는 디자인이 있으면 그것만 보이고, 아무 말도 안 맞으면 전체(matched=false)", () => {
+    const full = searchDesigns({ categories: [], q: "크리스마스 초코" }, IN_SEASON);
+    expect(full.matched).toBe(true);
+    expect(full.items.every((d) => /초코/.test(strong(d) + parts(d)))).toBe(true);
+    expect(searchDesigns({ categories: [], q: "신라호텔 논현동" }, IN_SEASON).matched).toBe(false);
+  });
+
   it("미니만 고르면 미니 디자인만", () => {
     const r = searchDesigns({ categories: [], q: "", sizes: ["미니"] }, IN_SEASON);
     expect(r.matched).toBe(true);

@@ -81,15 +81,17 @@ describe("sanitizeEvent — 주문 찾기에 친 손님 이름·번호", () => {
     expect(event.$set_once).toEqual({ $initial_current_url: clean });
   });
 
-  it("녹화 조각은 훑지 않는다(크고, 주소는 녹화 설정이 따로 지운다)", () => {
+  it("녹화 조각의 내용은 훑지 않고(크고, 주소는 녹화 설정이 따로 지운다), 같이 실린 사람 속성은 지운다", () => {
     vi.stubGlobal("window", {});
     const data = [{ type: 3, data: { text: "?q=1" } }];
     const event = sanitizeEvent({
       uuid: "u",
       event: "$snapshot",
       properties: { $snapshot_data: data },
+      $set_once: { $initial_current_url: "https://picakes.com/q/AbC_d-123456789012" },
     } as unknown as CaptureResult)!;
     expect(event.properties.$snapshot_data).toBe(data);
+    expect(event.$set_once).toEqual({ $initial_current_url: "https://picakes.com/q/[token]" });
   });
 });
 
