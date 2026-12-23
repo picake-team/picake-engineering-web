@@ -3,6 +3,7 @@
 import React from "react";
 import Image from "next/image";
 import { DragScrollRow } from "@/apps/web-user/common/components/lists/DragScrollRow";
+import { smallPhotoUrl } from "@/apps/web-user/common/utils/photo-url.util";
 
 export interface SliderImage {
   id: string;
@@ -74,7 +75,7 @@ export const ImageSlider: React.FC<ImageSliderProps> = ({
           style={{ width: imageWidth, height: imageHeight }}
         >
           <Image
-            src={image.url}
+            src={smallPhotoUrl(image.url)}
             alt={`이미지 ${index + 1}`}
             width={imageWidth}
             height={imageHeight}

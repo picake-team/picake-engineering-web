@@ -9,6 +9,7 @@ import { formatAddress } from "@/apps/web-user/common/utils/address.util";
 import { PATHS } from "@/apps/web-user/common/constants/paths.constant";
 import { usePrefetchOnVisible } from "@/apps/web-user/common/hooks/usePrefetchOnVisible";
 import { ProductLikeButton } from "@/apps/web-user/features/product/components/cards/ProductLikeButton";
+import { smallPhotoUrl } from "@/apps/web-user/common/utils/photo-url.util";
 
 interface CakeListItemProps {
   product: Product;
@@ -41,7 +42,7 @@ export function CakeListItem({ product, href }: CakeListItemProps) {
       <div className="w-full aspect-square relative overflow-hidden rounded-xl bg-gray-50">
         {product.images && product.images.length > 0 ? (
           <FadeInImage
-            src={product.images[0]}
+            src={smallPhotoUrl(product.images[0])}
             alt={product.name}
             fill
             sizes="164px"

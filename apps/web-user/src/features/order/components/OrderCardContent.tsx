@@ -1,6 +1,7 @@
 import Image from "next/image";
 import { OrderResponse } from "@/apps/web-user/features/order/types/order.type";
 import { formatAddressToDistrict } from "@/apps/web-user/common/utils/address.util";
+import { smallPhotoUrl } from "@/apps/web-user/common/utils/photo-url.util";
 
 const DAY_NAMES = ["일", "월", "화", "수", "목", "금", "토"];
 
@@ -62,7 +63,7 @@ export function OrderCardContent({ order }: { order: OrderResponse }) {
         <div className="w-[64px] h-[64px] rounded-lg overflow-hidden bg-gray-100 shrink-0">
           {thumbnailUrl ? (
             <Image
-              src={thumbnailUrl}
+              src={smallPhotoUrl(thumbnailUrl)}
               alt={order.productName}
               width={64}
               height={64}

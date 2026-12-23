@@ -11,6 +11,7 @@ import { LoginGate } from "@/apps/web-user/features/auth/components/LoginGate";
 import { EmptyState } from "@/apps/web-user/common/components/fallbacks/EmptyState";
 import { LoadErrorState } from "@/apps/web-user/common/components/fallbacks/LoadErrorState";
 import { useScrollRestoration } from "@/apps/web-user/common/hooks/useScrollRestoration";
+import { smallPhotoUrl } from "@/apps/web-user/common/utils/photo-url.util";
 
 export default function AlarmPage() {
   // 뒤로 오면 보던 자리 그대로(새로 들어오면 맨 위부터)
@@ -60,7 +61,7 @@ function AlarmList() {
                     <div className="w-[42px] h-[42px] rounded-full overflow-hidden bg-gray-200 shrink-0">
                       {alarm.imageUrl ? (
                         <Image
-                          src={alarm.imageUrl}
+                          src={smallPhotoUrl(alarm.imageUrl)}
                           alt={alarm.title}
                           width={42}
                           height={42}

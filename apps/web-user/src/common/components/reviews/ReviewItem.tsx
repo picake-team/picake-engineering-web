@@ -6,6 +6,7 @@ import { ImageSlider } from "@/apps/web-user/common/components/sliders";
 import { Icon } from "@/apps/web-user/common/components/icons";
 import Image from "next/image";
 import { formatRating } from "@/apps/web-user/features/review/utils/rating.util";
+import { smallPhotoUrl } from "@/apps/web-user/common/utils/photo-url.util";
 
 interface ReviewItemProps {
   review: Review;
@@ -84,7 +85,7 @@ export function ReviewItem({ review, onImageClick }: ReviewItemProps) {
           <span className="w-[40px] h-[40px] relative rounded-lg overflow-hidden flex-shrink-0">
             {review.productImageUrl ? (
               <Image
-                src={review.productImageUrl}
+                src={smallPhotoUrl(review.productImageUrl)}
                 alt=""
                 width={40}
                 height={40}

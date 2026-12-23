@@ -14,6 +14,7 @@ import { CHAT_NO_REPLAY } from "@/apps/web-user/features/chat/constants/chat.con
 import { ChatListSkeleton } from "@/apps/web-user/common/components/skeleton/ChatSkeleton";
 import { EmptyState } from "@/apps/web-user/common/components/fallbacks/EmptyState";
 import { LoadErrorState } from "@/apps/web-user/common/components/fallbacks/LoadErrorState";
+import { smallPhotoUrl } from "@/apps/web-user/common/utils/photo-url.util";
 
 /** MY → 채팅 목록(기획 I-11). 가게 사진·이름·마지막 글·안 읽음 점 */
 export function ChatListScreen() {
@@ -82,7 +83,7 @@ export function ChatListScreen() {
               >
                 {t.imageUrl ? (
                   <img
-                    src={t.imageUrl}
+                    src={smallPhotoUrl(t.imageUrl)}
                     alt=""
                     className="h-[44px] w-[44px] shrink-0 rounded-full object-cover"
                   />

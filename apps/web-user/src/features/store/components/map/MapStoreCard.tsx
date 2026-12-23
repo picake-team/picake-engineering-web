@@ -19,6 +19,7 @@ import { useAddStoreLike } from "@/apps/web-user/features/like/hooks/mutations/u
 import { useRemoveStoreLike } from "@/apps/web-user/features/like/hooks/mutations/useRemoveStoreLike";
 import { useAuthStore } from "@/apps/web-user/common/store/auth.store";
 import { useLoginSheetStore } from "@/apps/web-user/common/store/login-sheet.store";
+import { smallPhotoUrl } from "@/apps/web-user/common/utils/photo-url.util";
 
 const DEFAULT_IMAGE_WIDTH = 134;
 const DEFAULT_IMAGE_HEIGHT = 100;
@@ -170,7 +171,7 @@ export function MapStoreCardContent({
               }}
             >
               <Image
-                src={item.imageUrl}
+                src={smallPhotoUrl(item.imageUrl)}
                 alt={`${store.name} 상품`}
                 width={imageWidth}
                 height={imageHeight}

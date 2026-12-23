@@ -19,6 +19,7 @@ import { formatAddress } from "@/apps/web-user/common/utils/address.util";
 import { RecentProductsSkeleton } from "@/apps/web-user/common/components/skeleton/RecentProductsSkeleton";
 import { EmptyState } from "@/apps/web-user/common/components/fallbacks/EmptyState";
 import { LoadErrorState } from "@/apps/web-user/common/components/fallbacks/LoadErrorState";
+import { smallPhotoUrl } from "@/apps/web-user/common/utils/photo-url.util";
 
 export default function RecentPage() {
   return (
@@ -85,7 +86,7 @@ function RecentProducts() {
                       <div className="relative w-[96px] h-[96px] rounded-xl overflow-hidden bg-gray-100 shrink-0">
                         {product.images && product.images.length > 0 ? (
                           <Image
-                            src={product.images[0]}
+                            src={smallPhotoUrl(product.images[0])}
                             alt={product.name}
                             width={96}
                             height={96}

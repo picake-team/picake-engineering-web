@@ -5,6 +5,7 @@ import Image from "next/image";
 import { Icon } from "@/apps/web-user/common/components/icons";
 import { usePageScrollLock } from "@/apps/web-user/common/hooks/usePageScrollLock";
 import { useEscapeKey } from "@/apps/web-user/common/hooks/useEscapeKey";
+import { smallPhotoUrl } from "@/apps/web-user/common/utils/photo-url.util";
 
 interface PhotoReviewImage {
   id: string;
@@ -58,7 +59,12 @@ export const PhotoReviewListModal: React.FC<PhotoReviewListModalProps> = ({
               onClick={() => onImageClick(image.reviewId)}
               className="relative w-full aspect-square rounded-lg overflow-hidden"
             >
-              <Image src={image.url} alt={`사진 후기 ${index + 1}`} fill className="object-cover" />
+              <Image
+                src={smallPhotoUrl(image.url)}
+                alt={`사진 후기 ${index + 1}`}
+                fill
+                className="object-cover"
+              />
             </button>
           ))}
         </div>

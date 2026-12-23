@@ -25,6 +25,7 @@ import { EmptyState } from "@/apps/web-user/common/components/fallbacks/EmptySta
 import { LoadErrorState } from "@/apps/web-user/common/components/fallbacks/LoadErrorState";
 import type { MapListSortBy } from "@/apps/web-user/features/store/utils/map.util";
 import type { ProductEntryPoint } from "@/apps/web-user/common/types/analytics.type";
+import { smallPhotoUrl } from "@/apps/web-user/common/utils/photo-url.util";
 
 interface SearchStoreListSectionProps {
   search?: string;
@@ -130,7 +131,7 @@ export function SearchStoreListSection({
                 <div className="w-[36px] h-[36px] rounded-full overflow-hidden bg-gray-100 shrink-0">
                   {store.logoImageUrl ? (
                     <Image
-                      src={store.logoImageUrl}
+                      src={smallPhotoUrl(store.logoImageUrl)}
                       alt={store.name}
                       width={36}
                       height={36}

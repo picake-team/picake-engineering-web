@@ -16,6 +16,7 @@ import {
   validateMaxImages,
   validateFileType,
 } from "@/apps/web-seller/features/upload/utils/validator.util";
+import { smallPhotoUrl } from "@/apps/web-seller/common/utils/photo-url.util";
 
 export interface ImageMultiUploadProps {
   value?: string[]; // 업로드된 이미지 URL 배열
@@ -226,7 +227,7 @@ export const ImageMultiUpload: React.FC<ImageMultiUploadProps> = ({
               key={index}
               className="relative size-20 shrink-0 overflow-hidden rounded-control border border-ink-100 bg-ink-50"
             >
-              <ImagePreview src={url} />
+              <ImagePreview src={smallPhotoUrl(url)} />
               {/* 둘째 사진부터 누르면 대표 사진으로 바꿀 수 있다(첫 장이 손님 화면 대표 사진) */}
               {index > 0 && !isSingleMode && uploadingIndex === null ? (
                 <button
@@ -423,7 +424,7 @@ export const ImageMultiUpload: React.FC<ImageMultiUploadProps> = ({
             style={width && height ? { width, height } : undefined}
           >
             <div className="relative w-full h-full rounded-md overflow-hidden border bg-muted">
-              <ImagePreview src={url} />
+              <ImagePreview src={smallPhotoUrl(url)} />
               {uploadingIndex === index && (
                 <div className="absolute inset-0 flex items-center justify-center bg-black/50">
                   <LoadingSpinner size="lg" className="text-white" aria-hidden />

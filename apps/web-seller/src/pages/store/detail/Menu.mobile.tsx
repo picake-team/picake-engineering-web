@@ -16,6 +16,7 @@ import { StoreSwitchSheet } from "@/apps/web-seller/features/store/components/mo
 import { ShareLinkSheet } from "@/apps/web-seller/features/store/components/mobile/ShareLinkSheet";
 import type { StoreResponseDto } from "@/apps/web-seller/features/store/types/store.dto";
 import { businessHoursSummary } from "@/apps/web-seller/features/store/utils/store-mobile.util";
+import { smallPhotoUrl } from "@/apps/web-seller/common/utils/photo-url.util";
 
 function StoreCard({
   store,
@@ -39,7 +40,11 @@ function StoreCard({
       <div className="flex items-center gap-4">
         <span className="flex size-14 shrink-0 items-center justify-center overflow-hidden rounded-card bg-ink-50">
           {store.logoImageUrl ? (
-            <img src={store.logoImageUrl} alt="" className="size-full object-cover" />
+            <img
+              src={smallPhotoUrl(store.logoImageUrl)}
+              alt=""
+              className="size-full object-cover"
+            />
           ) : null}
         </span>
         {switchable ? (

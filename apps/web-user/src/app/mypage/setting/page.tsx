@@ -9,6 +9,7 @@ import { useMypageProfile } from "@/apps/web-user/features/mypage/hooks/queries/
 import { ProfileEditBottomSheet } from "@/apps/web-user/features/mypage/components/ProfileEditBottomSheet";
 import { useUpdateMypageProfile } from "@/apps/web-user/features/mypage/hooks/mutations/useUpdateMypageProfile";
 import { Toast } from "@/apps/web-user/common/components/toast/Toast";
+import { smallPhotoUrl } from "@/apps/web-user/common/utils/photo-url.util";
 
 function getLoginInfo(user: {
   googleId: string;
@@ -73,7 +74,11 @@ export default function SettingPage() {
       <div className="px-5 py-5 flex items-center gap-3 mb-3">
         <div className="w-[44px] h-[44px] rounded-full bg-gray-100 overflow-hidden shrink-0 flex items-center justify-center">
           {user?.profileImageUrl ? (
-            <img src={user.profileImageUrl} alt="프로필" className="w-full h-full object-cover" />
+            <img
+              src={smallPhotoUrl(user.profileImageUrl)}
+              alt="프로필"
+              className="w-full h-full object-cover"
+            />
           ) : (
             <Icon name="mypage" width={44} height={44} className="text-gray-200" />
           )}

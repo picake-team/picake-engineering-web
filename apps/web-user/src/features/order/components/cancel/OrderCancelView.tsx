@@ -18,6 +18,7 @@ import { usePendingToastStore } from "@/apps/web-user/common/store/pending-toast
 import { useCancelFlowStore } from "@/apps/web-user/common/store/cancel-flow.store";
 import { PATHS } from "@/apps/web-user/common/constants/paths.constant";
 import { trackEvent } from "@/apps/web-user/common/utils/analytics.util";
+import { smallPhotoUrl } from "@/apps/web-user/common/utils/photo-url.util";
 
 const PRE_PAYMENT_CANCELLABLE_STATUSES: OrderStatus[] = [
   OrderStatus.RESERVATION_REQUESTED,
@@ -152,7 +153,7 @@ export function OrderCancelView({ order }: OrderCancelViewProps) {
                 <div className="relative w-[72px] h-[72px] flex-shrink-0 rounded overflow-hidden">
                   {productImage ? (
                     <Image
-                      src={productImage}
+                      src={smallPhotoUrl(productImage)}
                       alt={order.productName}
                       fill
                       className="object-cover"

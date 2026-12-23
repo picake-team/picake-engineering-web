@@ -24,6 +24,7 @@ import { LoadMoreSentinel } from "@/apps/web-seller/common/ui/LoadMoreSentinel";
 import { formatWon } from "@/apps/web-seller/common/utils/won.util";
 import { FilterSummaryBar } from "@/apps/web-seller/common/ui/FilterSummaryBar";
 import { useProductListState } from "@/apps/web-seller/features/product/hooks/useProductListState";
+import { smallPhotoUrl } from "@/apps/web-seller/common/utils/photo-url.util";
 
 const TABLE_MIN_WIDTH = 640;
 const COLS = "grid-cols-[minmax(0,1fr)_140px_140px_120px]";
@@ -32,7 +33,12 @@ function Thumb({ product }: { product: ProductResponseDto }) {
   return (
     <span className="flex size-12 shrink-0 items-center justify-center overflow-hidden rounded-control bg-ink-50 text-ink-400">
       {product.images?.[0] ? (
-        <img src={product.images[0]} alt="" loading="lazy" className="size-full object-cover" />
+        <img
+          src={smallPhotoUrl(product.images[0])}
+          alt=""
+          loading="lazy"
+          className="size-full object-cover"
+        />
       ) : (
         <Icon name="cake" size={22} strokeWidth={1.6} />
       )}

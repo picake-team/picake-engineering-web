@@ -8,6 +8,7 @@ import DOMPurify from "isomorphic-dompurify";
 import { Feed } from "@/apps/web-user/features/feed/types/feed.type";
 import { useStoreFeeds } from "@/apps/web-user/features/feed/hooks/queries/useStoreFeeds";
 import { EmptyState } from "@/apps/web-user/common/components/fallbacks/EmptyState";
+import { smallPhotoUrl } from "@/apps/web-user/common/utils/photo-url.util";
 
 interface StoreDetailFeedSectionProps {
   storeId: string;
@@ -107,7 +108,7 @@ function FeedItem({ feed }: FeedItemProps) {
         {feed.storeLogoImageUrl ? (
           <div className="w-[32px] h-[32px] relative rounded-full overflow-hidden flex-shrink-0">
             <Image
-              src={feed.storeLogoImageUrl}
+              src={smallPhotoUrl(feed.storeLogoImageUrl)}
               alt="스토어 로고"
               fill
               sizes="32px"

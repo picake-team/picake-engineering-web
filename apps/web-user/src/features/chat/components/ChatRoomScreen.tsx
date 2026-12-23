@@ -26,6 +26,7 @@ import { LoadErrorState } from "@/apps/web-user/common/components/fallbacks/Load
 import { EmptyState } from "@/apps/web-user/common/components/fallbacks/EmptyState";
 import { useStoreDetail } from "@/apps/web-user/features/store/hooks/queries/useStoreDetail";
 import { isStoreOpenForPickupNow } from "@/apps/web-user/features/store/utils/store-business-calendar.util";
+import { smallPhotoUrl } from "@/apps/web-user/common/utils/photo-url.util";
 
 const SEOUL_PARTS = new Intl.DateTimeFormat("ko-KR", {
   timeZone: "Asia/Seoul",
@@ -91,7 +92,7 @@ function CardView({ card, onOpen }: { card: ChatCard; onOpen?: () => void }) {
     >
       {card.imageUrl ? (
         <img
-          src={card.imageUrl}
+          src={smallPhotoUrl(card.imageUrl)}
           alt=""
           className="h-[48px] w-[48px] shrink-0 rounded-lg object-cover"
         />

@@ -20,6 +20,7 @@ import { useScrollRestoration } from "@/apps/web-user/common/hooks/useScrollRest
 import { trackEvent } from "@/apps/web-user/common/utils/analytics.util";
 import { useChatUnread } from "@/apps/web-user/features/chat/hooks/useChat";
 import { useUnseenQuoteCount } from "@/apps/web-user/features/quote/hooks/useQuoteRequests";
+import { smallPhotoUrl } from "@/apps/web-user/common/utils/photo-url.util";
 
 function getLoginInfo(user: {
   googleId: string;
@@ -162,7 +163,7 @@ export default function MypagePage() {
             <div className="w-[44px] h-[44px] rounded-full bg-gray-100 overflow-hidden shrink-0 flex items-center justify-center">
               {user?.profileImageUrl ? (
                 <img
-                  src={user.profileImageUrl}
+                  src={smallPhotoUrl(user.profileImageUrl)}
                   alt="프로필"
                   className="w-full h-full object-cover"
                 />
