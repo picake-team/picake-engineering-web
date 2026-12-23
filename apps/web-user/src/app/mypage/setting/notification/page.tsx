@@ -30,8 +30,11 @@ export default function SettingNotificationPage() {
   const pushEnabled = data?.pushNotificationsEnabled ?? true;
 
   const handlePushToggle = (next: boolean) => {
-    updatePreferences({ pushNotificationsEnabled: next });
-    setToastMessage(next ? "푸시 알림을 켰어요" : "푸시 알림을 껐어요");
+    // 바뀐 뒤에 알린다 — 누르자마자 띄우면 실패해도 "껐어요"와 "변경 실패"가 같이 떴다(12-23 검토)
+    updatePreferences(
+      { pushNotificationsEnabled: next },
+      { onSuccess: () => setToastMessage(next ? "푸시 알림을 켰어요" : "푸시 알림을 껐어요") },
+    );
   };
 
   return (

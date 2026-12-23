@@ -56,6 +56,7 @@ export function ProductPriceSizeSection({ form, errors, onChange, disabled }: Pr
   useEffect(() => {
     const own = lastOwn.current;
     if (own && own.originalPrice === form.originalPrice && own.salePrice === form.salePrice) return;
+    lastOwn.current = null;
     setDiscount(pricedAsDiscount);
   }, [form.originalPrice, form.salePrice, pricedAsDiscount]);
   const base = form.salePrice ?? 0;

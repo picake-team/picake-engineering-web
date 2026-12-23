@@ -1,4 +1,6 @@
+import { useMemo } from "react";
 import { useInfiniteQuery } from "@tanstack/react-query";
+import { keepPlaceholder } from "@/apps/web-user/common/utils/keep-placeholder.util";
 import { productApi } from "@/apps/web-user/features/product/apis/product.api";
 import { productQueryKeys } from "@/apps/web-user/features/product/constants/productQueryKeys.constant";
 import {
@@ -40,6 +42,10 @@ export function useProductList({
   enabled = true,
   placeholderFirstPage,
 }: UseProductListOptions = {}) {
+  const prefetched = useMemo(
+    () => (placeholderFirstPage ? { pages: [placeholderFirstPage], pageParams: [1] } : undefined),
+    [placeholderFirstPage],
+  );
   const query = useInfiniteQuery<ProductListResponse>({
     queryKey: productQueryKeys.list({
       limit,
@@ -106,11 +112,8 @@ export function useProductList({
       return undefined;
     },
     initialPageParam: 1,
-    placeholderData: placeholderFirstPage
-      ? { pages: [placeholderFirstPage], pageParams: [1] }
-      : undefined,
+    placeholderData: prefetched,
   });
-  // 조회 실패는 목록 화면이 "불러오지 못했어요 · 다시 시도"로 알린다(오류 창 없음)
-
-  return query;
+  // 조회 실패는 목록 화면이 "불러오지 못했어요 · 다시 시도"로 알린다(오류 창 없음). 미리 받은 첫 쪽이 있으면 그대로 보인다
+  return keepPlaceholder(query, prefetched);
 }

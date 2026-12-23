@@ -12,8 +12,12 @@ const result = (over: object) =>
   }) as unknown as UseQueryResult<string>;
 
 describe("keepPlaceholder", () => {
-  it("끊기거나 서버 오류면 미리 받은 값을 그대로 보이고 오류로 치지 않는다", () => {
-    for (const error of [{ code: "ERR_NETWORK" }, { response: { status: 502 } }])
+  it("끊기거나 서버 오류·요청이 많아 막힘이면 미리 받은 값을 그대로 보이고 오류로 치지 않는다", () => {
+    for (const error of [
+      { code: "ERR_NETWORK" },
+      { response: { status: 502 } },
+      { response: { status: 429 } },
+    ])
       expect(keepPlaceholder(result({ isError: true, error }), "미리")).toMatchObject({
         data: "미리",
         isError: false,
