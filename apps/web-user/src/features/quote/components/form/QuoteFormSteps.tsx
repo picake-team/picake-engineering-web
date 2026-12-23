@@ -2,6 +2,7 @@
 
 import { useEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
+import { coarseCoord } from "@/apps/web-user/common/utils/coarse-coords.util";
 import { Icon } from "@/apps/web-user/common/components/icons";
 import { Calendar } from "@/apps/web-user/common/components/calendars/Calendar";
 import { TextArea } from "@/apps/web-user/common/components/textareas/TextArea";
@@ -206,7 +207,7 @@ export function StepWhere() {
     if (!locating || !location) return;
     let cancelled = false;
     quoteLocalApi
-      .areaFromCoords(location.latitude, location.longitude)
+      .areaFromCoords(coarseCoord(location.latitude), coarseCoord(location.longitude))
       .then((area) => {
         if (cancelled) return;
         if (area) update({ area });
