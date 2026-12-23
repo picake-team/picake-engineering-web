@@ -67,7 +67,7 @@ export default function SettingAccountPage() {
           <span>{getLoginProviderLabel(user)}</span>
         </InfoRow>
 
-        <InfoRow label="핸드폰 번호">
+        <InfoRow label="휴대폰 번호">
           <span className={NO_REPLAY}>{user?.phone ?? "-"}</span>
           <button
             type="button"

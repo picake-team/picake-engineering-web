@@ -56,7 +56,7 @@ export const validateFileType = (file: File, accept: string): string | null => {
     const allowedTypes = acceptedExtensions
       .map((ext) => (ext.startsWith(".") ? ext : ext.split("/")[1] || ext))
       .join(", ");
-    return `${allowedTypes} 형식의 이미지만 업로드 가능합니다.`;
+    return `${allowedTypes} 형식의 사진만 올릴 수 있어요.`;
   }
 
   // 확장자로만 검증
@@ -75,7 +75,7 @@ export const validateFileType = (file: File, accept: string): string | null => {
     const allowedTypes = acceptedExtensions
       .map((ext) => (ext.startsWith(".") ? ext : ext.split("/")[1] || ext))
       .join(", ");
-    return `${allowedTypes} 형식의 이미지만 업로드 가능합니다.`;
+    return `${allowedTypes} 형식의 사진만 올릴 수 있어요.`;
   }
 
   return null;

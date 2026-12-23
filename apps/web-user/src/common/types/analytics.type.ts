@@ -66,7 +66,7 @@ export type LoginBrowserAction = "open" | "copy";
  */
 export type LoginBrowserFailReason = "not_opened" | "came_back";
 
-/** 핸드폰 번호 인증 실패 사유 */
+/** 휴대폰 번호 인증 실패 사유 */
 export type PhoneVerificationFailReason = "invalid_code" | "expired_code" | "duplicate_number";
 
 /** 마이페이지 상단 예약 상태 카드 상태 */
@@ -179,7 +179,7 @@ export interface AnalyticsEventMap {
    * existing_user_id는 백엔드 409 응답에 포함되지 않아 현재 전송하지 않음
    */
   view_duplicate_account: { provider: OAuthProvider; duplicate_type: DuplicateAccountType };
-  /** 핸드폰 번호 인증 화면 노출 (소셜 회원가입 시에만 거치는 단계) */
+  /** 휴대폰 번호 인증 화면 노출 (소셜 회원가입 시에만 거치는 단계) */
   view_phone_verification: {
     provider: OAuthProvider;
     /** 카카오가 번호를 줘서 "이 번호로 가입"을 보여 줬나(카카오만) */
@@ -189,9 +189,9 @@ export interface AnalyticsEventMap {
   };
   /** 인증번호 요청 발송 (인증번호 받기 버튼 클릭) */
   request_phone_verification: { provider: OAuthProvider };
-  /** 핸드폰 번호 인증 성공 */
+  /** 휴대폰 번호 인증 성공 */
   success_phone_verification: { provider: OAuthProvider };
-  /** 핸드폰 번호 인증 실패 */
+  /** 휴대폰 번호 인증 실패 */
   fail_phone_verification: { fail_reason: PhoneVerificationFailReason };
   /** 약관 동의 완료 → 서버로 회원가입 요청 발생 */
   request_signup: {

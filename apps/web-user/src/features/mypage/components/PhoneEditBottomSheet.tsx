@@ -119,11 +119,11 @@ export function PhoneEditBottomSheet({ isOpen, onClose, onSuccess }: PhoneEditBo
     >
       <div className="px-5 pt-6 pb-10 flex flex-col gap-5">
         <div>
-          <p className="text-sm font-bold text-gray-900 mb-2">핸드폰 번호</p>
+          <p className="text-sm font-bold text-gray-900 mb-2">휴대폰 번호</p>
           <div className="flex gap-2">
             <Input
               variant="register"
-              placeholder="핸드폰 번호를 입력해주세요."
+              placeholder="휴대폰 번호를 입력해주세요."
               value={phone}
               onChange={(e) => {
                 // 기기 자동완성("010-1234-5678", "+82 10-1234-5678")도 숫자만으로

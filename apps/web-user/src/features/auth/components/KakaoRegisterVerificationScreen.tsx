@@ -403,7 +403,7 @@ function TicketPhoneRegisterScreen({ provider }: { provider: TicketPhoneProvider
 
       <div className="flex-1 px-5 pt-6">
         <h2 className="text-xl font-bold leading-snug tracking-tight text-gray-900">
-          {useTicketPhone ? "가입 정보를 확인해 주세요." : "핸드폰 번호 인증을 진행해주세요."}
+          {useTicketPhone ? "가입 정보를 확인해 주세요." : "휴대폰 번호 인증을 진행해주세요."}
         </h2>
         <p className="mt-1 text-sm leading-relaxed text-gray-500">
           예약자 확인 및 연락을 위해 필요해요.
@@ -434,7 +434,7 @@ function TicketPhoneRegisterScreen({ provider }: { provider: TicketPhoneProvider
           {useTicketPhone && hints.phone ? (
             <div className="mt-4 flex flex-col gap-[10px]">
               <label htmlFor={`${idPrefix}-phone`} className="text-sm font-bold text-gray-900">
-                핸드폰 번호
+                휴대폰 번호
               </label>
               <div className="flex flex-row items-start gap-2">
                 <div className="min-w-0 flex-1">
@@ -460,7 +460,7 @@ function TicketPhoneRegisterScreen({ provider }: { provider: TicketPhoneProvider
           ) : (
             <div className="mt-4 flex flex-col gap-[10px]">
               <label htmlFor={`${idPrefix}-phone`} className="text-sm font-bold text-gray-900">
-                핸드폰 번호
+                휴대폰 번호
               </label>
               <div className="flex flex-row items-start gap-2">
                 <div className="min-w-0 flex-1">
@@ -473,7 +473,7 @@ function TicketPhoneRegisterScreen({ provider }: { provider: TicketPhoneProvider
                     value={phone}
                     onChange={handlePhoneChange}
                     error={phoneError}
-                    placeholder="핸드폰 번호를 입력해주세요."
+                    placeholder="휴대폰 번호를 입력해주세요."
                     maxLength={PHONE_INPUT_MAX_LENGTH}
                     aria-invalid={!!phoneError}
                   />
