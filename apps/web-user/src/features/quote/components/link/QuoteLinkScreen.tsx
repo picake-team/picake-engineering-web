@@ -120,8 +120,12 @@ function stateBadge(view: QuoteLinkView): { text: string; gray: boolean } {
 
 /** 견적을 보낼 수 없는 상태의 한 줄(요청서 탭 위·내 견적 탭) */
 function stateNotice(view: QuoteLinkView): string | null {
-  if (view.state === "CHOSEN_OTHER")
-    return "손님이 다른 견적을 골랐어요. 견적을 보내 주셔서 고마워요.";
+  if (view.state === "CHOSEN_OTHER") {
+    // 견적을 보내지 않은 가게에 "보내 주셔서 고마워요"라고 하지 않는다(12-23 검토)
+    return view.quote
+      ? "손님이 다른 견적을 골랐어요. 견적을 보내 주셔서 고마워요."
+      : "손님이 다른 가게를 골라 요청이 끝났어요.";
+  }
   if (view.state === "CLOSED") {
     return "이 요청은 마감됐어요. 다른 가게를 골랐거나 견적 받는 기간이 끝났어요.";
   }
