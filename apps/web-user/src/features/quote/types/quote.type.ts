@@ -37,6 +37,8 @@ export interface QuoteStoreInput {
 }
 
 export interface CreateQuoteRequestBody {
+  /** 보내기 번호(request-id.util). 응답을 놓치고 다시 보내도 요청이 두 건 생기지 않게 */
+  clientRequestId?: string;
   pickupDate: string;
   pickupHourFrom?: number;
   pickupHourTo?: number;

@@ -1,5 +1,6 @@
 "use client";
 
+import { createRequestIdKeeper } from "@/apps/web-user/common/utils/request-id.util";
 import { useCallback, useState } from "react";
 import { isAxiosError } from "axios";
 import { useQueryClient } from "@tanstack/react-query";
@@ -156,6 +157,7 @@ export function ReservationBottomSheet({
   // 모바일 키보드가 올라오면 옵션 선택 뷰의 하단 버튼(취소/선택완료) 숨김
   const isKeyboardOpen = useKeyboardOpen();
 
+  const [requestIds] = useState(createRequestIdKeeper);
   const handleCreateOrder = async () => {
     // 이미 제출 중이면 중복 호출 차단 (더블클릭 방지)
     if (isSubmitting) return;
@@ -225,10 +227,19 @@ export function ReservationBottomSheet({
         pickupLongitude,
         items: itemsWithOptions,
         ...(entrySource && { entrySource }),
+        // 올린 사진 주소는 누를 때마다 새로 생기므로 손님이 고른 값으로 만든다
+        clientRequestId: requestIds.idFor({
+          selectedDate,
+          orderItems,
+          totalPrice,
+          reserverName,
+          reserverPhone,
+        }),
       };
 
       // API 호출 (성공 시 완료 페이지로 이동하며 언마운트, 실패 시 락 해제)
       createOrder(orderRequest, {
+        onSuccess: requestIds.reset,
         onError: (error) => {
           setIsSubmitting(false);
           // 판매자가 옵션을 바꿈(409): 안내는 useCreateOrder가 띄우고, 최신 옵션으로 처음부터 다시 고르게 한다

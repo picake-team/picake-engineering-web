@@ -1,4 +1,4 @@
-import { expect, test, type APIRequestContext, type Locator } from "@playwright/test";
+import { expect, test, type APIRequestContext, type Locator, type Page } from "@playwright/test";
 
 import { reviewLogin } from "./helpers/review-login";
 
@@ -36,9 +36,8 @@ async function selectDropdownOption(sheet: Locator, triggerLabel: string, option
   await option.click();
 }
 
-test("예약(주문) 생성 골든패스", async ({ page, request }) => {
-  // 옵션 입력 단계가 많고, dev 서버가 완료 페이지를 처음 컴파일하는 시간까지 포함돼 기본 30초를 넘길 수 있다
-  test.setTimeout(60_000);
+/** 로그인하고 상품을 골라 예약 창의 주문확인 단계까지 채운다. 돌려준 창의 "예약신청"만 누르면 된다 */
+async function fillReservation(page: Page, request: APIRequestContext): Promise<Locator> {
   await reviewLogin(page);
 
   const productId = await findFixtureProductId(request);
@@ -94,8 +93,35 @@ test("예약(주문) 생성 골든패스", async ({ page, request }) => {
   await sheet.getByPlaceholder("휴대폰 번호를 입력해주세요.").fill("01099998888");
   // Checkbox의 실제 input은 sr-only(시각적으로 숨김)라 label 텍스트를 클릭해 토글한다
   await sheet.getByText("모두 동의해요", { exact: true }).click();
+  return sheet;
+}
 
+test("예약(주문) 생성 골든패스", async ({ page, request }) => {
+  // 옵션 입력 단계가 많고, dev 서버가 완료 페이지를 처음 컴파일하는 시간까지 포함돼 기본 30초를 넘길 수 있다
+  test.setTimeout(60_000);
+  const sheet = await fillReservation(page, request);
   await sheet.getByRole("button", { name: "예약신청" }).click();
-
   await page.waitForURL(/\/reservation\/complete\?orderId=.+/);
+});
+
+// 12-23 검토: 서버는 저장했는데 응답이 끊기면(10초 초과, 앱 전환) 손님은 "실패"를 보고 다시 누른다 — 전에는 예약이 두 건 생겼다
+test("응답을 놓치고 다시 누르면 예약은 하나만 생긴다", async ({ page, request }) => {
+  test.setTimeout(60_000);
+  const sheet = await fillReservation(page, request);
+  const orderIds: string[] = [];
+  await page.route("**/v1/consumer/orders", async (route) => {
+    if (route.request().method() !== "POST") return route.continue();
+    const res = await route.fetch();
+    orderIds.push((await res.json()).data.id);
+    // 첫 번은 서버에 저장된 뒤 응답만 잃는다
+    if (orderIds.length === 1) return route.abort();
+    await route.fulfill({ response: res });
+  });
+  const submit = sheet.getByRole("button", { name: "예약신청" });
+  await submit.click();
+  await page.getByRole("button", { name: "확인", exact: true }).click();
+  await submit.click();
+  await page.waitForURL(/\/reservation\/complete\?orderId=.+/);
+  expect(orderIds).toHaveLength(2);
+  expect(orderIds[1]).toBe(orderIds[0]);
 });
