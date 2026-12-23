@@ -133,6 +133,7 @@ export const SellerNotificationProvider: React.FC<{
       storeId,
       onConnectionChange: (connected) =>
         useChatSignalStore.getState().setSocketConnected(connected),
+      onOrdersChanged: () => scheduleRefresh(true),
       onChatUpdated: (signal) => {
         if (signal.storeId !== storeId) return;
         // 열린 방은 바로 새 글을 가져온다

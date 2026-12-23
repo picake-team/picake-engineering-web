@@ -110,14 +110,17 @@ export function ShareLinkSheet({
                     <span className="truncate text-body font-semibold text-ink-900">{p.name}</span>
                     {state ? <span className="text-caption text-ink-600">{state}</span> : null}
                   </span>
-                  <CircleIconButton
-                    icon="share"
-                    label={`${p.name} 링크 보내기`}
-                    className="-my-1 -mr-1"
-                    onClick={() =>
-                      void shareLink(`${p.name} | ${storeName}`, customerProductUrl(p.id))
-                    }
-                  />
+                  {/* 숨긴 상품은 링크로도 열리지 않는다(P-52) */}
+                  {p.visibilityStatus === EnableStatus.DISABLE ? null : (
+                    <CircleIconButton
+                      icon="share"
+                      label={`${p.name} 링크 보내기`}
+                      className="-my-1 -mr-1"
+                      onClick={() =>
+                        void shareLink(`${p.name} | ${storeName}`, customerProductUrl(p.id))
+                      }
+                    />
+                  )}
                 </div>
               );
             })}

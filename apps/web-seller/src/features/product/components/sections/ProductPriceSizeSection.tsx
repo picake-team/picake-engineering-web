@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Plus, Trash2 } from "lucide-react";
 import { BaseButton as Button } from "@/apps/web-seller/common/components/buttons/BaseButton";
 import { BaseInput as Input } from "@/apps/web-seller/common/components/inputs/BaseInput";
@@ -42,12 +42,14 @@ export function ProductPriceSizeSection({ form, errors, onChange, disabled }: Pr
   const priceLabel = quote ? "손님 화면" : "손님 결제";
   const priceSuffix = quote ? "~" : "";
   const inFrame = useInMobileFrame();
-  // 정가가 판매가보다 크면(수정 화면·네이버 가져오기) 할인 중으로 본다
-  const [discountOn, setDiscountOn] = useState(false);
-  const discount =
-    discountOn ||
-    (form.originalPrice != null && form.salePrice != null && form.originalPrice > form.salePrice);
-  const setDiscount = (on: boolean) => setDiscountOn(on);
+  // 정가가 판매가보다 크면(수정 화면·네이버 가져오기) 할인 중으로 본다. 끄는 것은 스위치로만 — 칸 값으로 그때그때 셈하면
+  // 판매가를 지우고 다시 치는 순간 할인이 꺼져 정가까지 새 판매가로 바뀌었다(12-23 검토)
+  const pricedAsDiscount =
+    form.originalPrice != null && form.salePrice != null && form.originalPrice > form.salePrice;
+  const [discount, setDiscount] = useState(pricedAsDiscount);
+  useEffect(() => {
+    if (pricedAsDiscount) setDiscount(true);
+  }, [pricedAsDiscount]);
   const base = form.salePrice ?? 0;
   const sizes = form.cakeSizeOptions ?? [];
 

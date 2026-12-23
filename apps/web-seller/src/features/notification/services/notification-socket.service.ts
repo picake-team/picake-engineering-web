@@ -25,6 +25,8 @@ export interface ChatUpdatedSignal {
 export function connectNotificationSocket(params: {
   storeId: string;
   onNotification: (item: SellerNotificationItem) => void;
+  /** 주문이 새로 오거나 바뀜(알림 글 없음). 사장님이 "주문 알림 받기"를 꺼도 켜 둔 목록·홈 숫자를 새로 고친다 */
+  onOrdersChanged?: () => void;
   onChatUpdated?: (signal: ChatUpdatedSignal) => void;
   onConnectionChange?: (connected: boolean) => void;
 }): () => void {
@@ -65,6 +67,12 @@ export function connectNotificationSocket(params: {
 
   socket.on("seller_notification", handler);
 
+  const ordersHandler = (raw: unknown) => {
+    if (raw && typeof raw === "object" && (raw as { storeId?: unknown }).storeId === params.storeId)
+      params.onOrdersChanged?.();
+  };
+  socket.on("seller_orders_changed", ordersHandler);
+
   const chatHandler = (raw: unknown) => {
     if (!raw || typeof raw !== "object") return;
     const signal = raw as ChatUpdatedSignal;
@@ -85,6 +93,7 @@ export function connectNotificationSocket(params: {
   return () => {
     detachRetry();
     socket?.off("seller_notification", handler);
+    socket?.off("seller_orders_changed", ordersHandler);
     socket?.off("chat_updated", chatHandler);
     socket?.off("connect", onConnect);
     socket?.off("disconnect", onDisconnect);
