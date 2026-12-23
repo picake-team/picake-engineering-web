@@ -66,6 +66,7 @@ export function ProductDetailImageGallerySection({
                 sizes="(min-width: 640px) 640px, 100vw"
                 className="object-cover"
                 priority={index === 0}
+                fetchPriority={index === 0 ? "high" : undefined}
               />
             </button>
           </SwiperSlide>

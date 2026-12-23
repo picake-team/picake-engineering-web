@@ -68,6 +68,8 @@ function BannerSlideImage({
       className="object-cover"
       style={{ objectPosition: ALIGN_OBJECT_POSITION[align] }}
       priority={priority}
+      // Next는 priority만으로 "먼저 받기"를 붙이지 않는다. 첫 장이 홈에서 가장 큰 그림이라 다른 사진보다 먼저
+      fetchPriority={priority ? "high" : undefined}
       sizes="100vw"
     />
   );

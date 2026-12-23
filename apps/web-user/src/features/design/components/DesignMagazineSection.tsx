@@ -84,7 +84,7 @@ export function DesignMagazineSection({
         // 첫 카드는 제목과 같은 왼쪽 20px에서 시작하고 다음 카드가 오른쪽에 보인다(2026-11-29: 가운데 맞춤이라 첫 카드 왼쪽이 비어 제목과 어긋나던 것)
         className="mt-[16px] snap-x snap-mandatory scroll-px-5 gap-[12px] px-5 pb-[10px] pt-[4px]"
       >
-        {designs.map((d, i) => (
+        {designs.map((d) => (
           <div
             key={d.id}
             className="relative aspect-[5/7] w-[200px] shrink-0 snap-start overflow-hidden rounded-2xl bg-gray-50 shadow-[0_6px_18px_rgba(0,0,0,0.12)]"
@@ -94,7 +94,6 @@ export function DesignMagazineSection({
                 src={designImageSrc(d.image.file)}
                 alt={d.name}
                 fill
-                priority={i === 0}
                 sizes="200px"
                 className="object-cover"
               />
