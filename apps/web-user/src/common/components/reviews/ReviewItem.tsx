@@ -16,6 +16,7 @@ export function ReviewItem({ review, onImageClick }: ReviewItemProps) {
   const [isTruncated, setIsTruncated] = useState(false);
   const [isOptionExpanded, setIsOptionExpanded] = useState(false);
   const contentRef = useRef<HTMLParagraphElement>(null);
+  const options = review.orderOptions ?? [];
 
   useEffect(() => {
     const el = contentRef.current;
@@ -54,7 +55,7 @@ export function ReviewItem({ review, onImageClick }: ReviewItemProps) {
       <div>
         <p
           ref={contentRef}
-          className={`text-sm text-gray-700 leading-[140%] ${!isExpanded ? "line-clamp-3" : ""}`}
+          className={`whitespace-pre-line text-sm text-gray-700 leading-[140%] ${!isExpanded ? "line-clamp-3" : ""}`}
         >
           {review.content}
         </p>
@@ -79,37 +80,44 @@ export function ReviewItem({ review, onImageClick }: ReviewItemProps) {
       </div>
 
       <div className="relative mt-[12px] py-[12px] px-[16px] bg-gray-50 rounded-xl">
-        <div className="flex items-center gap-[12px] pr-[70px]">
+        <div className={`flex items-center gap-[12px] ${options.length > 0 ? "pr-[76px]" : ""}`}>
           <span className="w-[40px] h-[40px] relative rounded-lg overflow-hidden flex-shrink-0">
-            <Image
-              src="/images/contents/review_test.webp"
-              alt="test review image"
-              width={40}
-              height={40}
-            />
+            {review.productImageUrl ? (
+              <Image
+                src={review.productImageUrl}
+                alt=""
+                width={40}
+                height={40}
+                className="h-full w-full object-cover"
+              />
+            ) : (
+              <span className="block h-full w-full bg-gray-200" />
+            )}
           </span>
-          <div className="flex flex-col text-sm text-gray-900">
-            <p>해피퍼피 생일케이크</p>
-            <p>35,000원</p>
-          </div>
+          <p className="min-w-0 text-sm text-gray-900">{review.productName}</p>
         </div>
-        <button
-          type="button"
-          onClick={() => setIsOptionExpanded(!isOptionExpanded)}
-          className="absolute right-[16px] top-[12px] flex items-center gap-[2px] text-sm text-gray-500"
-        >
-          주문옵션{" "}
-          <Icon
-            name="arrow"
-            width={16}
-            height={16}
-            className={`text-gray-500 transition-transform ${isOptionExpanded ? "rotate-0" : "rotate-180"}`}
-          />
-        </button>
+        {options.length > 0 && (
+          <button
+            type="button"
+            aria-expanded={isOptionExpanded}
+            onClick={() => setIsOptionExpanded(!isOptionExpanded)}
+            className="absolute right-[16px] top-[22px] flex items-center gap-[2px] text-sm text-gray-500"
+          >
+            주문옵션{" "}
+            <Icon
+              name="arrow"
+              width={16}
+              height={16}
+              className={`text-gray-500 transition-transform ${isOptionExpanded ? "rotate-0" : "rotate-180"}`}
+            />
+          </button>
+        )}
         {isOptionExpanded && (
-          <p className="text-2sm text-gray-500 mt-[12px]">
-            1호(+1000원) / 바닐라시트(+1000원) / 라즈베리 크림(+1000원)
-          </p>
+          <div className="mt-[12px] space-y-1 text-2sm text-gray-500">
+            {options.map((option, index) => (
+              <p key={index}>{option}</p>
+            ))}
+          </div>
         )}
       </div>
 
