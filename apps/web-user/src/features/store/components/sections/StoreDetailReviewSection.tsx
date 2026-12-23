@@ -3,6 +3,7 @@
 import { useRef, useState } from "react";
 import { Review, ReviewSortBy } from "@/apps/web-user/features/review/types/review.type";
 import { useStoreReviews } from "@/apps/web-user/features/review/hooks/queries/useStoreReviews";
+import { LoadErrorState } from "@/apps/web-user/common/components/fallbacks/LoadErrorState";
 import { ReviewList } from "@/apps/web-user/common/components/reviews";
 import { useInfiniteScroll } from "@/apps/web-user/common/hooks/useInfiniteScroll";
 import { flattenAndDeduplicateInfiniteData } from "@/apps/web-user/common/utils/pagination.util";
@@ -15,11 +16,19 @@ export function StoreDetailReviewSection({ storeId }: StoreDetailReviewSectionPr
   const [sortBy, setSortBy] = useState<ReviewSortBy>(ReviewSortBy.LATEST);
   const loadMoreRef = useRef<HTMLDivElement>(null);
 
-  const { data, fetchNextPage, hasNextPage, isFetchingNextPage, isFetchNextPageError, isLoading } =
-    useStoreReviews({
-      storeId,
-      sortBy,
-    });
+  const {
+    data,
+    fetchNextPage,
+    hasNextPage,
+    isFetchingNextPage,
+    isFetchNextPageError,
+    isLoading,
+    isError,
+    refetch,
+  } = useStoreReviews({
+    storeId,
+    sortBy,
+  });
 
   useInfiniteScroll({
     hasNextPage,
@@ -38,6 +47,11 @@ export function StoreDetailReviewSection({ storeId }: StoreDetailReviewSectionPr
 
   if (isLoading) {
     return <></>;
+  }
+
+  // 못 불러오면 "후기가 없어요" 대신 "다시 시도"(손님 화면 공통, F-65 — 옆 상품 탭과 같게)
+  if (isError && !data) {
+    return <LoadErrorState fill onRetry={() => void refetch()} />;
   }
 
   return (

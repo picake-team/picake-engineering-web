@@ -244,17 +244,18 @@ export function PastOrderList() {
   });
   const loadMoreRef = useRef<HTMLDivElement>(null);
 
+  const orders = [...(data?.pages.flatMap((p) => p.data) ?? [])]
+    .sort((a, b) => new Date(b.pickupDate).getTime() - new Date(a.pickupDate).getTime())
+    .filter((o) => filterByTab(o, activeFilter));
+
   useInfiniteScroll({
     hasNextPage,
     isFetchingNextPage,
     isFetchNextPageError,
     fetchNextPage,
     loadMoreRef,
+    enabled: orders.length > 0, // 거른 결과가 비면 목록 끝이 없다. 거르기를 되돌려 목록이 다시 생기면 다시 지켜본다
   });
-
-  const orders = [...(data?.pages.flatMap((p) => p.data) ?? [])]
-    .sort((a, b) => new Date(b.pickupDate).getTime() - new Date(a.pickupDate).getTime())
-    .filter((o) => filterByTab(o, activeFilter));
   const waitingForMatches = orders.length === 0 && !!hasNextPage;
 
   // 거른 결과가 비었는데 더 받을 쪽이 있으면 이어 받는다 — 받아 둔 10건 안에서만 찾아 "예약 내역이 없어요"가 뜨던 것(12-23)

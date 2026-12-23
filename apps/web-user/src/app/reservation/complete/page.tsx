@@ -84,11 +84,11 @@ export default function ReservationCompletePage() {
   }, [orderId, router]);
 
   // 예약완료 후 결과화면 노출
+  const confirmedId = orderData?.id;
   useEffect(() => {
-    if (orderData) {
-      trackEvent("view_reservation_confirm", { reservation_id: orderData.id });
-    }
-  }, [orderData]);
+    // 화면으로 돌아올 때마다 주문을 다시 읽으므로 주문 번호로 건다(상태만 바뀌어도 또 나가지 않게)
+    if (confirmedId) trackEvent("view_reservation_confirm", { reservation_id: confirmedId });
+  }, [confirmedId]);
 
   // 견적으로 만든 예약(기획 I-01)은 상품이 없어 주문에 남긴 이름·사진·주소로 보여 준다
   const isQuoteOrder = !!orderData && !orderData.productId;
@@ -102,8 +102,12 @@ export default function ReservationCompletePage() {
     );
   }
 
-  // 못 불러오면 "로딩 중"에 멈추지 않고 다시 시도(11-18 디자인 검토 — 실패가 끝없는 로딩으로 보였음)
-  if (isOrderError || (!isQuoteOrder && !!orderData && isProductError)) {
+  // 못 불러오면 "로딩 중"에 멈추지 않고 다시 시도(11-18 디자인 검토 — 실패가 끝없는 로딩으로 보였음).
+  // 이미 보여 준 뒤 다시 읽다 실패한 것은 그대로 둔다 — 완료 화면이 사라지면 예약이 안 된 것처럼 보인다(12-23 검토)
+  if (
+    (isOrderError && !orderData) ||
+    (!isQuoteOrder && !!orderData && isProductError && !productData)
+  ) {
     return (
       <div className="flex h-screen items-center justify-center">
         <LoadErrorState

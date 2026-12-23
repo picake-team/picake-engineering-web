@@ -17,13 +17,22 @@ import { Icon } from "@/apps/web-user/common/components/icons";
 import { formatAddress } from "@/apps/web-user/common/utils/address.util";
 import { RecentProductsSkeleton } from "@/apps/web-user/common/components/skeleton/RecentProductsSkeleton";
 import { EmptyState } from "@/apps/web-user/common/components/fallbacks/EmptyState";
+import { LoadErrorState } from "@/apps/web-user/common/components/fallbacks/LoadErrorState";
 
 export default function RecentPage() {
   const router = useRouter();
   const loadMoreRef = useRef<HTMLDivElement>(null);
 
-  const { data, fetchNextPage, hasNextPage, isFetchingNextPage, isFetchNextPageError, isLoading } =
-    useRecentProducts();
+  const {
+    data,
+    fetchNextPage,
+    hasNextPage,
+    isFetchingNextPage,
+    isFetchNextPageError,
+    isLoading,
+    isError,
+    refetch,
+  } = useRecentProducts();
 
   useInfiniteScroll({
     hasNextPage,
@@ -43,6 +52,9 @@ export default function RecentPage() {
       <div className="px-5 pb-8">
         {isLoading ? (
           <RecentProductsSkeleton />
+        ) : isError && !data ? (
+          // 못 불러오면 "없어요" 대신 "다시 시도"(손님 화면 공통, F-65)
+          <LoadErrorState fill onRetry={() => void refetch()} />
         ) : products.length === 0 ? (
           <EmptyState message="최근 본 상품이 없어요." fill />
         ) : (

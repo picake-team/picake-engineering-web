@@ -320,7 +320,8 @@ export function QuoteRequestPanel({ storeId, requestId }: { storeId: string; req
     setClamped(over(descRef.current) || over(noteRef.current));
   }, [view?.description, view?.requestNote, textOpen]);
 
-  if (isError) {
+  // 30초마다 다시 읽다 한 번 실패한 것으로 칸을 바꾸지 않는다 — 열어 둔 "견적 보내기" 창이 닫히고 적던 금액이 사라졌다(12-23 검토)
+  if (isError && !view) {
     return (
       <div className="w-full rounded-card border border-ink-100 p-4 text-sub text-ink-600">
         요청서를 불러오지 못했어요{" "}

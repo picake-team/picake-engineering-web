@@ -329,12 +329,14 @@ export function QuoteLinkScreen({ token }: { token: string }) {
       </div>
     );
   }
-  if (isError || !view || !form) {
+  const linkGone = isAxiosError(error) && error.response?.status === 404;
+  // 다시 읽다 인터넷이 끊긴 것뿐이면 적던 견적을 그대로 둔다(12-23 검토). 그사이 없어진 링크(404)만 바꿔 보인다
+  if (!view || !form || linkGone) {
     return (
       <div className="min-h-screen bg-white">
         {header}
         {/* 없는 링크(404)는 다시 해도 같아서 "다시 시도" 없이, 인터넷 끊김·서버 오류만 다른 화면과 같은 "다시 시도" */}
-        {isAxiosError(error) && error.response?.status === 404 ? (
+        {linkGone ? (
           <EmptyState
             message="견적 링크를 찾을 수 없어요. 받은 메시지의 링크를 다시 확인해 주세요."
             fill
@@ -692,6 +694,8 @@ export function QuoteLinkScreen({ token }: { token: string }) {
                 {form.photos.length < PHOTOS_MAX && (
                   <button
                     type="button"
+                    // 올리는 사이 또 고르면 먼저 끝난 쪽이 "올리는 중"을 풀어, 아직 안 올라간 사진이 빠진 견적이 간다
+                    disabled={photosBusy}
                     onClick={() => fileRef.current?.click()}
                     className="flex h-[72px] w-[72px] items-center justify-center rounded-lg border border-gray-100 text-gray-400"
                     aria-label="사진 넣기"
