@@ -156,7 +156,15 @@ export function RegionSelectSheet({
   const showAllRegion = currentActiveItems.length >= 2;
   const isAllChecked = isAllCheckedForDepth1(selectedDepth1);
 
+  // 위치를 기다리는 동안 손으로 고르기 시작하면 그만 기다린다 — 늦게 온 위치가 고르던 것을 덮고 창을 닫아
+  // 버렸다(12-08 손님이 7초 기다리며 고르던 중, 12-23 검토. 견적 "받을 동네"와 같은 규칙)
+  const stopWaitingForLocation = () => {
+    locationRequestIdRef.current += 1;
+    setIsWaitingForLocation(false);
+  };
+
   const handleDepth1Change = (depth1Label: string) => {
+    stopWaitingForLocation();
     // 같은 depth1을 다시 눌렀을 때 체크 상태(ALL 배지 포함)가 리셋되지 않도록 가드.
     if (depth1Label === selectedDepth1) return;
     // 탭만 전환 — 다른 depth1의 체크는 그대로 유지.
@@ -166,6 +174,7 @@ export function RegionSelectSheet({
   // 새로 체크가 발생한 depth1만 남기고 다른 depth1의 체크를 모두 비움.
   // (단일 depth1만 동시에 체크 유지하는 규칙. 탭 전환만으론 안 비움, 다른 depth1에서 새 체크가 발생할 때 비움.)
   const handleAllRegionToggle = () => {
+    stopWaitingForLocation();
     if (isAllChecked) {
       setCheckedByDepth1((prev) => {
         const next = new Map(prev);
@@ -180,6 +189,7 @@ export function RegionSelectSheet({
   };
 
   const handleDepth2Toggle = (label: string) => {
+    stopWaitingForLocation();
     setCheckedByDepth1((prev) => {
       const currentSet = prev.get(selectedDepth1) ?? new Set<string>();
       const isUnchecking = currentSet.has(label);
@@ -321,7 +331,7 @@ export function RegionSelectSheet({
         <div className="w-[120px] shrink-0 overflow-y-auto bg-gray-50">
           <button
             type="button"
-            onClick={() => setSelectedDepth1(ALL_KEY)}
+            onClick={() => handleDepth1Change(ALL_KEY)}
             aria-pressed={isAllPicked}
             className={clsx(
               "w-full px-6 h-[52px] text-sm text-left text-gray-900 transition-colors flex items-center justify-between gap-1 border-b border-gray-100",
@@ -403,6 +413,7 @@ export function RegionSelectSheet({
           <Button
             variant="outline"
             onClick={() => {
+              stopWaitingForLocation();
               setSelectedDepth1(initialState.depth1);
               setCheckedByDepth1(
                 new Map(

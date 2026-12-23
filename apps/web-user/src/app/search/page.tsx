@@ -27,6 +27,7 @@ import {
   searchCategoryLabel,
 } from "@/apps/web-user/features/search/utils/search-category.util";
 import { useRecentSearches } from "@/apps/web-user/features/search/hooks/useRecentSearches";
+import { useSearchDepth } from "@/apps/web-user/features/search/hooks/useSearchDepth";
 import {
   SEARCH_SUGGESTIONS_ID,
   SearchSuggestions,
@@ -68,6 +69,7 @@ export default function SearchPage() {
   useScrollRestoration(
     `/search?q=${searchParams.get("q") ?? ""}&category=${categoryParam ?? ""}&size=${sizeParam ?? ""}`,
   );
+  useSearchDepth(searchParams.toString());
   const router = useRouter();
   const inputRef = useRef<HTMLInputElement>(null);
   const [searchTerm, setSearchTerm] = useState(searchParams.get("q") || "");
