@@ -507,7 +507,7 @@ export function StepCake() {
           message: "열 수 없는 사진이 있어요. 다른 사진(JPG·PNG)으로 올려 주세요.",
         });
       }
-      const off = isPhotoReadOff();
+      const off = readOff; // 저장소가 막힌 브라우저에서도 이번 화면에서 끈 것을 따른다
       const added: QuoteDraftPhoto[] = shrunk.slice(0, Math.max(0, left)).map((dataUrl) => ({
         id: `${Date.now()}-${Math.random()}`,
         dataUrl,
