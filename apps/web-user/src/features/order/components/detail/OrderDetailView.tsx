@@ -26,6 +26,7 @@ import {
 import { Button } from "@/apps/web-user/common/components/buttons/Button";
 import { PATHS } from "@/apps/web-user/common/constants/paths.constant";
 import { useStoreDetail } from "@/apps/web-user/features/store/hooks/queries/useStoreDetail";
+import { isDepositClaimOnly } from "@/apps/web-user/features/order/utils/refund-basis.util";
 
 function getStatusNotice(order: OrderResponse): {
   message: string;
@@ -53,6 +54,13 @@ function getStatusNotice(order: OrderResponse): {
       // 가게가 픽업 날이 지나도록 확인하지 않아 자동 취소(입금 전이라 손님 잘못이 아님, 2026-11-16)
       if (order.reservationExpiredAt) {
         return { message: "가게가 확인하지 않아 예약이 취소됐어요.", isRed: false };
+      }
+      // 마감 뒤 "이미 입금했어요"를 알린 손님에게 "입금하지 않아"라고 하지 않는다(취소 상세의 "입금 신고"와 같은 말, P-20)
+      if (isDepositClaimOnly(order)) {
+        return {
+          message: "입금 시간이 지나 예약이 취소됐어요. 입금이 확인되면 환불해 드려요.",
+          isRed: false,
+        };
       }
       // 사유 없음 = 미입금으로 인한 자동취소
       return { message: "입금하지 않아 예약이 취소됐어요.", isRed: false };

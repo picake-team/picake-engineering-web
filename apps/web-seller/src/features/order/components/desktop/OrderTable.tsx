@@ -62,11 +62,14 @@ export function OrderTableHead() {
 export function OrderGroupRow({
   id,
   label,
+  labelClassName,
   count,
   hint,
 }: {
   id?: string;
   label: string;
+  /** 찾은 말(손님 이름·번호)이 들어가는 줄은 화면 녹화에서 가린다 */
+  labelClassName?: string;
   count?: number;
   hint?: string;
 }) {
@@ -75,7 +78,7 @@ export function OrderGroupRow({
       id={id}
       className="flex scroll-mt-2 items-baseline gap-2 border-b border-ink-100 bg-white px-4 pb-2 pt-4 text-body font-bold"
     >
-      <span className="text-ink-900">{label}</span>
+      <span className={cx("text-ink-900", labelClassName)}>{label}</span>
       {count !== undefined ? (
         <span className="tabular-nums text-ink-600">{count.toLocaleString("ko-KR")}</span>
       ) : null}
@@ -155,7 +158,11 @@ export function OrderTableRow({
         to={to}
         aria-current={selected ? "true" : undefined}
         aria-label={`${formatKstMonthDayWeekTime(order.pickupDate)} 픽업, ${items}, ${status}`}
-        className="absolute inset-0 z-[1] rounded-none focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-brand"
+        className={cx(
+          "absolute inset-0 z-[1] rounded-none focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-brand",
+          // 찾기 결과 줄은 주소에 찾은 말(손님 이름·번호)이 붙는다 — 녹화는 링크 주소도 담으므로 가린다
+          /[?&]q=/.test(to) && NO_REPLAY,
+        )}
       />
       {wide ? (
         <div className={cx("pointer-events-none grid items-center gap-3 px-4 py-3", WIDE_COLS)}>

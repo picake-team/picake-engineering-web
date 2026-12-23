@@ -1,21 +1,25 @@
 import * as Sentry from "@sentry/react";
 import type { Breadcrumb, ErrorEvent } from "@sentry/react";
 import { isStagingOrProduction } from "@/apps/web-seller/common/utils/environment.util";
-
-/**
- * 오류 기록(주소·이동 기록)에 소셜 로그인 콜백의 code·state와 가입표가 남지 않게 가린다(11-16 밤 검토 —
- * 네이버 state는 취소하고 돌아오면 30분 동안 다시 쓰는 값). 손님 웹 `scrubLinkToken`과 같은 규칙.
- * 애플 콜백의 appleName(애플이 처음 한 번 주는 실명, 서버 apple/callback이 실어 보냄)도 가린다(11-26 검토).
- */
-export function scrubAuthQuery(value: string): string {
-  return value.replace(/([?&](?:code|state|registerToken|appleName)=)[^&#\s]+/g, "$1[token]");
-}
+import { scrubAuthQuery } from "@/apps/web-seller/common/utils/scrub-query.util";
 
 function scrubEvent(event: ErrorEvent): ErrorEvent {
-  if (event.request?.url) event.request.url = scrubAuthQuery(event.request.url);
+  scrubTexts(event.request);
+  // 앞 화면 주소(Referer)와 Next가 붙이는 요청 길에도 같은 것이 실린다(12-23 독립 검토)
+  scrubTexts(event.request?.headers);
+  for (const context of Object.values(event.contexts ?? {})) scrubTexts(context);
   if (event.transaction) event.transaction = scrubAuthQuery(event.transaction);
   for (const b of event.breadcrumbs ?? []) scrubBreadcrumb(b);
   return event;
+}
+
+/** 글자 칸만 그 자리에서 지운다 */
+function scrubTexts(target: object | undefined): void {
+  if (!target) return;
+  const record = target as Record<string, unknown>;
+  for (const [key, value] of Object.entries(record)) {
+    if (typeof value === "string") record[key] = scrubAuthQuery(value);
+  }
 }
 
 function scrubBreadcrumb(b: Breadcrumb): Breadcrumb {

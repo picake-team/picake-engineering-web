@@ -7,10 +7,13 @@ import { useIsDesktopShell } from "@/apps/web-seller/common/ui/shell";
 
 export function FilterSummaryBar({
   text,
+  textClassName,
   onClear,
   clearLabel,
 }: {
   text: string;
+  /** 찾은 말(손님 이름·번호)이 들어가는 줄은 화면 녹화에서 가린다 */
+  textClassName?: string;
   onClear: () => void;
   clearLabel: string;
 }) {
@@ -22,7 +25,11 @@ export function FilterSummaryBar({
         pc ? "py-1.5 pr-2" : "py-2 pr-3",
       )}
     >
-      <span className="min-w-0 flex-1 truncate text-sub font-bold text-ink-700">{text}</span>
+      <span
+        className={cx("min-w-0 flex-1 truncate text-sub font-bold text-ink-700", textClassName)}
+      >
+        {text}
+      </span>
       <button
         type="button"
         aria-label={clearLabel}

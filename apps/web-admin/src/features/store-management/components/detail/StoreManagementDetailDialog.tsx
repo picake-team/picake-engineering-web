@@ -295,8 +295,8 @@ export function StoreManagementDetailDialog({
                   <DetailRow label="사업자번호" value={data.businessNo} />
                   <DetailRow label="대표자" value={data.representativeName} />
                   <DetailRow label="개업일자" value={data.openingDate} />
-                  <DetailRow label="업종" value={data.businessSector} />
-                  <DetailRow label="업태" value={data.businessType} />
+                  <DetailRow label="업태" value={data.businessSector} />
+                  <DetailRow label="종목" value={data.businessType} />
                   <DetailRow
                     label="통신판매번호"
                     value={data.permissionManagementNumber ?? "없음 (받지 않음)"}

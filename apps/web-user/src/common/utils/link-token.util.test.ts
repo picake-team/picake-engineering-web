@@ -36,6 +36,10 @@ describe("소셜 가입표도 지운다(저장소를 못 쓰는 브라우저만 
     expect(scrubLinkToken("/auth/login/apple/callback?code=c1&appleName=홍길동")).toBe(
       "/auth/login/apple/callback?code=[token]&appleName=[token]",
     );
+    // 거리순·동네 찾기 요청의 손님 위치(12-23)
+    expect(scrubLinkToken("/v1/consumer/store?page=1&latitude=37.545&longitude=127.056")).toBe(
+      "/v1/consumer/store?page=1&latitude=[좌표]&longitude=[좌표]",
+    );
     expect(scrubLinkToken("https://picakes.com/search?q=하트")).toBe(
       "https://picakes.com/search?q=하트",
     );

@@ -2,17 +2,57 @@ import type { Breadcrumb, ErrorEvent } from "@sentry/nextjs";
 import { isStagingOrProduction } from "@/apps/web-user/common/utils/environment.util";
 import { scrubLinkToken } from "@/apps/web-user/common/utils/link-token.util";
 
+/**
+ * 오류를 살피는 데 쓰는 머리글만 남긴다. Next 서버 오류에는 들어온 머리글이 모두 붙는데, 쿠키에는 처음 들어온 주소(PostHog —
+ * 견적 링크 열쇠가 글자를 바꿔 실림)가, Vercel 머리글에는 내부 토큰·접속 위치가 있다(12-23 독립 검토)
+ */
+const KEPT_REQUEST_HEADERS = new Set([
+  "host",
+  "user-agent",
+  "content-type",
+  "content-length",
+  "accept-language",
+  "origin",
+  "referer",
+]);
+
 /** 견적 링크 열쇠가 오류 기록(주소·요청 주소)에 남지 않게(11-12 검토) */
 function scrubEvent(event: ErrorEvent): ErrorEvent {
-  if (event.request?.url) event.request.url = scrubLinkToken(event.request.url);
+  const { request } = event;
+  if (request) {
+    delete request.cookies;
+    for (const name of Object.keys(request.headers ?? {})) {
+      if (!KEPT_REQUEST_HEADERS.has(name.toLowerCase())) delete request.headers![name];
+    }
+    // 이 값은 앞에 "?"가 없어 첫 칸이 규칙에 걸리지 않는다
+    if (typeof request.query_string === "string") {
+      request.query_string = scrubLinkToken(`?${request.query_string}`).slice(1);
+    }
+  }
+  scrubTexts(event.request);
+  // 앞 화면 주소(Referer)와 Next가 붙이는 요청 길에도 같은 것이 실린다(12-23 독립 검토)
+  scrubTexts(event.request?.headers);
+  for (const context of Object.values(event.contexts ?? {})) scrubTexts(context);
   if (event.transaction) event.transaction = scrubLinkToken(event.transaction);
   for (const b of event.breadcrumbs ?? []) scrubBreadcrumb(b);
   return event;
 }
 
+/** 글자 칸만 그 자리에서 지운다 */
+function scrubTexts(target: object | undefined): void {
+  if (!target) return;
+  const record = target as Record<string, unknown>;
+  for (const [key, value] of Object.entries(record)) {
+    if (typeof value === "string") record[key] = scrubLinkToken(value);
+  }
+}
+
 function scrubBreadcrumb(b: Breadcrumb): Breadcrumb {
   if (b.message) b.message = scrubLinkToken(b.message);
   if (b.data) {
+    // 서버가 바깥으로 부른 주소의 ? 뒤(카카오 검색의 좌표 등)는 url과 따로 실린다 — 통째로 뺀다
+    delete b.data["http.query"];
+    delete b.data["http.fragment"];
     for (const key of ["url", "from", "to"]) {
       const v = b.data[key];
       if (typeof v === "string") b.data[key] = scrubLinkToken(v);

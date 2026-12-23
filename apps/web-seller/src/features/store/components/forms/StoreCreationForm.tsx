@@ -332,7 +332,7 @@ export const StoreCreationForm: React.FC<Props> = ({
       <FormSection
         id="section-store-bank"
         title="정산 계좌"
-        description="주문 금액을 받을 계좌예요. 손님에게는 보이지 않아요."
+        description="주문 금액을 받을 계좌예요. 입금할 손님에게만 보여요."
         error={sectionHasError("section-store-bank")}
       >
         <div className="grid gap-5 sm:grid-cols-2">

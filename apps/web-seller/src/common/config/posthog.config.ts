@@ -1,6 +1,7 @@
 import { tokenAccount } from "@/apps/web-seller/common/utils/page-account.util";
 import type { CaptureResult, PostHog } from "posthog-js";
 import { isActAsMode } from "@/apps/web-seller/common/utils/act-as.util";
+import { scrubAuthQuery } from "@/apps/web-seller/common/utils/scrub-query.util";
 import { isSyntheticBrowser } from "@/apps/web-seller/common/utils/synthetic-traffic.util";
 
 const POSTHOG_KEY = import.meta.env.VITE_PUBLIC_POSTHOG_KEY;
@@ -31,6 +32,9 @@ const SENSITIVE_URL_PARAMS = [
   "iss",
   "scope",
   "authuser",
+  // 주문 찾기에 친 손님 이름·전화번호(주소 ?q=, 요청 keyword=) — 처리방침 "입력값은 기록하지 않음"(12-23 검토)
+  "q",
+  "keyword",
 ];
 
 function sanitizeUrl(rawUrl: string): string {
@@ -52,6 +56,42 @@ function sanitizeUrl(rawUrl: string): string {
   } catch {
     return rawUrl;
   }
+}
+
+/** 주소에서만 지운다(그 밖의 글자는 그대로) */
+function sanitizeText(value: string): string {
+  return scrubAuthQuery(/^https?:\/\//.test(value) ? sanitizeUrl(value) : value);
+}
+
+/**
+ * 이벤트에 실린 모든 글자에서 민감한 주소 조각을 지운다. posthog-js는 $current_url 말고도 처음 들어온 주소
+ * ($session_entry_url·$session_entry_pathname, 사람 속성 $initial_current_url)와 열지도 열쇠에 주소를 붙인다(12-23 검토)
+ */
+function sanitizeDeep(value: unknown, depth = 0): unknown {
+  if (typeof value === "string") return sanitizeText(value);
+  if (depth > 5 || value === null || typeof value !== "object") return value;
+  if (Array.isArray(value)) return value.map((v) => sanitizeDeep(v, depth + 1));
+  // 날짜 같은 특별한 값은 그대로
+  if (Object.getPrototypeOf(value) !== Object.prototype) return value;
+  const out: Record<string, unknown> = {};
+  for (const [k, v] of Object.entries(value)) {
+    const key = sanitizeText(k);
+    const next = sanitizeDeep(v, depth + 1);
+    const prev = out[key];
+    // 열지도는 주소가 열쇠라, 지운 뒤 같은 주소가 되면 점을 합친다(마지막 것만 남지 않게)
+    out[key] = Array.isArray(prev) && Array.isArray(next) ? [...prev, ...next] : next;
+  }
+  return out;
+}
+
+/** 녹화 조각($snapshot)의 내용은 크고 주소는 maskCapturedNetworkRequestFn이 따로 지운다. 사람 속성은 같이 실리니 지운다 */
+function sanitizeAllText(event: CaptureResult): void {
+  if (event.event !== "$snapshot") {
+    event.properties = sanitizeDeep(event.properties) as CaptureResult["properties"];
+  }
+  if (event.$set) event.$set = sanitizeDeep(event.$set) as CaptureResult["$set"];
+  if (event.$set_once)
+    event.$set_once = sanitizeDeep(event.$set_once) as CaptureResult["$set_once"];
 }
 
 /**
@@ -76,12 +116,7 @@ export function sanitizeEvent(event: CaptureResult | null): CaptureResult | null
     event.properties,
     appVersionProperties(typeof window !== "undefined" ? window.PicakeApp : undefined),
   );
-  if (typeof event.properties.$current_url === "string") {
-    event.properties.$current_url = sanitizeUrl(event.properties.$current_url);
-  }
-  if (typeof event.properties.$referrer === "string") {
-    event.properties.$referrer = sanitizeUrl(event.properties.$referrer);
-  }
+  sanitizeAllText(event);
   return event;
 }
 
@@ -97,6 +132,19 @@ function initClient(posthog: PostHog): void {
     // 로그인 화면에서 앱을 열면 처음부터 녹화하지 않는다. 화면을 옮길 때 켜고 끄는 일은
     // PostHogPageView가 isReplayBlockedPath로 맡는다(전에는 열자마자 잠깐 녹화된 뒤 꺼졌다)
     disable_session_recording: isReplayBlockedPath(window.location.pathname),
+    // 기능 플래그·설문을 쓰지 않는다. 켜 두면 로그인할 때마다 before_send를 거치지 않는 /flags 요청이 처음 들어온 주소를
+    // 그대로 보낸다(12-23 독립 검토). 녹화·자동 수집 설정은 다른 요청이라 그대로다. 플래그를 쓰게 되면 이 줄부터 본다
+    advanced_disable_feature_flags: true,
+    // 녹화에 같이 남는 화면·요청 주소에서도 같은 것을 지운다. 이 함수를 넣으면 posthog-js가 요청 내용의
+    // 비밀번호·카드 번호를 가리던 기본 처리가 빠지므로, 프로젝트 설정과 상관없이 머리글·내용은 아예 남기지 않는다
+    session_recording: {
+      recordHeaders: false,
+      recordBody: false,
+      maskCapturedNetworkRequestFn: (request) => ({
+        ...request,
+        name: request.name ? sanitizeText(request.name) : request.name,
+      }),
+    },
     loaded: (ph) => {
       ph.register(SUPER_PROPERTIES);
     },

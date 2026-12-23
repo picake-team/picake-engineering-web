@@ -2,6 +2,7 @@
  * 휴대폰 마이페이지 (SC-94, 디자인 7-E · 로그아웃 창 7-F): 프로필, 계정 정보, 휴대폰 번호 변경, 약관, 앱 버전, 로그아웃, 회원 탈퇴.
  */
 import React, { useRef, useState } from "react";
+import { NO_REPLAY } from "@/apps/web-seller/common/constants/replay.constant";
 import { appVersion } from "@/apps/web-seller/common/utils/webview.bridge";
 import { formatPhoneDisplay } from "@/apps/web-seller/common/utils/phone-display.util";
 import { Link } from "react-router-dom";
@@ -188,7 +189,7 @@ export const MypageIndexMobilePage: React.FC = () => {
         <>
           <div className="flex items-center gap-4">
             <Avatar url={profile.profileImageUrl} />
-            <span className="flex min-w-0 flex-1 flex-col gap-1">
+            <span className={`${NO_REPLAY} flex min-w-0 flex-1 flex-col gap-1`}>
               <span className="truncate text-group font-bold text-ink-900">
                 {profile.name || "이름 없음"}
               </span>
@@ -206,7 +207,9 @@ export const MypageIndexMobilePage: React.FC = () => {
             </Button>
           </div>
 
-          <div className="flex flex-col gap-2 rounded-card border border-ink-100 p-4">
+          <div
+            className={`${NO_REPLAY} flex flex-col gap-2 rounded-card border border-ink-100 p-4`}
+          >
             <h2 className="text-body font-bold text-ink-900">계정 정보</h2>
             {[
               ["휴대폰", formatPhone(profile.phone)],
@@ -224,7 +227,9 @@ export const MypageIndexMobilePage: React.FC = () => {
             ].map(([k, v]) => (
               <div key={k} className="flex justify-between gap-2 text-sub">
                 <span className="shrink-0 text-ink-600">{k}</span>
-                <span className="min-w-0 break-all text-right font-semibold text-ink-900">{v}</span>
+                <span className="min-w-0 break-words text-right font-semibold text-ink-900">
+                  {v}
+                </span>
               </div>
             ))}
           </div>

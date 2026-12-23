@@ -240,3 +240,21 @@ textarea {
 .tabular-nums {
   overflow-wrap: normal;
 }
+
+/* 편집기(Quill)의 글 크기 고르기는 기본이 영어(Normal · Heading 1)라 한글로(편집기 CSS가 나중에 붙어 한 단계 더 세게) */
+.ql-toolbar.ql-snow .ql-picker.ql-header .ql-picker-label::before,
+.ql-toolbar.ql-snow .ql-picker.ql-header .ql-picker-item::before {
+  content: "본문";
+}
+.ql-toolbar.ql-snow .ql-picker.ql-header .ql-picker-label[data-value="1"]::before,
+.ql-toolbar.ql-snow .ql-picker.ql-header .ql-picker-item[data-value="1"]::before {
+  content: "제목 1";
+}
+.ql-toolbar.ql-snow .ql-picker.ql-header .ql-picker-label[data-value="2"]::before,
+.ql-toolbar.ql-snow .ql-picker.ql-header .ql-picker-item[data-value="2"]::before {
+  content: "제목 2";
+}
+.ql-toolbar.ql-snow .ql-picker.ql-header .ql-picker-label[data-value="3"]::before,
+.ql-toolbar.ql-snow .ql-picker.ql-header .ql-picker-item[data-value="3"]::before {
+  content: "제목 3";
+}

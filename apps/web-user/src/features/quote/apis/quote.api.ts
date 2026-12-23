@@ -107,15 +107,21 @@ export const quoteLinkApi = {
   },
 };
 
-/** 동네·가게 찾기는 카카오 로컬 검색(키는 서버에만, `app/api/kakao-local`) */
+/** 동네·가게 찾기는 카카오 로컬 검색(키는 서버에만, `app/api/kakao-local`). 연결이 끊겨도 "찾는 중"에 남지 않게 기다리는 시간을 둔다 */
+const LOCAL_TIMEOUT_MS = 12_000;
+
 export const quoteLocalApi = {
   searchAreas: async (query: string): Promise<QuoteAreaOption[]> => {
-    const response = await axios.get("/api/kakao-local", { params: { type: "area", query } });
+    const response = await axios.get("/api/kakao-local", {
+      params: { type: "area", query },
+      timeout: LOCAL_TIMEOUT_MS,
+    });
     return response.data.items;
   },
   areaFromCoords: async (latitude: number, longitude: number): Promise<QuoteAreaOption | null> => {
     const response = await axios.get("/api/kakao-local", {
       params: { type: "coord", latitude, longitude },
+      timeout: LOCAL_TIMEOUT_MS,
     });
     return response.data.items[0] ?? null;
   },
@@ -125,6 +131,7 @@ export const quoteLocalApi = {
   ): Promise<QuotePlaceOption[]> => {
     const response = await axios.get("/api/kakao-local", {
       params: { type: "place", query, ...near },
+      timeout: LOCAL_TIMEOUT_MS,
     });
     return response.data.items;
   },
@@ -136,6 +143,7 @@ export const quoteLocalApi = {
   ): Promise<number | null> => {
     const response = await axios.get("/api/kakao-local", {
       params: { type: "count", latitude, longitude, radius: radiusKm * 1000 },
+      timeout: LOCAL_TIMEOUT_MS,
     });
     return response.data.count ?? null;
   },

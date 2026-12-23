@@ -18,6 +18,11 @@ export interface Review {
   productId: string;
   storeId: string;
   storeName: string;
+  /** 후기를 쓴 상품(지금 이름·대표 사진) */
+  productName: string;
+  productImageUrl: string | null;
+  /** 주문 항목마다 고른 사이즈·옵션 한 줄("1호 / 바닐라"). 손님이 쓴 레터링·금액은 서버가 싣지 않는다 */
+  orderOptions: string[];
   rating: number;
   content: string;
   imageUrls: string[];
@@ -34,9 +39,7 @@ export interface MyReview extends Review {
   userId: string;
   orderId: string | null;
   order: OrderResponse | null;
-  productName: string;
   productPrice: number;
-  productImageUrl: string | null;
 }
 
 /**

@@ -2,6 +2,7 @@
 
 import { useEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
+import { coarseCoord } from "@/apps/web-user/common/utils/coarse-coords.util";
 import { Icon } from "@/apps/web-user/common/components/icons";
 import { Calendar } from "@/apps/web-user/common/components/calendars/Calendar";
 import { TextArea } from "@/apps/web-user/common/components/textareas/TextArea";
@@ -67,6 +68,10 @@ import {
 import { distanceKm, formatKm } from "@/apps/web-user/features/quote/utils/quote-geo.util";
 import { shrinkPhoto } from "@/apps/web-user/features/quote/utils/quote-photo.util";
 import { useUserLocation } from "@/apps/web-user/common/hooks/useUserLocation";
+import { requestCurrentPosition } from "@/apps/web-user/common/utils/current-position.util";
+import { reverseGeocode } from "@/apps/web-user/common/utils/kakao-geocode.util";
+import { isWebViewEnvironment } from "@/apps/web-user/common/utils/webview.bridge";
+import { useUserCurrentLocationStore } from "@/apps/web-user/common/store/user-current-location.store";
 import { useAlertStore } from "@/apps/web-user/common/store/alert.store";
 
 const won = (v: number) => `${v / 10_000}만원`;
@@ -169,6 +174,9 @@ export function StepWhen({ now }: { now: Date }) {
   );
 }
 
+/** "현재 위치"를 기다리는 가장 긴 시간 */
+const LOCATE_LIMIT_MS = 20_000;
+
 /* ───────────── 2단계: 어디서 ───────────── */
 export function StepWhere() {
   const { draft, update } = useQuoteDraftStore();
@@ -197,41 +205,58 @@ export function StepWhere() {
     };
   }, [draft.area, draft.distance]);
 
-  // 현재 위치: 앱이면 앱을 거쳐, 웹이면 브라우저에서 받는다(지도·홈과 같은 방법, useUserLocation).
+  // 현재 위치: 앱이면 앱을 거쳐, 웹이면 브라우저에서 받는다(동네 창 "현재 위치로 설정"과 같은 방법).
   // 이미 받아 둔 위치가 있으면 바로 쓴다. 기기 좌표는 동네로 바꾸는 데만 쓰고 요청서에 저장하지 않는다
-  const { location, refresh } = useUserLocation();
+  const { location } = useUserLocation();
   const [locateFailed, setLocateFailed] = useState(false);
+  // 지금 기다리는 "현재 위치"의 번호. 그 사이 손으로 동네를 고르거나 다음 단계로 가면, 늦게 온 위치가 덮지 않게 버린다
+  // (12-23 — 연남동을 고른 뒤 위치가 와서 다른 동네로 바뀌었다)
+  const locateSeq = useRef(0);
 
-  useEffect(() => {
-    if (!locating || !location) return;
-    let cancelled = false;
-    quoteLocalApi
-      .areaFromCoords(location.latitude, location.longitude)
-      .then((area) => {
-        if (cancelled) return;
-        if (area) update({ area });
-        else setLocateFailed(true);
-      })
-      .catch(() => !cancelled && setLocateFailed(true))
-      .finally(() => !cancelled && setLocating(false));
-    return () => {
-      cancelled = true;
-    };
-  }, [locating, location, update]);
+  const stopLocating = () => {
+    locateSeq.current += 1;
+    setLocating(false);
+    setLocateFailed(false);
+  };
 
+  useEffect(
+    () => () => {
+      locateSeq.current += 1;
+    },
+    [],
+  );
+
+  // 연결이 끊기거나 앱이 답하지 않아도 버튼이 "찾는 중"에 남지 않게 끝을 둔다(권한 창을 기다리는 15초보다 길게)
   useEffect(() => {
     if (!locating) return;
-    const t = setTimeout(() => {
+    const giveUp = setTimeout(() => {
+      locateSeq.current += 1;
       setLocating(false);
       setLocateFailed(true);
-    }, 10_000);
-    return () => clearTimeout(t);
+    }, LOCATE_LIMIT_MS);
+    return () => clearTimeout(giveUp);
   }, [locating]);
 
-  const useCurrentLocation = () => {
+  const locate = async () => {
+    const seq = ++locateSeq.current;
     setLocateFailed(false);
     setLocating(true);
-    if (!location) refresh();
+    const position = location ?? (await requestCurrentPosition());
+    // 홈·검색의 동네도 이 위치로 맞춘다(앱은 위치를 받을 때 함께 한다)
+    if (position && !location && !isWebViewEnvironment()) {
+      void reverseGeocode(position.latitude, position.longitude).then((address) => {
+        if (address) useUserCurrentLocationStore.getState().setAddress(address);
+      });
+    }
+    const area =
+      position &&
+      (await quoteLocalApi
+        .areaFromCoords(coarseCoord(position.latitude), coarseCoord(position.longitude))
+        .catch(() => null));
+    if (seq !== locateSeq.current) return;
+    setLocating(false);
+    if (area) update({ area });
+    else setLocateFailed(true);
   };
 
   const sido = draft.area?.sido ?? "시·도";
@@ -254,7 +279,7 @@ export function StepWhere() {
           </button>
           <button
             type="button"
-            onClick={useCurrentLocation}
+            onClick={() => void locate()}
             disabled={locating}
             className="flex h-[42px] shrink-0 items-center gap-[4px] rounded-[8px] border border-gray-100 px-[12px] text-sm text-gray-700"
           >
@@ -294,6 +319,7 @@ export function StepWhere() {
         isOpen={sheetOpen}
         onClose={() => setSheetOpen(false)}
         onSelect={(area) => {
+          stopLocating();
           update({ area });
           setSheetOpen(false);
         }}

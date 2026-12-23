@@ -52,9 +52,9 @@ export async function requestCurrentPosition(): Promise<{
     }, NO_ANSWER_TIMEOUT_MS);
     navigator.geolocation.getCurrentPosition(
       (position) => {
-        if (done) return;
         const { latitude, longitude } = position.coords;
         store.getState().clearLocationRequestFlag();
+        // 15초가 지난 뒤에 허용해도 위치는 넣어 둔다 — 다시 누르면 바로 된다
         store.getState().setLocation(latitude, longitude);
         finish({ latitude, longitude });
       },

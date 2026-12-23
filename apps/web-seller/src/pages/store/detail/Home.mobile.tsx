@@ -19,6 +19,7 @@ import {
   formatKeyMonthDayWeek,
   mondayOfKey,
   sundayOfKey,
+  weekTitle,
 } from "@/apps/web-seller/common/utils/kst-date.util";
 
 import { formatWon } from "@/apps/web-seller/common/utils/won.util";
@@ -158,7 +159,7 @@ export const StoreDetailHomeMobilePage: React.FC = () => {
             </Link>
           }
         >
-          이번 주
+          {weekTitle(weekStart, todayKey)}
         </GroupTitle>
         <WeekStrip
           weekStartKey={weekStart}

@@ -79,7 +79,7 @@ export function MyReviewItem({ review, onDelete, onImageClick }: MyReviewItemPro
       <div className="mb-3">
         <p
           ref={contentRef}
-          className={`text-sm text-gray-700 leading-[140%] ${!isExpanded ? "line-clamp-3" : ""}`}
+          className={`whitespace-pre-line text-sm text-gray-700 leading-[140%] ${!isExpanded ? "line-clamp-3" : ""}`}
         >
           {review.content}
         </p>

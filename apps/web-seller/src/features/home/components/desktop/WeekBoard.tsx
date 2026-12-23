@@ -18,6 +18,7 @@ import {
   formatKeyMonthDayWeek,
   kstTime,
   weekdayLabel,
+  weekTitle,
 } from "@/apps/web-seller/common/utils/kst-date.util";
 import { cakeDayOf } from "@/apps/web-seller/common/utils/cake-days.util";
 import { mergeDayPickups } from "@/apps/web-seller/features/manual-order/utils/day-pickups.util";
@@ -122,7 +123,11 @@ export function WeekBoard({
 }) {
   const days = Array.from({ length: 7 }, (_, i) => addDaysToKey(weekStartKey, i));
   return (
-    <div role="list" aria-label="이번 주 픽업" className="grid min-w-0 grid-cols-7 gap-2">
+    <div
+      role="list"
+      aria-label={`${weekTitle(weekStartKey, todayKey)} 픽업`}
+      className="grid min-w-0 grid-cols-7 gap-2"
+    >
       {days.map((key, i) => {
         const pickups = mergeDayPickups(byDay[key] ?? [], manualByDay[key] ?? []);
         const today = key === todayKey;
