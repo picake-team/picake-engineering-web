@@ -1,4 +1,5 @@
-import type { PostHog } from "posthog-js";
+import type { CaptureResult, PostHog } from "posthog-js";
+import { scrubDeep } from "@/apps/web-info/common/utils/scrub-url.util";
 import { isSyntheticBrowser } from "@/apps/web-info/common/utils/synthetic-traffic.util";
 
 const POSTHOG_KEY = process.env.NEXT_PUBLIC_POSTHOG_KEY;
@@ -20,6 +21,15 @@ export function isPostHogEnabled(): boolean {
   return typeof window !== "undefined" && !!POSTHOG_KEY && !isSyntheticBrowser();
 }
 
+/** 이벤트에 실린 처음 들어온 주소에서 열쇠·이름 같은 것을 지운다. 녹화 조각은 크고 이 사이트 주소만 담겨 그대로 */
+function scrubEvent(event: CaptureResult | null): CaptureResult | null {
+  if (!event || event.event === "$snapshot") return event;
+  event.properties = scrubDeep(event.properties) as CaptureResult["properties"];
+  if (event.$set) event.$set = scrubDeep(event.$set) as CaptureResult["$set"];
+  if (event.$set_once) event.$set_once = scrubDeep(event.$set_once) as CaptureResult["$set_once"];
+  return event;
+}
+
 /**
  * 불러온 PostHog를 초기화합니다(loadPostHog에서 한 번).
  * - 페이지뷰는 App Router 특성상 수동 캡처하므로 자동 캡처를 비활성화합니다.
@@ -33,6 +43,9 @@ function initClient(posthog: PostHog): void {
     capture_pageview: false,
     capture_pageleave: true,
     person_profiles: "identified_only",
+    before_send: scrubEvent,
+    // 기능 플래그·설문을 쓰지 않는다. 켜 두면 before_send를 거치지 않는 /flags 요청이 처음 들어온 주소를 그대로 보낸다(12-23 검토)
+    advanced_disable_feature_flags: true,
     loaded: (ph) => {
       ph.register(SUPER_PROPERTIES);
     },

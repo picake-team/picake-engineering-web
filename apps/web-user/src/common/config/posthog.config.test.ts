@@ -1,6 +1,10 @@
 import type { CaptureResult } from "posthog-js";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { isReplayBlockedPath, sanitizeEvent } from "@/apps/web-user/common/config/posthog.config";
+import {
+  isReplayBlockedPath,
+  sanitizeEvent,
+  sanitizeReplayUrl,
+} from "@/apps/web-user/common/config/posthog.config";
 
 describe("isReplayBlockedPath", () => {
   it("로그인·가입(/auth)과 사장님 견적 링크(/q)는 녹화하지 않는다", () => {
@@ -94,5 +98,46 @@ describe("sanitizeEvent — 견적 링크 열쇠", () => {
       $session_entry_url: "https://picakes.com/q/[token]",
       $session_entry_pathname: "/q/[token]",
     });
+  });
+});
+
+describe("sanitizeEvent·sanitizeReplayUrl — 다른 웹에서 온 주소·자동 수집·바깥 주소", () => {
+  const send = (properties: Record<string, unknown>) =>
+    sanitizeEvent({ uuid: "u", event: "$x", properties } as unknown as CaptureResult)!.properties;
+
+  it("사장님 웹 주문 찾기에 친 이름은 지우고, 손님이 찾은 케이크 말은 그대로", () => {
+    expect(
+      send({
+        $session_entry_url: "https://seller.picakes.com/stores/1/orders?tab=todo&q=홍길동",
+        $current_url: "https://picakes.com/search?q=하트",
+      }),
+    ).toMatchObject({
+      $session_entry_url: "https://seller.picakes.com/stores/1/orders?tab=todo&q=[token]",
+      $current_url: "https://picakes.com/search?q=하트",
+    });
+  });
+
+  it("자동 수집의 요소 글은 열쇠만 지우고 나머지는 그대로", () => {
+    const chain = (v: string) =>
+      `a:href="/auth/login?code=${v}"nth-child="1";div.box:nth-child="2"`;
+    expect(send({ $elements_chain: chain("abc") }).$elements_chain).toBe(chain("[token]"));
+  });
+
+  it("녹화의 바깥 주소는 ? 뒤를 버리고, 우리 주소는 같은 규칙으로", () => {
+    vi.stubGlobal("window", {
+      location: { href: "https://picakes.com/map", hostname: "picakes.com" },
+    });
+    expect(
+      sanitizeReplayUrl(
+        "https://dapi.kakao.com/v2/local/search/keyword.json?x=127.05599&y=37.54468",
+      ),
+    ).toBe("https://dapi.kakao.com/v2/local/search/keyword.json");
+    expect(
+      sanitizeReplayUrl("https://api.picakes.com/v1/consumer/store?page=1&latitude=37.545"),
+    ).toBe("https://api.picakes.com/v1/consumer/store?page=1&latitude=[좌표]");
+    expect(sanitizeReplayUrl("https://picakes.com/q/AbC_d-123456789012")).toBe(
+      "https://picakes.com/q/[token]",
+    );
+    vi.unstubAllGlobals();
   });
 });

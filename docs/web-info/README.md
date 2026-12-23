@@ -73,7 +73,7 @@ Picake의 정보·소개 사이트(`https://info.picakes.com`)입니다. 서비�
 ## 📊 분석·모니터링
 
 - PostHog는 web-user·web-seller와 **같은 프로젝트**를 쓰고, 이벤트에 `app: "web-info"`·`environment` 속성을 붙입니다. 기존 리포트·루틴은 `app` 필터를 걸고 있어 web-info 이벤트가 섞이지 않습니다.
-- `info.picakes.com`과 `picakes.com`은 같은 상위 도메인이라 PostHog 방문자 식별자가 공유됩니다(`cross_subdomain_cookie` 기본값).
+- `info.picakes.com`과 `picakes.com`은 같은 상위 도메인이라 PostHog 방문자 식별자가 공유됩니다(`cross_subdomain_cookie` 기본값). 처음 들어온 주소도 같이 나눠 쓰므로, 견적 링크 열쇠·로그인 코드·사장님 웹 주문 찾기에 친 손님 이름이 여기 이벤트에 실리지 않게 `before_send`에서 지웁니다(`common/utils/scrub-url.util.ts`, 2026-12-23).
 - 배포 결과는 다른 웹 앱과 같은 Discord 웹훅으로 가며, 알림 제목에 `web-info`가 표시됩니다.
 
 ## 🚀 개발·배포

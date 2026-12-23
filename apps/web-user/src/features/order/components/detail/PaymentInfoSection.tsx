@@ -70,7 +70,9 @@ export function PaymentInfoSection({ order }: PaymentInfoSectionProps) {
             </div>
             <div className="flex items-center gap-10">
               <dt className="w-[70px] text-sm text-gray-500 shrink-0">예금주명</dt>
-              <dd className="text-sm text-gray-900">{order.storeAccountHolderName}</dd>
+              <dd className={`${NO_REPLAY} text-sm text-gray-900`}>
+                {order.storeAccountHolderName}
+              </dd>
             </div>
           </div>
         )}

@@ -427,6 +427,7 @@ export const StoreDetailOrdersDesktopPage: React.FC = () => {
       </div>
       {searching ? (
         <FilterSummaryBar
+          textClassName={NO_REPLAY}
           text={`'${find.query.trim()}' 찾는 중 · ${SORT_LABEL[find.sortBy ?? defaultSortFor("todo", true)]}`}
           clearLabel="검색 지우기"
           onClear={clearSearchOnly}

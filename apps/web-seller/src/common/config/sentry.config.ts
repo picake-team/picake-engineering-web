@@ -4,10 +4,22 @@ import { isStagingOrProduction } from "@/apps/web-seller/common/utils/environmen
 import { scrubAuthQuery } from "@/apps/web-seller/common/utils/scrub-query.util";
 
 function scrubEvent(event: ErrorEvent): ErrorEvent {
-  if (event.request?.url) event.request.url = scrubAuthQuery(event.request.url);
+  scrubTexts(event.request);
+  // 앞 화면 주소(Referer)와 Next가 붙이는 요청 길에도 같은 것이 실린다(12-23 독립 검토)
+  scrubTexts(event.request?.headers);
+  for (const context of Object.values(event.contexts ?? {})) scrubTexts(context);
   if (event.transaction) event.transaction = scrubAuthQuery(event.transaction);
   for (const b of event.breadcrumbs ?? []) scrubBreadcrumb(b);
   return event;
+}
+
+/** 글자 칸만 그 자리에서 지운다 */
+function scrubTexts(target: object | undefined): void {
+  if (!target) return;
+  const record = target as Record<string, unknown>;
+  for (const [key, value] of Object.entries(record)) {
+    if (typeof value === "string") record[key] = scrubAuthQuery(value);
+  }
 }
 
 function scrubBreadcrumb(b: Breadcrumb): Breadcrumb {

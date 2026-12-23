@@ -90,7 +90,9 @@ export function PaymentPendingInfo({ order }: { order: OrderResponse }) {
           {/* 예금주명 */}
           <div className="flex items-center gap-8">
             <span className="w-[52px] text-sm/5 text-gray-500 shrink-0">예금주명</span>
-            <span className="text-sm text-gray-900">{order.storeAccountHolderName}</span>
+            <span className={`${NO_REPLAY} text-sm text-gray-900`}>
+              {order.storeAccountHolderName}
+            </span>
           </div>
         </div>
       </div>

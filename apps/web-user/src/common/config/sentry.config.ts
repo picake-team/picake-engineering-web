@@ -4,10 +4,22 @@ import { scrubLinkToken } from "@/apps/web-user/common/utils/link-token.util";
 
 /** 견적 링크 열쇠가 오류 기록(주소·요청 주소)에 남지 않게(11-12 검토) */
 function scrubEvent(event: ErrorEvent): ErrorEvent {
-  if (event.request?.url) event.request.url = scrubLinkToken(event.request.url);
+  scrubTexts(event.request);
+  // 앞 화면 주소(Referer)와 Next가 붙이는 요청 길에도 같은 것이 실린다(12-23 독립 검토)
+  scrubTexts(event.request?.headers);
+  for (const context of Object.values(event.contexts ?? {})) scrubTexts(context);
   if (event.transaction) event.transaction = scrubLinkToken(event.transaction);
   for (const b of event.breadcrumbs ?? []) scrubBreadcrumb(b);
   return event;
+}
+
+/** 글자 칸만 그 자리에서 지운다 */
+function scrubTexts(target: object | undefined): void {
+  if (!target) return;
+  const record = target as Record<string, unknown>;
+  for (const [key, value] of Object.entries(record)) {
+    if (typeof value === "string") record[key] = scrubLinkToken(value);
+  }
 }
 
 function scrubBreadcrumb(b: Breadcrumb): Breadcrumb {
