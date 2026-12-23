@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { FadeInImage } from "@/apps/web-user/common/components/motion/FadeInImage";
 import { Icon } from "@/apps/web-user/common/components/icons";
+import { DragScrollRow } from "@/apps/web-user/common/components/lists/DragScrollRow";
 import { LikePop } from "@/apps/web-user/common/components/motion/LikePop";
 import { Button } from "@/apps/web-user/common/components/buttons/Button";
 import { BottomSheet } from "@/apps/web-user/common/components/bottom-sheets/BottomSheet";
@@ -129,7 +130,7 @@ export function DesignDetailScreen({
       {similar.length > 0 && (
         <section className="pt-[26px]">
           <h2 className="mb-[10px] px-[20px] text-base font-bold text-gray-900">비슷한 디자인</h2>
-          <div className="scrollbar-hide flex gap-[10px] overflow-x-auto px-[20px]">
+          <DragScrollRow className="gap-[10px] px-[20px]">
             {similar.map((d) => (
               <Link
                 key={d.id}
@@ -148,7 +149,7 @@ export function DesignDetailScreen({
                 <p className="mt-[6px] text-2sm text-gray-900">{d.name}</p>
               </Link>
             ))}
-          </div>
+          </DragScrollRow>
         </section>
       )}
 

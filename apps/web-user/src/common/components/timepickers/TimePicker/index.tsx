@@ -1,6 +1,7 @@
 "use client";
 
-import React, { useMemo, useRef, useState, useEffect } from "react";
+import React, { useMemo, useRef, useEffect } from "react";
+import { DragScrollRow } from "@/apps/web-user/common/components/lists/DragScrollRow";
 import { cn } from "@/apps/web-user/common/lib/utils";
 
 export interface TimePickerProps {
@@ -104,7 +105,6 @@ export const TimePicker: React.FC<TimePickerProps> = ({
   maxTimeMinutes,
 }) => {
   const scrollContainerRef = useRef<HTMLDivElement>(null);
-  const [isScrolling, setIsScrolling] = useState(false);
 
   // 시간 슬롯 생성 (영업 시간 범위가 정의되면 그 범위 밖 슬롯은 제외)
   const timeSlots = useMemo(() => {
@@ -172,39 +172,11 @@ export const TimePicker: React.FC<TimePickerProps> = ({
     }
   }, [selectedTime, timeSlots]);
 
-  // 스크롤 시작 감지
-  const handleScrollStart = () => {
-    setIsScrolling(true);
-  };
-
-  // 스크롤 종료 감지
-  const handleScrollEnd = () => {
-    setTimeout(() => {
-      setIsScrolling(false);
-    }, 150);
-  };
-
   return (
     <div className={cn("w-full", className)}>
       <div className="relative">
-        {/* 가로 스크롤 컨테이너 */}
-        <div
-          ref={scrollContainerRef}
-          onTouchStart={handleScrollStart}
-          onTouchEnd={handleScrollEnd}
-          onMouseDown={handleScrollStart}
-          onMouseUp={handleScrollEnd}
-          onMouseLeave={handleScrollEnd}
-          className={cn(
-            "flex gap-[10px] overflow-x-auto scrollbar-hide",
-            "scroll-smooth",
-            isScrolling && "cursor-grabbing",
-            !isScrolling && "cursor-grab",
-          )}
-          style={{
-            WebkitOverflowScrolling: "touch",
-          }}
-        >
+        {/* 가로 스크롤 줄. PC 마우스로도 끌어 넘긴다(전에는 손 모양만 바뀌고 움직이지 않아 오후 시각을 고르기 어려웠다, 12-23 검토) */}
+        <DragScrollRow rowRef={scrollContainerRef} className="gap-[10px]">
           {timeSlots.map((slot, index) => {
             const isSelected = isTimeSelected(slot);
             const isDisabled = isTimeDisabled(slot);
@@ -234,7 +206,7 @@ export const TimePicker: React.FC<TimePickerProps> = ({
               </button>
             );
           })}
-        </div>
+        </DragScrollRow>
       </div>
     </div>
   );

@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import { Icon } from "@/apps/web-user/common/components/icons";
+import { DragScrollRow } from "@/apps/web-user/common/components/lists/DragScrollRow";
 import { LikePop } from "@/apps/web-user/common/components/motion/LikePop";
 import type {
   StoreBusinessCalendar,
@@ -148,8 +149,7 @@ export function MapStoreCardContent({
       }}
     >
       {productImages.length > 0 && (
-        <div
-          className="flex overflow-x-auto scrollbar-hide"
+        <DragScrollRow
           style={{
             scrollSnapType: "x mandatory",
             gap: imageGap,
@@ -178,7 +178,7 @@ export function MapStoreCardContent({
               />
             </button>
           ))}
-        </div>
+        </DragScrollRow>
       )}
 
       <Link href={PATHS.STORE.DETAIL(store.id)} className="block">

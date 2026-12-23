@@ -2,6 +2,7 @@
 
 import React from "react";
 import Image from "next/image";
+import { DragScrollRow } from "@/apps/web-user/common/components/lists/DragScrollRow";
 
 export interface SliderImage {
   id: string;
@@ -59,10 +60,7 @@ export const ImageSlider: React.FC<ImageSliderProps> = ({
     : {};
 
   return (
-    <div
-      className={`flex overflow-x-auto scrollbar-hide ${className}`}
-      style={{ gap: `${gap}px`, ...edgeStyle }}
-    >
+    <DragScrollRow className={className} style={{ gap: `${gap}px`, ...edgeStyle }}>
       {images.map((image, index) => (
         <button
           key={image.id}
@@ -84,6 +82,6 @@ export const ImageSlider: React.FC<ImageSliderProps> = ({
           />
         </button>
       ))}
-    </div>
+    </DragScrollRow>
   );
 };
