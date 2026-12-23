@@ -8,7 +8,7 @@ declare global {
   interface Window {
     daum?: {
       Postcode: new (options: {
-        oncomplete: (data: any) => void;
+        oncomplete: (data: PostcodeData) => void;
         width?: string;
         height?: string;
       }) => {
@@ -41,55 +41,78 @@ export const loadKakaoAddressScript = (): Promise<void> => {
   });
 };
 
-/**
- * 카카오 "주소로 좌표 변환" API 사용하여 좌표를 가져옴
- * https://developers.kakao.com/docs/latest/ko/local/dev-guide#address-coord
- *
- */
-export const convertAddressToCoordinates = async (
-  addressString: string,
-): Promise<{ latitude: number; longitude: number } | null> => {
-  try {
-    const response = await fetch(
-      `https://dapi.kakao.com/v2/local/search/address.json?query=${encodeURIComponent(addressString)}`,
-      {
-        headers: {
-          Authorization: `KakaoAK ${KAKAO_RESTAPI_KEY}`,
-        },
-      },
-    );
-    const data = await response.json();
-    const { address, road_address } = data.documents[0];
-    const longitude = address.x || road_address.x || 0; // 경도
-    const latitude = address.y || road_address.y || 0; // 위도
-    return {
-      longitude: parseFloat(longitude),
-      latitude: parseFloat(latitude),
-    };
-  } catch (error) {
-    console.error("주소를 좌표로 변환할 수 없습니다:", error);
-    return null;
-  }
-};
+/** 좌표를 못 찾은 주소(서버도 같은 글로 막는다) */
+export const ADDRESS_NOT_ON_MAP =
+  "지도에서 스토어 위치를 찾지 못했어요. 주소를 다시 검색해 주세요.";
 
-/** 우편번호 서비스가 준 값 → 스토어 주소(좌표 포함) */
-async function toStoreAddress(data: any): Promise<Omit<StoreAddressDto, "detailAddress">> {
-  const addressData: Omit<StoreAddressDto, "detailAddress"> = {
-    address: data.jibunAddress || data.address || "", // 지번 주소
-    roadAddress: data.roadAddress || "", // 도로명 주소
-    zonecode: data.zonecode || "", // 우편번호
-    latitude: 0,
-    longitude: 0,
-  };
-  // 도로명 주소가 있으면 도로명 주소로, 없으면 지번 주소로 좌표 변환
-  const coordinates = await convertAddressToCoordinates(
-    addressData.roadAddress || addressData.address || "",
+type Coordinates = { latitude: number; longitude: number };
+
+/** 우편번호 서비스가 주는 값 중 쓰는 칸 (https://postcode.map.daum.net/guide) */
+export interface PostcodeData {
+  zonecode?: string;
+  /** 고른 줄 그대로의 주소(도로명 또는 지번) */
+  address?: string;
+  /** 지번 하나에 도로명이 여럿이면 지번 줄을 눌렀을 때 빈 값 */
+  roadAddress?: string;
+  /** 도로명 하나에 지번이 여럿이면 도로명 줄을 눌렀을 때 빈 값 */
+  jibunAddress?: string;
+}
+
+/**
+ * 카카오 "주소로 좌표 변환" (https://developers.kakao.com/docs/latest/ko/local/dev-guide#address-coord)
+ * @returns 지도에 없는 주소면 null. 연결 실패 등은 던진다
+ */
+async function searchCoordinates(query: string): Promise<Coordinates | null> {
+  const response = await fetch(
+    `https://dapi.kakao.com/v2/local/search/address.json?query=${encodeURIComponent(query)}`,
+    { headers: { Authorization: `KakaoAK ${KAKAO_RESTAPI_KEY}` } },
   );
-  if (coordinates) {
-    addressData.latitude = coordinates.latitude || 0;
-    addressData.longitude = coordinates.longitude || 0;
+  if (!response.ok) throw new Error(`카카오 주소 좌표 HTTP ${response.status}`);
+  const first = (await response.json())?.documents?.[0];
+  const longitude = parseFloat(first?.x);
+  const latitude = parseFloat(first?.y);
+  return latitude && longitude ? { latitude, longitude } : null;
+}
+
+/**
+ * 주소들을 차례로 찾아 처음 나온 좌표를 준다(도로명이 지도에 아직 없으면 지번으로). 연결이 끊기면 한 번 더.
+ * 못 찾으면 null — 부른 쪽은 (0, 0)으로 저장하지 않게 막는다(가게가 지도에서 사라지고 거리가 1만 km로 보인다)
+ */
+export async function findCoordinates(
+  addresses: (string | undefined)[],
+  search: (query: string) => Promise<Coordinates | null> = searchCoordinates,
+): Promise<Coordinates | null> {
+  for (const query of new Set(addresses.map((a) => a?.trim()).filter((a): a is string => !!a))) {
+    for (let attempt = 0; attempt < 2; attempt += 1) {
+      try {
+        const found = await search(query);
+        if (found) return found;
+        break;
+      } catch (error) {
+        console.error("주소를 좌표로 변환할 수 없습니다:", error);
+      }
+    }
   }
-  return addressData;
+  return null;
+}
+
+/** 우편번호 서비스가 준 값 → 스토어 주소(좌표 포함). 좌표를 못 찾으면 (0, 0) — 화면이 다시 고르게 한다 */
+export async function toStoreAddress(
+  data: PostcodeData,
+  search?: (query: string) => Promise<Coordinates | null>,
+): Promise<Omit<StoreAddressDto, "detailAddress">> {
+  const coordinates = await findCoordinates(
+    [data.roadAddress, data.jibunAddress, data.address],
+    search,
+  );
+  return {
+    address: data.jibunAddress || data.address || "",
+    // 도로명이 비면 고른 주소 그대로. 빈 값으로 보내면 서버가 받지 않아 "일시적인 오류"로만 보이고 스토어를 못 만들었다(12-23 검토)
+    roadAddress: data.roadAddress || data.address || "",
+    zonecode: data.zonecode || "",
+    latitude: coordinates?.latitude ?? 0,
+    longitude: coordinates?.longitude ?? 0,
+  };
 }
 
 /**
@@ -104,7 +127,7 @@ export const embedAddressSearch = async (
     throw new Error("카카오 주소 검색 API가 로드되지 않았습니다.");
   }
   new window.daum.Postcode({
-    oncomplete: async (data: any) => onComplete(await toStoreAddress(data)),
+    oncomplete: async (data) => onComplete(await toStoreAddress(data)),
     width: "100%",
     height: "100%",
   }).embed(element, { autoClose: false });

@@ -4,6 +4,7 @@ import { BaseInput as Input } from "@/apps/web-seller/common/components/inputs/B
 import { Label } from "@/apps/web-seller/common/components/labels/Label";
 import { useInMobileFrame } from "@/apps/web-seller/common/components/layouts/mobile-frame.context";
 import { AddressSearchSheet } from "@/apps/web-seller/common/components/inputs/AddressSearchSheet";
+import { ADDRESS_NOT_ON_MAP } from "@/apps/web-seller/common/utils/kakao-address.util";
 import type { StoreAddressDto } from "@/apps/web-seller/features/store/types/store.dto";
 
 interface AddressInputProps {
@@ -42,6 +43,10 @@ export const AddressInput: React.FC<AddressInputProps> = ({
       longitude: data.longitude,
     });
 
+  // 주소는 골랐는데 지도 좌표를 못 찾음(연결 끊김·지도에 아직 없는 새 주소). 이대로 저장하면 가게가 지도에서 사라진다
+  const notOnMap = Boolean(displayAddress) && !(value.latitude && value.longitude);
+  const message = error ?? (notOnMap ? ADDRESS_NOT_ON_MAP : undefined);
+
   // 주소 검색은 화면 안 창(AddressSearchSheet). 이 칸은 늘 휴대폰 틀 안이라(PC도 같은 화면) 새 창은 쓰지 않는다
   const handleAddressSearch = () => setSheetOpen(true);
 
@@ -55,7 +60,7 @@ export const AddressInput: React.FC<AddressInputProps> = ({
           placeholder="주소 검색을 눌러 골라 주세요"
           value={displayAddress}
           readOnly
-          className={error ? "border-destructive" : ""}
+          className={message ? "border-destructive" : ""}
         />
         {/* 휴대폰 틀 안: 입력 칸 바로 옆 버튼은 칸과 같은 48(디자인 기준 Field) */}
         <Button
@@ -67,7 +72,7 @@ export const AddressInput: React.FC<AddressInputProps> = ({
           주소 검색
         </Button>
       </div>
-      {error && <p className="text-sm text-destructive mt-1">{error}</p>}
+      {message && <p className="text-sm text-destructive mt-1">{message}</p>}
       <AddressSearchSheet open={sheetOpen} onClose={() => setSheetOpen(false)} onSelect={apply} />
     </div>
   );
