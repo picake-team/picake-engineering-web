@@ -84,10 +84,11 @@ function sanitizeDeep(value: unknown, depth = 0): unknown {
   return out;
 }
 
-/** 녹화 조각($snapshot)은 크고 주소는 maskCapturedNetworkRequestFn이 따로 지운다 */
+/** 녹화 조각($snapshot)의 내용은 크고 주소는 maskCapturedNetworkRequestFn이 따로 지운다. 사람 속성은 같이 실리니 지운다 */
 function sanitizeAllText(event: CaptureResult): void {
-  if (event.event === "$snapshot") return;
-  event.properties = sanitizeDeep(event.properties) as CaptureResult["properties"];
+  if (event.event !== "$snapshot") {
+    event.properties = sanitizeDeep(event.properties) as CaptureResult["properties"];
+  }
   if (event.$set) event.$set = sanitizeDeep(event.$set) as CaptureResult["$set"];
   if (event.$set_once)
     event.$set_once = sanitizeDeep(event.$set_once) as CaptureResult["$set_once"];

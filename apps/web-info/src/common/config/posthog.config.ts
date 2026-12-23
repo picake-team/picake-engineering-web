@@ -21,10 +21,12 @@ export function isPostHogEnabled(): boolean {
   return typeof window !== "undefined" && !!POSTHOG_KEY && !isSyntheticBrowser();
 }
 
-/** 이벤트에 실린 처음 들어온 주소에서 열쇠·이름 같은 것을 지운다. 녹화 조각은 크고 이 사이트 주소만 담겨 그대로 */
+/** 이벤트에 실린 처음 들어온 주소에서 열쇠·이름 같은 것을 지운다. 녹화 조각의 내용은 크고 이 사이트 주소만 담겨 그대로 */
 function scrubEvent(event: CaptureResult | null): CaptureResult | null {
-  if (!event || event.event === "$snapshot") return event;
-  event.properties = scrubDeep(event.properties) as CaptureResult["properties"];
+  if (!event) return event;
+  if (event.event !== "$snapshot") {
+    event.properties = scrubDeep(event.properties) as CaptureResult["properties"];
+  }
   if (event.$set) event.$set = scrubDeep(event.$set) as CaptureResult["$set"];
   if (event.$set_once) event.$set_once = scrubDeep(event.$set_once) as CaptureResult["$set_once"];
   return event;
