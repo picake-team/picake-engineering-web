@@ -191,7 +191,7 @@ function QuoteRequestDetailContent() {
   return (
     <div className="min-h-screen bg-white pb-[100px]">
       {header}
-      <main className="px-[20px] pt-[16px]">
+      <div className="px-[20px] pt-[16px]">
         <div className="mb-[24px] rounded-xl border border-gray-100 px-[16px] py-[12px]">
           <div className="flex gap-[12px]">
             <div className="h-[64px] w-[64px] shrink-0 overflow-hidden rounded-lg bg-gray-50">
@@ -347,7 +347,7 @@ function QuoteRequestDetailContent() {
             {data.quoteCount === 0 && " 견적을 보낸 가게가 없었어요."}
           </NoticeBox>
         )}
-      </main>
+      </div>
 
       <div className="fixed bottom-0 left-0 right-0 mx-auto flex max-w-[638px] gap-[8px] bg-white px-[20px] pb-[12px] pt-[10px]">
         {chosen && section?.reservationOrderId ? (

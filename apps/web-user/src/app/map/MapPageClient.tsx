@@ -1202,6 +1202,7 @@ export default function MapPageClient() {
           ref={mapContainerRef}
           className="absolute"
           style={{ inset: -MAP_TILE_PRELOAD_BUFFER_PX, touchAction: "none" }}
+          role="region"
           aria-label="주변 베이커리 지도"
         />
       </div>

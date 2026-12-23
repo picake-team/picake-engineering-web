@@ -211,7 +211,7 @@ test("캘린더: 픽업 있는 날의 주문서 묶음 인쇄(새 탭)", async (
   for (let i = 0; i < Math.abs(diff); i += 1) {
     await page.getByRole("button", { name: diff > 0 ? "다음 달" : "지난달" }).click();
   }
-  await dayButton(page.getByRole("grid"), date).click();
+  await dayButton(page.getByRole("group", { name: /달력$/ }), date).click();
   const [sheet] = await Promise.all([
     context.waitForEvent("page"),
     page.getByRole("link", { name: "이날 주문서 인쇄" }).click(),
@@ -410,7 +410,7 @@ test("캘린더: 그날만 휴무로 바꾸고 평소대로 되돌리기", async
   await openMenu("캘린더");
   const day = dayInMonthsFromToday(1, 15);
   await page.getByRole("button", { name: "다음 달" }).click();
-  await dayButton(page.getByRole("grid"), day).click();
+  await dayButton(page.getByRole("group", { name: /달력$/ }), day).click();
   await page.getByRole("button", { name: "영업 바꾸기" }).click();
   let dialog = page.getByRole("dialog", { name: /영업$/ });
   await expect(dialog).toBeVisible();
@@ -418,7 +418,9 @@ test("캘린더: 그날만 휴무로 바꾸고 평소대로 되돌리기", async
   await dialog.getByRole("button", { name: "저장하기" }).click();
   await expect(page.getByText("영업시간을 저장했어요")).toBeVisible();
   await expect(page.getByText("휴무 · 이날만 바꿈")).toBeVisible();
-  await expect(dayButton(page.getByRole("grid"), day)).toHaveAccessibleName(/휴무/);
+  await expect(dayButton(page.getByRole("group", { name: /달력$/ }), day)).toHaveAccessibleName(
+    /휴무/,
+  );
 
   await page.getByRole("button", { name: "영업 바꾸기" }).click();
   dialog = page.getByRole("dialog", { name: /영업$/ });
