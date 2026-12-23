@@ -7,10 +7,10 @@ import { connectAlarmSocket } from "@/apps/web-user/features/alarm/services/alar
 import {
   refreshAfterReconnect,
   refreshFromAlarm,
+  refreshQuotes,
 } from "@/apps/web-user/features/alarm/utils/refresh-from-alarm.util";
 import { chatQueryKeys } from "@/apps/web-user/features/chat/constants/chat.constant";
 import { useChatSignalStore } from "@/apps/web-user/features/chat/store/chat-signal.store";
-import { quoteQueryKeys } from "@/apps/web-user/features/quote/constants/quote.constant";
 
 /**
  * 로그인 시 주문·견적 알림 소켓을 붙이고, 수신 시 알림 목록·미읽음과 그 알림이 가리키는 주문·견적 화면을 갱신합니다.
@@ -35,7 +35,7 @@ export function AlarmRealtimeListener() {
         void queryClient.invalidateQueries({ queryKey: chatQueryKeys.unread() });
         void queryClient.invalidateQueries({ queryKey: chatQueryKeys.list() });
         // 견적은 채팅방에도 카드로 온다. 보낸 지 10분 안에 고친 견적은 알림이 없어(P-87) 이 신호로만 견적 화면을 바꿀 수 있다
-        void queryClient.invalidateQueries({ queryKey: quoteQueryKeys.all });
+        refreshQuotes(queryClient);
       },
       onConnectionChange: (connected) => {
         useChatSignalStore.getState().setSocketConnected(connected);
