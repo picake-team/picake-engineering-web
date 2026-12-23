@@ -1,5 +1,6 @@
 import { io, type Socket } from "socket.io-client";
 import { useAuthStore } from "@/apps/web-user/common/store/auth.store";
+import { alarmApi } from "@/apps/web-user/features/alarm/apis/alarm.api";
 import type { AlarmNotificationItem } from "@/apps/web-user/features/alarm/types/alarm.type";
 import { retryAfterServerDisconnect } from "@/apps/web-user/features/alarm/utils/socket-server-disconnect.util";
 
@@ -69,7 +70,10 @@ export function connectAlarmSocket(params: {
   socket.on("disconnect", onDisconnect);
   socket.on("connect_error", onDisconnect);
   // 서버가 끊으면(점검 모드·접속 확인 오류) socket.io가 다시 붙지 않아 실시간 알림이 끊겼다(12-22 검토)
-  const detachRetry = retryAfterServerDisconnect(socket);
+  const detachRetry = retryAfterServerDisconnect(socket, {
+    // 가벼운 요청 하나로 만료를 확인한다 — 401이면 공통 처리(axios)가 로그인 안내를 띄운다
+    onTokenExpired: () => void alarmApi.getUnreadCount().catch(() => undefined),
+  });
 
   return () => {
     detachRetry();

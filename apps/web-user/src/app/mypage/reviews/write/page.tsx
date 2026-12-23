@@ -110,29 +110,35 @@ export default function ReviewWritePage() {
   const [content, setContent] = useState("");
   const [imageUrls, setImageUrls] = useState<string[]>([]);
 
-  const { mutate: uploadFile, isPending: isUploading } = useUploadFile();
+  const { mutateAsync: uploadFile } = useUploadFile();
+  // 여러 장을 고르면 한 장씩 올리므로 묶음 전체를 하나로 센다
+  const [isUploading, setIsUploading] = useState(false);
   const { mutate: createReview, isPending: isSubmitting } = useCreateReview();
   const [showSuccessToast, setShowSuccessToast] = useState(false);
   // 모바일 키보드가 올라오면 하단 고정 버튼 숨김
   const isKeyboardOpen = useKeyboardOpen();
 
-  const handleImageUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const files = e.target.files;
-    if (!files) return;
-
-    const remaining = MAX_IMAGES - imageUrls.length;
-    const filesToUpload = Array.from(files).slice(0, remaining);
-
-    filesToUpload.forEach((file) => {
-      uploadFile(file, {
-        onSuccess: (data) => {
-          setImageUrls((prev) => [...prev, data.fileUrl]);
-        },
-      });
-    });
-
-    // input 초기화
+  const handleImageUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const files = Array.from(e.target.files ?? []).slice(0, MAX_IMAGES - imageUrls.length);
+    // input 초기화(같은 사진을 다시 고를 수 있게)
     e.target.value = "";
+    if (files.length === 0) return;
+
+    setIsUploading(true);
+    try {
+      // 고른 순서대로 한 장씩 올린다. mutate(file, { onSuccess })를 연달아 부르면 마지막 한 장의 결과만 받아
+      // 여러 장을 골라도 한 장만 붙었다(12-23 검토)
+      for (const file of files) {
+        try {
+          const { fileUrl } = await uploadFile(file);
+          setImageUrls((prev) => [...prev, fileUrl].slice(0, MAX_IMAGES));
+        } catch {
+          // 실패한 사진은 건너뛴다(알림 창은 useUploadFile이 띄운다)
+        }
+      }
+    } finally {
+      setIsUploading(false);
+    }
   };
 
   const handleRemoveImage = (index: number) => {
@@ -142,7 +148,8 @@ export default function ReviewWritePage() {
   const isValid = rating > 0 && content.trim().length > 0;
 
   const handleSubmit = () => {
-    if (!isValid || !orderId || isSubmitting) return;
+    // 올리는 중에 등록하면 그 사진이 빠진다
+    if (!isValid || !orderId || isSubmitting || isUploading) return;
     createReview(
       { orderId, rating, content, imageUrls },
       {
@@ -259,12 +266,14 @@ export default function ReviewWritePage() {
         <button
           type="button"
           onClick={handleSubmit}
-          disabled={!isValid || isSubmitting}
+          disabled={!isValid || isSubmitting || isUploading}
           className={`w-full py-4 rounded-xl text-base font-bold border-none cursor-pointer ${
-            isValid ? "bg-primary text-white" : "bg-gray-200 text-gray-400 cursor-not-allowed"
+            isValid && !isUploading
+              ? "bg-primary text-white"
+              : "bg-gray-200 text-gray-400 cursor-not-allowed"
           }`}
         >
-          {isSubmitting ? "등록 중..." : "후기 등록"}
+          {isSubmitting ? "등록 중..." : isUploading ? "사진 올리는 중…" : "후기 등록"}
         </button>
       </div>
 

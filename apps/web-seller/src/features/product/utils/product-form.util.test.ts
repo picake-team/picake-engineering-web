@@ -1,5 +1,11 @@
 import { describe, expect, it } from "vitest";
-import { productFormKey, toProductForm } from "./product-form.util";
+import { changedKeys, rebaseEdits } from "@/apps/web-seller/common/utils/form-rebase.util";
+import {
+  PRODUCT_FIELD_GROUPS,
+  productFormKey,
+  toProductForm,
+  toUpdateProductRequest,
+} from "./product-form.util";
 import type { ProductResponseDto } from "@/apps/web-seller/features/product/types/product.dto";
 
 const product = {
@@ -49,5 +55,45 @@ describe("productFormKey — 상품을 다시 받아도 폼 값이 같으면 폼
     expect(form.cakeSizeOptions).toEqual([]);
     expect(form.detailDescription).toBe("");
     expect(form.orderMethod).toBe("RESERVATION");
+  });
+});
+
+describe("toUpdateProductRequest — 고친 칸만 보낸다", () => {
+  const form = toProductForm(product);
+  /** 화면을 연 때의 값(base)에서 edited로 고쳐 저장할 때 보내는 것 */
+  const request = (edited: typeof form, base = form) =>
+    toUpdateProductRequest(edited, changedKeys(base, edited, PRODUCT_FIELD_GROUPS));
+
+  it("설명만 고치면 판매 상태·노출·가격은 보내지 않는다(다른 기기에서 멈춘 판매가 되살아나지 않게)", () => {
+    expect(request({ ...form, detailDescription: "<p>새 설명</p>" })).toEqual({
+      detailDescription: "<p>새 설명</p>",
+    });
+  });
+
+  it("케이크 종류를 바꾸면 주문 받는 방법도 같이 보낸다(서버가 둘을 맞춰 본다)", () => {
+    const productType = form.productType === "BASIC_CAKE" ? "CUSTOM_CAKE" : "BASIC_CAKE";
+    expect(Object.keys(request({ ...form, productType } as typeof form)).sort()).toEqual([
+      "orderMethod",
+      "productType",
+    ]);
+  });
+
+  it("판매가만 고쳐도 화면에 보이는 정가를 같이 보낸다(그사이 다른 기기에서 할인을 끝냈어도 막히지 않게)", () => {
+    const opened = { ...form, originalPrice: 40_000, salePrice: 30_000 };
+    expect(request({ ...opened, salePrice: 35_000 }, opened)).toEqual({
+      originalPrice: 40_000,
+      salePrice: 35_000,
+    });
+  });
+
+  it("판매가를 고치는 중 새 값이 와도 정가·판매가는 한 쌍으로 남는다", () => {
+    const opened = { ...form, originalPrice: 40_000, salePrice: 30_000 };
+    const latest = { ...opened, originalPrice: 30_000, name: "새 이름" };
+    const edited = { ...opened, salePrice: 35_000 };
+    expect(rebaseEdits(opened, edited, latest, PRODUCT_FIELD_GROUPS)).toMatchObject({
+      name: "새 이름",
+      originalPrice: 40_000,
+      salePrice: 35_000,
+    });
   });
 });

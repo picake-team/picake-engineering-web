@@ -1,4 +1,6 @@
 import React, { useEffect, useRef, useState } from "react";
+import { changedKeys, rebaseEdits } from "@/apps/web-seller/common/utils/form-rebase.util";
+import { STORE_FIELD_GROUPS } from "@/apps/web-seller/features/store/utils/store-form.mapper";
 import { isActAsMode } from "@/apps/web-seller/common/utils/act-as.util";
 import { cn } from "@/apps/web-seller/common/utils/classname.util";
 import type { StoreForm } from "@/apps/web-seller/features/store/types/store.ui";
@@ -38,7 +40,8 @@ import {
 } from "@/apps/web-seller/features/store/utils/refund-cancellation-policy.util";
 
 interface Props {
-  onSubmit: (data: StoreForm) => void;
+  /** `base`: 수정 화면에서 고치기 전 서버 값(만들기는 없음). 저장할 때 고친 칸만 골라 낸다 */
+  onSubmit: (data: StoreForm, base?: StoreForm) => void;
   onPrevious?: () => void;
   initialValue?: StoreForm;
   onChange?: (data: StoreForm) => void;
@@ -149,10 +152,27 @@ export const StoreCreationForm: React.FC<Props> = ({
   const [submitted, setSubmitted] = useState(false);
   // 주소 검색·네이버 가져오기처럼 나중에 돌아오는 값도 최신 폼에 합친다
   const formRef = useRef(form);
+  /** 고치기 전 서버 값(수정 화면) */
+  const baseRef = useRef(onChange ? undefined : initialValue);
 
   useEffect(() => {
+    // 수정 화면: 뒤에서 다시 받은 값이 오면 손대지 않은 칸만 새 값으로 바꾸고 쓰던 칸은 그대로 둔다
+    // ("연결하고 채우기"로 채운 칸이 바로 뒤 새로 받기에 지워지던 것, 12-23 검토)
+    const base = baseRef.current;
+    if (base && initialValue) {
+      if (base === initialValue) return;
+      const edited = changedKeys(base, formRef.current).size > 0;
+      baseRef.current = initialValue;
+      formRef.current = rebaseEdits(base, formRef.current, initialValue, STORE_FIELD_GROUPS);
+      setForm(formRef.current);
+      if (!edited) {
+        setErrors({});
+        setSubmitted(false);
+      }
+      return;
+    }
     // 스토어 만들기는 칸을 고칠 때마다 onChange로 받은 값을 initialValue로 다시 내려준다. 방금 보낸 값이면 다시 채우지 않는다
-    // (다시 채우면 고칠 곳이 모두 지워졌다, 11-20 검토). 수정 화면은 서버에서 새로 받은 값일 때만 바뀐다
+    // (다시 채우면 고칠 곳이 모두 지워졌다, 11-20 검토)
     if (initialValue && initialValue !== formRef.current) {
       formRef.current = initialValue;
       setForm(initialValue);
@@ -193,7 +213,7 @@ export const StoreCreationForm: React.FC<Props> = ({
     const next = validateStoreForm(form);
     setErrors(next);
     if (Object.keys(next).length > 0) return goToFirstError(Object.keys(next));
-    onSubmit({ ...form, bankName: form.bankName as StoreBankName });
+    onSubmit({ ...form, bankName: form.bankName as StoreBankName }, baseRef.current);
   };
 
   return (

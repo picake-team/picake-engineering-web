@@ -1,4 +1,5 @@
 import React, { useEffect, useRef, useState } from "react";
+import { changedKeys, rebaseEdits } from "@/apps/web-seller/common/utils/form-rebase.util";
 import { Link } from "react-router-dom";
 import { isActAsMode } from "@/apps/web-seller/common/utils/act-as.util";
 import { ChevronDown, ChevronRight, Sparkles } from "lucide-react";
@@ -40,6 +41,7 @@ import {
   PRODUCT_NOTICE_MODE,
   type ProductNoticeValues,
 } from "@/apps/web-seller/features/product/utils/product-notice.util";
+import { PRODUCT_FIELD_GROUPS } from "@/apps/web-seller/features/product/utils/product-form.util";
 import { validateProductForm } from "@/apps/web-seller/features/product/utils/validateProductForm";
 import {
   SELLER_CHECK_MARK,
@@ -52,7 +54,8 @@ import {
 import { AiDescriptionDialog } from "@/apps/web-seller/features/product/components/naver/AiDescriptionDialog";
 
 interface Props {
-  onSubmit: (data: ProductForm) => void | Promise<unknown>;
+  /** `changed`: 수정 화면에서 처음 받은 값과 달라진 칸(이것만 보내 다른 기기에서 바꾼 값을 되돌리지 않는다) */
+  onSubmit: (data: ProductForm, changed: ReadonlySet<keyof ProductForm>) => void | Promise<unknown>;
   initialValue?: ProductForm;
   onChange?: (data: ProductForm) => void;
   disabled?: boolean;
@@ -260,16 +263,22 @@ export const ProductCreationForm: React.FC<Props> = ({
   // 최신 폼 값. 에디터(Quill)는 값이 바뀐 뒤 정리된 HTML로 onChange를 한 번 더 부르는데,
   // 그때 렌더 시점의 form으로 합치면 방금 채운 네이버 값이 지워진다. 그래서 항상 이 값에 합친다.
   const formRef = useRef(form);
+  /** 고치기 전 서버 값. 달라진 칸을 고를 때 견준다 */
+  const baseRef = useRef(initialValue);
 
   useEffect(() => {
-    if (initialValue) {
-      formRef.current = initialValue;
-      setForm(initialValue);
-      setErrors({});
-      setSubmitted(false);
-      setNoticeCopy(null);
-      setNoticeCopyError(false);
-    }
+    if (!initialValue || baseRef.current === initialValue) return;
+    // 뒤에서 다시 받은 값이 왔다: 손대지 않은 칸만 새 값으로 바꾸고, 쓰던 칸은 그대로 둔다
+    const base = baseRef.current ?? initialValue;
+    const edited = changedKeys(base, formRef.current).size > 0; // 손댄 칸이 하나라도 있는지
+    baseRef.current = initialValue;
+    formRef.current = rebaseEdits(base, formRef.current, initialValue, PRODUCT_FIELD_GROUPS);
+    setForm(formRef.current);
+    if (edited) return;
+    setErrors({});
+    setSubmitted(false);
+    setNoticeCopy(null);
+    setNoticeCopyError(false);
   }, [initialValue]);
 
   const commit = (next: ProductForm) => {
@@ -326,7 +335,9 @@ export const ProductCreationForm: React.FC<Props> = ({
   // 서버 답을 기다리는 동안 다시 누르면 상품이 두 번 만들어지지 않게
   const [saving, setSaving] = useState(false);
   // 사진을 올리는 동안은 저장하지 않는다(그 사진이 빠진 채 저장되고 화면을 나가던 것, 직접 적은 주문과 같게)
-  const [photosUploading, setPhotosUploading] = useState(false);
+  const [imagesUploading, setImagesUploading] = useState(false);
+  const [detailUploading, setDetailUploading] = useState(false);
+  const photosUploading = imagesUploading || detailUploading;
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     if (saving || photosUploading) return;
@@ -341,7 +352,11 @@ export const ProductCreationForm: React.FC<Props> = ({
       return setTimeout(() => scrollTo("section-notice"), 0);
     }
     setSaving(true);
-    Promise.resolve(onSubmit(form)).finally(() => setSaving(false));
+    const changed = changedKeys(baseRef.current ?? form, form, PRODUCT_FIELD_GROUPS);
+    // 실패 안내는 저장 훅이 띄운다
+    Promise.resolve(onSubmit(form, changed))
+      .catch(() => undefined)
+      .finally(() => setSaving(false));
   };
 
   const blockingCount = errorKeys.length + (submitted && checkMarkLeft ? 1 : 0);
@@ -433,7 +448,7 @@ export const ProductCreationForm: React.FC<Props> = ({
                 maxImages={8}
                 enableDragDrop
                 showMinResolutionHint={false}
-                onUploadingChange={setPhotosUploading}
+                onUploadingChange={setImagesUploading}
               />
               {errors.images && <p className="mt-2 text-sm text-destructive">{errors.images}</p>}
             </FormSection>
@@ -540,8 +555,22 @@ export const ProductCreationForm: React.FC<Props> = ({
               }
             >
               <RichTextEditor
+                onUploadingChange={setDetailUploading}
                 value={form.detailDescription || ""}
-                onChange={(detailDescription) => patch({ detailDescription })}
+                onChange={(detailDescription, byUser) => {
+                  // 편집기가 받은 설명을 자기 모양으로 정리한 것은 사장님이 고친 것이 아니다 — 견줄 값도 같이 맞춘다.
+                  // 지금 폼(formRef)이 서버 값 그대로일 때만: 이 함수는 앞 렌더의 것이 불리므로 form과 견주면, 방금 넣은
+                  // AI 초안·네이버 설명까지 "서버 값"으로 굳어 저장할 때 빠진다(12-23 검토)
+                  const base = baseRef.current;
+                  if (
+                    !byUser &&
+                    base &&
+                    base.detailDescription === formRef.current.detailDescription
+                  ) {
+                    baseRef.current = { ...base, detailDescription };
+                  }
+                  patch({ detailDescription });
+                }}
                 placeholder="재료, 크기, 보관 방법, 픽업 안내 등을 적어 주세요."
                 minHeight={260}
                 error={!!errors.detailDescription}

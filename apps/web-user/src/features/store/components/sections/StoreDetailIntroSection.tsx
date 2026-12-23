@@ -13,7 +13,10 @@ import { useUserLocation } from "@/apps/web-user/common/hooks/useUserLocation";
 import { calculateDistance, formatDistance } from "@/apps/web-user/common/utils/distance.util";
 import { useAuthStore } from "@/apps/web-user/common/store/auth.store";
 import { useLoginSheetStore } from "@/apps/web-user/common/store/login-sheet.store";
-import { COPY_FAILED_MESSAGE, copyText } from "@/apps/web-user/common/utils/clipboard.util";
+import {
+  COPY_FAILED_IN_BUTTON_MESSAGE,
+  copyText,
+} from "@/apps/web-user/common/utils/clipboard.util";
 
 interface StoreDetailIntroSectionProps {
   store: StoreInfo;
@@ -27,7 +30,7 @@ export function StoreDetailIntroSection({
 }: StoreDetailIntroSectionProps) {
   const [isExpanded, setIsExpanded] = useState(false);
   const [isAddressExpanded, setIsAddressExpanded] = useState(false);
-  // 복사 결과(막히면 "복사했어요" 대신 길게 눌러 복사 안내, 12-23)
+  // 복사 결과(막혔으면 "복사했어요"라고 하지 않는다, 12-23)
   const [copyResult, setCopyResult] = useState<boolean | null>(null);
   const [isLiked, setIsLiked] = useState(store.isLiked ?? false);
   // 가게를 새로 받으면(로그인 상태로) 하트도 그 값으로 맞춘다
@@ -185,7 +188,7 @@ export function StoreDetailIntroSection({
 
       {copyResult !== null && (
         <Toast
-          message={copyResult ? "주소가 복사됐어요!" : COPY_FAILED_MESSAGE}
+          message={copyResult ? "주소가 복사됐어요!" : COPY_FAILED_IN_BUTTON_MESSAGE}
           iconName={copyResult ? "checkCircle" : "alertCircle"}
           iconClassName={copyResult ? "text-green-400" : "text-red-400"}
           variant="row"

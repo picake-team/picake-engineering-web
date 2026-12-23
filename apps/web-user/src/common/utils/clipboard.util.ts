@@ -29,6 +29,8 @@ export async function copyText(text: string): Promise<boolean> {
 
 /** 복사가 안 됐을 때 띠 글(값은 화면에 보이는 것을 길게 눌러 복사) */
 export const COPY_FAILED_MESSAGE = "복사하지 못했어요. 길게 눌러 복사해 주세요";
+/** 값이 버튼 안에 있어 길게 눌러도 선택되지 않는 곳(가게 주소 — globals.css "앱처럼") */
+export const COPY_FAILED_IN_BUTTON_MESSAGE = "복사하지 못했어요";
 
 /**
  * 바깥 앱을 열지 못해 값을 복사한 뒤 보일 글. 복사가 안 됐으면 값을 띠에 그대로 보인다(직접 적을 수 있게).

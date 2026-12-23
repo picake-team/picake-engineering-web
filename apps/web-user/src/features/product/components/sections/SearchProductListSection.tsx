@@ -1,5 +1,6 @@
 "use client";
 
+import { Spinner } from "@/apps/web-user/common/components/spinners/Spinner";
 import { useEffect, useRef } from "react";
 import { useProductList } from "@/apps/web-user/features/product/hooks/queries/useProductList";
 import {
@@ -68,6 +69,7 @@ export function SearchProductListSection({
     fetchNextPage,
     hasNextPage,
     isFetchingNextPage,
+    isFetchNextPageError,
     isLoading,
     isError,
     refetch,
@@ -84,7 +86,13 @@ export function SearchProductListSection({
     enabled: isRegionSettled,
   });
 
-  useInfiniteScroll({ hasNextPage, isFetchingNextPage, fetchNextPage, loadMoreRef });
+  useInfiniteScroll({
+    hasNextPage,
+    isFetchingNextPage,
+    isFetchNextPageError,
+    fetchNextPage,
+    loadMoreRef,
+  });
 
   const products = flattenAndDeduplicateInfiniteData<Product>(data);
   const totalCount = data?.pages[0]?.meta.totalItems;
@@ -136,7 +144,7 @@ export function SearchProductListSection({
         <div ref={loadMoreRef} className="flex justify-center items-center py-8 min-h-[100px]">
           {isFetchingNextPage && (
             <div className="flex flex-col items-center gap-3 text-sm text-gray-400">
-              <div className="loading-spinner-small" />
+              <Spinner size={16} className="text-gray-300" />
               <span>더 많은 상품을 불러오는 중...</span>
             </div>
           )}

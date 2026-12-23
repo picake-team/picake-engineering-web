@@ -40,7 +40,7 @@ export interface AdminOrderResponseDto {
   userCancelReason?: string | null;
   sellerCancelReason?: string | null;
 
-  /** 환불 계좌 (되돌린 직후에는 비어 있고, 손님이 입력하면 채워짐) */
+  /** 환불 계좌. 취소완료인데 있으면 손님이 마감과 겹쳐 "이미 입금했어요"로 남긴 것(P-20). 되돌린 뒤 손님이 넣기도 한다 */
   refundBankName?: string | null;
   refundBankAccountNumber?: string | null;
   refundAccountHolderName?: string | null;

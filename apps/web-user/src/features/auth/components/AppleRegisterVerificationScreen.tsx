@@ -91,7 +91,7 @@ export function AppleRegisterVerificationScreen() {
   const [codeExpiresAt, setCodeExpiresAt] = useState<string | null>(null);
   const [countdownTick, setCountdownTick] = useState(0);
   const [termsState, setTermsState] = useState<TermsAgreementState>(INITIAL_TERMS_STATE);
-  const { resolveTermsDocumentIds } = useConsumerSignupTerms();
+  const { resolveTermsDocumentIds, isResolvingTerms } = useConsumerSignupTerms();
   // 인증에 성공한 번호. 가입 요청이 실패해 다시 누를 때 이미 쓴 인증번호를 또 확인해 "인증 실패"가 나지 않게
   const verifiedPhoneRef = useRef<string | null>(null);
 
@@ -273,7 +273,7 @@ export function AppleRegisterVerificationScreen() {
 
   const sendPending = sendPhoneVerificationMutation.isPending;
   const verifyPending = verifyPhoneCodeMutation.isPending;
-  const registerPending = appleRegisterMutation.isPending;
+  const registerPending = appleRegisterMutation.isPending || isResolvingTerms;
   const actionPending = verifyPending || registerPending;
 
   const canSubmit =

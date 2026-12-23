@@ -48,6 +48,18 @@ describe("서버가 소켓을 끊으면 다시 붙기(12-22 검토)", () => {
     expect(socket.connect).not.toHaveBeenCalled();
   });
 
+  it("출입증이 만료돼 끊기면 되풀이하지 않고 로그인을 확인하게 한다(30초마다 끝없이 붙던 것, 12-23 검토)", () => {
+    const socket = fakeSocket();
+    const onTokenExpired = vi.fn();
+    retryAfterServerDisconnect(socket as never, { onTokenExpired });
+    socket.fire("connect");
+    socket.fire("error", { code: "TOKEN_EXPIRED" });
+    socket.fire("disconnect", "io server disconnect");
+    vi.advanceTimersByTime(10 * 60_000);
+    expect(onTokenExpired).toHaveBeenCalledTimes(1);
+    expect(socket.connect).not.toHaveBeenCalled();
+  });
+
   it("서버가 꺼져 끊긴 것(socket.io가 스스로 다시 붙음)과 떼어 낸 뒤에는 손대지 않는다", () => {
     const socket = fakeSocket();
     const detach = retryAfterServerDisconnect(socket as never);

@@ -32,7 +32,8 @@ export async function fetchPickupRangeOrders(
   pickupStartKey: string,
   pickupEndKey: string,
 ): Promise<OrderListResponseDto> {
-  const all: OrderResponseDto[] = [];
+  // 최근 순으로 이어 받는 사이 새 예약이 오면 앞 쪽 끝 주문이 다음 쪽에 또 온다 — 번호로 하나만 남긴다
+  const all = new Map<string, OrderResponseDto>();
   let last: OrderListResponseDto | undefined;
   for (let page = 1; page <= CALENDAR_ORDERS_MAX_PAGES; page += 1) {
     last = await orderApi.getOrders({
@@ -43,10 +44,10 @@ export async function fetchPickupRangeOrders(
       pickupStartDate: pickupStartKey,
       pickupEndDate: pickupEndKey,
     });
-    all.push(...last.data);
+    last.data.forEach((order) => all.set(order.id, order));
     if (!last.meta?.hasNext) break;
   }
-  return { ...last!, data: all };
+  return { ...last!, data: [...all.values()] };
 }
 
 /** 스토어 캘린더: 픽업 월(YYYY-MM-DD ~ YYYY-MM-DD) 주문 목록 */

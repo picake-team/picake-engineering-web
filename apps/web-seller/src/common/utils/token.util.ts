@@ -2,6 +2,10 @@
  * 토큰 관련 유틸리티 함수
  */
 import { getActAsToken } from "@/apps/web-seller/common/utils/act-as.util";
+import {
+  isOtherAccountToken,
+  setPageAccount,
+} from "@/apps/web-seller/common/utils/page-account.util";
 
 const ACCESS_TOKEN_KEY = "accessToken";
 
@@ -22,6 +26,7 @@ export const getAccessToken = (): string | null => {
 export const setAccessToken = (token: string): void => {
   if (typeof window !== "undefined") {
     localStorage.setItem(ACCESS_TOKEN_KEY, token);
+    setPageAccount(token);
   }
 };
 
@@ -35,6 +40,12 @@ export const removeAccessToken = (): void => {
 };
 
 /**
- * 액세스 토큰 키 (내부 사용)
+ * 다른 탭에서 다른 계정으로 로그인하면 이 탭의 옛 계정 화면을 첫 화면부터 다시 연다(main에서 한 번).
+ * 알림이 늦게 와도 요청할 때 한 번 더 본다(`axios.config`). 운영자 대신 입력 탭은 자기 출입증을 써서 상관없다
  */
-export const ACCESS_TOKEN_STORAGE_KEY = ACCESS_TOKEN_KEY;
+export const installAccountGuard = (): void => {
+  window.addEventListener("storage", (event) => {
+    if (event.key !== ACCESS_TOKEN_KEY || !event.newValue || getActAsToken()) return;
+    if (isOtherAccountToken(event.newValue)) window.location.replace("/");
+  });
+};

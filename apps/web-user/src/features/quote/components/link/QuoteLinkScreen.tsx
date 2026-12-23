@@ -276,6 +276,8 @@ export function QuoteLinkScreen({ token }: { token: string }) {
   const [editing, setEditing] = useState(false);
   const [form, setForm] = useState<FormState | null>(null);
   const [sending, setSending] = useState(false);
+  /** 사진을 올리는 동안. 이때 보내면 그 사진이 빠진 견적이 간다 */
+  const [photosBusy, setPhotosBusy] = useState(false);
   const [formError, setFormError] = useState<string | null>(null);
   const [declineOpen, setDeclineOpen] = useState(false);
   const [declining, setDeclining] = useState(false);
@@ -327,12 +329,14 @@ export function QuoteLinkScreen({ token }: { token: string }) {
       </div>
     );
   }
-  if (isError || !view || !form) {
+  const linkGone = isAxiosError(error) && error.response?.status === 404;
+  // 다시 읽다 인터넷이 끊긴 것뿐이면 적던 견적을 그대로 둔다(12-23 검토). 그사이 없어진 링크(404)만 바꿔 보인다
+  if (!view || !form || linkGone) {
     return (
       <div className="min-h-screen bg-white">
         {header}
         {/* 없는 링크(404)는 다시 해도 같아서 "다시 시도" 없이, 인터넷 끊김·서버 오류만 다른 화면과 같은 "다시 시도" */}
-        {isAxiosError(error) && error.response?.status === 404 ? (
+        {linkGone ? (
           <EmptyState
             message="견적 링크를 찾을 수 없어요. 받은 메시지의 링크를 다시 확인해 주세요."
             fill
@@ -383,21 +387,31 @@ export function QuoteLinkScreen({ token }: { token: string }) {
   };
 
   const onPickPhotos = async (files: FileList | null) => {
-    if (!files) return;
-    const room = PHOTOS_MAX - form.photos.length;
-    const urls: string[] = [];
-    for (const f of Array.from(files).slice(0, room)) {
-      try {
-        const shrunk = await shrinkPhoto(f);
-        urls.push(
-          await quoteLinkApi.uploadPhoto(token, dataUrlToFile(shrunk, `quote-${Date.now()}.jpg`)),
-        );
-      } catch (e) {
-        setFormError(getApiMessage.error(e));
-      }
-    }
-    set({ photos: [...form.photos, ...urls].slice(0, PHOTOS_MAX) });
+    const picked = Array.from(files ?? []).slice(0, PHOTOS_MAX - form.photos.length);
     if (fileRef.current) fileRef.current.value = "";
+    if (picked.length === 0) return;
+    setPhotosBusy(true);
+    try {
+      for (const f of picked) {
+        try {
+          const shrunk = await shrinkPhoto(f);
+          const file = dataUrlToFile(shrunk, `quote-${Date.now()}.jpg`);
+          const url = await quoteLinkApi.uploadPhoto(token, file);
+          // 한 장씩 지금 목록에 붙인다 — 올리는 사이 뺀 사진이 되살아나지 않게
+          setForm((cur) =>
+            cur ? { ...cur, photos: [...cur.photos, url].slice(0, PHOTOS_MAX) } : cur,
+          );
+        } catch (e) {
+          setFormError(
+            isAxiosError(e)
+              ? getApiMessage.error(e)
+              : "열 수 없는 사진이 있어요. 다른 사진(JPG·PNG)으로 올려 주세요.",
+          );
+        }
+      }
+    } finally {
+      setPhotosBusy(false);
+    }
   };
 
   const onSubmit = async () => {
@@ -680,6 +694,8 @@ export function QuoteLinkScreen({ token }: { token: string }) {
                 {form.photos.length < PHOTOS_MAX && (
                   <button
                     type="button"
+                    // 올리는 사이 또 고르면 먼저 끝난 쪽이 "올리는 중"을 풀어, 아직 안 올라간 사진이 빠진 견적이 간다
+                    disabled={photosBusy}
                     onClick={() => fileRef.current?.click()}
                     className="flex h-[72px] w-[72px] items-center justify-center rounded-lg border border-gray-100 text-gray-400"
                     aria-label="사진 넣기"
@@ -873,9 +889,16 @@ export function QuoteLinkScreen({ token }: { token: string }) {
                 size="lg"
                 className="w-full"
                 loading={sending}
+                disabled={photosBusy}
                 onClick={() => void onSubmit()}
               >
-                {sending ? "보내는 중…" : view.quote ? "고친 견적 보내기" : "이 견적 보내기"}
+                {sending
+                  ? "보내는 중…"
+                  : photosBusy
+                    ? "사진 올리는 중…"
+                    : view.quote
+                      ? "고친 견적 보내기"
+                      : "이 견적 보내기"}
               </Button>
             )}
           </span>

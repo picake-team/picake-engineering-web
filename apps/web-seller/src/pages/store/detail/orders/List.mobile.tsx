@@ -85,6 +85,7 @@ function GroupSection({
       <LoadMoreSentinel
         hasNext={Boolean(q.hasNextPage)}
         loading={q.isFetchingNextPage}
+        failed={q.isFetchNextPageError}
         onLoad={() => void q.fetchNextPage()}
       />
     </section>
@@ -132,6 +133,7 @@ function PastList({
       <LoadMoreSentinel
         hasNext={Boolean(q.hasNextPage)}
         loading={q.isFetchingNextPage}
+        failed={q.isFetchNextPageError}
         onLoad={() => void q.fetchNextPage()}
       />
     </div>
@@ -183,6 +185,7 @@ function SearchResults({
           <LoadMoreSentinel
             hasNext={Boolean(q.hasNextPage)}
             loading={q.isFetchingNextPage}
+            failed={q.isFetchNextPageError}
             onLoad={() => void q.fetchNextPage()}
           />
         </div>

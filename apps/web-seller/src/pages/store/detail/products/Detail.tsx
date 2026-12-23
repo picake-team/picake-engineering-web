@@ -6,9 +6,11 @@ import { PageTitle } from "@/apps/web-seller/common/components/layouts/MobileFra
 import { useFrameConfirm } from "@/apps/web-seller/common/components/layouts/useFrameConfirm";
 import { useParams } from "react-router-dom";
 import { ProductCreationForm } from "@/apps/web-seller/features/product/components/forms/ProductCreationForm";
-import { UpdateProductRequestDto } from "@/apps/web-seller/features/product/types/product.dto";
 import type { ProductForm } from "@/apps/web-seller/features/product/types/product.ui";
-import { productFormKey } from "@/apps/web-seller/features/product/utils/product-form.util";
+import {
+  productFormKey,
+  toUpdateProductRequest,
+} from "@/apps/web-seller/features/product/utils/product-form.util";
 import { useProductDetail } from "@/apps/web-seller/features/product/hooks/queries/useProductQuery";
 import {
   useUpdateProduct,
@@ -72,36 +74,8 @@ export const StoreDetailProductDetailPage: React.FC = () => {
     );
   }
 
-  const handleUpdate = async (data: ProductForm) => {
-    const request: UpdateProductRequestDto = {
-      name: data.name,
-      images: data.images,
-      originalPrice: data.originalPrice!,
-      salePrice: data.salePrice!,
-      salesStatus: data.salesStatus,
-      visibilityStatus: data.visibilityStatus,
-      cakeSizeOptions: data.cakeSizeOptions,
-      customOptions: data.customOptions,
-      productType: data.productType,
-      orderMethod: data.orderMethod,
-      productCategoryTypes: data.productCategoryTypes,
-      searchTags: data.searchTags,
-      detailDescription: data.detailDescription,
-      productNoticeFoodType: data.productNoticeFoodType,
-      productNoticeProducer: data.productNoticeProducer,
-      productNoticeOrigin: data.productNoticeOrigin,
-      productNoticeAddress: data.productNoticeAddress,
-      productNoticeManufactureDate: data.productNoticeManufactureDate,
-      productNoticeExpirationDate: data.productNoticeExpirationDate,
-      productNoticePackageCapacity: data.productNoticePackageCapacity,
-      productNoticePackageQuantity: data.productNoticePackageQuantity,
-      productNoticeIngredients: data.productNoticeIngredients,
-      productNoticeCalories: data.productNoticeCalories,
-      productNoticeSafetyNotice: data.productNoticeSafetyNotice,
-      productNoticeGmoNotice: data.productNoticeGmoNotice,
-      productNoticeImportNotice: data.productNoticeImportNotice,
-      productNoticeCustomerService: data.productNoticeCustomerService,
-    };
+  const handleUpdate = async (data: ProductForm, changed: ReadonlySet<keyof ProductForm>) => {
+    const request = toUpdateProductRequest(data, changed);
 
     await updateProductMutation.mutateAsync({
       productId,
@@ -125,6 +99,8 @@ export const StoreDetailProductDetailPage: React.FC = () => {
       {/* 운영자가 가게 대신 만든 상품(기획 I-41) */}
       {product.enteredByOperator ? <StatusPill tone="wait">운영자 입력</StatusPill> : null}
       <ProductCreationForm
+        // 다른 상품으로 바로 건너뛰면(방문 기록) 폼을 새로 만든다 — 쓰던 칸이 다른 상품에 얹히지 않게
+        key={productId}
         onSubmit={handleUpdate}
         initialValue={productForm}
         disabled={false}

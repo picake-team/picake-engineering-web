@@ -208,15 +208,24 @@ function UpcomingOrderItem({ order, isLast }: { order: OrderResponse; isLast: bo
 }
 
 export function UpcomingOrderList() {
-  const { data, isLoading, isError, refetch, hasNextPage, isFetchingNextPage, fetchNextPage } =
-    useMyOrders({
-      type: "UPCOMING",
-    });
+  const {
+    data,
+    isLoading,
+    isError,
+    refetch,
+    hasNextPage,
+    isFetchingNextPage,
+    isFetchNextPageError,
+    fetchNextPage,
+  } = useMyOrders({
+    type: "UPCOMING",
+  });
   const loadMoreRef = useRef<HTMLDivElement>(null);
 
   useInfiniteScroll({
     hasNextPage,
     isFetchingNextPage,
+    isFetchNextPageError,
     fetchNextPage,
     loadMoreRef,
   });

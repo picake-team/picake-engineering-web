@@ -29,7 +29,7 @@ function QuoteSentContent() {
     );
   }
   // 못 불러오면 "불러오는 중"에 멈추지 않고 다시 시도(11-18 디자인 검토)
-  if (isError) {
+  if (isError && !data) {
     return (
       <div className="flex h-screen items-center justify-center">
         <LoadErrorState onRetry={() => void refetch()} />
