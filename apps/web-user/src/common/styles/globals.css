@@ -40,6 +40,8 @@ body::-webkit-scrollbar {
 }
 
 body {
+  /* 띄어쓰기 없는 긴 글·링크(사장님 메모의 인스타 주소 등)는 칸을 넘칠 때만 끊어 다음 줄로 — 바깥 틀이 잘라 끝이 안 보이던 것(12-23 검토) */
+  overflow-wrap: break-word;
   font-family:
     "Pretendard Variable",
     -apple-system,
