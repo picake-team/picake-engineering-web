@@ -171,11 +171,28 @@ function designMatchTier(
   return null;
 }
 
+/** 말마다 따로 맞춰 하나라도 맞는 디자인을, 많이 맞는 것·맞는 정도 순으로 */
+function partialMatches(designs: Design[], tokens: string[]): Design[] {
+  const words = tokens.map((token) => ({ token, category: productCategoryFromKeyword(token) }));
+  return designs
+    .map((d, index) => {
+      const tiers = words
+        .map(({ token, category }) => designMatchTier(d, [token], category))
+        .filter((tier): tier is number => tier !== null);
+      return { d, index, hits: tiers.length, tier: Math.min(...tiers) };
+    })
+    .filter((x) => x.hits > 0)
+    .sort((a, b) => b.hits - a.hits || a.tier - b.tier || a.index - b.index)
+    .map((x) => x.d);
+}
+
 /**
  * 검색 결과 디자인 탭: 카테고리(묶음 안은 또는, 묶음끼리는 그리고) 또는 검색어로 거른다(맞는 게 없으면 전체).
  * 검색어가 카테고리와 같은 뜻이면(남친 → 연인·기념일) 그 카테고리 디자인도 찾는다(상품 검색과 같게).
  * 2026-12-14: 맞는 정도 순으로 세운다 — 이름·모양 말·검색용 말 → 사진에서 읽은 것 → 같은 뜻 카테고리.
- * 같은 정도 안은 추천순(DESIGNS 순서) 그대로
+ * 같은 정도 안은 추천순(DESIGNS 순서) 그대로.
+ * 2026-12-23: 말이 둘 이상인데 모두 맞는 디자인이 없으면 하나라도 맞는 것을 보인다 — "초코 빈티지 케이크"를 네 번 찾은
+ * 손님에게 초코도 빈티지도 있는데 결과가 없다고 했다(12-08)
  */
 export function searchDesigns(
   {
@@ -199,11 +216,12 @@ export function searchDesigns(
     .filter((w) => w && !CAKE_WORDS.has(w));
   if (tokens.length) {
     const keywordCategory = productCategoryFromKeyword(trimmed);
-    items = items
+    const full = items
       .map((d, index) => ({ d, index, tier: designMatchTier(d, tokens, keywordCategory) }))
       .filter((x): x is { d: Design; index: number; tier: number } => x.tier !== null)
       .sort((a, b) => a.tier - b.tier || a.index - b.index)
       .map((x) => x.d);
+    items = full.length || tokens.length < 2 ? full : partialMatches(items, tokens);
   }
   return items.length ? { items, matched: true } : { items: all, matched: false };
 }
