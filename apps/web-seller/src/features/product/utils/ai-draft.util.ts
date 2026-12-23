@@ -1,3 +1,4 @@
+import { cutText } from "@/apps/web-seller/common/utils/cut-text.util";
 import type { ProductDescriptionDraftRequestDto } from "@/apps/web-seller/features/product/types/product-naver.dto";
 
 /**
@@ -21,7 +22,7 @@ export function buildDescriptionDraftRequest(input: {
   facts: string;
   optionSummary: string;
 }): ProductDescriptionDraftRequestDto {
-  const cut = (text: string, max: number) => text.trim().slice(0, max).trim();
+  const cut = (text: string, max: number) => cutText(text.trim(), max).trim();
   return {
     productName: cut(input.productName, AI_DRAFT_INPUT_LIMITS.NAME),
     sourceText: cut(input.source, AI_DRAFT_INPUT_LIMITS.SOURCE) || undefined,
