@@ -38,7 +38,7 @@ export function OptionRow({
         selected && "font-bold",
       )}
     >
-      <span className="min-w-0 flex-1">{children}</span>
+      <span className="min-w-0 flex-1 break-words">{children}</span>
       {selected ? (
         <span className="shrink-0 text-brand">
           <Icon name="check" size={20} strokeWidth={2.4} />

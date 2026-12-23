@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useSyncExternalStore } from "react";
 import { create } from "zustand";
 import { persist } from "zustand/middleware";
 import {
@@ -155,22 +155,14 @@ export function isCurrentLogin(sentAuthorization: unknown): boolean {
   return !token || typeof sentAuthorization !== "string" || sentAuthorization === `Bearer ${token}`;
 }
 
-// persist hydration 완료 여부를 별도로 관리
-export const useAuthHasHydrated = () => {
-  const [hasHydrated, setHasHydrated] = useState(false);
+const subscribeHydration = (onChange: () => void) =>
+  useAuthStore.persist.onFinishHydration(onChange);
+const isHydrated = () => useAuthStore.persist.hasHydrated();
+const isHydratedOnServer = () => false;
 
-  useEffect(() => {
-    const unsub = useAuthStore.persist.onFinishHydration(() => {
-      setHasHydrated(true);
-    });
-
-    // 이미 hydration이 끝난 경우
-    if (useAuthStore.persist.hasHydrated()) {
-      setHasHydrated(true);
-    }
-
-    return unsub;
-  }, []);
-
-  return hasHydrated;
-};
+/**
+ * 저장된 로그인을 읽었는지. 처음 열 때만 서버가 그린 화면에 맞춰 false로 시작하고, 화면을 옮겨 새로 그리는 부품은
+ * 첫 그림부터 true다(전에는 부품마다 false로 시작해, 홈으로 돌아올 때마다 알림 점이 한 번 없다가 떴다 — 12-23)
+ */
+export const useAuthHasHydrated = () =>
+  useSyncExternalStore(subscribeHydration, isHydrated, isHydratedOnServer);

@@ -158,3 +158,8 @@ textarea {
 .scrollbar-hide::-webkit-scrollbar {
   display: none;
 }
+
+/* 시각·금액·순위 칸은 좁거나 글자를 키워도 숫자 중간에서 끊지 않는다("21:0 / 0", "13,293,000 / 원" — 12-23 독립 검토) */
+.tabular-nums {
+  overflow-wrap: normal;
+}

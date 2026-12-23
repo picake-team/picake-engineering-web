@@ -25,7 +25,10 @@ import {
 import { playNotificationChime } from "@/apps/web-seller/features/notification/utils/play-notification-sound.util";
 import { useAlertStore } from "@/apps/web-seller/common/store/alert.store";
 import { orderQueryKeys } from "@/apps/web-seller/features/order/constants/orderQueryKeys.constant";
-import { wasOrderChangedHere } from "@/apps/web-seller/features/order/utils/recent-order-change.util";
+import {
+  ORDER_CHANGED_HERE_MS,
+  wasOrderChangedHere,
+} from "@/apps/web-seller/features/order/utils/recent-order-change.util";
 import { useChatSignalStore } from "@/apps/web-seller/features/chat/store/chat-signal.store";
 import {
   chatQueryKeys,
@@ -119,6 +122,19 @@ export const SellerNotificationProvider: React.FC<{
         void queryClient.invalidateQueries({ queryKey: statisticsQueryKeys.all });
       }, SOCKET_REFRESH_DELAY_MS);
     };
+    /**
+     * 이 탭에서 방금 바꾼 주문의 신호인지. 이미 새로 불러왔으니 바로 또 부르지 않는다 — 다만 그사이 손님이 같은 주문을
+     * 바꿨을 수 있어(받자마자 취소) 잠시 뒤 한 번은 새로 부른다
+     */
+    let lateOrdersTimer: number | null = null;
+    const deferIfChangedHere = (orderId: string | null | undefined): boolean => {
+      if (!orderId || !wasOrderChangedHere(orderId)) return false;
+      lateOrdersTimer ??= window.setTimeout(() => {
+        lateOrdersTimer = null;
+        scheduleRefresh(true);
+      }, ORDER_CHANGED_HERE_MS);
+      return true;
+    };
     // 채팅 숫자·목록 다시 불러오기도 잠깐 모아 한 번만
     let chatTimer: number | null = null;
     const scheduleChatRefresh = () => {
@@ -133,9 +149,8 @@ export const SellerNotificationProvider: React.FC<{
       storeId,
       onConnectionChange: (connected) =>
         useChatSignalStore.getState().setSocketConnected(connected),
-      // 이 탭에서 방금 바꾼 주문이면 이미 새로 불러왔다(아래 onNotification과 같은 까닭)
       onOrdersChanged: (orderId) => {
-        if (!(orderId && wasOrderChangedHere(orderId))) scheduleRefresh(true);
+        if (!deferIfChangedHere(orderId)) scheduleRefresh(true);
       },
       onChatUpdated: (signal) => {
         if (signal.storeId !== storeId) return;
@@ -179,7 +194,7 @@ export const SellerNotificationProvider: React.FC<{
       onNotification: (item) => {
         // 이 탭에서 방금 바꾼 주문이면 주문 목록은 다시 부르지 않는다 — PC는 처리 한 번에 주문 조회가 7개라
         // 소켓 알림마다 또 부르면 같은 경로 1분 100번 한도에 금방 닿는다(11-19 재 보니 처리 한 번에 21번)
-        scheduleRefresh(!(item.orderId && wasOrderChangedHere(item.orderId)));
+        scheduleRefresh(!deferIfChangedHere(item.orderId));
         // 소켓은 계정 단위로 붙으므로, 현재 라우트 스토어와 일치할 때만 UI 반응
         if (item.storeId !== storeId) {
           return;
@@ -230,6 +245,7 @@ export const SellerNotificationProvider: React.FC<{
     return () => {
       if (refreshTimer !== null) window.clearTimeout(refreshTimer);
       if (chatTimer !== null) window.clearTimeout(chatTimer);
+      if (lateOrdersTimer !== null) window.clearTimeout(lateOrdersTimer);
       disconnect();
     };
   }, [queryClient, storeId]);
