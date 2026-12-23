@@ -60,9 +60,9 @@ export function AdminRegistrationApprovalSetting({
           <span>
             <span className="text-sm font-semibold text-foreground">가입 신청 후 승인 필요</span>
             <p className="mt-1 text-sm text-muted-foreground">
-              켜면: 회원가입 후 기존 관리자가 승인해야 로그인할 수 있습니다.
+              켜면: 회원가입 후 기존 관리자가 승인해야 로그인할 수 있습니다. (기본값)
               <br />
-              끄면: 회원가입 즉시 자동 승인되어 바로 로그인할 수 있습니다. (기본값)
+              끄면: 회원가입 즉시 자동 승인되어 바로 로그인할 수 있습니다.
             </p>
           </span>
         </label>

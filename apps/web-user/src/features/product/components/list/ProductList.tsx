@@ -1,5 +1,6 @@
 "use client";
 
+import { SalesStatus } from "@/apps/web-user/features/product/types/product.type";
 import { formatProductPrice } from "@/apps/web-user/features/product/utils/product-price.util";
 import { useEffect, useState } from "react";
 import Image from "next/image";
@@ -103,7 +104,7 @@ function ProductItem({ product, likeDisabled, priority }: ProductItemProps) {
               alt={product.name}
               fill
               sizes="(min-width: 640px) 320px, 50vw"
-              className="object-cover"
+              className={`object-cover ${product.salesStatus === SalesStatus.DISABLE ? "opacity-60" : ""}`}
               priority={priority}
             />
           </span>
@@ -111,6 +112,13 @@ function ProductItem({ product, likeDisabled, priority }: ProductItemProps) {
           <div className="w-full h-full flex items-center justify-center text-gray-400 text-sm font-semibold">
             No Image
           </div>
+        )}
+
+        {/* 다른 상품 카드(CakeListItem·CakeGridCard)와 같게 판매중지를 보인다(P-03) */}
+        {product.salesStatus === SalesStatus.DISABLE && (
+          <span className="absolute left-[8px] top-[8px] rounded-full bg-gray-900/70 px-[6px] py-[2px] text-2xs font-bold text-white">
+            판매중지
+          </span>
         )}
 
         {/* 좋아요 버튼 */}

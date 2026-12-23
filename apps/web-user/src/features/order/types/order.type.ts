@@ -76,6 +76,8 @@ export interface CreateOrderRequest {
   items: CreateOrderItemRequest[];
   totalQuantity: number;
   totalPrice: number;
+  /** 보내기 번호(request-id.util). 응답을 놓치고 다시 눌러도 예약이 두 건 생기지 않게 */
+  clientRequestId?: string;
   /** 옵션을 고를 때 본 상품 optionsVersion (다르면 서버가 409) */
   productOptionsVersion: number;
   storeName: string;
@@ -197,6 +199,8 @@ export interface OrderResponse {
   sellerNoShowReason?: string | null;
   refundRequestReason?: string | null;
   sellerCancelRefundPendingReason?: string | null;
+  /** 손님이 "입금 완료했어요"에 적은 입금자 이름(적기 전·견적 등은 null) */
+  depositorName?: string | null;
   refundBankName?: string | null;
   refundBankAccountNumber?: string | null;
   refundAccountHolderName?: string | null;

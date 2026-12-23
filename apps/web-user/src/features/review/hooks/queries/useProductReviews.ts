@@ -12,6 +12,8 @@ interface UseProductReviewsParams {
   page?: number;
   limit?: number;
   sortBy?: ReviewSortBy;
+  /** 곁들여 쓰는 곳(상품 화면의 후기 수)은 못 불러와도 오류 창을 띄우지 않는다 */
+  silentError?: boolean;
 }
 
 export function useProductReviews({
@@ -19,6 +21,7 @@ export function useProductReviews({
   page = 1,
   limit = 20,
   sortBy = ReviewSortBy.LATEST,
+  silentError = false,
 }: UseProductReviewsParams) {
   const query = useQuery<ReviewListResponse>({
     queryKey: reviewQueryKeys.productReviews(productId, page, limit, sortBy),
@@ -26,7 +29,7 @@ export function useProductReviews({
     enabled: !!productId,
   });
 
-  useQueryErrorAlert(query);
+  useQueryErrorAlert(silentError ? { isError: false, error: null } : query);
 
   return query;
 }

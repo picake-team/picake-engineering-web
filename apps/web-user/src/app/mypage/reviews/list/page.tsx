@@ -3,6 +3,8 @@
 import { useEffect } from "react";
 import Image from "next/image";
 import Link from "next/link";
+import { LoadErrorState } from "@/apps/web-user/common/components/fallbacks/LoadErrorState";
+import { LoginGate } from "@/apps/web-user/features/auth/components/LoginGate";
 import Header from "@/apps/web-user/common/components/headers/Header";
 import { useWritableReviews } from "@/apps/web-user/features/review/hooks/queries/useWritableReviews";
 import type { WritableReviewOrder } from "@/apps/web-user/features/review/types/review.type";
@@ -27,12 +29,24 @@ function getProductSummary(order: WritableReviewOrder) {
 }
 
 export default function ReviewListPage() {
+  return (
+    <LoginGate
+      message="로그인하면 쓸 수 있는 후기를 볼 수 있어요"
+      entryPoint="mypage"
+      header={<Header variant="back-title" title="작성 후기 선택" />}
+    >
+      <WritableReviews />
+    </LoginGate>
+  );
+}
+
+function WritableReviews() {
   // 내 후기 > 작성후기선택 페이지
   useEffect(() => {
     trackEvent("view_review_option_list");
   }, []);
 
-  const { data } = useWritableReviews();
+  const { data, isError, refetch } = useWritableReviews();
   const orders = data?.data ?? [];
 
   return (
@@ -40,6 +54,7 @@ export default function ReviewListPage() {
       <Header variant="back-title" title="작성 후기 선택" />
 
       <div className="px-5 pt-4 flex flex-col">
+        {isError && !data && <LoadErrorState fill onRetry={() => void refetch()} />}
         {orders.map((order) => (
           <div key={order.id} className="flex items-center gap-3 py-2.5">
             {/* 상품 이미지 */}

@@ -3,13 +3,13 @@ export function isProductOnSale(originalPrice: number, salePrice: number): boole
   return salePrice < originalPrice;
 }
 
-/** 할인율(0~100). 할인 없으면 null */
+/** 할인율(1~100). 할인이 없거나 1%가 안 되면 null("0%"를 보이지 않게) */
 export function getProductDiscountRate(originalPrice: number, salePrice: number): number | null {
   if (!isProductOnSale(originalPrice, salePrice)) {
     return null;
   }
 
-  return Math.round((1 - salePrice / originalPrice) * 100);
+  return Math.round((1 - salePrice / originalPrice) * 100) || null;
 }
 
 /**

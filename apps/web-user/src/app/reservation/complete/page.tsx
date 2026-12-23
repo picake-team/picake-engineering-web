@@ -4,6 +4,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { useSearchParams, useRouter } from "next/navigation";
+import { itemBasePrice } from "@/apps/web-user/features/order/utils/order-item-price.util";
 import { Button } from "@/apps/web-user/common/components/buttons/Button";
 import { OrderStatus } from "@/apps/web-user/features/order/types/order.type";
 import { Icon } from "@/apps/web-user/common/components/icons";
@@ -130,7 +131,6 @@ export default function ReservationCompletePage() {
 
   const cakeImageUrl = productData?.images[0] || orderData.productImages[0] || "";
   const cakeTitle = productData?.name ?? orderData.productName;
-  const basePrice = productData?.salePrice ?? 0;
 
   const pickupAddressText = [
     orderData.pickupRoadAddress ||
@@ -264,7 +264,7 @@ export default function ReservationCompletePage() {
                         <span className="text-xs text-gray-500">상품명</span>
                         <p className="flex items-center justify-between text-2sm text-gray-900">
                           <span>{cakeTitle}</span>
-                          <span>{basePrice.toLocaleString()}원</span>
+                          <span>{itemBasePrice(item).toLocaleString()}원</span>
                         </p>
                       </div>
                       {item.sizeDisplayName && (

@@ -1,3 +1,4 @@
+import { isDepositClaimOnly } from "@/apps/web-user/features/order/utils/refund-basis.util";
 import { Icon } from "@/apps/web-user/common/components/icons";
 import { getBankLabel } from "@/apps/web-user/common/utils/bank.util";
 import { OrderResponse, OrderStatus } from "@/apps/web-user/features/order/types/order.type";
@@ -15,7 +16,13 @@ interface PaymentInfoSectionProps {
 }
 
 export function PaymentInfoSection({ order }: PaymentInfoSectionProps) {
-  const isUnpaid = UNPAID_STATUSES.includes(order.orderStatus);
+  // 취소완료는 입금 전에 취소된 예약이다(입금 뒤면 취소환불). 표시가 없으면 "총 결제금액"만 남아 낸 돈처럼 읽혔다(12-23 검토).
+  // 마감 뒤 입금했다고 알린 예약은 확인 전이라 어느 쪽으로도 적지 않는다
+  const isUnpaid =
+    UNPAID_STATUSES.includes(order.orderStatus) ||
+    (order.orderStatus === OrderStatus.CANCEL_COMPLETED &&
+      !order.depositorName &&
+      !isDepositClaimOnly(order));
   const isPaymentPending = order.orderStatus === OrderStatus.PAYMENT_PENDING;
 
   return (

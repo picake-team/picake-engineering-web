@@ -110,7 +110,7 @@ export default function ReviewWritePage() {
   const [content, setContent] = useState("");
   const [imageUrls, setImageUrls] = useState<string[]>([]);
 
-  const { mutateAsync: uploadFile } = useUploadFile();
+  const { mutateAsync: uploadFile } = useUploadFile({ waitForNetwork: true });
   // 여러 장을 고르면 한 장씩 올리므로 묶음 전체를 하나로 센다
   const [isUploading, setIsUploading] = useState(false);
   const { mutate: createReview, isPending: isSubmitting } = useCreateReview();

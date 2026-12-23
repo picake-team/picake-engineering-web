@@ -1,6 +1,8 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { LoadErrorState } from "@/apps/web-user/common/components/fallbacks/LoadErrorState";
+import { LoginGate } from "@/apps/web-user/features/auth/components/LoginGate";
 import Header from "@/apps/web-user/common/components/headers/Header";
 import { ReviewSortBy } from "@/apps/web-user/features/review/types/review.type";
 import { useMyReviews } from "@/apps/web-user/features/review/hooks/queries/useMyReviews";
@@ -19,13 +21,25 @@ import { EmptyState } from "@/apps/web-user/common/components/fallbacks/EmptySta
 import { trackEvent } from "@/apps/web-user/common/utils/analytics.util";
 
 export default function MyReviewsPage() {
+  return (
+    <LoginGate
+      message="로그인하면 내 후기를 볼 수 있어요"
+      entryPoint="mypage"
+      header={<Header variant="back-title" title="내 후기" />}
+    >
+      <MyReviews />
+    </LoginGate>
+  );
+}
+
+function MyReviews() {
   // 내 후기 페이지
   useEffect(() => {
     trackEvent("view_review_list");
   }, []);
 
   const [sortBy] = useState<ReviewSortBy>(ReviewSortBy.LATEST);
-  const { data } = useMyReviews({ sortBy });
+  const { data, isError, refetch } = useMyReviews({ sortBy });
   const { mutate: deleteReview } = useDeleteMyReview();
   const { data: writableData } = useWritableReviews();
 
@@ -88,7 +102,10 @@ export default function MyReviewsPage() {
 
       {/* 후기 목록 */}
       <div className="px-5">
-        {!data ? (
+        {isError && !data ? (
+          // 못 불러오면 끝없는 뼈대 대신 "다시 시도"(손님 화면 공통, F-65)
+          <LoadErrorState fill onRetry={() => void refetch()} />
+        ) : !data ? (
           <MyReviewsSkeleton />
         ) : reviews.length > 0 ? (
           reviews.map((review) => (

@@ -19,12 +19,17 @@ const makeQueryClient = () =>
         refetchOnReconnect: true,
         // 에러 발생 시 재시도 횟수
         retry: 0,
+        // 인터넷이 끊겨도 멈춰 두지 않고 바로 실패시킨다(사장님 웹과 같게) — 멈춰 두면 "없어요" 빈 화면이 떠 예약이 없는 것처럼 보인다
+        networkMode: "always",
         // 가장 가까운 상위 error boundary컴포넌트에서 캐치
         // throwOnError: true,
       },
       mutations: {
         // 뮤테이션 에러 발생 시 재시도 횟수
         retry: 0,
+        // 끊긴 채 누르면 "처리 중"에 멈춰 있다가 연결되는 순간 몰래 처리됐다 — "입금 완료했어요"를 누른 손님이 앱을 닫으면
+        // 신고가 사라져 마감에 자동 취소된다(12-23 검토). 바로 실패로 알려 다시 누르게 한다
+        networkMode: "always",
         // 가장 가까운 상위 error boundary컴포넌트에서 캐치
         // throwOnError: true,
       },

@@ -2,7 +2,9 @@
 
 import { designImageSrc, getDesign } from "@/apps/web-user/features/design/utils/design.util";
 import type { ReserveQuoteBody } from "@/apps/web-user/features/quote/types/quote.type";
+import { useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { createRequestIdKeeper } from "@/apps/web-user/common/utils/request-id.util";
 import { useAlertStore } from "@/apps/web-user/common/store/alert.store";
 import getApiMessage from "@/apps/web-user/common/utils/getApiMessage";
 import { uploadApi } from "@/apps/web-user/features/upload/apis/upload.api";
@@ -18,14 +20,17 @@ import { dataUrlToFile } from "@/apps/web-user/features/quote/utils/quote-photo.
 /** 사진을 올린 뒤 요청서를 보낸다 */
 export function useCreateQuoteRequest() {
   const queryClient = useQueryClient();
+  const [requestIds] = useState(createRequestIdKeeper);
   return useMutation({
     mutationFn: async ({
       body,
       photos,
     }: {
-      body: Omit<CreateQuoteRequestBody, "photoUrls">;
+      body: Omit<CreateQuoteRequestBody, "photoUrls" | "clientRequestId">;
       photos: QuoteDraftPhoto[];
     }) => {
+      // 올린 사진 주소는 보낼 때마다 새로 생기므로 요청서와 사진 번호로 만든다
+      const clientRequestId = requestIds.idFor({ body, photos: photos.map((p) => p.id) });
       const photoUrls: string[] = [];
       for (const [index, photo] of photos.entries()) {
         // 상품 사진(기획 I-01)은 이미 올라가 있어 그 주소를 그대로 보낸다(서버가 그 요청의 상품 사진인지 확인)
@@ -48,9 +53,10 @@ export function useCreateQuoteRequest() {
         const uploaded = await uploadApi.uploadFile(file);
         photoUrls.push(uploaded.fileUrl);
       }
-      return quoteApi.create({ ...body, photoUrls });
+      return quoteApi.create({ ...body, photoUrls, clientRequestId });
     },
     onSuccess: () => {
+      requestIds.reset();
       queryClient.invalidateQueries({ queryKey: quoteQueryKeys.all });
     },
   });
@@ -71,6 +77,7 @@ export function useQuoteRequestDetail(id: string | null) {
     enabled: !!id,
     // 견적을 기다리다 화면으로 돌아오면 그사이 온 견적·마감이 보이게(12-23 검토)
     refetchOnWindowFocus: "always",
+    refetchOnReconnect: "always",
   });
 }
 
@@ -103,6 +110,7 @@ export function useQuoteSection(id: string | null, enabled = true) {
     },
     enabled: !!id && enabled,
     refetchOnWindowFocus: "always",
+    refetchOnReconnect: "always",
   });
 }
 
