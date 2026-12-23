@@ -69,7 +69,7 @@ export const validateProductForm = (
   }
 
   if (!form.cakeSizeOptions?.some((option) => option.visible === EnableStatus.ENABLE)) {
-    newErrors.cakeSizeOptions = "노출 중인 사이즈를 1개 이상 등록해 주세요.";
+    newErrors.cakeSizeOptions = "사이즈를 하나 이상 '판매'로 켜 주세요.";
   }
 
   // 같은 사이즈를 두 번 넣으면 손님 화면에 같은 이름이 두 개 보인다

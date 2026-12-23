@@ -45,7 +45,7 @@ export const validateStoreDescription = (description: string | undefined): strin
 
   // 최대 글자 수 초과 검증
   if (description.length > STORE_DESCRIPTION_MAX_LENGTH) {
-    return `스토어 설명은 ${STORE_DESCRIPTION_MAX_LENGTH}자 이하로 입력해 주세요.`;
+    return `스토어 설명은 ${STORE_DESCRIPTION_MAX_LENGTH.toLocaleString()}자 이하로 입력해 주세요.`;
   }
 
   // HTML 태그 검증 (< > 태그가 포함되어 있는지 확인)
@@ -120,15 +120,15 @@ export const validateBankAccountNumber = (value: string): string | null => {
  */
 export const validateAccountHolderName = (value: string): string | null => {
   if (!value || !value.trim()) {
-    return "예금주명을 입력해 주세요.";
+    return "예금주를 입력해 주세요.";
   }
   const trimmed = value.trim();
   if (trimmed.length < 2 || trimmed.length > 30) {
-    return "예금주명은 2자 이상 30자 이하여야 해요.";
+    return "예금주는 2~30자로 적어 주세요.";
   }
   const pattern = /^[가-힣a-zA-Z0-9\s]+$/;
   if (!pattern.test(trimmed)) {
-    return "예금주명은 한글·영문·숫자만 쓸 수 있어요.";
+    return "예금주는 한글·영문·숫자만 쓸 수 있어요.";
   }
   return null;
 };

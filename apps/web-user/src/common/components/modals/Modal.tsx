@@ -1,10 +1,11 @@
 "use client";
 
-import React, { useEffect, useId } from "react";
+import React, { useId } from "react";
 import clsx from "clsx";
 import { Button } from "@/apps/web-user/common/components/buttons/Button";
 import { usePresence } from "@/apps/web-user/common/hooks/usePresence";
 import { usePageScrollLock } from "@/apps/web-user/common/hooks/usePageScrollLock";
+import { useEscapeKey } from "@/apps/web-user/common/hooks/useEscapeKey";
 
 /** 닫힐 때 사라지는 시간(공용 움직임 값 popup-out = fast) */
 const MODAL_EXIT_MS = 150;
@@ -73,22 +74,7 @@ export const Modal: React.FC<ModalProps> = ({
   hideCancel = false,
   zIndexClassName,
 }) => {
-  // ESC 키로 닫기
-  useEffect(() => {
-    const handleEsc = (e: KeyboardEvent) => {
-      if (e.key === "Escape") {
-        onClose();
-      }
-    };
-
-    if (isOpen) {
-      document.addEventListener("keydown", handleEsc);
-    }
-
-    return () => {
-      document.removeEventListener("keydown", handleEsc);
-    };
-  }, [isOpen, onClose]);
+  useEscapeKey(isOpen, onClose);
 
   usePageScrollLock(isOpen);
 

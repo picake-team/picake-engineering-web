@@ -15,7 +15,7 @@ import { EmptyState } from "@/apps/web-user/common/components/fallbacks/EmptySta
 
 const SORT_OPTIONS: { value: MapListSortBy; label: string }[] = [
   { value: "distance", label: "거리순" },
-  { value: "review", label: "리뷰순" },
+  { value: "review", label: "별점순" },
 ];
 
 const tabButtonStyle = {

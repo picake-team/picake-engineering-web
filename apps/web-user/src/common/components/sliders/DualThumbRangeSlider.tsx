@@ -53,8 +53,8 @@ export function DualThumbRangeSlider({
   onMaxChange,
   formatLabel,
   ariaLabel = "범위 선택",
-  ariaLabelMin = "최소값",
-  ariaLabelMax = "최대값",
+  ariaLabelMin = "최솟값",
+  ariaLabelMax = "최댓값",
   className = "",
 }: DualThumbRangeSliderProps) {
   const trackRef = useRef<HTMLDivElement>(null);

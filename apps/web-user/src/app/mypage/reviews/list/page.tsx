@@ -10,6 +10,7 @@ import { useWritableReviews } from "@/apps/web-user/features/review/hooks/querie
 import type { WritableReviewOrder } from "@/apps/web-user/features/review/types/review.type";
 import { EmptyState } from "@/apps/web-user/common/components/fallbacks/EmptyState";
 import { trackEvent } from "@/apps/web-user/common/utils/analytics.util";
+import { smallPhotoUrl } from "@/apps/web-user/common/utils/photo-url.util";
 
 const DAY_NAMES = ["일", "월", "화", "수", "목", "금", "토"];
 
@@ -25,7 +26,7 @@ function formatPickupDate(dateString: string) {
 function getProductSummary(order: WritableReviewOrder) {
   const itemCount = order.orderItems.length;
   if (itemCount <= 1) return order.productName;
-  return `${order.productName} 외 ${itemCount - 1}`;
+  return `${order.productName} 외 ${itemCount - 1}개`;
 }
 
 export default function ReviewListPage() {
@@ -61,7 +62,7 @@ function WritableReviews() {
             <div className="relative w-[64px] h-[64px] flex-shrink-0 rounded-lg overflow-hidden bg-gray-100">
               {order.productImages?.[0] ? (
                 <Image
-                  src={order.productImages[0]}
+                  src={smallPhotoUrl(order.productImages[0])}
                   alt={order.productName}
                   fill
                   className="object-cover"

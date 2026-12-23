@@ -6,6 +6,7 @@ import { PATHS } from "@/apps/web-user/common/constants/paths.constant";
 import { cn } from "@/apps/web-user/common/lib/utils";
 import { QUOTE_NO_REPLAY } from "@/apps/web-user/features/quote/constants/quote.constant";
 import type { QuoteRequestListItem } from "@/apps/web-user/features/quote/types/quote.type";
+import { smallPhotoUrl } from "@/apps/web-user/common/utils/photo-url.util";
 
 /** 카드 위 작은 표시(SC-17 2): 진행 중은 주황, 지난 요청은 회색 */
 export function quoteStatusLabel(item: QuoteRequestListItem): { text: string; active: boolean } {
@@ -43,7 +44,7 @@ export function QuoteRequestCard({ item }: { item: QuoteRequestListItem }) {
         {item.thumbnailUrl ? (
           // 참고 사진(손님이 올린 사진)
           <img
-            src={item.thumbnailUrl}
+            src={smallPhotoUrl(item.thumbnailUrl)}
             alt="참고 사진"
             className={cn("h-full w-full object-cover", QUOTE_NO_REPLAY)}
           />

@@ -79,7 +79,7 @@ export const StoreDetailFeedCreatePage: React.FC = () => {
       className={inFrame ? FRAME_SUBMIT_BUTTON_CLASS : undefined}
     >
       {createFeedMutation.isPending
-        ? "등록 중..."
+        ? "등록하는 중…"
         : photosUploading
           ? "사진 올리는 중…"
           : "등록하기"}

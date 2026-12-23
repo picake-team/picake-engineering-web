@@ -94,7 +94,7 @@ export function OAuthRegisterDuplicateAccountScreen({
             </div>
             <div className="flex flex-row items-center gap-[40px]">
               <dt className="min-w-[80px] shrink-0 text-[14px] font-normal text-gray-500">
-                로그인수단
+                로그인 수단
               </dt>
               <dd className="min-w-0 flex-1 text-left text-[14px] font-normal text-gray-900">
                 {{ google: "구글", apple: "애플", kakao: "카카오", naver: "네이버" }[provider]}

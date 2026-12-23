@@ -37,7 +37,8 @@ import type {
 import { QuoteLinkChat } from "@/apps/web-user/features/quote/components/link/QuoteLinkChat";
 import { trackEvent } from "@/apps/web-user/common/utils/analytics.util";
 
-/** 견적 금액 상한 — 서버 QUOTE_LIMITS.UNIT_PRICE_MAX·PRICE_INVALID와 같다 */
+/** 견적 금액 한도 — 서버 QUOTE_LIMITS.UNIT_PRICE_MIN·MAX·PRICE_INVALID와 같다 */
+const QUOTE_UNIT_PRICE_MIN = 1_000;
 const QUOTE_UNIT_PRICE_MAX = 10_000_000;
 const QUOTE_PRICE_INVALID = "금액은 1,000원부터 1,000만 원까지 숫자로 적어 주세요.";
 
@@ -420,7 +421,8 @@ export function QuoteLinkScreen({ token }: { token: string }) {
 
   const onSubmit = async () => {
     setFormError(null);
-    if (price < 1000) return setFormError("금액을 적어 주세요.");
+    if (!price) return setFormError("금액을 적어 주세요.");
+    if (price < QUOTE_UNIT_PRICE_MIN) return setFormError(QUOTE_PRICE_INVALID);
     // 서버 한도(1,000만 원)를 먼저 — 0을 더 눌러 넘기면 "일시적인 오류"만 보였다(12-23)
     if (price > QUOTE_UNIT_PRICE_MAX) return setFormError(QUOTE_PRICE_INVALID);
     if (!form.similarity) return setFormError("사진과 얼마나 비슷하게 만들 수 있는지 골라 주세요.");
@@ -731,7 +733,7 @@ export function QuoteLinkScreen({ token }: { token: string }) {
             <Field
               label="손님이 연락할 곳"
               optional="선택"
-              caption="이 화면 대화는 늘 열려 있어요. 고른 곳은 손님이 이 가게를 고른 뒤에 보여요."
+              caption="이 화면에서도 대화할 수 있어요. 고른 곳은 손님이 이 가게를 고른 뒤에 보여요."
             >
               <div className="flex flex-wrap gap-[8px]">
                 {QUOTE_CONTACT_OPTIONS.map((o) => (

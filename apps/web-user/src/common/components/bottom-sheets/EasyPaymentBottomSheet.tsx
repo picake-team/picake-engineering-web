@@ -1,13 +1,11 @@
 "use client";
 
 import { tossTransferUrl } from "@/apps/web-user/features/order/utils/toss-transfer.util";
-import { PATHS } from "@/apps/web-user/common/constants/paths.constant";
 import { useEffect, useRef, useState } from "react";
 import { BottomSheet } from "@/apps/web-user/common/components/bottom-sheets/BottomSheet";
-import { Modal } from "@/apps/web-user/common/components/modals/Modal";
+import { PhoneOnlyPaymentModal } from "@/apps/web-user/common/components/modals/PhoneOnlyPaymentModal";
 import { Toast } from "@/apps/web-user/common/components/toast/Toast";
 import { BottomSheetOptionList } from "./BottomSheetOptionList";
-import { APP_ONLY_MODAL } from "@/apps/web-user/common/constants/messages.constant";
 import {
   isWebViewEnvironment,
   openExternalInApp,
@@ -129,7 +127,7 @@ export function EasyPaymentBottomSheet({
           <div className="flex flex-col gap-0.5 px-3.5 py-2.5 bg-gray-50 rounded-lg">
             <p className="text-xs font-bold text-gray-700">간편 입금이란?</p>
             <p className="text-xs text-gray-700">
-              계좌 정보를 자동으로 넣어 바로 이체할 수 있는 서비스예요.
+              토스는 계좌와 금액이 채워진 채 열려요. 카카오페이는 계좌번호를 직접 넣어 주세요.
             </p>
           </div>
         </div>
@@ -163,22 +161,7 @@ export function EasyPaymentBottomSheet({
         />
       </BottomSheet>
 
-      <Modal
-        isOpen={isModalOpen}
-        onClose={() => setIsModalOpen(false)}
-        title={APP_ONLY_MODAL.title}
-        description={APP_ONLY_MODAL.description}
-        confirmText="취소"
-        confirmVariant="outline"
-        cancelText="앱 다운로드"
-        cancelVariant="primary"
-        onConfirm={() => setIsModalOpen(false)}
-        onCancel={() => {
-          // 공식 앱 받기 입구(없는 도메인 pickcake.app으로 가던 것, 11-16 검토)
-          window.open(PATHS.APP_DOWNLOAD, "_blank");
-          setIsModalOpen(false);
-        }}
-      />
+      <PhoneOnlyPaymentModal isOpen={isModalOpen} onClose={() => setIsModalOpen(false)} />
 
       {isNotInstalledToastOpen && (
         <Toast

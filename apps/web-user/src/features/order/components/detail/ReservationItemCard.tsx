@@ -21,6 +21,7 @@ import {
   OrderStatus,
 } from "@/apps/web-user/features/order/types/order.type";
 import { OrderStatusBadge } from "@/apps/web-user/features/order/components/OrderStatusBadge";
+import { smallPhotoUrl } from "@/apps/web-user/common/utils/photo-url.util";
 
 interface ReservationItemCardProps {
   order: OrderResponse;
@@ -55,7 +56,7 @@ export function ReservationItemCard({
           >
             {thumbnailUrl ? (
               <Image
-                src={thumbnailUrl}
+                src={smallPhotoUrl(thumbnailUrl)}
                 alt={order.productName}
                 width={72}
                 height={72}

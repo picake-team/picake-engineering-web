@@ -271,7 +271,7 @@ export function RegionController() {
 
       {regionToast === "loading" && (
         <Toast
-          message="위치 설정 중.."
+          message="동네를 바꾸는 중…"
           showSpinner
           spinnerClassName="text-white"
           variant="column"

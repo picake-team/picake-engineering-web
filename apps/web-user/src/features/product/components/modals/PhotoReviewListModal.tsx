@@ -1,9 +1,11 @@
 "use client";
 
-import React, { useEffect } from "react";
+import React from "react";
 import Image from "next/image";
 import { Icon } from "@/apps/web-user/common/components/icons";
 import { usePageScrollLock } from "@/apps/web-user/common/hooks/usePageScrollLock";
+import { useEscapeKey } from "@/apps/web-user/common/hooks/useEscapeKey";
+import { smallPhotoUrl } from "@/apps/web-user/common/utils/photo-url.util";
 
 interface PhotoReviewImage {
   id: string;
@@ -24,21 +26,7 @@ export const PhotoReviewListModal: React.FC<PhotoReviewListModalProps> = ({
   images,
   onImageClick,
 }) => {
-  useEffect(() => {
-    const handleEsc = (e: KeyboardEvent) => {
-      if (e.key === "Escape") {
-        onClose();
-      }
-    };
-
-    if (isOpen) {
-      document.addEventListener("keydown", handleEsc);
-    }
-
-    return () => {
-      document.removeEventListener("keydown", handleEsc);
-    };
-  }, [isOpen, onClose]);
+  useEscapeKey(isOpen, onClose);
 
   usePageScrollLock(isOpen);
 
@@ -71,7 +59,12 @@ export const PhotoReviewListModal: React.FC<PhotoReviewListModalProps> = ({
               onClick={() => onImageClick(image.reviewId)}
               className="relative w-full aspect-square rounded-lg overflow-hidden"
             >
-              <Image src={image.url} alt={`사진 후기 ${index + 1}`} fill className="object-cover" />
+              <Image
+                src={smallPhotoUrl(image.url)}
+                alt={`사진 후기 ${index + 1}`}
+                fill
+                className="object-cover"
+              />
             </button>
           ))}
         </div>

@@ -66,10 +66,10 @@ export function LoginBottomSheet() {
       // 예약 창 위에서도 열린다(로그인 없이 다 고른 뒤 "로그인하고 예약신청", I-59 A)
       zIndexClassName="z-sheet-over"
       onClose={closeLoginSheet}
-      ariaLabel="로그인 / 회원가입 하기"
+      ariaLabel="로그인 / 회원가입하기"
     >
       <div className="px-5 py-4">
-        <h2 className="text-xl font-bold text-gray-900">로그인 / 회원가입 하기</h2>
+        <h2 className="text-xl font-bold text-gray-900">로그인 / 회원가입하기</h2>
         <p className="mt-2 text-sm text-gray-500">픽케이크에서 케이크 예약을 쉽고 빠르게</p>
 
         <div className="mt-8 flex flex-col gap-3">

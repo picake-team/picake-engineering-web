@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import { Icon } from "@/apps/web-user/common/components/icons";
+import { DragScrollRow } from "@/apps/web-user/common/components/lists/DragScrollRow";
 import { LikePop } from "@/apps/web-user/common/components/motion/LikePop";
 import type {
   StoreBusinessCalendar,
@@ -18,6 +19,7 @@ import { useAddStoreLike } from "@/apps/web-user/features/like/hooks/mutations/u
 import { useRemoveStoreLike } from "@/apps/web-user/features/like/hooks/mutations/useRemoveStoreLike";
 import { useAuthStore } from "@/apps/web-user/common/store/auth.store";
 import { useLoginSheetStore } from "@/apps/web-user/common/store/login-sheet.store";
+import { smallPhotoUrl } from "@/apps/web-user/common/utils/photo-url.util";
 
 const DEFAULT_IMAGE_WIDTH = 134;
 const DEFAULT_IMAGE_HEIGHT = 100;
@@ -148,8 +150,7 @@ export function MapStoreCardContent({
       }}
     >
       {productImages.length > 0 && (
-        <div
-          className="flex overflow-x-auto scrollbar-hide"
+        <DragScrollRow
           style={{
             scrollSnapType: "x mandatory",
             gap: imageGap,
@@ -170,7 +171,7 @@ export function MapStoreCardContent({
               }}
             >
               <Image
-                src={item.imageUrl}
+                src={smallPhotoUrl(item.imageUrl)}
                 alt={`${store.name} 상품`}
                 width={imageWidth}
                 height={imageHeight}
@@ -178,7 +179,7 @@ export function MapStoreCardContent({
               />
             </button>
           ))}
-        </div>
+        </DragScrollRow>
       )}
 
       <Link href={PATHS.STORE.DETAIL(store.id)} className="block">

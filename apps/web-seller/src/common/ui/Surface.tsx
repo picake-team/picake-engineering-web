@@ -9,6 +9,7 @@ import React from "react";
 import { cx } from "@/apps/web-seller/common/ui/cx";
 import { Icon, type IconName } from "@/apps/web-seller/common/ui/icons";
 import { Button } from "@/apps/web-seller/common/ui/Button";
+import { smallPhotoUrl } from "@/apps/web-seller/common/utils/photo-url.util";
 
 export function Card({
   children,
@@ -96,7 +97,7 @@ export function Thumb({
       )}
     >
       {src ? (
-        <img src={src} alt={alt} loading="lazy" className="size-full object-cover" />
+        <img src={smallPhotoUrl(src)} alt={alt} loading="lazy" className="size-full object-cover" />
       ) : (
         <Icon name="cake" size={iconSize} strokeWidth={1.6} />
       )}

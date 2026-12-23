@@ -132,7 +132,7 @@ export function ProductPriceSizeSection({ form, errors, onChange, disabled }: Pr
                 aria-label="할인 전 가격(원)"
                 value={form.originalPrice}
                 onChange={(originalPrice) => changePrice({ originalPrice })}
-                placeholder="예: 42000"
+                placeholder="예: 42,000"
                 min={0}
                 disabled={disabled}
                 invalid={Boolean(errors.originalPrice)}
@@ -142,7 +142,7 @@ export function ProductPriceSizeSection({ form, errors, onChange, disabled }: Pr
                 <NumberInput
                   value={form.originalPrice}
                   onChange={(originalPrice) => changePrice({ originalPrice })}
-                  placeholder="예: 42000"
+                  placeholder="예: 42,000"
                   min={0}
                   disabled={disabled}
                   className={errors.originalPrice ? "border-destructive" : ""}

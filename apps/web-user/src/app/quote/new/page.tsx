@@ -520,7 +520,8 @@ function QuoteNewContent() {
                   showAlert({
                     type: "warning",
                     title: "사진은 3장까지예요",
-                    message: "4단계에서 사진을 빼고 다시 넣어 주세요.",
+                    // 단계 번호로 말하지 않는다 — "이 가게에만" 요청은 단계가 넷이라 사진 단계가 두 번째다
+                    message: "'어떤 케이크인가요?' 단계에서 사진을 빼고 다시 넣어 주세요.",
                   });
                 }
                 if (room > 0) {

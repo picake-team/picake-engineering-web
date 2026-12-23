@@ -1,21 +1,7 @@
 import { expect, test, type APIRequestContext, type Locator, type Page } from "@playwright/test";
 
+import { findFixtureProductId, pickTomorrow } from "./helpers/fixture-product";
 import { reviewLogin } from "./helpers/review-login";
-
-const BACKEND_ORIGIN = "http://localhost:3000";
-// picake-engineering-backend 레포 apps/backend/src/test/e2e/fixture-seed.script.ts가 만드는 상품명과 동일
-const FIXTURE_PRODUCT_NAME = "[E2E] 테스트 케이크";
-
-async function findFixtureProductId(request: APIRequestContext) {
-  const res = await request.get(`${BACKEND_ORIGIN}/v1/consumer/products`, {
-    params: { sortBy: "popular", page: 1, limit: 20, search: FIXTURE_PRODUCT_NAME },
-  });
-  expect(res.ok()).toBeTruthy();
-  const body = await res.json();
-  const product = body.data.data.find((p: { name: string }) => p.name === FIXTURE_PRODUCT_NAME);
-  expect(product, "fixture-seed.script.ts를 먼저 실행해 시드 상품이 있어야 합니다").toBeTruthy();
-  return product.id as string;
-}
 
 /**
  * 사이즈 Select는 픽업날짜를 고르면 자동으로 열리는
@@ -54,14 +40,7 @@ async function fillReservation(page: Page, request: APIRequestContext): Promise<
   // (당일 선택 시 심야 실행이면 남은 시간 슬롯이 없을 수 있음)
   await sheet.getByRole("button", { name: "픽업할 날짜와 시간을 선택해주세요" }).click();
   await expect(sheet.getByText("날짜 선택")).toBeVisible();
-  const today = new Date();
-  const tomorrow = new Date();
-  tomorrow.setDate(tomorrow.getDate() + 1);
-  // 달의 마지막 날에 돌리면 내일은 다음 달이라 달력을 넘긴다(넘기지 않으면 이번 달 1일(지난 날)을 누르려다 멈춤)
-  if (tomorrow.getMonth() !== today.getMonth()) {
-    await sheet.getByRole("button", { name: "다음 달" }).click();
-  }
-  await sheet.getByRole("button", { name: String(tomorrow.getDate()), exact: true }).click();
+  await pickTomorrow(sheet);
   await sheet
     .getByRole("button", { name: /^(오전|오후) \d{1,2}:\d{2}$/ })
     .first()

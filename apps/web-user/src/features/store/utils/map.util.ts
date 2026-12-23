@@ -64,7 +64,7 @@ export type MapPickupPeriodKind = MapPickupFilter["kind"];
 const MAP_PICKUP_KIND_LABEL: Record<MapPickupFilter["kind"], string> = {
   morning: "오전",
   afternoon: "오후",
-  fullday: "하루종일",
+  fullday: "하루 종일",
 };
 
 /** 상단 검색바 등에 표시: "3월 12일" / "오후" */
@@ -247,7 +247,7 @@ export function shouldUseDimPlatformMapMarker(
   return getMapPlatformStoreOverlayOpenState(calendar, at, pickupFilter) === false;
 }
 
-/** 플랫폼 스토어 마커 라벨 아래 영업 상태 HTML (픽업/예약가능 · 마감) */
+/** 플랫폼 스토어 마커 라벨 아래 영업 상태 HTML (픽업/예약 가능 · 마감) */
 export function buildMapPlatformStoreStatusOverlayHtml(
   calendar: StoreBusinessCalendar | undefined,
   at: Date,
@@ -257,7 +257,7 @@ export function buildMapPlatformStoreStatusOverlayHtml(
   const s = MAP_MARKER_LABEL_TEXT_SHADOW;
   if (open === null) return "";
   if (open) {
-    return `<p class="text-center text-[11px] leading-[1.4] font-bold" style="color:#009BF5;text-shadow:${s}">픽업/예약가능</p>`;
+    return `<p class="text-center text-[11px] leading-[1.4] font-bold" style="color:#009BF5;text-shadow:${s}">픽업/예약 가능</p>`;
   }
   return `<p class="text-center text-[11px] leading-[1.4] font-bold text-gray-500" style="text-shadow:${s}">마감</p>`;
 }

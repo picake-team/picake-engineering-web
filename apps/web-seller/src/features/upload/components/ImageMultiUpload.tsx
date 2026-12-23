@@ -5,6 +5,7 @@ import { CloudUpload, Trash2 } from "lucide-react";
 import { cn } from "@/apps/web-seller/common/utils/classname.util";
 import { LoadingSpinner } from "@/apps/web-seller/common/components/loading/LoadingSpinner";
 import { useUploadFile } from "@/apps/web-seller/features/upload/hooks/mutations/useUploadMutation";
+import { fitPhotoForUpload } from "@/apps/web-seller/common/utils/photo.util";
 import { ImagePreview } from "@/apps/web-seller/common/components/images/ImagePreview";
 import { useInMobileFrame } from "@/apps/web-seller/common/components/layouts/mobile-frame.context";
 import { Icon } from "@/apps/web-seller/common/ui/icons";
@@ -15,6 +16,7 @@ import {
   validateMaxImages,
   validateFileType,
 } from "@/apps/web-seller/features/upload/utils/validator.util";
+import { smallPhotoUrl } from "@/apps/web-seller/common/utils/photo-url.util";
 
 export interface ImageMultiUploadProps {
   value?: string[]; // 업로드된 이미지 URL 배열
@@ -82,16 +84,9 @@ export const ImageMultiUpload: React.FC<ImageMultiUploadProps> = ({
     if (!file) return null;
 
     // 파일 타입 유효성 검증
-    const fileTypeError = validateFileType(file, accept);
+    const fileTypeError = validateFileType(file);
     if (fileTypeError) {
       setError(fileTypeError);
-      return null;
-    }
-
-    // 파일 크기 유효성 검증
-    const fileSizeError = validateFileSize(file, maxSize);
-    if (fileSizeError) {
-      setError(fileSizeError);
       return null;
     }
 
@@ -105,7 +100,14 @@ export const ImageMultiUpload: React.FC<ImageMultiUploadProps> = ({
     setUploadingIndex(isSingleMode ? 0 : valueRef.current.length);
 
     try {
-      const response = await uploadMutation.mutateAsync(file);
+      // 휴대폰 원본(10MB 넘는 사진)도 올라가게 줄인 뒤에 크기를 본다
+      const fitted = await fitPhotoForUpload(file);
+      const fileSizeError = validateFileSize(fitted, maxSize);
+      if (fileSizeError) {
+        setError(fileSizeError);
+        return null;
+      }
+      const response = await uploadMutation.mutateAsync(fitted);
       // 단일 이미지 모드에서는 기존 이미지를 교체, 다중 이미지 모드에서는 추가
       changeUrls(isSingleMode ? [response.fileUrl] : [...valueRef.current, response.fileUrl]);
       return response.fileUrl;
@@ -186,7 +188,7 @@ export const ImageMultiUpload: React.FC<ImageMultiUploadProps> = ({
     e.preventDefault();
     setIsDragging(false);
     const files = e.dataTransfer.files;
-    if (!files || files.length === 0) return;
+    if (!files || files.length === 0 || batchUploading) return;
     await processFiles(files);
   };
 
@@ -204,7 +206,8 @@ export const ImageMultiUpload: React.FC<ImageMultiUploadProps> = ({
   };
 
   const canAddMore = value.length < maxImages;
-  const isUploading = uploadMutation.isPending && uploadingIndex !== null;
+  // 줄이는 동안·여러 장 사이사이도 올리는 중이다(그때 또 고르면 두 묶음이 겹쳐 저장 잠금이 먼저 풀린다)
+  const isUploading = batchUploading;
 
   // 휴대폰 틀 안(판매자 앱 디자인 6-E·A91·8-F): 80 사진 칸 + 점선 "사진" 칸. 첫 장은 "대표", 지우기는 ×.
   // 긴 파일 형식 안내 대신 오류가 있을 때만 한 줄로 알린다.
@@ -225,7 +228,7 @@ export const ImageMultiUpload: React.FC<ImageMultiUploadProps> = ({
               key={index}
               className="relative size-20 shrink-0 overflow-hidden rounded-control border border-ink-100 bg-ink-50"
             >
-              <ImagePreview src={url} />
+              <ImagePreview src={smallPhotoUrl(url)} />
               {/* 둘째 사진부터 누르면 대표 사진으로 바꿀 수 있다(첫 장이 손님 화면 대표 사진) */}
               {index > 0 && !isSingleMode && uploadingIndex === null ? (
                 <button
@@ -305,7 +308,7 @@ export const ImageMultiUpload: React.FC<ImageMultiUploadProps> = ({
         </BottomSheet>
         {!isSingleMode ? (
           <p className="mt-2 text-caption text-ink-600">
-            {value.length}/{maxImages}장 · {maxSize / (1024 * 1024)}MB 이하
+            {value.length}/{maxImages}장
           </p>
         ) : null}
       </div>
@@ -422,7 +425,7 @@ export const ImageMultiUpload: React.FC<ImageMultiUploadProps> = ({
             style={width && height ? { width, height } : undefined}
           >
             <div className="relative w-full h-full rounded-md overflow-hidden border bg-muted">
-              <ImagePreview src={url} />
+              <ImagePreview src={smallPhotoUrl(url)} />
               {uploadingIndex === index && (
                 <div className="absolute inset-0 flex items-center justify-center bg-black/50">
                   <LoadingSpinner size="lg" className="text-white" aria-hidden />

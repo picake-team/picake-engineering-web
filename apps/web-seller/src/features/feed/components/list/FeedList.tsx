@@ -11,6 +11,7 @@ import { useInMobileFrame } from "@/apps/web-seller/common/components/layouts/mo
 import { Icon } from "@/apps/web-seller/common/ui/icons";
 import { Button } from "@/apps/web-seller/common/ui/Button";
 import { EmptyState as AppEmptyState } from "@/apps/web-seller/common/ui/Surface";
+import { smallPhotoUrl } from "@/apps/web-seller/common/utils/photo-url.util";
 
 function getContentPreview(content: string, maxLength = 80): string {
   const sanitized = DOMPurify.sanitize(content, { ALLOWED_TAGS: [], ALLOWED_ATTR: [] });
@@ -67,7 +68,7 @@ export const FeedList: React.FC<FeedListProps> = ({ feeds }) => {
               <span className="flex size-[72px] shrink-0 items-center justify-center overflow-hidden rounded-control bg-ink-50 text-ink-400">
                 {thumbnailUrl ? (
                   <img
-                    src={thumbnailUrl}
+                    src={smallPhotoUrl(thumbnailUrl)}
                     alt=""
                     loading="lazy"
                     decoding="async"
@@ -114,7 +115,7 @@ export const FeedList: React.FC<FeedListProps> = ({ feeds }) => {
             <div className="relative h-16 w-16 flex-shrink-0 overflow-hidden rounded bg-muted">
               {thumbnailUrl ? (
                 <img
-                  src={thumbnailUrl}
+                  src={smallPhotoUrl(thumbnailUrl)}
                   alt="피드"
                   width={64}
                   height={64}

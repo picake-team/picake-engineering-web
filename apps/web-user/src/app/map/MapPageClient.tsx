@@ -54,6 +54,7 @@ import {
   MAP_SELECTED_STORE_CARD_BOTTOM,
   MAP_IDLE_DEBOUNCE_MS,
   MAP_KEYWORD_SEARCH_MIN_MOVE_RATIO,
+  MAP_LOAD_LIMIT_MS,
   MAP_TILE_PRELOAD_BUFFER_PX,
   MAP_UNENTERED_SEARCH_PAD_RATIO,
   MAP_UNENTERED_SEARCH_PAGES,
@@ -89,6 +90,7 @@ import {
 } from "@/apps/web-user/features/store/utils/store-business-calendar.util";
 import { trackEvent } from "@/apps/web-user/common/utils/analytics.util";
 import type { MapAreaSearchTrigger } from "@/apps/web-user/common/types/analytics.type";
+import { LoadErrorState } from "@/apps/web-user/common/components/fallbacks/LoadErrorState";
 
 declare global {
   interface Window {
@@ -108,6 +110,8 @@ export default function MapPageClient() {
 
   const [kakaoLoaded, setKakaoLoaded] = useState(false);
   const [mapReady, setMapReady] = useState(false);
+  /** 카카오 지도를 못 받음(광고 차단 앱·회사 인터넷·카카오 장애)·너무 늦음 — 전에는 흰 화면만 끝없이 보였다(12-23 검토) */
+  const [mapFailed, setMapFailed] = useState(false);
   /** 지도가 내 위치를 보고 있는지(내 위치 버튼 파랑). 손으로 지도를 옮기면 회색 */
   const [followingUser, setFollowingUser] = useState(false);
   /** "내 위치" 버튼으로 새 위치를 받는 중(버튼 아이콘이 돈다) */
@@ -880,6 +884,13 @@ export default function MapPageClient() {
     userLocationRef.current = userLocation ?? null;
   }, [userLocation]);
 
+  // 늦게라도 지도가 뜨면 안내는 사라진다
+  useEffect(() => {
+    if (mapReady) return;
+    const timer = window.setTimeout(() => setMapFailed(true), MAP_LOAD_LIMIT_MS);
+    return () => window.clearTimeout(timer);
+  }, [mapReady]);
+
   // 카카오 스크립트 로드 후 지도 1회 생성. URL 검색·픽업 필터 시 미입점 마커 없음
   useEffect(() => {
     if (typeof window === "undefined") return;
@@ -1196,7 +1207,13 @@ export default function MapPageClient() {
 
   return (
     <div className="relative w-full h-screen">
-      <Script src={kakaoSdkUrl} strategy="afterInteractive" onLoad={() => setKakaoLoaded(true)} />
+      <Script
+        src={kakaoSdkUrl}
+        strategy="afterInteractive"
+        // 한 번 실패한 스크립트는 다시 받지 않는데, 다른 화면에 갔다 오면 onError가 아니라 onLoad를 부른다
+        onLoad={() => (window.kakao?.maps ? setKakaoLoaded(true) : setMapFailed(true))}
+        onError={() => setMapFailed(true)}
+      />
       {/* 컨테이너를 뷰포트보다 크게 만들어 화면 밖 타일을 미리 로드 (드래그 시 가장자리 회색 영역 완화).
           "내 위치" 점과 그 주변 지도는 손님 위치라 녹화에 남기지 않는다(12-23 검토) */}
       <div className={`relative h-full overflow-hidden ${NO_REPLAY}`}>
@@ -1207,6 +1224,11 @@ export default function MapPageClient() {
           role="region"
           aria-label="주변 베이커리 지도"
         />
+        {mapFailed && !mapReady && (
+          <div className="absolute inset-0 flex items-center justify-center bg-white">
+            <LoadErrorState onRetry={() => window.location.reload()} />
+          </div>
+        )}
       </div>
 
       <MapTopSearchBar

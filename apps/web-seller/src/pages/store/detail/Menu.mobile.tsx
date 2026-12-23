@@ -16,6 +16,7 @@ import { StoreSwitchSheet } from "@/apps/web-seller/features/store/components/mo
 import { ShareLinkSheet } from "@/apps/web-seller/features/store/components/mobile/ShareLinkSheet";
 import type { StoreResponseDto } from "@/apps/web-seller/features/store/types/store.dto";
 import { businessHoursSummary } from "@/apps/web-seller/features/store/utils/store-mobile.util";
+import { smallPhotoUrl } from "@/apps/web-seller/common/utils/photo-url.util";
 
 function StoreCard({
   store,
@@ -31,15 +32,19 @@ function StoreCard({
 }) {
   const stats = [
     { label: "좋아요", value: store.likeCount.toLocaleString("ko-KR") },
-    { label: "평균 평점", value: store.totalReviewCount ? store.averageRating.toFixed(1) : "–" },
-    { label: "리뷰", value: `${store.totalReviewCount.toLocaleString("ko-KR")}건` },
+    { label: "평균 별점", value: store.totalReviewCount ? store.averageRating.toFixed(1) : "–" },
+    { label: "후기", value: `${store.totalReviewCount.toLocaleString("ko-KR")}건` },
   ];
   return (
     <div className="flex flex-col gap-3 overflow-hidden rounded-card border border-ink-100 p-4">
       <div className="flex items-center gap-4">
         <span className="flex size-14 shrink-0 items-center justify-center overflow-hidden rounded-card bg-ink-50">
           {store.logoImageUrl ? (
-            <img src={store.logoImageUrl} alt="" className="size-full object-cover" />
+            <img
+              src={smallPhotoUrl(store.logoImageUrl)}
+              alt=""
+              className="size-full object-cover"
+            />
           ) : null}
         </span>
         {switchable ? (

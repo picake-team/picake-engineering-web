@@ -5,6 +5,7 @@ import { Toast } from "@/apps/web-user/common/components/toast/Toast";
 import { useRouter } from "next/navigation";
 import { Icon } from "@/apps/web-user/common/components/icons";
 import { PATHS } from "@/apps/web-user/common/constants/paths.constant";
+import { useEscapeKey } from "@/apps/web-user/common/hooks/useEscapeKey";
 import { navigateBack } from "@/apps/web-user/common/utils/navigate-back.util";
 import { cn } from "@/apps/web-user/common/lib/utils";
 import { useAlertStore } from "@/apps/web-user/common/store/alert.store";
@@ -25,6 +26,7 @@ import { LoadErrorState } from "@/apps/web-user/common/components/fallbacks/Load
 import { EmptyState } from "@/apps/web-user/common/components/fallbacks/EmptyState";
 import { useStoreDetail } from "@/apps/web-user/features/store/hooks/queries/useStoreDetail";
 import { isStoreOpenForPickupNow } from "@/apps/web-user/features/store/utils/store-business-calendar.util";
+import { smallPhotoUrl } from "@/apps/web-user/common/utils/photo-url.util";
 
 const SEOUL_PARTS = new Intl.DateTimeFormat("ko-KR", {
   timeZone: "Asia/Seoul",
@@ -90,7 +92,7 @@ function CardView({ card, onOpen }: { card: ChatCard; onOpen?: () => void }) {
     >
       {card.imageUrl ? (
         <img
-          src={card.imageUrl}
+          src={smallPhotoUrl(card.imageUrl)}
           alt=""
           className="h-[48px] w-[48px] shrink-0 rounded-lg object-cover"
         />
@@ -221,6 +223,7 @@ export function ChatRoomScreen({
   const [reportOpen, setReportOpen] = useState(false);
   const [reporting, setReporting] = useState(false);
   const [viewer, setViewer] = useState<string | null>(null);
+  useEscapeKey(viewer !== null, () => setViewer(null));
   const listRef = useRef<HTMLDivElement>(null);
   const atBottomRef = useRef(true);
   const [newBelow, setNewBelow] = useState(false);

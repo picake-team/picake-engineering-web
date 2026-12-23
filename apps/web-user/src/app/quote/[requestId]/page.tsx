@@ -491,7 +491,8 @@ function QuoteRequestDetailContent() {
               {quotePriceText(picking)} · {picking.similarityLabel}
             </p>
             <p className="mt-[8px] text-sm leading-[22px] text-gray-700">
-              고르면 그 가게와 채팅으로 이어져요. 24시간 안에는 다른 견적으로 바꿀 수 있어요.
+              고르면 그 가게와 채팅으로 이어져요. 견적 마감 전이면 24시간 안에 다른 견적으로 바꿀 수
+              있어요.
               <br />
               {picking.isPicakeStore
                 ? "고른 뒤 이 견적으로 바로 예약할 수 있어요."

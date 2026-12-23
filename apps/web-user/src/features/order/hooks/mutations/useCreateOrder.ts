@@ -20,7 +20,7 @@ export function useCreateOrder() {
     onError: (error) => {
       showAlert({
         type: "error",
-        title: "주문 실패",
+        title: "예약하지 못했어요",
         message: getApiMessage.error(error),
       });
     },

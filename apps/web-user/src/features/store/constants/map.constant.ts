@@ -76,6 +76,9 @@ export function sampleMapLayoutViewportHeight(): Promise<number> {
  */
 export const MAP_TILE_PRELOAD_BUFFER_PX = 250;
 
+/** 지도가 이만큼 안 뜨면 "불러오지 못했어요 · 다시 시도"를 보인다(느린 인터넷에서 보통 5초 안에 뜬다) */
+export const MAP_LOAD_LIMIT_MS = 12_000;
+
 /**
  * 지도 bounds 패딩(px) - 검색 결과 전체가 보이도록 할 때.
  * 컨테이너가 뷰포트보다 MAP_TILE_PRELOAD_BUFFER_PX씩 크므로 그만큼 보정한다.

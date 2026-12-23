@@ -5,7 +5,7 @@ type InfoNoticeTone = "gray" | "red";
 
 interface InfoNoticeProps {
   message: string;
-  /** 안내문 아래에 붙는 판매자 메세지 박스 내용 */
+  /** 안내문 아래에 붙는 판매자 메시지 박스 내용 */
   description?: string;
   tone?: InfoNoticeTone;
   className?: string;
@@ -27,19 +27,19 @@ function NoticeBar({ message, tone = "gray" }: { message: string; tone?: InfoNot
   );
 }
 
-/** 안내문과 분리된 판매자 메세지 박스. 상단에 말풍선 꼬리가 붙는다 */
+/** 안내문과 분리된 판매자 메시지 박스. 상단에 말풍선 꼬리가 붙는다 */
 function SellerMessageBox({ description }: { description: string }) {
   return (
     <div className="relative mt-4 px-4 py-3 border border-gray-100 rounded-2lg">
       <Icon name="noticeTop" width={18} height={13} className="absolute left-4 -top-3" />
-      <span className="text-xs text-gray-500">판매자 메세지</span>
+      <span className="text-xs text-gray-500">판매자 메시지</span>
       <p className="text-2sm text-gray-900">{description}</p>
     </div>
   );
 }
 
 /**
- * 기본 안내 문구. description을 주면 아래에 판매자 메세지 박스가 붙는다.
+ * 기본 안내 문구. description을 주면 아래에 판매자 메시지 박스가 붙는다.
  * 말풍선 꼬리는 없다 — 꼬리가 필요하면 SellerMessageNotice를 사용한다.
  */
 export function InfoNotice({ message, description, tone = "gray", className }: InfoNoticeProps) {
@@ -66,8 +66,8 @@ export function InfoNotice({ message, description, tone = "gray", className }: I
 }
 
 /**
- * 안내 문구 + 판매자 메세지 박스(말풍선 꼬리 포함).
- * 안내문과 판매자 메세지가 이어져 보여야 하는 예약상세 상단에서 사용한다.
+ * 안내 문구 + 판매자 메시지 박스(말풍선 꼬리 포함).
+ * 안내문과 판매자 메시지가 이어져 보여야 하는 예약상세 상단에서 사용한다.
  */
 export function SellerMessageNotice({
   message,
