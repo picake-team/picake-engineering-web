@@ -17,6 +17,7 @@ import {
   ZoomOut,
 } from "lucide-react";
 import { cn } from "@/apps/web-user/common/lib/utils";
+import { useEscapeKey } from "@/apps/web-user/common/hooks/useEscapeKey";
 
 export interface ImageLightboxProps {
   /** 표시할 이미지 URL 목록 */
@@ -100,13 +101,12 @@ export const ImageLightbox: React.FC<ImageLightboxProps> = ({
     setTransform((prev) => ({ ...prev, rotation: prev.rotation + delta }));
   }, []);
 
+  useEscapeKey(true, onClose);
+
   // 키보드 단축키
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
       switch (e.key) {
-        case "Escape":
-          onClose();
-          break;
         case "ArrowLeft":
           goPrev();
           break;
@@ -134,7 +134,7 @@ export const ImageLightbox: React.FC<ImageLightboxProps> = ({
     };
     window.addEventListener("keydown", onKeyDown);
     return () => window.removeEventListener("keydown", onKeyDown);
-  }, [onClose, goPrev, goNext, zoom, rotate, resetTransform]);
+  }, [goPrev, goNext, zoom, rotate, resetTransform]);
 
   // 배경 스크롤 잠금
   useEffect(() => {

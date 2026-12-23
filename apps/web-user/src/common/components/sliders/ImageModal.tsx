@@ -13,6 +13,7 @@ import {
 import { Icon } from "@/apps/web-user/common/components/icons";
 import { SliderImage } from "./ImageSlider";
 import { usePageScrollLock } from "@/apps/web-user/common/hooks/usePageScrollLock";
+import { useEscapeKey } from "@/apps/web-user/common/hooks/useEscapeKey";
 
 interface ImageModalProps {
   /** 모달 열림 상태 */
@@ -60,11 +61,11 @@ export const ImageModal: React.FC<ImageModalProps> = ({
     }
   }, [isOpen, initialIndex, swiper]);
 
+  useEscapeKey(isOpen, onClose);
+
   useEffect(() => {
-    const handleEsc = (e: KeyboardEvent) => {
-      if (e.key === "Escape") {
-        onClose();
-      } else if (e.key === "ArrowLeft") {
+    const handleArrow = (e: KeyboardEvent) => {
+      if (e.key === "ArrowLeft") {
         swiper?.slidePrev();
       } else if (e.key === "ArrowRight") {
         swiper?.slideNext();
@@ -72,13 +73,13 @@ export const ImageModal: React.FC<ImageModalProps> = ({
     };
 
     if (isOpen) {
-      document.addEventListener("keydown", handleEsc);
+      document.addEventListener("keydown", handleArrow);
     }
 
     return () => {
-      document.removeEventListener("keydown", handleEsc);
+      document.removeEventListener("keydown", handleArrow);
     };
-  }, [isOpen, onClose, swiper]);
+  }, [isOpen, swiper]);
 
   usePageScrollLock(isOpen);
 

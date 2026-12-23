@@ -9,6 +9,7 @@ import { Review } from "@/apps/web-user/features/review/types/review.type";
 import { Icon } from "@/apps/web-user/common/components/icons";
 import { usePageScrollLock } from "@/apps/web-user/common/hooks/usePageScrollLock";
 import { formatRating } from "@/apps/web-user/features/review/utils/rating.util";
+import { useEscapeKey } from "@/apps/web-user/common/hooks/useEscapeKey";
 
 interface ImageWithReview {
   url: string;
@@ -55,25 +56,15 @@ export const ReviewDetailModal: React.FC<ReviewDetailModalProps> = ({
     return index >= 0 ? index : 0;
   }, [allImages, initialReviewId]);
 
+  useEscapeKey(isOpen, onClose);
+
   useEffect(() => {
-    const handleEsc = (e: KeyboardEvent) => {
-      if (e.key === "Escape") {
-        onClose();
-      }
-    };
-
-    if (isOpen) {
-      document.addEventListener("keydown", handleEsc);
-      setCurrentIndex(initialSlideIndex);
-      setIsExpanded(false);
-      setIsTextExpanded(false);
-      swiper?.slideTo(initialSlideIndex, 0);
-    }
-
-    return () => {
-      document.removeEventListener("keydown", handleEsc);
-    };
-  }, [isOpen, onClose, swiper, initialSlideIndex]);
+    if (!isOpen) return;
+    setCurrentIndex(initialSlideIndex);
+    setIsExpanded(false);
+    setIsTextExpanded(false);
+    swiper?.slideTo(initialSlideIndex, 0);
+  }, [isOpen, swiper, initialSlideIndex]);
 
   usePageScrollLock(isOpen);
 

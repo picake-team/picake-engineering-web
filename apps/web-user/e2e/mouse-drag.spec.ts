@@ -29,9 +29,13 @@ test("PC 마우스: '비슷한 디자인' 줄을 끌어 넘기고, 짧게 누르
     .filter({ has: page.locator("a") })
     .last();
   expect(await scrollLeft(row)).toBe(0);
-  await dragLeft(page, row, 200);
-  expect(await scrollLeft(row)).toBeGreaterThan(100);
-  // 끌고 놓은 자리의 카드로 넘어가지 않는다
+  // 화면이 준비되기 전에 끈 것은 듣지 않으므로 될 때까지
+  await expect(async () => {
+    await dragLeft(page, row, 200);
+    expect(await scrollLeft(row)).toBeGreaterThan(100);
+  }).toPass({ timeout: 15_000 });
+  // 끌고 놓은 자리의 카드로 넘어가지 않는다(넘어갔다면 잠깐 뒤 주소가 바뀐다)
+  await page.waitForTimeout(500);
   await expect(page).toHaveURL(/christmas-forest-bears/);
 
   await section.locator("a").nth(3).click();
@@ -40,8 +44,13 @@ test("PC 마우스: '비슷한 디자인' 줄을 끌어 넘기고, 짧게 누르
 
 test("PC 마우스: 예약 창에서 화면 밖 픽업 시각까지 끌어 고른다", async ({ page, request }) => {
   await page.goto(`/product/${await findFixtureProductId(request)}`);
-  await page.getByRole("button", { name: "예약신청" }).click();
   const sheet = page.getByRole("dialog");
+  await expect(async () => {
+    if (!(await sheet.isVisible())) {
+      await page.getByRole("button", { name: "예약신청" }).click();
+    }
+    await expect(sheet).toBeVisible({ timeout: 1_000 });
+  }).toPass();
   await sheet.getByRole("button", { name: "픽업할 날짜와 시간을 선택해주세요" }).click();
   await pickTomorrow(sheet);
 
@@ -50,6 +59,7 @@ test("PC 마우스: 예약 창에서 화면 밖 픽업 시각까지 끌어 고�
   await expect(last).not.toBeInViewport();
   const row = times.first().locator("xpath=ancestor::div[contains(@class,'overflow-x-auto')][1]");
   const atEnd = () => row.evaluate((e) => e.scrollLeft + e.clientWidth >= e.scrollWidth - 1);
-  for (let i = 0; i < 12 && !(await atEnd()); i++) await dragLeft(page, row, 220);
+  // 하루 종일 여는 가게(픽스처)는 시각이 48칸이다
+  for (let i = 0; i < 30 && !(await atEnd()); i++) await dragLeft(page, row, 400);
   await expect(last).toBeInViewport({ ratio: 0.9 });
 });

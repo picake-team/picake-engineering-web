@@ -6,6 +6,7 @@ import {
   LIST_SHEET_HANDLE_HEIGHT,
   MAP_STORE_LIST_FILTER_MODAL_ID,
 } from "@/apps/web-user/features/store/constants/map.constant";
+import { isOnDragRow } from "@/apps/web-user/common/components/lists/DragScrollRow";
 
 function isInsideMapListFilterModal(target: EventTarget | null): boolean {
   if (typeof document === "undefined" || !(target instanceof Node)) return false;
@@ -251,6 +252,8 @@ export function MapListSheetPanel({
     (e: React.MouseEvent) => {
       if (disableContentGestures || isInsideMapListFilterModal(e.target)) return;
       if (e.button !== 0) return;
+      // 가게 사진 줄을 옆으로 끄는 중 조금 비스듬해지면 목록 창까지 닫히거나 펼쳐지지 않게
+      if (isOnDragRow(e.target)) return;
       const el = scrollRef.current;
       if (!el) return;
 

@@ -65,11 +65,15 @@ export function useDragScroll<T extends HTMLElement = HTMLDivElement>(
       restore();
       return;
     }
+    // 손으로 끈 마지막 움직임의 scrollend가 바로 뒤따라 올 수 있어, 그 칸에 닿은 scrollend에서만 되돌린다
+    const onScrollEnd = () => {
+      if (Math.abs(el.scrollLeft - left) < 1) restore();
+    };
     const timer = setTimeout(restore, SETTLE_MS);
-    el.addEventListener("scrollend", restore);
+    el.addEventListener("scrollend", onScrollEnd);
     held.stop = () => {
       clearTimeout(timer);
-      el.removeEventListener("scrollend", restore);
+      el.removeEventListener("scrollend", onScrollEnd);
     };
     const calm = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     el.scrollTo({ left, behavior: calm ? "auto" : "smooth" });

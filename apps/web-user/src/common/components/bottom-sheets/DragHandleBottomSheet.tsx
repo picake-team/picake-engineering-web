@@ -1,10 +1,11 @@
 "use client";
 
-import { useEffect, useRef, type ReactNode } from "react";
+import { useRef, type ReactNode } from "react";
 import clsx from "clsx";
 import { usePresence } from "@/apps/web-user/common/hooks/usePresence";
 import { usePageScrollLock } from "@/apps/web-user/common/hooks/usePageScrollLock";
 import { useSheetDragToClose } from "@/apps/web-user/common/hooks/useSheetDragToClose";
+import { useEscapeKey } from "@/apps/web-user/common/hooks/useEscapeKey";
 
 /** 닫힐 때 내려가는 시간(공용 움직임 값 sheet-out = medium) */
 const SHEET_EXIT_MS = 250;
@@ -42,14 +43,7 @@ export function DragHandleBottomSheet({
   const sheetRef = useRef<HTMLDivElement>(null);
   const scrimRef = useRef<HTMLDivElement>(null);
 
-  // ESC 키로 닫기
-  useEffect(() => {
-    const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.key === "Escape" && isOpen) onClose();
-    };
-    document.addEventListener("keydown", handleKeyDown);
-    return () => document.removeEventListener("keydown", handleKeyDown);
-  }, [isOpen, onClose]);
+  useEscapeKey(isOpen, onClose);
 
   // 바텀시트 열릴 때 뒤 화면 스크롤 방지
   usePageScrollLock(isOpen);

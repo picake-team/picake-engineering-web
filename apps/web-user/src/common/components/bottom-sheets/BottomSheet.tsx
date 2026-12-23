@@ -6,6 +6,7 @@ import { Icon } from "@/apps/web-user/common/components/icons";
 import { usePresence } from "@/apps/web-user/common/hooks/usePresence";
 import { usePageScrollLock } from "@/apps/web-user/common/hooks/usePageScrollLock";
 import { useSheetDragToClose } from "@/apps/web-user/common/hooks/useSheetDragToClose";
+import { useEscapeKey } from "@/apps/web-user/common/hooks/useEscapeKey";
 
 /**
  * 닫힐 때 내려가는 시간(공용 움직임 값 sheet-out = medium).
@@ -63,17 +64,7 @@ export function BottomSheet({
   // 바깥(어두운 면)을 누르면 닫힘
   useSheetDragToClose({ open: isOpen, sheetRef, scrimRef, contentRef, onClose });
 
-  // ESC 키로 닫기
-  useEffect(() => {
-    const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.key === "Escape" && isOpen) {
-        onClose();
-      }
-    };
-
-    document.addEventListener("keydown", handleKeyDown);
-    return () => document.removeEventListener("keydown", handleKeyDown);
-  }, [isOpen, onClose]);
+  useEscapeKey(isOpen, onClose);
 
   // 바텀시트 열릴 때 뒤 화면 스크롤 방지
   usePageScrollLock(isOpen);

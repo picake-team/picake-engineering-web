@@ -12,6 +12,12 @@ interface DragScrollRowProps extends Omit<
   rowRef?: RefObject<HTMLDivElement | null>;
 }
 
+/** 이 자리에서 누르면 옆으로 넘기는 줄을 끄는 것인지(넘치는 줄 안). 바깥 창도 끌리는 화면(지도 목록)이 자기 끌기를 쉬게 */
+export function isOnDragRow(target: EventTarget | null): boolean {
+  const row = target instanceof Element ? target.closest("[data-drag-row]") : null;
+  return !!row && row.scrollWidth > row.clientWidth + 1;
+}
+
 /**
  * 가로로 넘기는 줄. 휴대폰은 손가락으로, PC는 마우스로 끌어 넘긴다.
  * 줄의 스크롤바를 숨겨 두어서 마우스만 있는 PC에서는 끌기가 넘기는 유일한 길이다
@@ -31,6 +37,7 @@ export function DragScrollRow({
     <div
       {...rest}
       ref={ref}
+      data-drag-row
       {...dragProps}
       onMouseEnter={(e) => {
         setOverflows(e.currentTarget.scrollWidth > e.currentTarget.clientWidth + 1);
