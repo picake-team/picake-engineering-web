@@ -5,6 +5,10 @@ import {
   formatSelectedOptionValue,
   getFirstOptionImageUrl,
 } from "@/apps/web-user/features/product/utils/custom-option.util";
+import {
+  itemBasePrice,
+  itemLineTotal,
+} from "@/apps/web-user/features/order/utils/order-item-price.util";
 import { CustomOptionType } from "@/apps/web-user/features/product/types/product.type";
 import { NO_REPLAY } from "@/apps/web-user/common/constants/replay.constant";
 import { useState } from "react";
@@ -76,7 +80,7 @@ export function ReservationItemCard({
             <p
               className={`text-base font-bold text-gray-900 mt-1 ${isCancelled ? "opacity-30" : ""}`}
             >
-              {item.itemPrice.toLocaleString()}원
+              {itemLineTotal(item).toLocaleString()}원
             </p>
           </div>
         </div>
@@ -127,7 +131,7 @@ export function ReservationItemCard({
             <p className="text-xs text-gray-500">상품명</p>
             <div className="flex items-center justify-between text-2sm text-gray-900">
               <span>{order.productName}</span>
-              <span>{item.itemPrice.toLocaleString()}원</span>
+              <span>{itemBasePrice(item).toLocaleString()}원</span>
             </div>
           </div>
           {item.sizeDisplayName && (

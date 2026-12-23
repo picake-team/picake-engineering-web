@@ -1,5 +1,6 @@
 "use client";
 
+import { itemLineTotal } from "@/apps/web-user/features/order/utils/order-item-price.util";
 import { Spinner } from "@/apps/web-user/common/components/spinners/Spinner";
 import { useEffect, useRef, useState } from "react";
 import { getFirstOptionImageUrl } from "@/apps/web-user/features/product/utils/custom-option.util";
@@ -142,7 +143,7 @@ function PastOrderItem({ order, isLast }: { order: OrderResponse; isLast: boolea
                       <Icon name="multiply" width={8} height={8} /> {item.quantity}
                     </span>
                   </div>
-                  <p className="text-sm text-gray-900">{item.itemPrice.toLocaleString()}원</p>
+                  <p className="text-sm text-gray-900">{itemLineTotal(item).toLocaleString()}원</p>
                 </div>
               </div>
             );

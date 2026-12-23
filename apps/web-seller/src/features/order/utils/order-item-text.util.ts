@@ -8,13 +8,14 @@ import type {
 } from "@/apps/web-seller/features/order/types/order.dto";
 import { formatWon } from "@/apps/web-seller/common/utils/won.util";
 
-/** 고르는 옵션 한 줄: "맛 초코 · 초 큰 초(+1,000원)" */
+/** 고르는 옵션 한 줄: "맛 초코 · 초 큰 초(+1,000원)". 2개부터는 "(+1,000원 × 3)" — 앞 줄 금액이 개수를 곱한 값이라 같이 맞춘다 */
 export function optionLine(item: OrderItemResponseDto): string | null {
   const parts: string[] = [];
+  const times = item.quantity > 1 ? ` × ${item.quantity}` : "";
   for (const o of item.selectedOptions ?? []) {
     if (o.type === "SINGLE_SELECT" || o.type === "MULTI_SELECT") {
       const labels = (o.choices ?? []).map((c) =>
-        c.price > 0 ? `${c.label}(+${c.price.toLocaleString("ko-KR")}원)` : c.label,
+        c.price > 0 ? `${c.label}(+${c.price.toLocaleString("ko-KR")}원${times})` : c.label,
       );
       if (labels.length) parts.push(`${o.name} ${labels.join(", ")}`);
     }
