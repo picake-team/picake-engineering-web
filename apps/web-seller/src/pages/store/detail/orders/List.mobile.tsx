@@ -6,6 +6,7 @@
 import React, { useCallback, useMemo, useState } from "react";
 import { useParams } from "react-router-dom";
 import { useQueryClient } from "@tanstack/react-query";
+import { NO_REPLAY } from "@/apps/web-seller/common/constants/replay.constant";
 import { AppScreen, TabHeader } from "@/apps/web-seller/common/ui/Screen";
 import { HeaderIconButton } from "@/apps/web-seller/common/ui/Button";
 import { SegmentedTabs } from "@/apps/web-seller/common/ui/Choice";
@@ -164,6 +165,7 @@ function SearchResults({
       <FilterSummaryBar
         clearLabel="검색 지우기"
         onClear={onClear}
+        textClassName={NO_REPLAY}
         text={`'${find.query}' 검색 결과 ${q.isLoading ? "…" : `${count.toLocaleString("ko-KR")}건`} · ${SORT_LABEL[sortBy]}`}
       />
       {q.isLoading ? (

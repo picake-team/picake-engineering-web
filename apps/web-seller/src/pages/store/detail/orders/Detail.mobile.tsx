@@ -314,6 +314,13 @@ function CancelSection({ order }: { order: OrderResponseDto }) {
         />
       ),
     });
+  } else if (order.orderStatus === OrderStatus.CANCEL_REFUND_PENDING) {
+    // 사장님이 취소한 예약은 손님이 계좌를 적을 때까지 보낼 곳이 없다 — 빈 채 두면 어디로 보낼지 알 수 없었다(12-23 검토)
+    rows.push({
+      label: "환불 계좌",
+      value: "손님이 아직 적지 않았어요",
+      sub: "손님이 적으면 알림으로 알려 드려요",
+    });
   }
   if (rows.length === 0) return null;
   return (

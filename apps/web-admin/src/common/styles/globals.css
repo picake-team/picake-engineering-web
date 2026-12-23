@@ -103,3 +103,8 @@ textarea {
     @apply bg-background text-foreground;
   }
 }
+
+/* 창 뒤 어두운 면이 화면을 다 덮게 — 목록 화면의 간격(space-y) 안에 그려져 위쪽 여백을 받아, 맨 위 한 줄이 밝게 남았다 */
+.fixed.inset-0 {
+  margin-top: 0 !important;
+}

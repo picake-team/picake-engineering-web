@@ -56,6 +56,53 @@ function sanitizeUrl(rawUrl: string): string {
   }
 }
 
+/** 주소면 민감한 매개변수까지, 길(/q/열쇠)·조각이면 열쇠만 지운다 */
+function sanitizeText(value: string): string {
+  return /^https?:\/\//.test(value) ? sanitizeUrl(value) : scrubLinkToken(value);
+}
+
+/** 녹화에 남는 주소: 우리 주소는 같은 규칙으로, 바깥 주소(카카오 지도 — 좌표·검색어가 실림)는 ? 뒤를 통째로 버린다 */
+export function sanitizeReplayUrl(value: string): string {
+  try {
+    const { hostname } = new URL(value, window.location.href);
+    const ours = hostname === window.location.hostname || /(^|\.)picakes\.com$/.test(hostname);
+    if (!ours) return value.split("?")[0];
+  } catch {
+    // 주소가 아니면 같은 규칙으로만
+  }
+  return sanitizeText(value);
+}
+
+/**
+ * 이벤트에 실린 모든 글자에서 민감한 주소 조각을 지운다. posthog-js는 $current_url 말고도 처음 들어온 주소
+ * ($session_entry_url·$session_entry_pathname, 사람 속성 $initial_current_url)와 열지도 열쇠에 주소를 붙인다(12-23 검토)
+ */
+function sanitizeDeep(value: unknown, depth = 0): unknown {
+  if (typeof value === "string") return sanitizeText(value);
+  if (depth > 5 || value === null || typeof value !== "object") return value;
+  if (Array.isArray(value)) return value.map((v) => sanitizeDeep(v, depth + 1));
+  // 날짜 같은 특별한 값은 그대로
+  if (Object.getPrototypeOf(value) !== Object.prototype) return value;
+  const out: Record<string, unknown> = {};
+  for (const [k, v] of Object.entries(value)) {
+    const key = sanitizeText(k);
+    const next = sanitizeDeep(v, depth + 1);
+    const prev = out[key];
+    // 열지도는 주소가 열쇠라, 지운 뒤 같은 주소가 되면 점을 합친다(마지막 것만 남지 않게)
+    out[key] = Array.isArray(prev) && Array.isArray(next) ? [...prev, ...next] : next;
+  }
+  return out;
+}
+
+/** 녹화 조각($snapshot)은 크고 주소는 maskCapturedNetworkRequestFn이 따로 지운다 */
+function sanitizeAllText(event: CaptureResult): void {
+  if (event.event === "$snapshot") return;
+  event.properties = sanitizeDeep(event.properties) as CaptureResult["properties"];
+  if (event.$set) event.$set = sanitizeDeep(event.$set) as CaptureResult["$set"];
+  if (event.$set_once)
+    event.$set_once = sanitizeDeep(event.$set_once) as CaptureResult["$set_once"];
+}
+
 /**
  * 앱 안이면 앱이 알려 준 앱 버전·빌드 번호·OS(앱 레포 docs/bridge-contract.md §1). 브라우저면 빈 객체.
  * 스토어에 남은 앱 버전을 세려고 붙인다 — 웹–앱 약속은 더하기만 하고, 없애는 것은 그 기능이 없는
@@ -85,15 +132,7 @@ export function sanitizeEvent(event: CaptureResult | null): CaptureResult | null
   const app = typeof window !== "undefined" ? window.PicakeApp : undefined;
   event.properties.surface = app != null ? "app" : "web";
   Object.assign(event.properties, appVersionProperties(app));
-  if (typeof event.properties.$current_url === "string") {
-    event.properties.$current_url = sanitizeUrl(event.properties.$current_url);
-  }
-  if (typeof event.properties.$referrer === "string") {
-    event.properties.$referrer = sanitizeUrl(event.properties.$referrer);
-  }
-  if (typeof event.properties.$pathname === "string") {
-    event.properties.$pathname = scrubLinkToken(event.properties.$pathname);
-  }
+  sanitizeAllText(event);
   return event;
 }
 
@@ -118,6 +157,19 @@ function initClient(posthog: PostHog): void {
     // 사장님 견적 링크(/q)는 손님 앱이 아니고 손님 요청서·대화가 보이는 화면이라 녹화하지 않는다(이벤트는 보냄).
     // 화면을 옮길 때 녹화를 켜고 끄는 일은 PostHogPageView의 isReplayBlockedPath가 맡는다
     disable_session_recording: isReplayBlockedPath(window.location.pathname),
+    // 기능 플래그·설문을 쓰지 않는다. 켜 두면 로그인할 때마다 before_send를 거치지 않는 /flags 요청이 처음 들어온 주소를
+    // 그대로 보낸다(12-23 독립 검토). 녹화·자동 수집 설정은 다른 요청이라 그대로다. 플래그를 쓰게 되면 이 줄부터 본다
+    advanced_disable_feature_flags: true,
+    // 녹화에 같이 남는 화면·요청 주소에서도 같은 것을 지운다. 이 함수를 넣으면 posthog-js가 요청 내용의
+    // 비밀번호·카드 번호를 가리던 기본 처리가 빠지므로, 프로젝트 설정과 상관없이 머리글·내용은 아예 남기지 않는다
+    session_recording: {
+      recordHeaders: false,
+      recordBody: false,
+      maskCapturedNetworkRequestFn: (request) => ({
+        ...request,
+        name: request.name ? sanitizeReplayUrl(request.name) : request.name,
+      }),
+    },
     loaded: (ph) => {
       ph.register(SUPER_PROPERTIES);
     },
