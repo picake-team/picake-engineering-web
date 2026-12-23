@@ -91,6 +91,8 @@ export function SearchBar({
           value={searchTerm}
           onChange={(e) => handleChange(e.target.value)}
           placeholder={placeholder}
+          // 글자가 없는 label 안이라 placeholder가 이름이 되지 않는다
+          aria-label={placeholder}
           className="flex-1 text-sm bg-transparent outline-none [&::-webkit-search-cancel-button]:hidden [&::-webkit-search-decoration]:hidden"
         />
       </label>
