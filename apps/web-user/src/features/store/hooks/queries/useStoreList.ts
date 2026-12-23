@@ -2,6 +2,7 @@ import { useInfiniteQuery } from "@tanstack/react-query";
 import { coarseCoord } from "@/apps/web-user/common/utils/coarse-coords.util";
 import { storeApi } from "@/apps/web-user/features/store/apis/store.api";
 import { storeQueryKeys } from "@/apps/web-user/features/store/constants/storeQueryKeys.constant";
+import { sortStoresForMapList } from "@/apps/web-user/features/store/utils/map.util";
 import {
   StoreListResponse,
   StoreListFilter,
@@ -43,8 +44,12 @@ export function useStoreList({
       longitude,
       regions,
     }),
-    queryFn: ({ pageParam = 1 }) =>
-      storeApi.getList({
+    queryFn: async ({ pageParam = 1 }) => {
+      const near =
+        sortBy === "distance" && latitude != null && longitude != null
+          ? { latitude, longitude }
+          : null;
+      const page = await storeApi.getList({
         search,
         page: pageParam as number,
         limit,
@@ -53,11 +58,14 @@ export function useStoreList({
         maxPrice,
         productCategoryTypes,
         sortBy,
-        ...(sortBy === "distance" && latitude != null && longitude != null
-          ? { latitude: coarseCoord(latitude), longitude: coarseCoord(longitude) }
+        ...(near
+          ? { latitude: coarseCoord(near.latitude), longitude: coarseCoord(near.longitude) }
           : {}),
         ...(regions ? { regions } : {}),
-      }),
+      });
+      // 서버에는 어림한 위치(약 100m)만 보내니, 화면에 보이는 거리("350m")와 순서가 맞게 받은 쪽 안에서 다시 줄 세운다
+      return near ? { ...page, data: sortStoresForMapList(page.data, "distance", near) } : page;
+    },
     getNextPageParam: (lastPage) =>
       lastPage.meta.hasNext ? lastPage.meta.currentPage + 1 : undefined,
     initialPageParam: 1,

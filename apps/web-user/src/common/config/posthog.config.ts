@@ -139,8 +139,11 @@ function initClient(posthog: PostHog): void {
     // 사장님 견적 링크(/q)는 손님 앱이 아니고 손님 요청서·대화가 보이는 화면이라 녹화하지 않는다(이벤트는 보냄).
     // 화면을 옮길 때 녹화를 켜고 끄는 일은 PostHogPageView의 isReplayBlockedPath가 맡는다
     disable_session_recording: isReplayBlockedPath(window.location.pathname),
-    // 녹화에 같이 남는 화면·요청 주소에서도 같은 것을 지운다
+    // 녹화에 같이 남는 화면·요청 주소에서도 같은 것을 지운다. 이 함수를 넣으면 posthog-js가 요청 내용의
+    // 비밀번호·카드 번호를 가리던 기본 처리가 빠지므로, 프로젝트 설정과 상관없이 머리글·내용은 아예 남기지 않는다
     session_recording: {
+      recordHeaders: false,
+      recordBody: false,
       maskCapturedNetworkRequestFn: (request) => ({
         ...request,
         name: request.name ? sanitizeText(request.name) : request.name,
