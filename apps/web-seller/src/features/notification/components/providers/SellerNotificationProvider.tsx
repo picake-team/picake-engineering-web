@@ -133,7 +133,10 @@ export const SellerNotificationProvider: React.FC<{
       storeId,
       onConnectionChange: (connected) =>
         useChatSignalStore.getState().setSocketConnected(connected),
-      onOrdersChanged: () => scheduleRefresh(true),
+      // 이 탭에서 방금 바꾼 주문이면 이미 새로 불러왔다(아래 onNotification과 같은 까닭)
+      onOrdersChanged: (orderId) => {
+        if (!(orderId && wasOrderChangedHere(orderId))) scheduleRefresh(true);
+      },
       onChatUpdated: (signal) => {
         if (signal.storeId !== storeId) return;
         // 열린 방은 바로 새 글을 가져온다

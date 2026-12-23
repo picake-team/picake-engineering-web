@@ -253,6 +253,24 @@ test("상품 등록: 오른쪽 손님 화면 미리보기가 입력대로 바뀐
   await expectNoSideScroll(page);
 });
 
+// 12-23 검토: 칸이 비는 순간 할인이 꺼진 것으로 보고 정가까지 새 판매가로 바뀌었다 — 저장하면 손님 화면의 할인이 사라진다
+test("상품 등록: 할인 중에 판매가를 지우고 다시 쳐도 정가가 남는다", async () => {
+  await openMenu("상품");
+  await page.getByRole("button", { name: "상품 등록" }).first().click();
+  await expect(page).toHaveURL(new RegExp(`/stores/${storeId}/products/create`));
+  const sale = page.getByLabel("판매가(원)");
+  await sale.fill("40000");
+  await page.getByRole("switch", { name: "할인해서 팔기" }).click();
+  const original = page.getByLabel("할인 전 가격(원)");
+  await original.fill("50000");
+  await sale.press("ControlOrMeta+a");
+  await sale.press("Backspace");
+  await expect(original).toHaveValue("50,000");
+  await sale.pressSequentially("38000");
+  await expect(sale).toHaveValue("38,000");
+  await expect(original).toHaveValue("50,000");
+});
+
 // 12-23 검토: 고친 칸만 보내게 바꾸면서, 편집기가 넣은 글을 정리해 알리는 것을 "서버 값"으로 잘못 알아 AI 초안만 저장되지
 // 않을 뻔했다(저장은 성공으로 끝나고 설명만 옛것). 줄바꿈이 있는 초안이라야 드러난다
 test("상품 수정: AI 초안을 넣고 저장하면 설명까지 저장된다", async () => {
