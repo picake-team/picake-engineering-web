@@ -15,6 +15,7 @@ import {
   getGoogleOAuthLoginUrl,
   getKakaoOAuthLoginUrl,
 } from "@/apps/web-user/features/auth/utils/oauth-login-url.util";
+import { tossTransferUrl } from "@/apps/web-user/features/order/utils/toss-transfer.util";
 import {
   oauthGoogleLoginButtonClassName,
   oauthKakaoLoginButtonClassName,
@@ -251,13 +252,18 @@ export default function QAPage() {
             </Link>
             <button
               onClick={() => {
+                // 실제 간편 입금과 같은 함수로 만든 주소. 토스가 은행까지 채우는지 휴대폰에서 눌러 본다(보내지는 않기)
                 openExternalUrl(
-                  "supertoss://send?bank=농협&accountNo=3521047093883&amount=10000",
+                  tossTransferUrl({
+                    bankName: "KB_KOOKMIN",
+                    accountNumber: "123456-01-123456",
+                    amount: 10_000,
+                  }),
                 ).catch((error) => console.warn("토스를 열지 못했습니다:", error));
               }}
               className="flex items-center justify-between w-full px-4 py-3 bg-[#0064FF]/10 rounded-xl text-sm text-[#0064FF] hover:bg-[#0064FF]/20 transition-colors text-left"
             >
-              <span>토스 송금</span>
+              <span>토스 송금(국민은행 · 10,000원)</span>
               <Icon name="arrow" width={16} height={16} className="rotate-90 text-[#0064FF]" />
             </button>
 
