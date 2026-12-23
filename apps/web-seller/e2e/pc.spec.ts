@@ -253,6 +253,64 @@ test("상품 등록: 오른쪽 손님 화면 미리보기가 입력대로 바뀐
   await expectNoSideScroll(page);
 });
 
+// 12-23 검토: 고친 칸만 보내게 바꾸면서, 편집기가 넣은 글을 정리해 알리는 것을 "서버 값"으로 잘못 알아 AI 초안만 저장되지
+// 않을 뻔했다(저장은 성공으로 끝나고 설명만 옛것). 줄바꿈이 있는 초안이라야 드러난다
+test("상품 수정: AI 초안을 넣고 저장하면 설명까지 저장된다", async () => {
+  const { data } = await api<{ data: { id: string; name: string }[] }>(
+    `/products?storeId=${storeId}&page=1&limit=1&sortBy=latest`,
+  );
+  const product = data[0];
+  const line = `초안 확인 ${Date.now()}`;
+  // 예시 상품은 사진이 없어 저장이 막힌다 — 받는 값에만 사진을 넣는다(고치지 않은 칸이라 보내지 않는다)
+  await context.route(`**/v1/seller/products/${product.id}`, async (route) => {
+    if (route.request().method() !== "GET") return route.continue();
+    const res = await route.fetch();
+    const body = await res.json();
+    body.data.images = ["http://localhost:3002/favicon.svg"];
+    await route.fulfill({ response: res, json: body });
+  });
+  // AI는 부르지 않는다(시험 서버에 키가 없음)
+  await context.route("**/description-draft", (route) =>
+    route.fulfill({
+      status: 201,
+      headers: {
+        "access-control-allow-origin": "http://localhost:3002",
+        "access-control-allow-credentials": "true",
+        "access-control-allow-headers": "authorization, content-type",
+      },
+      json: {
+        success: true,
+        data: {
+          paragraphs: [`${line}\n둘째 줄  "따옴표"`, "셋째 줄"],
+          questions: [],
+          model: "시험",
+        },
+      },
+    }),
+  );
+  await openMenu("상품");
+  await expect(pageTitle("상품")).toBeVisible();
+  await page
+    .getByRole("link", { name: new RegExp(product.name) })
+    .first()
+    .click();
+  await expect(page).toHaveURL(new RegExp(`/products/${product.id}`));
+  await page.getByRole("button", { name: "AI로 쓰기" }).click();
+  const dialog = page.getByRole("dialog");
+  await dialog.getByRole("textbox").first().fill("부드러운 케이크");
+  await dialog.getByRole("button", { name: "초안 만들기" }).click();
+  await dialog.getByRole("button", { name: "이 초안으로 바꾸기" }).click();
+  const saved = page.waitForResponse(
+    (r) => r.url().endsWith(`/products/${product.id}`) && r.request().method() === "PUT",
+  );
+  await page.getByRole("button", { name: "저장하기" }).click();
+  expect((await saved).ok()).toBeTruthy();
+  const after = await api<{ detailDescription: string }>(`/products/${product.id}`);
+  expect(after.detailDescription).toContain(line);
+  await context.unroute(`**/v1/seller/products/${product.id}`);
+  await context.unroute("**/description-draft");
+});
+
 test("상품 등록: 스크롤한 채 창을 열어도 왼쪽 메뉴·미리보기·스크롤 자리가 그대로", async () => {
   // 2026-11-24: 창이 body에 overflow:hidden을 걸어(html·body는 overflow-x: clip) body가 스크롤 상자가 되고,
   // sticky 왼쪽 메뉴·손님 화면 미리보기가 스크롤한 만큼 위로 튀었다 → html을 잠근다(usePageScrollLock)

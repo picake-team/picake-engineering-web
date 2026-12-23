@@ -186,6 +186,7 @@ export const StoreDetailProductListMobilePage: React.FC = () => {
                 <LoadMoreSentinel
                   hasNext={Boolean(list.hasNextPage)}
                   loading={list.isFetchingNextPage}
+                  failed={list.isFetchNextPageError}
                   onLoad={() => void list.fetchNextPage()}
                 />
               </div>

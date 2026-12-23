@@ -1,5 +1,6 @@
 "use client";
 
+import { Spinner } from "@/apps/web-user/common/components/spinners/Spinner";
 import { formatProductPrice } from "@/apps/web-user/features/product/utils/product-price.util";
 import { useRef, useMemo } from "react";
 import Image from "next/image";
@@ -16,14 +17,30 @@ import { Icon } from "@/apps/web-user/common/components/icons";
 import { formatAddress } from "@/apps/web-user/common/utils/address.util";
 import { RecentProductsSkeleton } from "@/apps/web-user/common/components/skeleton/RecentProductsSkeleton";
 import { EmptyState } from "@/apps/web-user/common/components/fallbacks/EmptyState";
+import { LoadErrorState } from "@/apps/web-user/common/components/fallbacks/LoadErrorState";
 
 export default function RecentPage() {
   const router = useRouter();
   const loadMoreRef = useRef<HTMLDivElement>(null);
 
-  const { data, fetchNextPage, hasNextPage, isFetchingNextPage, isLoading } = useRecentProducts();
+  const {
+    data,
+    fetchNextPage,
+    hasNextPage,
+    isFetchingNextPage,
+    isFetchNextPageError,
+    isLoading,
+    isError,
+    refetch,
+  } = useRecentProducts();
 
-  useInfiniteScroll({ hasNextPage, isFetchingNextPage, fetchNextPage, loadMoreRef });
+  useInfiniteScroll({
+    hasNextPage,
+    isFetchingNextPage,
+    isFetchNextPageError,
+    fetchNextPage,
+    loadMoreRef,
+  });
 
   const products = flattenAndDeduplicateInfiniteData<RecentProduct>(data);
   const groupedProducts = useMemo(() => groupRecentProductsByViewedDate(products), [products]);
@@ -35,6 +52,9 @@ export default function RecentPage() {
       <div className="px-5 pb-8">
         {isLoading ? (
           <RecentProductsSkeleton />
+        ) : isError && !data ? (
+          // 못 불러오면 "없어요" 대신 "다시 시도"(손님 화면 공통, F-65)
+          <LoadErrorState fill onRetry={() => void refetch()} />
         ) : products.length === 0 ? (
           <EmptyState message="최근 본 상품이 없어요." fill />
         ) : (
@@ -115,7 +135,7 @@ export default function RecentPage() {
           <div ref={loadMoreRef} className="flex justify-center items-center py-8 min-h-[100px]">
             {isFetchingNextPage && (
               <div className="flex flex-col items-center gap-3 text-sm text-gray-400">
-                <div className="loading-spinner-small" />
+                <Spinner size={16} className="text-gray-300" />
                 <span>더 많은 상품을 불러오는 중...</span>
               </div>
             )}

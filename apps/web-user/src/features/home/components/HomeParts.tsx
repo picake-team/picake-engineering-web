@@ -3,6 +3,7 @@
 /**
  * 손님 홈의 칸들(2026-11-15 운영자가 칸마다 고른 모양, 시안 모음 아티팩트에서 고름).
  */
+import { Spinner } from "@/apps/web-user/common/components/spinners/Spinner";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import Image from "next/image";
@@ -380,15 +381,29 @@ const TAB_PRODUCT_QUERY: Record<
 export function HomeTabProductGrid({ kind }: { kind: "basic" | "custom" | "same_day_pickup" }) {
   const loadMoreRef = useRef<HTMLDivElement>(null);
   const { regions, isRegionSettled } = useRegionFilter();
-  const { data, fetchNextPage, hasNextPage, isFetchingNextPage, isLoading, isError, refetch } =
-    useProductList({
-      ...TAB_PRODUCT_QUERY[kind],
-      sortBy: SortBy.LATEST,
-      limit: 20,
-      regions,
-      enabled: isRegionSettled,
-    });
-  useInfiniteScroll({ hasNextPage, isFetchingNextPage, fetchNextPage, loadMoreRef });
+  const {
+    data,
+    fetchNextPage,
+    hasNextPage,
+    isFetchingNextPage,
+    isFetchNextPageError,
+    isLoading,
+    isError,
+    refetch,
+  } = useProductList({
+    ...TAB_PRODUCT_QUERY[kind],
+    sortBy: SortBy.LATEST,
+    limit: 20,
+    regions,
+    enabled: isRegionSettled,
+  });
+  useInfiniteScroll({
+    hasNextPage,
+    isFetchingNextPage,
+    isFetchNextPageError,
+    fetchNextPage,
+    loadMoreRef,
+  });
   const products = flattenAndDeduplicateInfiniteData<Product>(data);
   const totalCount = data?.pages[0]?.meta.totalItems;
 
@@ -407,7 +422,7 @@ export function HomeTabProductGrid({ kind }: { kind: "basic" | "custom" | "same_
         </div>
         {hasNextPage && (
           <div ref={loadMoreRef} className="flex min-h-[80px] items-center justify-center py-6">
-            {isFetchingNextPage && <div className="loading-spinner-small" />}
+            {isFetchingNextPage && <Spinner size={16} className="text-gray-300" />}
           </div>
         )}
       </>

@@ -21,6 +21,7 @@ import type {
   QuoteRequestEntry,
 } from "@/apps/web-user/features/quote/types/quote.type";
 import { isBrokenDraftPhoto } from "@/apps/web-user/features/quote/utils/quote-photo.util";
+import { PERSONAL_DRAFTS_CLEARED_EVENT } from "@/apps/web-user/common/utils/personal-drafts.util";
 
 /** 넣은 가게(화면 표시용 정보 포함) */
 export interface QuoteDraftStore {
@@ -192,3 +193,10 @@ export const useQuoteDraftStore = create<QuoteDraftState>()(
     },
   ),
 );
+
+// 손님이 로그아웃·탈퇴하면 이미 열려 있는 요청서도 비운다(기기에 남은 것은 personal-drafts.util이 지움)
+if (typeof window !== "undefined") {
+  window.addEventListener?.(PERSONAL_DRAFTS_CLEARED_EVENT, () =>
+    useQuoteDraftStore.getState().reset(),
+  );
+}

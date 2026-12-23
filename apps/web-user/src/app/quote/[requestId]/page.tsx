@@ -53,7 +53,7 @@ import { QuoteReservationSheet } from "@/apps/web-user/features/quote/components
 function QuoteRequestDetailContent() {
   const router = useRouter();
   const { requestId } = useParams<{ requestId: string }>();
-  const { data, isLoading, isError } = useQuoteRequestDetail(requestId ?? null);
+  const { data, isLoading } = useQuoteRequestDetail(requestId ?? null);
   const {
     data: section,
     isLoading: sectionLoading,
@@ -66,7 +66,9 @@ function QuoteRequestDetailContent() {
   const [formOpen, setFormOpen] = useState(false);
   const [closeOpen, setCloseOpen] = useState(false);
   const [picking, setPicking] = useState<ConsumerQuote | null>(null);
-  const [reserveOpen, setReserveOpen] = useState(false);
+  // 예약 창은 열 때 본 견적을 담아 둔다 — 열려 있는 사이 가게가 금액을 고치면 화면은 저절로 바뀌므로, 그 값을 그대로 쓰면
+  // 손님이 못 본 금액으로 예약된다(서버가 본 금액과 견줘 "바뀐 금액을 확인"하게 한다, 12-23 검토)
+  const [reserving, setReserving] = useState<ConsumerQuote | null>(null);
   const { open: openExternal, toast: externalToast } = useOpenExternal();
 
   // 요청 상세에서 받은 견적을 봄(열 때 한 번, 견적 ② 성공 기준: 받은 견적 → 고른 요청)
@@ -112,7 +114,7 @@ function QuoteRequestDetailContent() {
     });
     const picked = picking;
     choose.mutate(
-      { requestId: data.id, quoteId: picking.id },
+      { requestId: data.id, quoteId: picking.id, expectedTotal: picking.total },
       {
         onSuccess: (res) => {
           trackEvent("success_quote_choose", {
@@ -156,7 +158,7 @@ function QuoteRequestDetailContent() {
         <p className="py-[40px] text-center text-sm text-gray-400">불러오는 중…</p>
       </div>
     );
-  if (isError || !data) {
+  if (!data) {
     return (
       <div>
         {header}
@@ -379,7 +381,7 @@ function QuoteRequestDetailContent() {
               </Button>
             </span>
             <span className="flex-1">
-              <Button size="lg" className="w-full" onClick={() => setReserveOpen(true)}>
+              <Button size="lg" className="w-full" onClick={() => setReserving(chosen)}>
                 이 견적으로 예약하기
               </Button>
             </span>
@@ -405,10 +407,10 @@ function QuoteRequestDetailContent() {
 
       {chosen?.isPicakeStore && (
         <QuoteReservationSheet
-          isOpen={reserveOpen}
-          onClose={() => setReserveOpen(false)}
+          isOpen={!!reserving}
+          onClose={() => setReserving(null)}
           requestId={data.id}
-          quote={chosen}
+          quote={reserving ?? chosen}
           pickupDate={data.pickupDate}
           pickupHourFrom={data.pickupHourFrom}
           fallbackImageUrl={data.photoUrls[0] ?? null}

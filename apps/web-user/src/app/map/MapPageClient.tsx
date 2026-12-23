@@ -19,6 +19,8 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { BottomNav } from "@/apps/web-user/common/components/navigation/BottomNav";
 import { useLocationWhenNeeded } from "@/apps/web-user/common/hooks/useLocationWhenNeeded";
 import { useUserLocation } from "@/apps/web-user/common/hooks/useUserLocation";
+import { useUserCurrentLocationStore } from "@/apps/web-user/common/store/user-current-location.store";
+import { Toast } from "@/apps/web-user/common/components/toast/Toast";
 import { useDeviceHeading } from "@/apps/web-user/common/hooks/useDeviceHeading";
 import {
   USER_LOCATION_MARKER_SIZE,
@@ -109,6 +111,8 @@ export default function MapPageClient() {
   const [followingUser, setFollowingUser] = useState(false);
   /** "내 위치" 버튼으로 새 위치를 받는 중(버튼 아이콘이 돈다) */
   const [locatingUser, setLocatingUser] = useState(false);
+  /** "내 위치"를 눌렀는데 위치를 못 받음(위치 꺼짐·시간 넘김) — 아래 띠 한 줄 */
+  const [locationNotFound, setLocationNotFound] = useState(false);
   const [selectedStore, setSelectedStore] = useState<StoreInfo | null>(null);
   const [selectedUnenteredStore, setSelectedUnenteredStore] = useState<MapUnenteredStore | null>(
     null,
@@ -1135,7 +1139,16 @@ export default function MapPageClient() {
     // 그때 처음 옮기며 "다시 찾기 완료" 이벤트를 보낸다(있었으면 위에서 이미 보냄 — 두 번 보내지 않음)
     usedUserLocationForCenterRef.current = false;
     setLocatingUser(true);
-    void refreshUserLocation().finally(() => setLocatingUser(false));
+    const { locationSeq: seqBefore } = useUserCurrentLocationStore.getState();
+    void refreshUserLocation().finally(() => {
+      setLocatingUser(false);
+      // 휴대폰 위치가 꺼졌거나 시간 안에 못 받았고 알던 위치도 없으면, 눌러도 아무 일이 없는 것처럼 보였다(12-23 검토).
+      // 거부한 경우는 위치 설정 안내 창이 따로 뜬다
+      const after = useUserCurrentLocationStore.getState();
+      if (!known && after.locationSeq === seqBefore && !after.isLocationPermissionModalOpen) {
+        setLocationNotFound(true);
+      }
+    });
   };
 
   const handleListSheetTouchStart = (e: React.TouchEvent) => {
@@ -1333,6 +1346,9 @@ export default function MapPageClient() {
         </MapListSheetPanel>
       )}
 
+      {locationNotFound && (
+        <Toast message="지금 위치를 찾지 못했어요" onClose={() => setLocationNotFound(false)} />
+      )}
       <BottomNav />
     </div>
   );

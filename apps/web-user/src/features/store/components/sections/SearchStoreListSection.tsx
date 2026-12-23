@@ -1,5 +1,6 @@
 "use client";
 
+import { Spinner } from "@/apps/web-user/common/components/spinners/Spinner";
 import { useRef, useEffect } from "react";
 import Image from "next/image";
 import Link from "next/link";
@@ -60,6 +61,7 @@ export function SearchStoreListSection({
     fetchNextPage,
     hasNextPage,
     isFetchingNextPage,
+    isFetchNextPageError,
     isLoading,
     isError,
     refetch,
@@ -97,7 +99,13 @@ export function SearchStoreListSection({
     storeLike.toggle(store);
   };
 
-  useInfiniteScroll({ hasNextPage, isFetchingNextPage, fetchNextPage, loadMoreRef });
+  useInfiniteScroll({
+    hasNextPage,
+    isFetchingNextPage,
+    isFetchNextPageError,
+    fetchNextPage,
+    loadMoreRef,
+  });
 
   const stores = flattenAndDeduplicateInfiniteData<StoreInfo>(data);
 
@@ -212,7 +220,7 @@ export function SearchStoreListSection({
         <div ref={loadMoreRef} className="flex justify-center items-center py-8 min-h-[100px]">
           {isFetchingNextPage && (
             <div className="flex flex-col items-center gap-3 text-sm text-gray-400">
-              <div className="loading-spinner-small" />
+              <Spinner size={16} className="text-gray-300" />
               <span>더 많은 스토어를 불러오는 중...</span>
             </div>
           )}

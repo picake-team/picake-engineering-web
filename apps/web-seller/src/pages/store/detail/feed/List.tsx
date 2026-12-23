@@ -24,13 +24,22 @@ export const StoreDetailFeedListPage: React.FC = () => {
     );
   }
 
-  const { data, fetchNextPage, hasNextPage, isFetchingNextPage, isLoading, isError, refetch } =
-    useFeedList(storeId);
+  const {
+    data,
+    fetchNextPage,
+    hasNextPage,
+    isFetchingNextPage,
+    isFetchNextPageError,
+    isLoading,
+    isError,
+    refetch,
+  } = useFeedList(storeId);
 
   // 무한 스크롤 훅 사용
   useInfiniteScroll({
     hasNextPage,
     isFetchingNextPage,
+    isFetchNextPageError,
     fetchNextPage,
     loadMoreRef,
   });

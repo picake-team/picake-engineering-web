@@ -23,6 +23,7 @@ export function ChatListScreen() {
   useInfiniteScroll({
     hasNextPage: list.hasNextPage,
     isFetchingNextPage: list.isFetchingNextPage,
+    isFetchNextPageError: list.isFetchNextPageError,
     fetchNextPage: () => void list.fetchNextPage(),
     loadMoreRef,
   });
@@ -52,7 +53,8 @@ export function ChatListScreen() {
   }
 
   // 못 불러오면 "없어요" 대신 "다시 시도"(손님 화면 공통, F-65). 빈 화면은 다른 MY 목록과 같은 부품
-  if (list.isError) {
+  // 다음 쪽이나 다시 읽기만 실패한 것이면 보던 목록을 그대로 둔다(12-23 검토)
+  if (list.isError && !list.data) {
     return (
       <div>
         {header}

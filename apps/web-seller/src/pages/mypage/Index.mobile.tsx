@@ -98,8 +98,13 @@ function ProfileEditSheet({
           <Button variant="secondary" onClick={onClose} disabled={update.isPending}>
             돌아가기
           </Button>
-          <Button onClick={() => void save()} disabled={!canSave} loading={update.isPending}>
-            저장하기
+          {/* 사진을 올리는 중에 저장하면 새 사진이 빠진다 */}
+          <Button
+            onClick={() => void save()}
+            disabled={!canSave || upload.isPending}
+            loading={update.isPending}
+          >
+            {upload.isPending ? "사진 올리는 중…" : "저장하기"}
           </Button>
         </ButtonPair>
       }
@@ -132,8 +137,12 @@ function ProfileEditSheet({
               const file = e.target.files?.[0];
               e.target.value = "";
               if (!file) return;
-              const { fileUrl } = await upload.mutateAsync(file);
-              setImageUrl(fileUrl);
+              try {
+                const { fileUrl } = await upload.mutateAsync(file);
+                setImageUrl(fileUrl);
+              } catch {
+                // 실패 안내는 useUploadFile이 띄운다
+              }
             }}
           />
         </div>

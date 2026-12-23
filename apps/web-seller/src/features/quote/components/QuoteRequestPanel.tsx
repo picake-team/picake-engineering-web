@@ -100,17 +100,16 @@ function QuoteSendSheet({
   const [error, setError] = useState<string | null>(null);
   const unit = digits(price);
 
-  const onPick = async (files: FileList | null) => {
-    if (!files) return;
+  const onPick = async (picked: File[]) => {
+    if (picked.length === 0) return;
     setUploading(true);
     try {
-      const urls: string[] = [];
-      for (const f of Array.from(files).slice(0, PHOTOS_MAX - photos.length)) {
+      for (const f of picked.slice(0, PHOTOS_MAX - photos.length)) {
         const shrunk = await shrinkPhoto(f);
         const res = await uploadApi.uploadFile(dataUrlToFile(shrunk, `quote-${Date.now()}.jpg`));
-        urls.push(res.fileUrl);
+        // 한 장씩 붙인다 — 둘째 장이 실패해도 올라간 첫 장은 남게
+        setPhotos((p) => [...p, res.fileUrl].slice(0, PHOTOS_MAX));
       }
-      setPhotos((p) => [...p, ...urls].slice(0, PHOTOS_MAX));
     } catch (e) {
       setError(getApiMessage.error(e));
     } finally {
@@ -160,8 +159,15 @@ function QuoteSendSheet({
       footer={
         <div className="flex flex-col gap-2">
           {error ? <p className="text-caption font-semibold text-brand-ink">{error}</p> : null}
-          <Button block loading={sending} onClick={() => void onSubmit()}>
-            {sending ? "보내는 중" : q ? "고친 견적 보내기" : "이 견적 보내기"}
+          {/* 사진을 올리는 중에 보내면 그 사진이 빠진 견적이 간다 */}
+          <Button block loading={sending} disabled={uploading} onClick={() => void onSubmit()}>
+            {sending
+              ? "보내는 중"
+              : uploading
+                ? "사진 올리는 중…"
+                : q
+                  ? "고친 견적 보내기"
+                  : "이 견적 보내기"}
           </Button>
         </div>
       }
@@ -242,7 +248,13 @@ function QuoteSendSheet({
                   accept="image/*"
                   multiple
                   hidden
-                  onChange={(e) => void onPick(e.target.files)}
+                  // 올리는 사이 또 고르면 먼저 끝난 쪽이 "올리는 중"을 풀어, 아직 안 올라간 사진이 빠진 견적이 간다
+                  disabled={uploading}
+                  onChange={(e) => {
+                    const picked = Array.from(e.target.files ?? []);
+                    e.target.value = ""; // 뺀 사진을 다시 골라도 알아듣게
+                    void onPick(picked);
+                  }}
                 />
               </label>
             ) : null}
@@ -314,7 +326,8 @@ export function QuoteRequestPanel({ storeId, requestId }: { storeId: string; req
     setClamped(over(descRef.current) || over(noteRef.current));
   }, [view?.description, view?.requestNote, textOpen]);
 
-  if (isError) {
+  // 30초마다 다시 읽다 한 번 실패한 것으로 칸을 바꾸지 않는다 — 열어 둔 "견적 보내기" 창이 닫히고 적던 금액이 사라졌다(12-23 검토)
+  if (isError && !view) {
     return (
       <div className="w-full rounded-card border border-ink-100 p-4 text-sub text-ink-600">
         요청서를 불러오지 못했어요{" "}

@@ -1,4 +1,4 @@
-import { useCallback, useMemo } from "react";
+import { useCallback, useMemo, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { useQueryErrorAlert } from "@/apps/web-user/common/hooks/useQueryErrorAlert";
 import { termsApi } from "@/apps/web-user/features/terms/apis/terms.api";
@@ -54,18 +54,25 @@ export function useConsumerActiveTerms() {
 export function useConsumerSignupTerms() {
   const { data, refetch } = useConsumerActiveTerms();
   const activeTermsDocIds = useMemo(() => mapConsumerActiveTermsToDocIds(data ?? {}), [data]);
+  // 다시 받는 동안(최대 30초쯤) 가입 버튼을 잠근다 — 아무 표시가 없어 또 누르면 가입이 두 번 나갔다(12-23 검토)
+  const [isResolvingTerms, setIsResolvingTerms] = useState(false);
 
   const resolveTermsDocumentIds = useCallback(
     async (state: TermsAgreementState): Promise<string[] | null> => {
       const ids = buildConsumerTermsDocumentIds(state, activeTermsDocIds);
       if (ids) return ids;
-      const refreshed = (await refetch()).data;
-      return refreshed
-        ? buildConsumerTermsDocumentIds(state, mapConsumerActiveTermsToDocIds(refreshed))
-        : null;
+      setIsResolvingTerms(true);
+      try {
+        const refreshed = (await refetch()).data;
+        return refreshed
+          ? buildConsumerTermsDocumentIds(state, mapConsumerActiveTermsToDocIds(refreshed))
+          : null;
+      } finally {
+        setIsResolvingTerms(false);
+      }
     },
     [activeTermsDocIds, refetch],
   );
 
-  return { resolveTermsDocumentIds };
+  return { resolveTermsDocumentIds, isResolvingTerms };
 }

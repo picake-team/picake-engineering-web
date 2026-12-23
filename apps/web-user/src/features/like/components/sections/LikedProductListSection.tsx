@@ -1,5 +1,6 @@
 "use client";
 
+import { Spinner } from "@/apps/web-user/common/components/spinners/Spinner";
 import { useRef } from "react";
 import { useLikedProducts } from "@/apps/web-user/features/like/hooks/queries/useLikedProducts";
 import { Product } from "@/apps/web-user/features/product/types/product.type";
@@ -13,10 +14,24 @@ import { LoadErrorState } from "@/apps/web-user/common/components/fallbacks/Load
 export function LikedProductListSection() {
   const loadMoreRef = useRef<HTMLDivElement>(null);
 
-  const { data, fetchNextPage, hasNextPage, isFetchingNextPage, isLoading, isError, refetch } =
-    useLikedProducts();
+  const {
+    data,
+    fetchNextPage,
+    hasNextPage,
+    isFetchingNextPage,
+    isFetchNextPageError,
+    isLoading,
+    isError,
+    refetch,
+  } = useLikedProducts();
 
-  useInfiniteScroll({ hasNextPage, isFetchingNextPage, fetchNextPage, loadMoreRef });
+  useInfiniteScroll({
+    hasNextPage,
+    isFetchingNextPage,
+    isFetchNextPageError,
+    fetchNextPage,
+    loadMoreRef,
+  });
 
   const products = flattenAndDeduplicateInfiniteData<Product>(data);
 
@@ -43,7 +58,7 @@ export function LikedProductListSection() {
         <div ref={loadMoreRef} className="flex justify-center items-center py-8 min-h-[100px]">
           {isFetchingNextPage && (
             <div className="flex flex-col items-center gap-3 text-sm text-gray-400">
-              <div className="loading-spinner-small" />
+              <Spinner size={16} className="text-gray-300" />
               <span>더 많은 상품을 불러오는 중...</span>
             </div>
           )}

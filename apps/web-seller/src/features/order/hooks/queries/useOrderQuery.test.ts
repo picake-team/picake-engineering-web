@@ -36,6 +36,14 @@ describe("fetchPickupRangeOrders — 캘린더·홈 이번 주·주문서 인쇄
     });
   });
 
+  it("이어 받는 사이 새 예약이 와 같은 주문이 두 쪽에 걸쳐 와도 한 번만 센다(12-23 검토)", async () => {
+    getOrders
+      .mockResolvedValueOnce(page(["a", "b"], true, 1))
+      .mockResolvedValueOnce(page(["b", "c"], false, 2));
+    const result = await fetchPickupRangeOrders("store-1", "2026-12-01", "2026-12-31");
+    expect(result.data.map((o) => o.id)).toEqual(["a", "b", "c"]);
+  });
+
   it("한 쪽이면 한 번만 부른다", async () => {
     getOrders.mockResolvedValueOnce(page(["a"], false, 1));
     const result = await fetchPickupRangeOrders("store-1", "2026-12-24", "2026-12-24");

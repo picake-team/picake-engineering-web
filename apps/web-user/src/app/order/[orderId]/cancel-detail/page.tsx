@@ -1,6 +1,9 @@
 "use client";
 
-import { getRefundBasis } from "@/apps/web-user/features/order/utils/refund-basis.util";
+import {
+  getRefundBasis,
+  isDepositClaimOnly,
+} from "@/apps/web-user/features/order/utils/refund-basis.util";
 import { QuoteOrderCard } from "@/apps/web-user/features/order/components/detail/QuoteOrderCard";
 import { getBankLabel } from "@/apps/web-user/common/utils/bank.util";
 import { useParams } from "next/navigation";
@@ -67,6 +70,8 @@ function CancelDetailView({ order }: { order: OrderResponse }) {
     order.orderStatus === OrderStatus.CANCEL_REFUND_PENDING ||
     order.orderStatus === OrderStatus.CANCEL_REFUND_COMPLETED ||
     !!order.refundBankName;
+  // 계좌만 남긴 예약에 "환불 금액 ○원 [예약취소]"가 떠서 환불이 끝난 것처럼 보였다(12-23 검토)
+  const claimOnly = isDepositClaimOnly(order);
 
   // 사장님이 취소·환불대기로 바꾼 주문은 사장님 사유를 보인다(전에는 "-")
   const cancelReason =
@@ -115,19 +120,28 @@ function CancelDetailView({ order }: { order: OrderResponse }) {
               <dt className="w-[70px] text-gray-500 shrink-0">총 결제금액</dt>
               <dd className="text-gray-900">{order.totalPrice.toLocaleString()}원</dd>
             </div>
-            <div className="flex items-center gap-10">
-              <dt className="w-[70px] text-gray-500 shrink-0">환불 금액</dt>
-              <dd className="flex items-center gap-2">
-                {/* 손님이 요청한 환불은 가게마다 규정이 달라 전액으로 약속하지 않고(11-15 운영자),
+            {claimOnly ? (
+              <div className="flex gap-10">
+                <dt className="w-[70px] text-gray-500 shrink-0">입금 신고</dt>
+                <dd className="text-gray-900">
+                  입금을 확인하고 있어요. 확인되면 환불을 시작하고 알려 드려요.
+                </dd>
+              </div>
+            ) : (
+              <div className="flex items-center gap-10">
+                <dt className="w-[70px] text-gray-500 shrink-0">환불 금액</dt>
+                <dd className="flex items-center gap-2">
+                  {/* 손님이 요청한 환불은 가게마다 규정이 달라 전액으로 약속하지 않고(11-15 운영자),
                     가게가 취소했거나 입금 마감 뒤 입금이 확인된 예약은 결제한 금액(11-16) */}
-                <span className="font-bold text-gray-900">
-                  {getRefundBasis(order) === "store-rules"
-                    ? "가게 환불 규정대로"
-                    : `${order.totalPrice.toLocaleString()}원`}
-                </span>
-                <OrderStatusBadge status={order.orderStatus} />
-              </dd>
-            </div>
+                  <span className="font-bold text-gray-900">
+                    {getRefundBasis(order) === "store-rules"
+                      ? "가게 환불 규정대로"
+                      : `${order.totalPrice.toLocaleString()}원`}
+                  </span>
+                  <OrderStatusBadge status={order.orderStatus} />
+                </dd>
+              </div>
+            )}
             <hr className="my-3 border-gray-100" />
             <div className="flex gap-10">
               <dt className="w-[70px] text-gray-500 shrink-0">환불 계좌</dt>

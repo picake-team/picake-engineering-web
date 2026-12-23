@@ -3,6 +3,7 @@ import type {
   StoreResponseDto,
   UpdateStoreRequestDto,
 } from "@/apps/web-seller/features/store/types/store.dto";
+import type { FieldGroups } from "@/apps/web-seller/common/utils/form-rebase.util";
 import type { StoreForm } from "@/apps/web-seller/features/store/types/store.ui";
 import {
   normalizeRefundPolicyFromApi,
@@ -33,6 +34,12 @@ export function storeResponseToStoreForm(store: StoreResponseDto): StoreForm {
     refundCancellationPolicy: normalizeRefundPolicyFromApi(store.refundCancellationPolicy),
   };
 }
+
+/** 하나만 고쳐도 같이 움직여야 하는 칸: 주소와 좌표, 정산 계좌 */
+export const STORE_FIELD_GROUPS: FieldGroups<StoreForm> = [
+  ["address", "roadAddress", "detailAddress", "zonecode", "latitude", "longitude"],
+  ["bankName", "bankAccountNumber", "accountHolderName"],
+];
 
 /** 폼의 "손님에게 보이기" 스위치(값이 없으면 보내지 않아 서버 값 그대로) */
 export function contactVisibilityOf(data: StoreForm) {

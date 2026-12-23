@@ -78,7 +78,8 @@ export function LikedDesignSection() {
     );
   }
   // 빈 상태·실패는 상품·스토어 탭과 같은 부품·문구로(11-15 운영자)
-  if (isError) return <LoadErrorState fill fillOffset={60} onRetry={() => void refetch()} />;
+  if (isError && !data)
+    return <LoadErrorState fill fillOffset={60} onRetry={() => void refetch()} />;
   if (designs.length === 0)
     return <EmptyState message="저장한 디자인이 없어요." fill fillOffset={60} />;
   return (

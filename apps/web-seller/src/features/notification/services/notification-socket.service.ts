@@ -1,6 +1,7 @@
 import { io, type Socket } from "socket.io-client";
 import { getAccessToken } from "@/apps/web-seller/common/utils/token.util";
 import { isActAsMode } from "@/apps/web-seller/common/utils/act-as.util";
+import { authApi } from "@/apps/web-seller/features/auth/apis/auth.api";
 import type { SellerNotificationItem } from "@/apps/web-seller/features/notification/types/notification.dto";
 import { NOTIFICATION_SOCKET_SURFACE } from "@/apps/web-seller/features/notification/constants/notification.constants";
 import { retryAfterServerDisconnect } from "@/apps/web-seller/features/notification/utils/socket-server-disconnect.util";
@@ -76,7 +77,10 @@ export function connectNotificationSocket(params: {
   socket.on("connect", onConnect);
   socket.on("disconnect", onDisconnect);
   // 서버가 끊으면(점검 모드·접속 확인 오류) socket.io가 다시 붙지 않아 새 예약 안내·알림음이 끊겼다(12-22 검토)
-  const detachRetry = retryAfterServerDisconnect(socket);
+  const detachRetry = retryAfterServerDisconnect(socket, {
+    // 가벼운 요청 하나로 만료를 확인한다 — 401이면 공통 처리(axios)가 로그인 화면으로 보낸다
+    onTokenExpired: () => void authApi.me().catch(() => undefined),
+  });
 
   return () => {
     detachRetry();

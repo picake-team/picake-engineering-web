@@ -1,4 +1,5 @@
-import axios, { AxiosError, AxiosResponse, InternalAxiosRequestConfig } from "axios";
+import axios, { AxiosError, AxiosResponse, CanceledError, InternalAxiosRequestConfig } from "axios";
+import { isOtherAccountToken } from "@/apps/web-seller/common/utils/page-account.util";
 import { rememberReturnTo } from "@/apps/web-seller/common/utils/return-to.util";
 import { getAccessToken, removeAccessToken } from "@/apps/web-seller/common/utils/token.util";
 import { ROUTES } from "@/apps/web-seller/common/constants/paths.constant";
@@ -35,6 +36,11 @@ const requestInterceptor = (config: InternalAxiosRequestConfig) => {
   }
 
   const token = getAccessToken();
+  // 다른 탭에서 다른 계정으로 로그인했다 — 옛 계정 화면이 새 계정으로 요청하지 않게 막고 첫 화면부터 다시 연다
+  if (token && isOtherAccountToken(token)) {
+    window.location.replace(ROUTES.ROOT);
+    return Promise.reject(new CanceledError("다른 계정으로 로그인됨"));
+  }
   if (token && config.headers) {
     config.headers.Authorization = `Bearer ${token}`;
   }
@@ -43,6 +49,8 @@ const requestInterceptor = (config: InternalAxiosRequestConfig) => {
 
 // 공통 응답 인터셉터 - 401 에러 처리
 const responseErrorHandler = async (error: AxiosError<any>) => {
+  // 보내기 전에 막은 요청(다른 계정으로 로그인됨)
+  if (axios.isCancel(error)) return Promise.reject(error);
   const status = error.response?.status;
   const message = error.response?.data?.data?.message;
 

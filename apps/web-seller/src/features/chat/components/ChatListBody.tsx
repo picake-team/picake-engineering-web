@@ -43,7 +43,7 @@ export function ChatListBody({
           ]}
         />
       </div>
-      {list.isError ? (
+      {list.isError && !list.data ? (
         // 빈·실패 화면은 남은 높이를 채워 세로 가운데에(주문 탭과 같게)
         <div className="flex flex-1 flex-col px-5">
           <LoadErrorState big onRetry={() => void list.refetch()} />
@@ -118,6 +118,7 @@ export function ChatListBody({
       <LoadMoreSentinel
         hasNext={Boolean(list.hasNextPage)}
         loading={list.isFetchingNextPage}
+        failed={list.isFetchNextPageError}
         onLoad={() => void list.fetchNextPage()}
       />
     </>
