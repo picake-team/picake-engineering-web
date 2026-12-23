@@ -2,6 +2,7 @@ import React, { useEffect, useRef, useState } from "react";
 import { changedKeys, rebaseEdits } from "@/apps/web-seller/common/utils/form-rebase.util";
 import { Link } from "react-router-dom";
 import { isActAsMode } from "@/apps/web-seller/common/utils/act-as.util";
+import { formatKstMonthDay } from "@/apps/web-seller/common/utils/kst-date.util";
 import { ChevronDown, ChevronRight, Sparkles } from "lucide-react";
 import { BaseButton as Button } from "@/apps/web-seller/common/components/buttons/BaseButton";
 import {
@@ -362,12 +363,7 @@ export const ProductCreationForm: React.FC<Props> = ({
   const blockingCount = errorKeys.length + (submitted && checkMarkLeft ? 1 : 0);
 
   // ---------- 네이버 안내 줄 ----------
-  const linkedAt = naverLink?.naverLinkedAt
-    ? new Date(naverLink.naverLinkedAt).toLocaleDateString("ko-KR", {
-        month: "long",
-        day: "numeric",
-      })
-    : null;
+  const linkedAt = naverLink?.naverLinkedAt ? formatKstMonthDay(naverLink.naverLinkedAt) : null;
   const naverBar = tools && (
     <div
       className={

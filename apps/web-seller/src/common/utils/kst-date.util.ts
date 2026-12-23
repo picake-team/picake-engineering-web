@@ -72,6 +72,12 @@ function yearPrefix(year: number): string {
   return year === kstParts(new Date()).year ? "" : `${year}년 `;
 }
 
+/** "11월 12일" (올해가 아니면 "2025년 12월 24일") */
+export function formatKstMonthDay(date: Date | string): string {
+  const p = kstParts(date);
+  return `${yearPrefix(p.year)}${p.month}월 ${p.day}일`;
+}
+
 /** "11월 12일(수)" (올해가 아니면 "2025년 12월 24일(수)") */
 export function formatKstMonthDayWeek(date: Date | string): string {
   const p = kstParts(date);

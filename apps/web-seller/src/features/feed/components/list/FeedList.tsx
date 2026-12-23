@@ -3,6 +3,7 @@ import { useNavigate, useParams } from "react-router-dom";
 import DOMPurify from "isomorphic-dompurify";
 import he from "he";
 import { cutText } from "@/apps/web-seller/common/utils/cut-text.util";
+import { formatKstMonthDay } from "@/apps/web-seller/common/utils/kst-date.util";
 import type { FeedResponseDto } from "@/apps/web-seller/features/feed/types/feed.dto";
 import { ROUTES } from "@/apps/web-seller/common/constants/paths.constant";
 import { EmptyState } from "@/apps/web-seller/common/components/fallbacks/EmptyState";
@@ -81,9 +82,7 @@ export const FeedList: React.FC<FeedListProps> = ({ feeds }) => {
                 <span className="line-clamp-2 text-sub leading-normal text-ink-600">
                   {getContentPreview(feed.content)}
                 </span>
-                <span className="text-caption text-ink-600">
-                  {createdAt.toLocaleDateString("ko-KR", { month: "long", day: "numeric" })}
-                </span>
+                <span className="text-caption text-ink-600">{formatKstMonthDay(createdAt)}</span>
               </span>
             </button>
           );

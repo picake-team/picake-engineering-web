@@ -2,6 +2,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import {
   addDaysToKey,
   formatKeyMonthDayWeek,
+  formatKstMonthDay,
   formatKstMonthDayTime,
   formatKstMonthDayWeekTime,
   formatRemainingClock,
@@ -28,6 +29,7 @@ describe("한국 시간 날짜", () => {
     expect(kstDateKey(d)).toBe("2026-11-12");
     expect(formatKstMonthDayWeekTime(d)).toBe("11월 12일(목) 08:05");
     expect(formatKstMonthDayTime("2026-11-06T00:12:00.000Z")).toBe("11월 6일 09:12");
+    expect(formatKstMonthDay("2026-11-06T15:12:00.000Z")).toBe("11월 7일");
   });
 
   it("한국 자정은 00시로", () => {
@@ -53,6 +55,7 @@ describe("한국 시간 날짜", () => {
       "2025년 12월 24일(수) 14:00",
     );
     expect(formatKstMonthDayTime("2025-12-19T05:00:00.000Z")).toBe("2025년 12월 19일 14:00");
+    expect(formatKstMonthDay("2025-12-19T05:00:00.000Z")).toBe("2025년 12월 19일");
     // 한국 1월 1일 새벽(UTC로는 작년 12월 31일)은 그해로
     expect(formatKstMonthDayWeekTime("2026-12-31T15:30:00.000Z")).toBe("2027년 1월 1일(금) 00:30");
   });

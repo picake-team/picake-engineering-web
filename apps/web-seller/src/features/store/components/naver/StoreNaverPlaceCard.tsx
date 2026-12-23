@@ -13,6 +13,7 @@ import { Dialog } from "@/apps/web-seller/common/components/dialogs/Dialog";
 import { useAlertStore } from "@/apps/web-seller/common/store/alert.store";
 // 앱 안에서는 앱이 휴대폰 브라우저·네이버 지도 앱으로 연다(PC·휴대폰 브라우저는 그대로)
 import { externalLinkProps } from "@/apps/web-seller/common/utils/app-actions.util";
+import { formatKstMonthDay } from "@/apps/web-seller/common/utils/kst-date.util";
 import type {
   NaverPlacePreviewResponseDto,
   StoreNaverPlaceDto,
@@ -41,9 +42,6 @@ interface Props {
   /** 고른 네이버 값을 폼에 넣는다 (저장은 폼의 등록·수정 버튼으로) */
   onApply: (patch: Partial<StoreForm>) => void;
 }
-
-const formatDate = (iso: string) =>
-  new Date(iso).toLocaleDateString("ko-KR", { month: "long", day: "numeric" });
 
 /**
  * 네이버 플레이스에서 매장 정보 가져오기 (I-10)
@@ -150,7 +148,7 @@ export const StoreNaverPlaceCard: React.FC<Props> = ({ storeId, connected, form,
           `네이버 매장 정보를 채웠어요. '${submitLabel}'를 누르면 함께 연결돼요.`
         ) : connected ? (
           <>
-            네이버 매장과 연결돼 있어요 ({formatDate(connected.connectedAt)}) ·{" "}
+            네이버 매장과 연결돼 있어요 ({formatKstMonthDay(connected.connectedAt)}) ·{" "}
             <a
               {...externalLinkProps(connected.placeUrl)}
               target="_blank"
