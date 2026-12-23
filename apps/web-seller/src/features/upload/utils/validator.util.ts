@@ -33,7 +33,9 @@ const NOT_ALLOWED_PHOTO = "이 파일은 올릴 수 없어요. JPG·PNG 사진�
  * 안드로이드 앱이 있어, 이름으로 막으면 멀쩡한 사진을 못 올렸다(12-23 검토)
  */
 export const validateFileType = (file: File): string | null => {
-  if (file.type && !file.type.startsWith("image/")) return NOT_ALLOWED_PHOTO;
+  // 빈 값·octet-stream은 형식을 모른다는 뜻
+  const known = file.type && file.type !== "application/octet-stream";
+  if (known && !file.type.startsWith("image/")) return NOT_ALLOWED_PHOTO;
   // 움직이는 사진은 상품·로고 칸에서 받지 않는다
   if (file.type === "image/gif") return NOT_ALLOWED_PHOTO;
   return null;
