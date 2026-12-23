@@ -82,7 +82,8 @@ export function SearchBar({
 
   return (
     <form onSubmit={handleSubmit} className="w-full max-w-full">
-      <div className={CONTAINER_CLASS}>
+      {/* 돋보기·여백을 눌러도 입력 칸에 커서가 가게 label로(12-23 — 눌러도 반응이 없어 연달아 누른 손님이 있었다) */}
+      <label className={`${CONTAINER_CLASS} cursor-text`}>
         <Icon name="search" width={20} height={20} className="text-gray-800 shrink-0" />
         <input
           type="search"
@@ -92,7 +93,7 @@ export function SearchBar({
           placeholder={placeholder}
           className="flex-1 text-sm bg-transparent outline-none [&::-webkit-search-cancel-button]:hidden [&::-webkit-search-decoration]:hidden"
         />
-      </div>
+      </label>
     </form>
   );
 }
