@@ -1,7 +1,10 @@
 import { RegionData } from "@/apps/web-user/features/store/types/region.type";
 import { REGION_COORDINATES } from "@/apps/web-user/common/constants/region-coordinates.constant";
 import { calculateDistance } from "@/apps/web-user/common/utils/distance.util";
-import { shortSido } from "@/apps/web-user/common/constants/sido.constant";
+import { SIDO_SHORT, sidoOfAddress } from "@/apps/web-user/common/constants/sido.constant";
+
+/** 짧은 시·도 이름들. 여기 있는 시·도는 동네 표의 이름과 같을 때만 맞는다 */
+const KNOWN_SIDO = new Set(Object.values(SIDO_SHORT));
 
 export interface RegionMatchResult {
   /** 표시용 문자열. 예) "광진구", "광진구 외 1곳", "서울 전지역" */
@@ -28,15 +31,18 @@ export function matchAddressToRegion(
   if (!address) return null;
 
   // 시·도는 주소 첫 낱말로만 정한다. 카카오는 "충청북도"처럼 긴 이름을 주는데 동네 표는 "충북"이라 못 맞추던 것,
-  // "경기도 광주시"가 주소 어딘가의 "광주" 때문에 광주광역시로 잡히던 것(12-23)
+  // "경기도 광주시"가 주소 어딘가의 "광주" 때문에 광주광역시로 잡히던 것(12-23).
+  // "전남광주통합특별시"는 뒤의 시·군·구로 가른다 — 이름에 "광주"가 있어 순천 손님이 광주로 잡혔다(12-23)
   const firstWord = address.trim().split(/\s+/)[0] ?? "";
-  const sido = shortSido(firstWord);
+  const sido = sidoOfAddress(address);
 
   for (const region of regions) {
     const depth1 = region.depth1;
 
     const depth1Matched =
-      depth1.label === sido || depth1.searchKeywords.some((keyword) => firstWord.includes(keyword));
+      depth1.label === sido ||
+      (!KNOWN_SIDO.has(sido) &&
+        depth1.searchKeywords.some((keyword) => firstWord.includes(keyword)));
 
     if (!depth1Matched) continue;
 

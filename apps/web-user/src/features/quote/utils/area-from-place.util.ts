@@ -1,4 +1,8 @@
-import { SIDO_SHORT, shortSido } from "@/apps/web-user/common/constants/sido.constant";
+import {
+  SIDO_SHORT,
+  sidoOfAddress,
+  withShortSido,
+} from "@/apps/web-user/common/constants/sido.constant";
 import type { QuoteAreaOption } from "@/apps/web-user/features/quote/types/quote.type";
 
 /** 카카오 장소 찾기(keyword.json) 답에서 쓰는 칸 */
@@ -20,7 +24,8 @@ const squeeze = (value: string) => value.replace(/\s+/g, "").toLowerCase();
 
 /** 시·도 이름만 적은 것인지("서울", "제주도") — 장소로 찾으면 경복궁·해수욕장 같은 엉뚱한 동네가 나온다 */
 export function isSidoName(query: string): boolean {
-  const q = squeeze(query).replace(/(특별자치시|특별자치도|특별시|광역시|시|도)$/, "");
+  const q = squeeze(query).replace(/(특별자치시|특별자치도|통합특별시|특별시|광역시|시|도)$/, "");
+  if (q === "전남광주") return true;
   return Object.entries(SIDO_SHORT).some(([long, short]) => short === q || long === squeeze(query));
 }
 
@@ -28,9 +33,10 @@ export function isSidoName(query: string): boolean {
 export function regionOfAddress(address: string): string | null {
   const tokens = address.trim().split(/\s+/);
   while (tokens.length > 0 && /^(산$|산?\d)/.test(tokens[tokens.length - 1])) tokens.pop();
-  // 시·도와 시·군·구만 있고 동이 없으면 쓰지 않는다
+  // 시·도와 시·군·구만 있고 동이 없거나 도로 이름("광안해변로")이면 쓰지 않는다. "로"로 끝나는 법정동은 세종로뿐이다
   const last = tokens[tokens.length - 1] ?? "";
-  return tokens.length >= 2 && /(동|가|읍|면|리|로)\d*$/.test(last) ? tokens.join(" ") : null;
+  const isDong = /(동|가|읍|면|리)\d*$/.test(last) || last === "세종로";
+  return tokens.length >= 2 && isDong ? tokens.join(" ") : null;
 }
 
 /** 목록에 보이는 이름: 리는 앞의 읍·면과 같이("조천읍 함덕리") */
@@ -62,8 +68,8 @@ export function areasFromPlaces(query: string, places: KakaoPlaceForArea[]): Quo
     if (!region || areas.has(region)) continue;
     areas.set(region, {
       name: areaName(region),
-      fullName: region,
-      sido: shortSido(region.split(" ")[0]),
+      fullName: withShortSido(region),
+      sido: sidoOfAddress(region),
       latitude: Number(place.y),
       longitude: Number(place.x),
       ...(rank(place) < LANDMARKS.length ? { near: place.place_name } : {}),

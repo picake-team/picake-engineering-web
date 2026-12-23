@@ -69,6 +69,9 @@ import { distanceKm, formatKm } from "@/apps/web-user/features/quote/utils/quote
 import { shrinkPhoto } from "@/apps/web-user/features/quote/utils/quote-photo.util";
 import { useUserLocation } from "@/apps/web-user/common/hooks/useUserLocation";
 import { requestCurrentPosition } from "@/apps/web-user/common/utils/current-position.util";
+import { reverseGeocode } from "@/apps/web-user/common/utils/kakao-geocode.util";
+import { isWebViewEnvironment } from "@/apps/web-user/common/utils/webview.bridge";
+import { useUserCurrentLocationStore } from "@/apps/web-user/common/store/user-current-location.store";
 import { useAlertStore } from "@/apps/web-user/common/store/alert.store";
 
 const won = (v: number) => `${v / 10_000}만원`;
@@ -171,6 +174,9 @@ export function StepWhen({ now }: { now: Date }) {
   );
 }
 
+/** "현재 위치"를 기다리는 가장 긴 시간 */
+const LOCATE_LIMIT_MS = 20_000;
+
 /* ───────────── 2단계: 어디서 ───────────── */
 export function StepWhere() {
   const { draft, update } = useQuoteDraftStore();
@@ -220,11 +226,28 @@ export function StepWhere() {
     [],
   );
 
+  // 연결이 끊기거나 앱이 답하지 않아도 버튼이 "찾는 중"에 남지 않게 끝을 둔다(권한 창을 기다리는 15초보다 길게)
+  useEffect(() => {
+    if (!locating) return;
+    const giveUp = setTimeout(() => {
+      locateSeq.current += 1;
+      setLocating(false);
+      setLocateFailed(true);
+    }, LOCATE_LIMIT_MS);
+    return () => clearTimeout(giveUp);
+  }, [locating]);
+
   const locate = async () => {
     const seq = ++locateSeq.current;
     setLocateFailed(false);
     setLocating(true);
     const position = location ?? (await requestCurrentPosition());
+    // 홈·검색의 동네도 이 위치로 맞춘다(앱은 위치를 받을 때 함께 한다)
+    if (position && !location && !isWebViewEnvironment()) {
+      void reverseGeocode(position.latitude, position.longitude).then((address) => {
+        if (address) useUserCurrentLocationStore.getState().setAddress(address);
+      });
+    }
     const area =
       position &&
       (await quoteLocalApi

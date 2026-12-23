@@ -78,6 +78,17 @@ describe("matchAddressToRegion", () => {
     });
   });
 
+  it("전남광주통합특별시는 뒤의 구·시로 광주와 전남을 가른다(12-23 — 순천 손님이 광주로 잡혔다)", () => {
+    expect(matchAddressToRegion("전남광주통합특별시 순천시", regions)).toMatchObject({
+      depth1Label: "전남",
+      label: "순천",
+    });
+    expect(matchAddressToRegion("전남광주통합특별시 동구", regions)).toMatchObject({
+      depth1Label: "광주",
+      label: "동구",
+    });
+  });
+
   it("동네 표에 없는 곳이면 null", () => {
     expect(matchAddressToRegion("제주특별자치도 제주시", regions)).toBeNull();
     expect(matchAddressToRegion("", regions)).toBeNull();
