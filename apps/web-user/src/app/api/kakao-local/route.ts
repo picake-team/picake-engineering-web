@@ -115,7 +115,11 @@ export async function GET(request: NextRequest) {
         ? [
             {
               name: doc.region_3depth_name || doc.region_2depth_name,
-              fullName: doc.address_name,
+              // 이름으로 찾은 동네와 같은 모양("서울 성동구 성수동2가")
+              fullName: doc.address_name.replace(
+                doc.region_1depth_name,
+                shortSido(doc.region_1depth_name),
+              ),
               sido: shortSido(doc.region_1depth_name),
               latitude: Number(doc.y),
               longitude: Number(doc.x),
