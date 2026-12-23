@@ -27,6 +27,8 @@ export default async function HomePage() {
     <>
       {/* 검색 결과에 보이는 사이트 이름(픽케이크) */}
       <JsonLd data={buildWebSiteJsonLd()} />
+      {/* 홈은 제목 줄이 없어(동네·알림만) 화면 읽기·검색 로봇에게만 이름을 준다 */}
+      <h1 className="sr-only">픽케이크 - 주문제작 케이크 예약</h1>
       <HomeScreen
         initialBanners={banners?.data}
         initialTrends={trends}

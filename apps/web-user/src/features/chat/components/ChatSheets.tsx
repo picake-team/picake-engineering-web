@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { cutText } from "@/apps/web-user/common/utils/cut-text.util";
 import { BottomSheet } from "@/apps/web-user/common/components/bottom-sheets/BottomSheet";
 import { Button } from "@/apps/web-user/common/components/buttons/Button";
 import { cn } from "@/apps/web-user/common/lib/utils";
@@ -155,7 +156,7 @@ export function ChatReportSheet({
         ))}
         <textarea
           value={detail}
-          onChange={(e) => setDetail(e.target.value.slice(0, 500))}
+          onChange={(e) => setDetail(cutText(e.target.value, 500))}
           placeholder="자세히 적어 주세요(선택)"
           rows={3}
           className={cn(

@@ -16,11 +16,11 @@ import type {
 } from "@/apps/web-user/features/chat/types/chat.type";
 import { trackEvent } from "@/apps/web-user/common/utils/analytics.util";
 
-/** 안 읽은 채팅 방 수(MY 점·숫자). 로그인했을 때만 */
+/** 안 읽은 채팅 방 수(MY 점·숫자). 로그인했을 때만. 서버 그림에 이어 붙은 뒤에만 내준다(useAlarmUnreadCount와 같은 까닭) */
 export function useChatUnread() {
   const hydrated = useAuthHasHydrated();
   const isAuthenticated = useAuthStore((s) => s.isAuthenticated);
-  return useQuery({
+  const { data } = useQuery({
     queryKey: chatQueryKeys.unread(),
     queryFn: chatApi.unread,
     enabled: hydrated && isAuthenticated,
@@ -28,6 +28,7 @@ export function useChatUnread() {
     refetchIntervalInBackground: false,
     retry: false,
   });
+  return { data: hydrated ? data : undefined };
 }
 
 export function useChatList(enabled = true) {

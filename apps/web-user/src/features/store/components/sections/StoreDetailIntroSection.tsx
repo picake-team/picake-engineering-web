@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import Image from "next/image";
+import { cutText } from "@/apps/web-user/common/utils/cut-text.util";
 import { Icon } from "@/apps/web-user/common/components/icons";
 import { LikePop } from "@/apps/web-user/common/components/motion/LikePop";
 import { StoreInfo } from "@/apps/web-user/features/store/types/store.type";
@@ -79,7 +80,7 @@ export function StoreDetailIntroSection({
   const displayDescription =
     isExpanded || !shouldTruncate
       ? store.description
-      : `${store.description?.slice(0, maxLength)}...`;
+      : `${cutText(store.description ?? "", maxLength)}...`;
 
   return (
     <div className="py-6">

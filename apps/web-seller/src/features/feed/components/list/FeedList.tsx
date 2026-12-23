@@ -2,6 +2,7 @@ import React from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import DOMPurify from "isomorphic-dompurify";
 import he from "he";
+import { cutText } from "@/apps/web-seller/common/utils/cut-text.util";
 import type { FeedResponseDto } from "@/apps/web-seller/features/feed/types/feed.dto";
 import { ROUTES } from "@/apps/web-seller/common/constants/paths.constant";
 import { EmptyState } from "@/apps/web-seller/common/components/fallbacks/EmptyState";
@@ -13,7 +14,7 @@ import { EmptyState as AppEmptyState } from "@/apps/web-seller/common/ui/Surface
 function getContentPreview(content: string, maxLength = 80): string {
   const sanitized = DOMPurify.sanitize(content, { ALLOWED_TAGS: [], ALLOWED_ATTR: [] });
   const textContent = he.decode(sanitized.replace(/&nbsp;/g, " ")).trim();
-  return textContent.length > maxLength ? `${textContent.substring(0, maxLength)}...` : textContent;
+  return textContent.length > maxLength ? `${cutText(textContent, maxLength)}...` : textContent;
 }
 
 interface FeedListProps {
