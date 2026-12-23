@@ -49,14 +49,14 @@ export function OrderStatusNotice({ order }: OrderStatusNoticeProps) {
         />
       );
 
-    /* 노쇼: 노쇼 처리 안내 */
+    /* 노쇼: 예약 상세처럼 사장님이 적은 사유를 보인다. 전에는 사유 대신 "케이크는 폐기했어요"를 늘 보였다(앱이 알 수 없는 일, 12-23 검토) */
     case OrderStatus.NO_SHOW:
       return (
         <InfoNotice
           tone="red"
           className="mt-1 mb-4"
           message="노쇼로 처리된 예약이에요."
-          description={`${order.storeName}에서 알려 드려요. 노쇼로 처리되어 케이크는 폐기했어요.`}
+          description={order.sellerNoShowReason ?? undefined}
         />
       );
 

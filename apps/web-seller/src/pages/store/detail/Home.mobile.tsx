@@ -190,7 +190,7 @@ export const StoreDetailHomeMobilePage: React.FC = () => {
             manualFailed={week.manualFailed}
             onRetryOrders={week.refetchOrders}
             onRetryManual={week.refetchManual}
-            emptyText="이 날은 픽업이 없어요"
+            emptyText="이날은 픽업이 없어요"
             emptyClassName="py-2 text-sub text-ink-600"
           />
         </div>

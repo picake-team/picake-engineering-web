@@ -15,6 +15,7 @@ import { useRemoveProductLike } from "@/apps/web-user/features/like/hooks/mutati
 import { useAuthStore } from "@/apps/web-user/common/store/auth.store";
 import { useLoginSheetStore } from "@/apps/web-user/common/store/login-sheet.store";
 import { usePrefetchOnVisible } from "@/apps/web-user/common/hooks/usePrefetchOnVisible";
+import { smallPhotoUrl } from "@/apps/web-user/common/utils/photo-url.util";
 
 interface ProductListProps {
   products: Product[];
@@ -100,7 +101,7 @@ function ProductItem({ product, likeDisabled, priority }: ProductItemProps) {
           <span className="relative w-full h-full aspect-square block overflow-hidden rounded-xl bg-gray-50">
             {/* 첫 줄 두 장은 첫 화면에서 가장 큰 그림이라 서서히 나타나게 하지 않는다(홈 첫 배너와 같음) */}
             <ImageTag
-              src={product.images[0]}
+              src={smallPhotoUrl(product.images[0])}
               alt={product.name}
               fill
               sizes="(min-width: 640px) 320px, 50vw"

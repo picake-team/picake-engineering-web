@@ -9,6 +9,7 @@ import { SliderImage } from "@/apps/web-user/common/components/sliders";
 import { ReviewList } from "@/apps/web-user/common/components/reviews";
 import { ReviewDetailModal } from "../modals/ReviewDetailModal.dynamic";
 import { PhotoReviewListModal } from "../modals/PhotoReviewListModal";
+import { smallPhotoUrl } from "@/apps/web-user/common/utils/photo-url.util";
 
 interface ReviewImage extends SliderImage {
   reviewId: string;
@@ -93,7 +94,7 @@ export function ProductDetailReviewSection({ productId }: ProductDetailReviewSec
                   style={{ width: 130, height: 130 }}
                 >
                   <Image
-                    src={image.url}
+                    src={smallPhotoUrl(image.url)}
                     alt={`사진 후기 ${index + 1}`}
                     width={130}
                     height={130}

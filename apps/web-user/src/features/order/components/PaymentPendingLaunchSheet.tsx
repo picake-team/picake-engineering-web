@@ -103,7 +103,8 @@ function LaunchSheetView({
   }, [isOpen, stillPending, isConfirmOpen, isPending, onClose]);
 
   const extraCount = order.orderItems.length - 1;
-  const productLabel = extraCount > 0 ? `${order.productName} 외 ${extraCount}` : order.productName;
+  const productLabel =
+    extraCount > 0 ? `${order.productName} 외 ${extraCount}개` : order.productName;
 
   // 입금 대기 중인 예약이 있어요 팝업 알림 노출
   useEffect(() => {

@@ -122,6 +122,7 @@ export function QuoteReservationSheet({
       {
         requestId,
         body: {
+          quoteId: quote.id,
           pickupDate: selected.toISOString(),
           expectedTotal: quote.total,
           ...(reserverName.trim() && { reservationContactName: reserverName.trim() }),

@@ -16,6 +16,7 @@ import {
   ALL_REGIONS_RESULT,
 } from "@/apps/web-user/common/utils/region-label.util";
 import { Icon } from "@/apps/web-user/common/components/icons";
+import { useEscapeKey } from "@/apps/web-user/common/hooks/useEscapeKey";
 import { usePageScrollLock } from "@/apps/web-user/common/hooks/usePageScrollLock";
 
 interface RegionSelectSheetProps {
@@ -113,6 +114,7 @@ export function RegionSelectSheet({
 
   // 뒤 화면 스크롤 방지
   usePageScrollLock(isOpen);
+  useEscapeKey(isOpen, onClose);
 
   // 창이 닫히면 기다리던 위치 결과를 버리고 버튼을 푼다
   useEffect(() => {
@@ -275,7 +277,12 @@ export function RegionSelectSheet({
   if (!isOpen) return null;
 
   return (
-    <div className="fixed inset-0 z-sheet-top flex flex-col bg-white max-w-[638px] mx-auto">
+    <div
+      role="dialog"
+      aria-modal="true"
+      aria-label="지역 설정"
+      className="fixed inset-0 z-sheet-top flex flex-col bg-white max-w-[638px] mx-auto"
+    >
       {/* 헤더 */}
       <div className="h-[52px] shrink-0 flex items-center justify-between px-5">
         <div className="flex items-center gap-4">

@@ -21,6 +21,7 @@ import { useAuthStore } from "@/apps/web-user/common/store/auth.store";
 import { useLoginSheetStore } from "@/apps/web-user/common/store/login-sheet.store";
 import { EmptyState } from "@/apps/web-user/common/components/fallbacks/EmptyState";
 import { LoadErrorState } from "@/apps/web-user/common/components/fallbacks/LoadErrorState";
+import { smallPhotoUrl } from "@/apps/web-user/common/utils/photo-url.util";
 
 export function LikedStoreListSection() {
   const router = useRouter();
@@ -80,7 +81,7 @@ export function LikedStoreListSection() {
                 <div className="w-[36px] h-[36px] rounded-full overflow-hidden bg-gray-100 shrink-0">
                   {store.logoImageUrl ? (
                     <Image
-                      src={store.logoImageUrl}
+                      src={smallPhotoUrl(store.logoImageUrl)}
                       alt={store.name}
                       width={36}
                       height={36}

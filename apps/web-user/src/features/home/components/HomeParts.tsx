@@ -164,7 +164,7 @@ export function HomeTopBar({
       <Link
         href={PATHS.ALARM}
         className="relative flex shrink-0 items-center justify-center"
-        aria-label={unread > 0 ? `알람, 미읽음 ${unread}건` : "알람"}
+        aria-label={unread > 0 ? `알림, 안 읽은 알림 ${unread}개` : "알림"}
       >
         <Icon name="alarm" width={24} height={24} />
         {unread > 0 && (

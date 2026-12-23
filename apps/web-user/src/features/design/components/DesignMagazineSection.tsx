@@ -2,6 +2,7 @@
 
 import { useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
+import { DragScrollRow } from "@/apps/web-user/common/components/lists/DragScrollRow";
 import { FadeInImage } from "@/apps/web-user/common/components/motion/FadeInImage";
 import { trackEvent } from "@/apps/web-user/common/utils/analytics.util";
 import {
@@ -77,13 +78,13 @@ export function DesignMagazineSection({
           더 보기 ›
         </Link>
       </div>
-      <div
-        ref={scrollRef}
+      <DragScrollRow
+        rowRef={scrollRef}
         onScroll={onScroll}
         // 첫 카드는 제목과 같은 왼쪽 20px에서 시작하고 다음 카드가 오른쪽에 보인다(2026-11-29: 가운데 맞춤이라 첫 카드 왼쪽이 비어 제목과 어긋나던 것)
-        className="scrollbar-hide mt-[16px] flex snap-x snap-mandatory scroll-px-5 gap-[12px] overflow-x-auto px-5 pb-[10px] pt-[4px]"
+        className="mt-[16px] snap-x snap-mandatory scroll-px-5 gap-[12px] px-5 pb-[10px] pt-[4px]"
       >
-        {designs.map((d, i) => (
+        {designs.map((d) => (
           <div
             key={d.id}
             className="relative aspect-[5/7] w-[200px] shrink-0 snap-start overflow-hidden rounded-2xl bg-gray-50 shadow-[0_6px_18px_rgba(0,0,0,0.12)]"
@@ -93,7 +94,6 @@ export function DesignMagazineSection({
                 src={designImageSrc(d.image.file)}
                 alt={d.name}
                 fill
-                priority={i === 0}
                 sizes="200px"
                 className="object-cover"
               />
@@ -129,7 +129,7 @@ export function DesignMagazineSection({
             {tail}
           </div>
         )}
-      </div>
+      </DragScrollRow>
       <div className="mt-[10px] flex justify-center gap-[7px]" aria-hidden>
         {designs.map((d, i) => (
           <span

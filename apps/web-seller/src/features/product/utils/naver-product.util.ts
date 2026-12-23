@@ -182,10 +182,10 @@ export function getSelectionProblems(
     }
   }
   const bases = picked.filter(({ choice }) => choice.use === "BASE");
-  if (bases.length > 1) problems.push("기본 가격은 하나만 고를 수 있어요.");
+  if (bases.length > 1) problems.push("판매가는 하나만 고를 수 있어요.");
   if (bases.length > 0 && sizes.length > 0) {
     problems.push(
-      "사이즈를 고르면 가장 싼 사이즈가 판매가가 돼요. 기본 가격과 함께 고를 수 없어요.",
+      "사이즈를 고르면 가장 싼 사이즈가 판매가가 돼요. '판매가'와 함께 고를 수 없어요.",
     );
   }
   for (const { option } of bases) {

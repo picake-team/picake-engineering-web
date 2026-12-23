@@ -11,6 +11,7 @@ import {
   formatProductPrice,
   getProductDiscountRate,
 } from "@/apps/web-user/features/product/utils/product-price.util";
+import { smallPhotoUrl } from "@/apps/web-user/common/utils/photo-url.util";
 
 /**
  * 3열 격자의 작은 상품 카드(홈 "바로 예약할 수 있는 케이크", 12-06 운영자 8번).
@@ -38,7 +39,7 @@ export function CakeGridCard({ product, href }: { product: Product; href: string
       <div className="relative aspect-square w-full overflow-hidden rounded-[10px] bg-gray-50">
         {product.images && product.images.length > 0 ? (
           <FadeInImage
-            src={product.images[0]}
+            src={smallPhotoUrl(product.images[0])}
             alt={product.name}
             fill
             sizes="212px"

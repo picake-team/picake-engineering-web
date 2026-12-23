@@ -25,6 +25,7 @@ import { OrderReviewPrompt } from "./OrderReviewPrompt";
 import { PastOrderFilterBar, type PastFilter } from "./PastOrderFilterBar";
 import { EmptyState } from "@/apps/web-user/common/components/fallbacks/EmptyState";
 import { LoadErrorState } from "@/apps/web-user/common/components/fallbacks/LoadErrorState";
+import { smallPhotoUrl } from "@/apps/web-user/common/utils/photo-url.util";
 
 function formatItemName(order: OrderResponse, item: OrderItemResponse) {
   const parts: string[] = [order.productName];
@@ -90,7 +91,7 @@ function PastOrderItem({ order, isLast }: { order: OrderResponse; isLast: boolea
               <div className="w-[44px] h-[44px] rounded overflow-hidden bg-gray-100 shrink-0">
                 {order.productImages?.[0] ? (
                   <Image
-                    src={order.productImages[0]}
+                    src={smallPhotoUrl(order.productImages[0])}
                     alt={order.productName}
                     width={44}
                     height={44}
@@ -123,7 +124,7 @@ function PastOrderItem({ order, isLast }: { order: OrderResponse; isLast: boolea
                 <div className="w-[44px] h-[44px] rounded overflow-hidden bg-gray-100 shrink-0">
                   {thumbnailUrl ? (
                     <Image
-                      src={thumbnailUrl}
+                      src={smallPhotoUrl(thumbnailUrl)}
                       alt={order.productName}
                       width={44}
                       height={44}

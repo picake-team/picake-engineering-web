@@ -14,6 +14,8 @@ import { Toast } from "@/apps/web-user/common/components/toast/Toast";
 import { useKeyboardOpen } from "@/apps/web-user/common/hooks/useKeyboardOpen";
 import type { WritableReviewOrderItem } from "@/apps/web-user/features/review/types/review.type";
 import { IosCustomSchemeRedirect } from "@/apps/web-user/common/components/deep-link/IosCustomSchemeRedirect";
+import { DragScrollRow } from "@/apps/web-user/common/components/lists/DragScrollRow";
+import { smallPhotoUrl } from "@/apps/web-user/common/utils/photo-url.util";
 
 /** 후기 글 최대 글자 수 — 서버 REVIEW_CONTENT_MAX_LENGTH와 같다 */
 const REVIEW_CONTENT_MAX_LENGTH = 2000;
@@ -83,7 +85,12 @@ function OrderItemCard({
     <div className="flex items-center gap-3 border border-gray-200 rounded-2lg p-3">
       <div className="relative w-[72px] h-[72px] flex-shrink-0 rounded-lg overflow-hidden bg-gray-100">
         {productImage ? (
-          <Image src={productImage} alt={productName} fill className="object-cover" />
+          <Image
+            src={smallPhotoUrl(productImage)}
+            alt={productName}
+            fill
+            className="object-cover"
+          />
         ) : (
           <div className="w-full h-full bg-gray-200" />
         )}
@@ -170,7 +177,7 @@ export default function ReviewWritePage() {
       <div className="flex-1 px-5 pt-8 pb-[calc(6rem+env(safe-area-inset-bottom,0px))]">
         {/* 주문 상품 카드 (가로 스크롤) */}
         {order && (
-          <div className="flex gap-2 overflow-x-auto scrollbar-hide">
+          <DragScrollRow className="gap-2">
             {order.orderItems.map((item) => (
               <div key={item.id} className="flex-shrink-0 w-[80%]">
                 <OrderItemCard
@@ -181,7 +188,7 @@ export default function ReviewWritePage() {
                 />
               </div>
             ))}
-          </div>
+          </DragScrollRow>
         )}
 
         {/* 별점 */}

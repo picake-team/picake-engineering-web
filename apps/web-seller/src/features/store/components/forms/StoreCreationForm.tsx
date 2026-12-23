@@ -31,6 +31,7 @@ import { FrameSubmitBar } from "@/apps/web-seller/common/components/layouts/Fram
 import { Textarea } from "@/apps/web-seller/common/components/textareas/Textarea";
 import { BaseInput as Input } from "@/apps/web-seller/common/components/inputs/BaseInput";
 import { AddressInput } from "@/apps/web-seller/common/components/inputs/AddressInput";
+import { ADDRESS_NOT_ON_MAP } from "@/apps/web-seller/common/utils/kakao-address.util";
 import { FormSection } from "@/apps/web-seller/common/components/sections/FormSection";
 import { StoreContactChannels } from "@/apps/web-seller/features/store/components/StoreContactChannels";
 import { StoreRefundCancellationPolicyFields } from "@/apps/web-seller/features/store/components/StoreRefundCancellationPolicyFields";
@@ -93,6 +94,8 @@ function validateStoreForm(form: StoreForm): Errors {
   // 주소는 주소 검색으로만 정한다(비어 있으면 서버가 영어 오류를 돌려줘서 여기서 먼저 막는다)
   if (!form.roadAddress?.trim() && !form.address?.trim()) {
     errors.address = "주소 검색으로 스토어 주소를 정해 주세요.";
+  } else if (!(form.latitude && form.longitude)) {
+    errors.address = ADDRESS_NOT_ON_MAP;
   }
   set("detailAddress", validateDetailAddress(form.detailAddress));
   if (!form.bankName) errors.bankName = "은행을 골라 주세요.";

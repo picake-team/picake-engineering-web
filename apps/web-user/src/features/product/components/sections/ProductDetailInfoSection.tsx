@@ -9,6 +9,7 @@ import {
   getProductDiscountRate,
   isProductOnSale,
 } from "@/apps/web-user/features/product/utils/product-price.util";
+import { smallPhotoUrl } from "@/apps/web-user/common/utils/photo-url.util";
 
 interface ProductDetailInfoSectionProps {
   product: Product;
@@ -33,7 +34,7 @@ export function ProductDetailInfoSection({ product }: ProductDetailInfoSectionPr
         >
           {product.storeLogoImageUrl ? (
             <Image
-              src={product.storeLogoImageUrl}
+              src={smallPhotoUrl(product.storeLogoImageUrl)}
               alt={product.storeName}
               width={14}
               height={14}

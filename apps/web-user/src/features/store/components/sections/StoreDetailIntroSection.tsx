@@ -18,6 +18,7 @@ import {
   COPY_FAILED_IN_BUTTON_MESSAGE,
   copyText,
 } from "@/apps/web-user/common/utils/clipboard.util";
+import { smallPhotoUrl } from "@/apps/web-user/common/utils/photo-url.util";
 
 interface StoreDetailIntroSectionProps {
   store: StoreInfo;
@@ -91,7 +92,7 @@ export function StoreDetailIntroSection({
         <div className="w-12 h-12 relative rounded-full overflow-hidden flex-shrink-0">
           {store.logoImageUrl ? (
             <Image
-              src={store.logoImageUrl}
+              src={smallPhotoUrl(store.logoImageUrl)}
               alt={`${store.name} 로고`}
               fill
               sizes="48px"
@@ -189,7 +190,7 @@ export function StoreDetailIntroSection({
 
       {copyResult !== null && (
         <Toast
-          message={copyResult ? "주소가 복사됐어요!" : COPY_FAILED_IN_BUTTON_MESSAGE}
+          message={copyResult ? "주소를 복사했어요" : COPY_FAILED_IN_BUTTON_MESSAGE}
           iconName={copyResult ? "checkCircle" : "alertCircle"}
           iconClassName={copyResult ? "text-green-400" : "text-red-400"}
           variant="row"

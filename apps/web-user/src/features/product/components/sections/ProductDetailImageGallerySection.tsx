@@ -10,6 +10,7 @@ import { EmptyState } from "@/apps/web-user/common/components/fallbacks/EmptySta
 import "swiper/css";
 import "swiper/css/pagination";
 import "swiper/css/thumbs";
+import { smallPhotoUrl } from "@/apps/web-user/common/utils/photo-url.util";
 
 interface ProductDetailImageGallerySectionProps {
   images: string[];
@@ -66,6 +67,7 @@ export function ProductDetailImageGallerySection({
                 sizes="(min-width: 640px) 640px, 100vw"
                 className="object-cover"
                 priority={index === 0}
+                fetchPriority={index === 0 ? "high" : undefined}
               />
             </button>
           </SwiperSlide>
@@ -86,7 +88,7 @@ export function ProductDetailImageGallerySection({
             <SwiperSlide key={index} className="!w-[60px] cursor-pointer">
               <div className="w-[60px] h-[60px] relative rounded-xl overflow-hidden after:absolute after:inset-0 after:z-10 after:pointer-events-none">
                 <Image
-                  src={image}
+                  src={smallPhotoUrl(image)}
                   alt={`${productName} - 썸네일 ${index + 1}`}
                   fill
                   sizes="60px"

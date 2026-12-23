@@ -5,6 +5,7 @@ import { cn } from "@/apps/web-user/common/lib/utils";
 import { NO_REPLAY } from "@/apps/web-user/common/constants/replay.constant";
 import { OrderStatusBadge } from "@/apps/web-user/features/order/components/OrderStatusBadge";
 import { OrderStatus, type OrderResponse } from "@/apps/web-user/features/order/types/order.type";
+import { smallPhotoUrl } from "@/apps/web-user/common/utils/photo-url.util";
 
 /**
  * 견적으로 만든 예약(기획 I-01)의 "예약 상품" 칸. 상품 대신 가게 견적(금액·비슷한 정도·사장님 메모)과
@@ -31,7 +32,7 @@ export function QuoteOrderCard({
       <div className="flex gap-[12px]">
         <div className="h-[64px] w-[64px] shrink-0 overflow-hidden rounded-lg bg-white">
           {image ? (
-            <img src={image} alt="" className="h-full w-full object-cover" />
+            <img src={smallPhotoUrl(image)} alt="" className="h-full w-full object-cover" />
           ) : (
             <div className="flex h-full items-center justify-center">
               <Icon name="logoPicake" width={32} height={32} />

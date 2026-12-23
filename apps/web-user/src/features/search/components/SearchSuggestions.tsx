@@ -2,6 +2,7 @@
 
 import { useMemo } from "react";
 import { Icon } from "@/apps/web-user/common/components/icons";
+import { DragScrollRow } from "@/apps/web-user/common/components/lists/DragScrollRow";
 import {
   recommendedSearchKeywords,
   type SearchSuggestion,
@@ -96,7 +97,7 @@ export function SearchSuggestions({
               전체 삭제
             </button>
           </div>
-          <div className="flex gap-2 overflow-x-auto px-5 pb-2 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+          <DragScrollRow className="gap-2 px-5 pb-2">
             {recent.map((term) => (
               <span key={term} className={`${CHIP} pr-0`}>
                 <button
@@ -116,7 +117,7 @@ export function SearchSuggestions({
                 </button>
               </span>
             ))}
-          </div>
+          </DragScrollRow>
         </section>
       )}
       {trend?.items.length ? (

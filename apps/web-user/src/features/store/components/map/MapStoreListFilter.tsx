@@ -15,6 +15,7 @@ import {
 import type { ProductCategoryType } from "@/apps/web-user/features/product/types/product.type";
 import { trackEvent } from "@/apps/web-user/common/utils/analytics.util";
 import { usePageScrollLock } from "@/apps/web-user/common/hooks/usePageScrollLock";
+import { useEscapeKey } from "@/apps/web-user/common/hooks/useEscapeKey";
 
 // ---------------------------------------------------------------------------
 // 필터 활성 여부
@@ -144,16 +145,7 @@ export function MapStoreListFilter({
     onPanelOpenChange?.(panelOpen);
   }, [panelOpen, onPanelOpenChange]);
 
-  useEffect(() => {
-    if (!panelOpen) return;
-    const onKeyDown = (e: KeyboardEvent) => {
-      if (e.key === "Escape") setPanelOpen(false);
-    };
-    document.addEventListener("keydown", onKeyDown);
-    return () => {
-      document.removeEventListener("keydown", onKeyDown);
-    };
-  }, [panelOpen]);
+  useEscapeKey(panelOpen, () => setPanelOpen(false));
 
   usePageScrollLock(panelOpen);
 

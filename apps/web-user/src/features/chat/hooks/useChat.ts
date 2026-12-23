@@ -166,6 +166,8 @@ export function useChatRoom(input: {
       const res = await chatApi.messages(threadId, { before: messages[0].id });
       setMessages((prev) => mergeMessages(prev, res.messages));
       setHasMore(res.hasMore);
+    } catch {
+      // 잠깐 실패는 다시 위로 올릴 때(잡지 않으면 오류 기록에 처리 안 된 오류로 쌓인다)
     } finally {
       setLoadingOlder(false);
     }

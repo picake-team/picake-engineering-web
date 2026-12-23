@@ -284,7 +284,7 @@ export const MypageIndexMobilePage: React.FC = () => {
             open={logoutOpen}
             onClose={() => setLogoutOpen(false)}
             title="로그아웃할까요?"
-            description="이 휴대폰으로는 주문 알림이 오지 않아요."
+            description="로그아웃하면 이 기기로는 주문 알림이 오지 않아요."
             footer={
               <ButtonPair>
                 <Button variant="secondary" onClick={() => setLogoutOpen(false)}>

@@ -8,6 +8,8 @@ import type { Swiper as SwiperType } from "swiper";
 import { Review } from "@/apps/web-user/features/review/types/review.type";
 import { Icon } from "@/apps/web-user/common/components/icons";
 import { usePageScrollLock } from "@/apps/web-user/common/hooks/usePageScrollLock";
+import { formatRating } from "@/apps/web-user/features/review/utils/rating.util";
+import { useEscapeKey } from "@/apps/web-user/common/hooks/useEscapeKey";
 
 interface ImageWithReview {
   url: string;
@@ -54,25 +56,15 @@ export const ReviewDetailModal: React.FC<ReviewDetailModalProps> = ({
     return index >= 0 ? index : 0;
   }, [allImages, initialReviewId]);
 
+  useEscapeKey(isOpen, onClose);
+
   useEffect(() => {
-    const handleEsc = (e: KeyboardEvent) => {
-      if (e.key === "Escape") {
-        onClose();
-      }
-    };
-
-    if (isOpen) {
-      document.addEventListener("keydown", handleEsc);
-      setCurrentIndex(initialSlideIndex);
-      setIsExpanded(false);
-      setIsTextExpanded(false);
-      swiper?.slideTo(initialSlideIndex, 0);
-    }
-
-    return () => {
-      document.removeEventListener("keydown", handleEsc);
-    };
-  }, [isOpen, onClose, swiper, initialSlideIndex]);
+    if (!isOpen) return;
+    setCurrentIndex(initialSlideIndex);
+    setIsExpanded(false);
+    setIsTextExpanded(false);
+    swiper?.slideTo(initialSlideIndex, 0);
+  }, [isOpen, swiper, initialSlideIndex]);
 
   usePageScrollLock(isOpen);
 
@@ -124,8 +116,6 @@ export const ReviewDetailModal: React.FC<ReviewDetailModalProps> = ({
     const d = new Date(date);
     return `${d.getFullYear()}.${String(d.getMonth() + 1).padStart(2, "0")}.${String(d.getDate()).padStart(2, "0")}`;
   };
-
-  const roundedRating = Math.round(currentReview.rating);
 
   // 리뷰 박스 드래그 핸들러
   const handleTouchStart = (e: React.TouchEvent) => {
@@ -254,7 +244,7 @@ export const ReviewDetailModal: React.FC<ReviewDetailModalProps> = ({
           <div className="flex items-center justify-between gap-3 mb-3">
             <span className="flex items-center gap-[2px]">
               <Icon name="star" width={18} height={18} className="text-yellow-400" />
-              <span className="font-bold text-white">{roundedRating}</span>
+              <span className="font-bold text-white">{formatRating(currentReview.rating)}</span>
             </span>
             <div className="flex items-center gap-[24px] text-sm text-gray-300">
               <span className="relative before:content-[''] before:absolute before:right-[-12px] before:top-1/2 before:-translate-y-1/2 before:w-[1px] before:h-[8px] before:bg-gray-300">

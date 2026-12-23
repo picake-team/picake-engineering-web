@@ -180,7 +180,7 @@ export const StoreDetailPrintOrdersPage: React.FC = () => {
         </div>
       ) : sheets.length === 0 ? (
         <p className="rounded-card border border-dashed border-ink-200 px-5 py-10 text-center text-body text-ink-600">
-          이 날은 픽업이 없어요
+          이날은 픽업이 없어요
         </p>
       ) : (
         <div className="flex flex-col gap-4 print:block print:space-y-3">

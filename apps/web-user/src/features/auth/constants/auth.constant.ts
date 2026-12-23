@@ -1,6 +1,6 @@
 /** 손님 화면에 보이는 입력 안내 글(화면 글, 해요체로 바꿔도 된다) */
 const AUTH_ERROR_MESSAGES = {
-  PHONE_INVALID_FORMAT: "올바른 휴대폰번호 형식을 입력해주세요. (예: 01012345678)",
+  PHONE_INVALID_FORMAT: "올바른 휴대폰 번호 형식을 입력해 주세요. (예: 01012345678)",
   VERIFICATION_CODE_INVALID_FORMAT: "올바른 인증번호 형식을 입력해주세요. (예: 123456)",
   NAME_REQUIRED: "이름을 입력해주세요.",
   NAME_MAX_LENGTH: "이름은 50자 이하로 입력해주세요.",

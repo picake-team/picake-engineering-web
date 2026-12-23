@@ -9,6 +9,8 @@ import { formatOrderItemSummary } from "@/apps/web-user/features/product/utils/c
 import { Icon } from "@/apps/web-user/common/components/icons";
 import { ImageSlider } from "@/apps/web-user/common/components/sliders";
 import { PATHS } from "@/apps/web-user/common/constants/paths.constant";
+import { formatRating } from "@/apps/web-user/features/review/utils/rating.util";
+import { smallPhotoUrl } from "@/apps/web-user/common/utils/photo-url.util";
 
 interface MyReviewItemProps {
   review: MyReview;
@@ -70,7 +72,7 @@ export function MyReviewItem({ review, onDelete, onImageClick }: MyReviewItemPro
       <div className="flex items-center gap-2 mb-3">
         <span className="flex items-center gap-[2px]">
           <Icon name="star" width={18} height={18} className="text-yellow-400" />
-          <span className="text-sm font-bold text-gray-900">{Math.round(review.rating)}</span>
+          <span className="text-sm font-bold text-gray-900">{formatRating(review.rating)}</span>
         </span>
         <span className="text-xs text-gray-500">{formatDate(review.createdAt)}</span>
       </div>
@@ -109,7 +111,7 @@ export function MyReviewItem({ review, onDelete, onImageClick }: MyReviewItemPro
           <span className="w-[40px] h-[40px] relative rounded-lg overflow-hidden flex-shrink-0">
             {review.productImageUrl ? (
               <Image
-                src={review.productImageUrl}
+                src={smallPhotoUrl(review.productImageUrl)}
                 alt={review.productName}
                 width={40}
                 height={40}

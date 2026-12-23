@@ -20,7 +20,7 @@ function getOptionError(option: CustomOptionDto, sameNameCount: number): string 
   const name = option.name.trim();
   if (!name) return "옵션명을 입력해 주세요.";
   if ((RESERVED_CUSTOM_OPTION_NAMES as readonly string[]).includes(name)) {
-    return `'${name}'${eunNeun(name)} 위 케이크 옵션에서 설정해 주세요.`;
+    return `'${name}'${eunNeun(name)} 위 '가격과 사이즈'에서 정해 주세요.`;
   }
   if (sameNameCount > 1) return "같은 이름의 옵션이 있어요.";
 
@@ -42,11 +42,11 @@ function getOptionError(option: CustomOptionDto, sameNameCount: number): string 
           choice.price > CUSTOM_OPTION_LIMITS.MAX_CHOICE_PRICE,
       )
     ) {
-      return `옵션가는 0원 ~ ${CUSTOM_OPTION_LIMITS.MAX_CHOICE_PRICE.toLocaleString()}원 사이로 입력해 주세요.`;
+      return `추가금은 0원 ~ ${CUSTOM_OPTION_LIMITS.MAX_CHOICE_PRICE.toLocaleString()}원 사이로 입력해 주세요.`;
     }
     const hasVisibleChoice = choices.some((choice) => choice.visible === EnableStatus.ENABLE);
     if (option.required && option.visible === EnableStatus.ENABLE && !hasVisibleChoice) {
-      return "필수 옵션인데 노출된 옵션값이 없어요. 이대로면 아무도 주문할 수 없어요.";
+      return "필수 옵션인데 손님에게 보이는 옵션값이 없어요. 이대로면 아무도 주문할 수 없어요.";
     }
     if (option.type === CustomOptionType.MULTI_SELECT && option.maxSelect !== undefined) {
       if (option.maxSelect < 1) return "최대 선택 개수는 1개 이상이어야 해요.";

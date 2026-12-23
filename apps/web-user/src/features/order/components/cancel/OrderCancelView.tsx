@@ -13,10 +13,12 @@ import { OrderResponse, OrderStatus } from "@/apps/web-user/features/order/types
 import { useCancelBeforePayment } from "@/apps/web-user/features/order/hooks/mutations/useCancelBeforePayment";
 import { RadioGroup, RadioOption } from "@/apps/web-user/common/components/inputs/RadioGroup";
 import { Icon } from "@/apps/web-user/common/components/icons";
+import { DragScrollRow } from "@/apps/web-user/common/components/lists/DragScrollRow";
 import { usePendingToastStore } from "@/apps/web-user/common/store/pending-toast.store";
 import { useCancelFlowStore } from "@/apps/web-user/common/store/cancel-flow.store";
 import { PATHS } from "@/apps/web-user/common/constants/paths.constant";
 import { trackEvent } from "@/apps/web-user/common/utils/analytics.util";
+import { smallPhotoUrl } from "@/apps/web-user/common/utils/photo-url.util";
 
 const PRE_PAYMENT_CANCELLABLE_STATUSES: OrderStatus[] = [
   OrderStatus.RESERVATION_REQUESTED,
@@ -142,7 +144,7 @@ export function OrderCancelView({ order }: OrderCancelViewProps) {
         {/* 취소상품 */}
         <section>
           <h2 className="text-lg/[25px] font-bold text-gray-900 mb-3">취소상품</h2>
-          <div className="flex gap-2 overflow-x-auto scrollbar-hide -mx-5 px-5">
+          <DragScrollRow className="-mx-5 gap-2 px-5">
             {order.orderItems.map((item) => (
               <div
                 key={item.id}
@@ -151,7 +153,7 @@ export function OrderCancelView({ order }: OrderCancelViewProps) {
                 <div className="relative w-[72px] h-[72px] flex-shrink-0 rounded overflow-hidden">
                   {productImage ? (
                     <Image
-                      src={productImage}
+                      src={smallPhotoUrl(productImage)}
                       alt={order.productName}
                       fill
                       className="object-cover"
@@ -167,7 +169,7 @@ export function OrderCancelView({ order }: OrderCancelViewProps) {
                 </div>
               </div>
             ))}
-          </div>
+          </DragScrollRow>
         </section>
 
         {/* 취소사유 */}

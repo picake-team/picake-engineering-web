@@ -5,7 +5,7 @@ import { BottomNav } from "@/apps/web-user/common/components/navigation/BottomNa
 export default function LocationTermsPage() {
   return (
     <>
-      <Header variant="back-title" title="위치정보 이용약관" />
+      <Header variant="back-title" title="위치기반서비스 이용약관" />
       <TermsDocumentScreen termsType="CONSUMER_LOCATION_TERMS" />
       <BottomNav />
     </>

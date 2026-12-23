@@ -237,6 +237,8 @@ export interface ConsumerQuoteSection {
 
 /** 견적으로 예약하기(기획 I-01) */
 export interface ReserveQuoteBody {
+  /** 예약 창에서 본 견적(다른 기기에서 다시 골라 달라졌으면 서버가 막는다 — 금액이 같으면 합계로는 모른다) */
+  quoteId?: string;
   pickupDate: string;
   reservationContactName?: string;
   reservationPhone?: string;

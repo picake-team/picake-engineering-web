@@ -13,14 +13,15 @@ export function LocationPermissionModal() {
     (s) => s.closeLocationPermissionModal,
   );
 
+  // 브라우저는 우리가 설정 화면을 열어 줄 수 없다("설정"을 눌러도 창만 닫히던 것) → 확인 하나만
+  const canOpenSettings = isWebViewEnvironment();
+
   const handleClose = () => {
     closeLocationPermissionModal();
   };
 
   const handleOpenSettings = () => {
-    if (isWebViewEnvironment()) {
-      openAppSettings();
-    }
+    openAppSettings();
     closeLocationPermissionModal();
   };
 
@@ -29,9 +30,14 @@ export function LocationPermissionModal() {
       isOpen={isOpen}
       onClose={handleClose}
       title="위치 권한을 확인할 수 없어요"
-      description="설정에서 위치 권한을 허용해 주세요."
-      confirmText="취소"
-      confirmVariant="outline"
+      description={
+        canOpenSettings
+          ? "설정에서 위치 권한을 허용해 주세요."
+          : "브라우저 설정에서 위치 권한을 허용해 주세요."
+      }
+      confirmText={canOpenSettings ? "취소" : "확인"}
+      confirmVariant={canOpenSettings ? "outline" : "primary"}
+      hideCancel={!canOpenSettings}
       cancelText="설정"
       cancelVariant="primary"
       onConfirm={handleClose}

@@ -23,7 +23,8 @@ import { ROUTES } from "@/apps/web-seller/common/constants/route-paths.constant"
 import { canGoBackInApp } from "@/apps/web-seller/common/hooks/useLeaveAfterSave";
 import { getOrderStatusLabel } from "@/apps/web-seller/features/order/utils/order-status-ui.util";
 import { chatApi } from "@/apps/web-seller/features/chat/apis/chat.api";
-import { shrinkPhoto, useSellerChatRoom } from "@/apps/web-seller/features/chat/hooks/useChat";
+import { shrinkPhoto } from "@/apps/web-seller/common/utils/photo.util";
+import { useSellerChatRoom } from "@/apps/web-seller/features/chat/hooks/useChat";
 import { QuoteRequestPanel } from "@/apps/web-seller/features/quote/components/QuoteRequestPanel";
 import {
   CHAT_LIMITS,
@@ -38,6 +39,7 @@ import type {
   ChatReportReason,
   ChatWriteState,
 } from "@/apps/web-seller/features/chat/types/chat.type";
+import { smallPhotoUrl } from "@/apps/web-seller/common/utils/photo-url.util";
 
 // 날짜는 "11월 12일(목)"(올해가 아니면 해), 시각은 24시 "20:05" — 판매자 앱 디자인 기준(kst-date.util)
 const dayLabel = (iso: string) => formatKstMonthDayWeek(iso);
@@ -93,7 +95,11 @@ function CardView({ card, onOpen }: { card: ChatCard; onOpen?: () => void }) {
       className="flex w-[min(248px,calc(100vw-120px))] items-center gap-3 rounded-card border border-ink-100 bg-white p-3 text-left"
     >
       {card.imageUrl ? (
-        <img src={card.imageUrl} alt="" className="size-12 shrink-0 rounded-control object-cover" />
+        <img
+          src={smallPhotoUrl(card.imageUrl)}
+          alt=""
+          className="size-12 shrink-0 rounded-control object-cover"
+        />
       ) : (
         <span className="size-12 shrink-0 rounded-control bg-ink-50" />
       )}

@@ -1,16 +1,5 @@
 import { createElement, Fragment } from "react";
 
-export const APP_ONLY_MODAL = {
-  title: "픽케이크 앱이 필요해요",
-  description: createElement(
-    Fragment,
-    null,
-    "이 기능은 픽케이크 앱에서 쓸 수 있어요.",
-    createElement("br"),
-    "더욱 편리한 이용을 위해 다운로드해주세요.",
-  ),
-} as const;
-
 export const PAYMENT_COMPLETE_MODAL = {
   title: "입금 완료",
   description: createElement(

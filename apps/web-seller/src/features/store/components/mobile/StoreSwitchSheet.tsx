@@ -11,12 +11,13 @@ import { rememberLastStoreId } from "@/apps/web-seller/common/utils/last-store.u
 import { useMyStores } from "@/apps/web-seller/features/store/hooks/queries/useMyStores";
 import { useNotificationUnreadCount } from "@/apps/web-seller/features/notification/hooks/queries/useNotificationQuery";
 import type { StoreResponseDto } from "@/apps/web-seller/features/store/types/store.dto";
+import { smallPhotoUrl } from "@/apps/web-seller/common/utils/photo-url.util";
 
 function StoreLogo({ store }: { store: StoreResponseDto }) {
   return (
     <span className="flex size-11 shrink-0 items-center justify-center overflow-hidden rounded-control bg-ink-50">
       {store.logoImageUrl ? (
-        <img src={store.logoImageUrl} alt="" className="size-full object-cover" />
+        <img src={smallPhotoUrl(store.logoImageUrl)} alt="" className="size-full object-cover" />
       ) : null}
     </span>
   );
