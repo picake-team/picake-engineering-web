@@ -1,6 +1,8 @@
 "use client";
 
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useAlertStore } from "@/apps/web-user/common/store/alert.store";
+import getApiMessage from "@/apps/web-user/common/utils/getApiMessage";
 import { useAuthStore } from "@/apps/web-user/common/store/auth.store";
 import { useLoginSheetStore } from "@/apps/web-user/common/store/login-sheet.store";
 import { trackEvent } from "@/apps/web-user/common/utils/analytics.util";
@@ -28,6 +30,7 @@ export function useToggleDesignLike() {
   const queryClient = useQueryClient();
   const isAuthenticated = useAuthStore((s) => s.isAuthenticated);
   const openLoginSheet = useLoginSheetStore((s) => s.openLoginSheet);
+  const { showAlert } = useAlertStore();
   const key = designQueryKeys.likes(true);
 
   const mutation = useMutation({
@@ -46,8 +49,9 @@ export function useToggleDesignLike() {
       });
       return { prev };
     },
-    onError: (_e, _v, ctx) => {
+    onError: (error, _v, ctx) => {
       if (ctx?.prev) queryClient.setQueryData(key, ctx.prev);
+      showAlert({ type: "error", title: "오류", message: getApiMessage.error(error) });
     },
     // 로그인 직후 첫 불러오기를 취소했을 수 있어 끝나면 다시 받아 맞춘다
     onSettled: () => void queryClient.invalidateQueries({ queryKey: ["design", "likes"] }),

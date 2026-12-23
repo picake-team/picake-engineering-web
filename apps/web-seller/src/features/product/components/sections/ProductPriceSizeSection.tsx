@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Plus, Trash2 } from "lucide-react";
 import { BaseButton as Button } from "@/apps/web-seller/common/components/buttons/BaseButton";
 import { BaseInput as Input } from "@/apps/web-seller/common/components/inputs/BaseInput";
@@ -42,21 +42,32 @@ export function ProductPriceSizeSection({ form, errors, onChange, disabled }: Pr
   const priceLabel = quote ? "손님 화면" : "손님 결제";
   const priceSuffix = quote ? "~" : "";
   const inFrame = useInMobileFrame();
-  // 정가가 판매가보다 크면(수정 화면·네이버 가져오기) 할인 중으로 본다
-  const [discountOn, setDiscountOn] = useState(false);
-  const discount =
-    discountOn ||
-    (form.originalPrice != null && form.salePrice != null && form.originalPrice > form.salePrice);
-  const setDiscount = (on: boolean) => setDiscountOn(on);
+  // 정가가 판매가보다 크면(수정 화면·네이버 가져오기) 할인 중으로 본다. 끄는 것은 스위치로만 — 칸 값으로 그때그때 셈하면
+  // 판매가를 지우고 다시 치는 순간 할인이 꺼져 정가까지 새 판매가로 바뀌었다(12-23 검토)
+  const pricedAsDiscount =
+    form.originalPrice != null && form.salePrice != null && form.originalPrice > form.salePrice;
+  const [discount, setDiscount] = useState(pricedAsDiscount);
+  // 이 칸에서 고친 값이면 스위치를 그대로 두고, 바깥에서 채운 값(네이버 다시 불러오기, 다른 기기에서 고친 값)이면 그 값으로 다시 정한다
+  const lastOwn = useRef<{ originalPrice?: number; salePrice?: number } | null>(null);
+  const changePrice = (prices: { originalPrice?: number; salePrice?: number }) => {
+    lastOwn.current = { originalPrice: form.originalPrice, salePrice: form.salePrice, ...prices };
+    onChange(prices);
+  };
+  useEffect(() => {
+    const own = lastOwn.current;
+    if (own && own.originalPrice === form.originalPrice && own.salePrice === form.salePrice) return;
+    lastOwn.current = null;
+    setDiscount(pricedAsDiscount);
+  }, [form.originalPrice, form.salePrice, pricedAsDiscount]);
   const base = form.salePrice ?? 0;
   const sizes = form.cakeSizeOptions ?? [];
 
   const setSalePrice = (salePrice: number | undefined) =>
-    onChange(discount ? { salePrice } : { salePrice, originalPrice: salePrice });
+    changePrice(discount ? { salePrice } : { salePrice, originalPrice: salePrice });
 
   const toggleDiscount = (on: boolean) => {
     setDiscount(on);
-    if (!on) onChange({ originalPrice: form.salePrice });
+    if (!on) changePrice({ originalPrice: form.salePrice });
   };
 
   const updateSize = (index: number, patch: Partial<CakeSizeOptionDto>) =>
@@ -120,7 +131,7 @@ export function ProductPriceSizeSection({ form, errors, onChange, disabled }: Pr
                 suffix="원"
                 aria-label="할인 전 가격(원)"
                 value={form.originalPrice}
-                onChange={(originalPrice) => onChange({ originalPrice })}
+                onChange={(originalPrice) => changePrice({ originalPrice })}
                 placeholder="예: 42000"
                 min={0}
                 disabled={disabled}
@@ -130,7 +141,7 @@ export function ProductPriceSizeSection({ form, errors, onChange, disabled }: Pr
               <div className="flex items-center gap-2">
                 <NumberInput
                   value={form.originalPrice}
-                  onChange={(originalPrice) => onChange({ originalPrice })}
+                  onChange={(originalPrice) => changePrice({ originalPrice })}
                   placeholder="예: 42000"
                   min={0}
                   disabled={disabled}

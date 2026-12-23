@@ -1,6 +1,7 @@
 import { useQuery } from "@tanstack/react-query";
 import { QUERY_STALE_TIME } from "@/apps/web-user/common/constants/query-cache.constants";
 import { useQueryErrorAlert } from "@/apps/web-user/common/hooks/useQueryErrorAlert";
+import { keepPlaceholder } from "@/apps/web-user/common/utils/keep-placeholder.util";
 import { productApi } from "@/apps/web-user/features/product/apis/product.api";
 import { productQueryKeys } from "@/apps/web-user/features/product/constants/productQueryKeys.constant";
 import { Product } from "@/apps/web-user/features/product/types/product.type";
@@ -10,13 +11,15 @@ import { Product } from "@/apps/web-user/features/product/types/product.type";
  * 로그인 상태로 바로 새로 받는다(첫 화면 사진이 처음부터 받아지게)
  */
 export function useProductDetail(productId: string, placeholder?: Product) {
-  const query = useQuery<Product>({
+  const prefetched = placeholder?.id === productId ? placeholder : undefined;
+  const result = useQuery<Product>({
     queryKey: productQueryKeys.detail(productId),
     queryFn: () => productApi.getProductDetail(productId),
     enabled: !!productId,
     staleTime: QUERY_STALE_TIME.DETAIL,
-    placeholderData: placeholder?.id === productId ? placeholder : undefined,
+    placeholderData: prefetched,
   });
+  const query = keepPlaceholder(result, prefetched);
 
   useQueryErrorAlert(query);
 

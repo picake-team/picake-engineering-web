@@ -1,5 +1,6 @@
 "use client";
 
+import { tossTransferUrl } from "@/apps/web-user/features/order/utils/toss-transfer.util";
 import { PATHS } from "@/apps/web-user/common/constants/paths.constant";
 import { useEffect, useRef, useState } from "react";
 import { BottomSheet } from "@/apps/web-user/common/components/bottom-sheets/BottomSheet";
@@ -143,7 +144,7 @@ export function EasyPaymentBottomSheet({
                   payment_method: "toss",
                 });
                 handleDeepLink(
-                  `supertoss://send?bank=${bankName}&accountNo=${bankAccountNumber}&amount=${amount}`,
+                  tossTransferUrl({ bankName, accountNumber: bankAccountNumber, amount }),
                 );
               },
             },

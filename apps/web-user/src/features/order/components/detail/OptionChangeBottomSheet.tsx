@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useLayoutEffect, useMemo, useState } from "react";
 import { isAxiosError } from "axios";
 import { useQueryClient } from "@tanstack/react-query";
 import { BottomSheet } from "@/apps/web-user/common/components/bottom-sheets/BottomSheet";
@@ -71,7 +71,8 @@ export function OptionChangeBottomSheet({
 
   // 시트 오픈(또는 상품 옵션 갱신) 시 현재 주문 항목 값으로 초기화
   // 판매자가 숨기거나 삭제한 사이즈·옵션값은 비워 두고 다시 고르게 한다
-  useEffect(() => {
+  // (그리기 전에 채운다 — 뒤에 채우면 옵션이 빈 총 금액이 한순간 보인다)
+  useLayoutEffect(() => {
     if (!isOpen || !item) return;
     setSelectedSizeId(sizeOptions.some((o) => o.id === item.sizeId) ? (item.sizeId ?? "") : "");
     setSelections(selectedOptionsToSelections(item.selectedOptions));
@@ -89,6 +90,20 @@ export function OptionChangeBottomSheet({
       : missingRequiredOption
         ? `option:${missingRequiredOption.id}`
         : null;
+
+  // 다른 항목은 저장된 금액 그대로 + 이 항목의 새 금액. 예약한 뒤 가게가 값을 바꿨으면 글자만 고쳐도 지금 값으로 다시 셈하므로
+  // (서버와 같은 규칙) 누르기 전에 바뀔 금액을 보인다(12-23 검토 — "옵션 변경 완료"만 뜨고 총액이 올라 있었다)
+  const nextTotalPrice = product
+    ? order.orderItems
+        .filter((orig) => orig.id !== item.id)
+        .reduce((sum, orig) => sum + orig.itemPrice * orig.quantity, 0) +
+      calculateItemPrice({
+        basePrice: product.salePrice,
+        sizePrice: selectedSize?.price,
+        optionsPrice: calculateOptionsPrice(customOptions, selections),
+      }) *
+        item.quantity
+    : order.totalPrice;
 
   const handleConfirm = async () => {
     if (!product || isSubmitting) return;
@@ -110,18 +125,6 @@ export function OptionChangeBottomSheet({
         );
       }
 
-      const itemPrice = calculateItemPrice({
-        basePrice: product.salePrice,
-        sizePrice: selectedSize?.price,
-        optionsPrice: calculateOptionsPrice(customOptions, selections),
-      });
-      // 다른 항목은 저장된 금액 그대로 + 이 항목의 새 금액
-      const totalPrice =
-        order.orderItems
-          .filter((orig) => orig.id !== item.id)
-          .reduce((sum, orig) => sum + orig.itemPrice * orig.quantity, 0) +
-        itemPrice * item.quantity;
-
       trackEvent("request_change_reservation", {
         reservation_id: order.id,
         change_type: "product_option",
@@ -141,7 +144,7 @@ export function OptionChangeBottomSheet({
             options: toOrderItemOptionInputs(customOptions, selections, uploadedImageUrls),
             ...(requestMessage && { requestMessage }),
             quantity: item.quantity,
-            totalPrice,
+            totalPrice: nextTotalPrice,
             productOptionsVersion: product.optionsVersion,
           },
         },
@@ -178,17 +181,31 @@ export function OptionChangeBottomSheet({
       onClose={isSubmitting ? () => {} : onClose}
       title="옵션 변경"
       footer={
-        <div className="flex gap-2 px-5 py-3">
-          <span className="flex-1">
-            <Button variant="outline" onClick={onClose} disabled={isSubmitting}>
-              취소
-            </Button>
-          </span>
-          <span className="flex-[2]">
-            <Button onClick={handleConfirm} disabled={!product} loading={isSubmitting}>
-              {isSubmitting ? "변경 중…" : "변경완료"}
-            </Button>
-          </span>
+        <div className="px-5 py-3">
+          {/* 예약 창과 같은 "총 금액" 줄. 달라질 때만 앞 금액을 같이 */}
+          <div className="flex items-center justify-between pb-[14px]">
+            <span className="text-sm text-gray-700">총 금액</span>
+            <span className="flex items-baseline gap-[6px] text-xl font-bold text-gray-900">
+              {nextTotalPrice !== order.totalPrice && (
+                <span className="text-sm font-normal text-gray-500">
+                  {order.totalPrice.toLocaleString()}원 →
+                </span>
+              )}
+              {nextTotalPrice.toLocaleString()}원
+            </span>
+          </div>
+          <div className="flex gap-2">
+            <span className="flex-1">
+              <Button variant="outline" onClick={onClose} disabled={isSubmitting}>
+                취소
+              </Button>
+            </span>
+            <span className="flex-[2]">
+              <Button onClick={handleConfirm} disabled={!product} loading={isSubmitting}>
+                {isSubmitting ? "변경 중…" : "변경완료"}
+              </Button>
+            </span>
+          </div>
         </div>
       }
     >

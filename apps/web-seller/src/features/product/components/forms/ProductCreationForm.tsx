@@ -687,7 +687,7 @@ export const ProductCreationForm: React.FC<Props> = ({
                     {
                       key: "visible",
                       title: "손님에게 보이기",
-                      desc: "끄면 목록·검색에서 숨겨요",
+                      desc: "끄면 손님에게 보이지 않아요",
                       on: form.visibilityStatus === EnableStatus.ENABLE,
                       set: (on: boolean) =>
                         patch({
@@ -740,7 +740,7 @@ export const ProductCreationForm: React.FC<Props> = ({
                       <span className="text-sm">
                         손님에게 보이기
                         <span className="block text-xs text-muted-foreground">
-                          끄면 목록·검색에서 숨겨요
+                          끄면 손님에게 보이지 않아요
                         </span>
                       </span>
                     }

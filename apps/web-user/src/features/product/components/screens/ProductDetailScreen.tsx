@@ -70,11 +70,13 @@ export default function ProductDetailScreen({
     ? (entryPointParam as ProductEntryPoint)
     : "home";
   const { data, isLoading, isPlaceholderData } = useProductDetail(productId, initialProduct);
-  const { data: reviewData } = useProductReviews({ productId });
+  const { data: reviewData } = useProductReviews({ productId, silentError: true });
   const { mutate: addLike, isPending: isAddingLike } = useAddProductLike();
   const { mutate: removeLike, isPending: isRemovingLike } = useRemoveProductLike();
   // 예약 바텀시트 캘린더에서 휴무일 disable + 영업시간 노출용 영업 캘린더
-  const { data: storeDetail } = useStoreDetail(data?.storeId ?? "");
+  const { data: storeDetail } = useStoreDetail(data?.storeId ?? "", undefined, {
+    silentError: true,
+  });
   // 사장님이 보낸 상품 링크(?from=link)로 왔으면 그 가게 방문으로 남긴다(I-45)
   useStoreLinkVisit(data?.storeId);
 

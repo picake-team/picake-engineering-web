@@ -1,5 +1,6 @@
 "use client";
 
+import { LoginGate } from "@/apps/web-user/features/auth/components/LoginGate";
 import { Spinner } from "@/apps/web-user/common/components/spinners/Spinner";
 import { formatProductPrice } from "@/apps/web-user/features/product/utils/product-price.util";
 import { useRef, useMemo } from "react";
@@ -20,6 +21,18 @@ import { EmptyState } from "@/apps/web-user/common/components/fallbacks/EmptySta
 import { LoadErrorState } from "@/apps/web-user/common/components/fallbacks/LoadErrorState";
 
 export default function RecentPage() {
+  return (
+    <LoginGate
+      message="로그인하면 최근 본 상품을 볼 수 있어요"
+      entryPoint="mypage"
+      header={<Header variant="back-title" title="최근 본 상품" />}
+    >
+      <RecentProducts />
+    </LoginGate>
+  );
+}
+
+function RecentProducts() {
   const router = useRouter();
   const loadMoreRef = useRef<HTMLDivElement>(null);
 

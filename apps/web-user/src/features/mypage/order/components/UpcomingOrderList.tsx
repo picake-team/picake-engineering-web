@@ -1,6 +1,7 @@
 "use client";
 
 import { useRef, useState } from "react";
+import { itemLineTotal } from "@/apps/web-user/features/order/utils/order-item-price.util";
 import { getFirstOptionImageUrl } from "@/apps/web-user/features/product/utils/custom-option.util";
 import { useInfiniteScroll } from "@/apps/web-user/common/hooks/useInfiniteScroll";
 import Image from "next/image";
@@ -133,7 +134,7 @@ function UpcomingOrderItem({ order, isLast }: { order: OrderResponse; isLast: bo
                       <Icon name="multiply" width={8} height={8} /> {item.quantity}
                     </span>
                   </div>
-                  <p className="text-sm text-gray-900">{item.itemPrice.toLocaleString()}원</p>
+                  <p className="text-sm text-gray-900">{itemLineTotal(item).toLocaleString()}원</p>
                 </div>
               </div>
             );
