@@ -18,6 +18,7 @@ import {
   addDaysToKey,
   mondayOfKey,
   sundayOfKey,
+  weekTitle,
 } from "@/apps/web-seller/common/utils/kst-date.util";
 import { useFollowToday, useKstTodayKey } from "@/apps/web-seller/common/hooks/useKstTodayKey";
 import { useDateParam } from "@/apps/web-seller/common/hooks/useDateParam";
@@ -194,7 +195,7 @@ export const StoreDetailHomeDesktopPage: React.FC = () => {
       {/* 주간 보기 옆에 처리할 일은 1280부터: 1200~1279(이름 메뉴 240)는 주간 칸이 좁아 글자·배지가 넘쳐 아래로 둔다(11-20 검토) */}
       <div className="grid items-start gap-4 xl:grid-cols-[minmax(0,1fr)_340px]">
         <PcPanel
-          title="이번 주"
+          title={weekTitle(weekStart, todayKey)}
           labelledBy="home-week"
           action={
             <>

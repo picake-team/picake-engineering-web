@@ -12,6 +12,7 @@ import {
   mondayOfKey,
   sundayOfKey,
   weekdayOfKey,
+  weekTitle,
 } from "@/apps/web-seller/common/utils/kst-date.util";
 
 describe("한국 시간 날짜", () => {
@@ -58,6 +59,15 @@ describe("한국 시간 날짜", () => {
     expect(formatKstMonthDay("2025-12-19T05:00:00.000Z")).toBe("2025년 12월 19일");
     // 한국 1월 1일 새벽(UTC로는 작년 12월 31일)은 그해로
     expect(formatKstMonthDayWeekTime("2026-12-31T15:30:00.000Z")).toBe("2027년 1월 1일(금) 00:30");
+  });
+
+  it("보고 있는 주의 제목(해를 넘겨도)", () => {
+    const today = "2026-12-31"; // 목요일, 그 주 일요일은 12월 27일
+    expect(weekTitle("2026-12-27", today)).toBe("이번 주");
+    expect(weekTitle("2027-01-03", today)).toBe("다음 주");
+    expect(weekTitle("2026-12-20", today)).toBe("지난주");
+    expect(weekTitle("2027-01-17", today)).toBe("3주 뒤");
+    expect(weekTitle("2026-12-13", today)).toBe("2주 전");
   });
 
   it("남은 시간 글자", () => {
