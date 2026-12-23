@@ -227,7 +227,9 @@ export const MypageIndexMobilePage: React.FC = () => {
             ].map(([k, v]) => (
               <div key={k} className="flex justify-between gap-2 text-sub">
                 <span className="shrink-0 text-ink-600">{k}</span>
-                <span className="min-w-0 break-all text-right font-semibold text-ink-900">{v}</span>
+                <span className="min-w-0 break-words text-right font-semibold text-ink-900">
+                  {v}
+                </span>
               </div>
             ))}
           </div>
