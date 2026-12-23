@@ -462,6 +462,9 @@ export function StepCake() {
   const inputRef = useRef<HTMLInputElement | null>(null);
   const [adding, setAdding] = useState(false);
   const [readOff, setReadOff] = useState(false);
+  // 사진을 줄이는 동안 스위치를 끄면 그 사진부터 읽지 않게, 기다린 뒤에는 지금 값을 본다
+  const readOffRef = useRef(readOff);
+  readOffRef.current = readOff;
   const [pickOpen, setPickOpen] = useState(false);
   const [helpOpen, setHelpOpen] = useState(false);
   // 크게 보는 사진 번호(상품 상세와 같은 ImageModal: 넘기기·두 손가락 확대)
@@ -507,7 +510,7 @@ export function StepCake() {
           message: "열 수 없는 사진이 있어요. 다른 사진(JPG·PNG)으로 올려 주세요.",
         });
       }
-      const off = readOff; // 저장소가 막힌 브라우저에서도 이번 화면에서 끈 것을 따른다
+      const off = readOffRef.current; // 저장소가 막힌 브라우저에서도 이번 화면에서 끈 것을 따른다
       const added: QuoteDraftPhoto[] = shrunk.slice(0, Math.max(0, left)).map((dataUrl) => ({
         id: `${Date.now()}-${Math.random()}`,
         dataUrl,

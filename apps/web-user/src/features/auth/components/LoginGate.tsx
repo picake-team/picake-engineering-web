@@ -27,7 +27,8 @@ export function LoginGate({
   const isAuthenticated = useAuthStore((s) => s.isAuthenticated);
   const openLoginSheet = useLoginSheetStore((s) => s.openLoginSheet);
 
-  if (!hydrated) return null;
+  // 첫 HTML이 빈 화면이 되지 않게 머리줄은 먼저 그린다
+  if (!hydrated) return header ? <div>{header}</div> : null;
   if (isAuthenticated) return <>{children}</>;
   return (
     <div>

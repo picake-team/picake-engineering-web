@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useLayoutEffect, useMemo, useState } from "react";
 import { isAxiosError } from "axios";
 import { useQueryClient } from "@tanstack/react-query";
 import { BottomSheet } from "@/apps/web-user/common/components/bottom-sheets/BottomSheet";
@@ -71,7 +71,8 @@ export function OptionChangeBottomSheet({
 
   // 시트 오픈(또는 상품 옵션 갱신) 시 현재 주문 항목 값으로 초기화
   // 판매자가 숨기거나 삭제한 사이즈·옵션값은 비워 두고 다시 고르게 한다
-  useEffect(() => {
+  // (그리기 전에 채운다 — 뒤에 채우면 옵션이 빈 총 금액이 한순간 보인다)
+  useLayoutEffect(() => {
     if (!isOpen || !item) return;
     setSelectedSizeId(sizeOptions.some((o) => o.id === item.sizeId) ? (item.sizeId ?? "") : "");
     setSelections(selectedOptionsToSelections(item.selectedOptions));

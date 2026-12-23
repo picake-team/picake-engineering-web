@@ -77,6 +77,7 @@ export function useQuoteRequestDetail(id: string | null) {
     enabled: !!id,
     // 견적을 기다리다 화면으로 돌아오면 그사이 온 견적·마감이 보이게(12-23 검토)
     refetchOnWindowFocus: "always",
+    refetchOnReconnect: "always",
   });
 }
 
@@ -109,6 +110,7 @@ export function useQuoteSection(id: string | null, enabled = true) {
     },
     enabled: !!id && enabled,
     refetchOnWindowFocus: "always",
+    refetchOnReconnect: "always",
   });
 }
 
