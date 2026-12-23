@@ -100,11 +100,11 @@ function QuoteSendSheet({
   const [error, setError] = useState<string | null>(null);
   const unit = digits(price);
 
-  const onPick = async (files: FileList | null) => {
-    if (!files) return;
+  const onPick = async (picked: File[]) => {
+    if (picked.length === 0) return;
     setUploading(true);
     try {
-      for (const f of Array.from(files).slice(0, PHOTOS_MAX - photos.length)) {
+      for (const f of picked.slice(0, PHOTOS_MAX - photos.length)) {
         const shrunk = await shrinkPhoto(f);
         const res = await uploadApi.uploadFile(dataUrlToFile(shrunk, `quote-${Date.now()}.jpg`));
         // 한 장씩 붙인다 — 둘째 장이 실패해도 올라간 첫 장은 남게
@@ -248,7 +248,13 @@ function QuoteSendSheet({
                   accept="image/*"
                   multiple
                   hidden
-                  onChange={(e) => void onPick(e.target.files)}
+                  // 올리는 사이 또 고르면 먼저 끝난 쪽이 "올리는 중"을 풀어, 아직 안 올라간 사진이 빠진 견적이 간다
+                  disabled={uploading}
+                  onChange={(e) => {
+                    const picked = Array.from(e.target.files ?? []);
+                    e.target.value = ""; // 뺀 사진을 다시 골라도 알아듣게
+                    void onPick(picked);
+                  }}
                 />
               </label>
             ) : null}

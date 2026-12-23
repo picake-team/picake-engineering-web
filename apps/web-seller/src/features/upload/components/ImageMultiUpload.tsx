@@ -42,8 +42,9 @@ export const ImageMultiUpload: React.FC<ImageMultiUploadProps> = ({
   showMinResolutionHint = true,
   onUploadingChange,
 }) => {
-  const [uploadErrors, setUploadErrors] = useState<Record<number, string>>({});
-  const [singleImageError, setSingleImageError] = useState<string | null>(null); // 단일 이미지 모드용 오류
+  // 이번에 고른 사진의 실패(여러 장이면 마지막 실패). 사진 칸 번호로 나누면 실패한 칸을 다음 사진이 쓰며 지워져,
+  // 세 장 중 한 장이 빠져도 아무 말이 없었다(12-23 검토)
+  const [error, setError] = useState<string | null>(null);
   const [uploadingIndex, setUploadingIndex] = useState<number | null>(null);
   const [isDragging, setIsDragging] = useState<boolean>(false);
   /** 휴대폰 틀 안: 대표 사진으로 바꿀 사진(누른 사진) */
@@ -72,75 +73,50 @@ export const ImageMultiUpload: React.FC<ImageMultiUploadProps> = ({
 
   const isSingleMode = maxImages === 1;
 
-  // 오류 설정 헬퍼 함수
-  const setError = (error: string, index?: number) => {
-    if (isSingleMode) {
-      setSingleImageError(error);
-    } else if (index !== undefined) {
-      setUploadErrors((prev) => ({ ...prev, [index]: error }));
-    }
-  };
-
-  // 오류 초기화 헬퍼 함수
-  const clearError = (index?: number) => {
-    if (isSingleMode) {
-      setSingleImageError(null);
-    } else if (index !== undefined) {
-      setUploadErrors((prev) => {
-        const next = { ...prev };
-        delete next[index];
-        return next;
-      });
-    }
-  };
-
   const resetFileInput = () => {
     if (fileInputRef.current) fileInputRef.current.value = "";
   };
 
   // 공통 파일 처리 핸들러 (단일 파일)
-  const processFile = async (file: File, index?: number): Promise<string | null> => {
+  const processFile = async (file: File): Promise<string | null> => {
     if (!file) return null;
 
     // 파일 타입 유효성 검증
     const fileTypeError = validateFileType(file, accept);
     if (fileTypeError) {
-      setError(fileTypeError, index);
+      setError(fileTypeError);
       return null;
     }
 
     // 파일 크기 유효성 검증
     const fileSizeError = validateFileSize(file, maxSize);
     if (fileSizeError) {
-      setError(fileSizeError, index);
+      setError(fileSizeError);
       return null;
     }
 
     // 최대 이미지 개수 유효성 검증
     const maxImagesError = validateMaxImages(valueRef.current.length, maxImages);
     if (maxImagesError) {
-      setError(maxImagesError, index);
+      setError(maxImagesError);
       return null;
     }
 
-    // 오류 초기화 및 업로드 상태 설정
-    clearError(index);
-    const targetIndex = isSingleMode ? 0 : (index ?? valueRef.current.length);
-    setUploadingIndex(targetIndex);
+    setUploadingIndex(isSingleMode ? 0 : valueRef.current.length);
 
     try {
       const response = await uploadMutation.mutateAsync(file);
       // 단일 이미지 모드에서는 기존 이미지를 교체, 다중 이미지 모드에서는 추가
       changeUrls(isSingleMode ? [response.fileUrl] : [...valueRef.current, response.fileUrl]);
       return response.fileUrl;
-    } catch (error) {
+    } catch (uploadError) {
       // 서버가 알려 준 한국어 이유(파일 형식 등)는 그대로, 그 밖에는 안내 문구(영어 원문을 보이지 않음)
-      const serverMessage = getApiMessage.error(error);
+      const serverMessage = getApiMessage.error(uploadError);
       const errorMessage =
         /[가-힣]/.test(serverMessage) && !serverMessage.startsWith("일시적인 오류")
           ? serverMessage
           : "사진을 올리지 못했어요. 다시 시도해 주세요.";
-      setError(errorMessage, index);
+      setError(errorMessage);
       return null;
     } finally {
       setUploadingIndex(null);
@@ -153,18 +129,19 @@ export const ImageMultiUpload: React.FC<ImageMultiUploadProps> = ({
     if (fileArray.length === 0) return;
 
     setBatchUploading(true);
+    setError(null);
     try {
       if (isSingleMode) {
-        await processFile(fileArray[0], 0);
+        await processFile(fileArray[0]);
         return;
       }
 
       for (const file of fileArray) {
         if (valueRef.current.length >= maxImages) {
-          setError(`사진은 ${maxImages}장까지 올릴 수 있어요.`, valueRef.current.length);
+          setError(`사진은 ${maxImages}장까지 올릴 수 있어요.`);
           break;
         }
-        await processFile(file, valueRef.current.length);
+        await processFile(file);
       }
     } finally {
       setBatchUploading(false);
@@ -218,7 +195,7 @@ export const ImageMultiUpload: React.FC<ImageMultiUploadProps> = ({
     e.preventDefault();
     e.stopPropagation();
     changeUrls(valueRef.current.filter((_, i) => i !== index));
-    clearError(index);
+    setError(null);
   };
 
   // 파일 선택 버튼 클릭 핸들러
@@ -232,11 +209,6 @@ export const ImageMultiUpload: React.FC<ImageMultiUploadProps> = ({
   // 휴대폰 틀 안(판매자 앱 디자인 6-E·A91·8-F): 80 사진 칸 + 점선 "사진" 칸. 첫 장은 "대표", 지우기는 ×.
   // 긴 파일 형식 안내 대신 오류가 있을 때만 한 줄로 알린다.
   if (inFrame) {
-    const frameError =
-      singleImageError ??
-      uploadErrors[value.length] ??
-      Object.values(uploadErrors).find(Boolean) ??
-      null;
     return (
       <div className="w-full font-app">
         <input
@@ -251,10 +223,7 @@ export const ImageMultiUpload: React.FC<ImageMultiUploadProps> = ({
           {value.map((url, index) => (
             <div
               key={index}
-              className={cn(
-                "relative size-20 shrink-0 overflow-hidden rounded-control border bg-ink-50",
-                uploadErrors[index] ? "border-brand" : "border-ink-100",
-              )}
+              className="relative size-20 shrink-0 overflow-hidden rounded-control border border-ink-100 bg-ink-50"
             >
               <ImagePreview src={url} />
               {/* 둘째 사진부터 누르면 대표 사진으로 바꿀 수 있다(첫 장이 손님 화면 대표 사진) */}
@@ -303,9 +272,7 @@ export const ImageMultiUpload: React.FC<ImageMultiUploadProps> = ({
             </button>
           )}
         </div>
-        {frameError ? (
-          <p className="mt-2 text-caption font-semibold text-brand-ink">{frameError}</p>
-        ) : null}
+        {error ? <p className="mt-2 text-caption font-semibold text-brand-ink">{error}</p> : null}
         <BottomSheet
           open={mainPick !== null}
           onClose={() => setMainPick(null)}
@@ -320,7 +287,7 @@ export const ImageMultiUpload: React.FC<ImageMultiUploadProps> = ({
                 onClick={() => {
                   if (mainPick !== null && value[mainPick]) {
                     changeUrls([value[mainPick], ...value.filter((_, i) => i !== mainPick)]);
-                    setUploadErrors({});
+                    setError(null);
                   }
                   setMainPick(null);
                 }}
@@ -362,7 +329,7 @@ export const ImageMultiUpload: React.FC<ImageMultiUploadProps> = ({
           className={cn(
             "relative box-border rounded-md overflow-hidden mb-2 border flex items-center justify-center transition-colors",
             singleImageUrl ? "border-solid bg-muted" : "border-dashed bg-muted/50",
-            singleImageError && "border-destructive",
+            error && "border-destructive",
             isDragging && enableDragDrop && "border-primary bg-muted",
             !singleImageUrl && !isUploading && "cursor-pointer hover:border-primary hover:bg-muted",
             isUploading && "cursor-not-allowed opacity-60",
@@ -412,7 +379,7 @@ export const ImageMultiUpload: React.FC<ImageMultiUploadProps> = ({
           )}
         </div>
 
-        {singleImageError && <p className="text-xs text-destructive mt-1">{singleImageError}</p>}
+        {error && <p className="text-xs text-destructive mt-1">{error}</p>}
         <p className="text-xs text-muted-foreground mt-1">
           허용 파일 형식: {accept}
           <br />
@@ -454,12 +421,7 @@ export const ImageMultiUpload: React.FC<ImageMultiUploadProps> = ({
             className={cn("relative", width && height ? "" : "w-full aspect-square")}
             style={width && height ? { width, height } : undefined}
           >
-            <div
-              className={cn(
-                "relative w-full h-full rounded-md overflow-hidden border bg-muted",
-                uploadErrors[index] && "border-destructive",
-              )}
-            >
+            <div className="relative w-full h-full rounded-md overflow-hidden border bg-muted">
               <ImagePreview src={url} />
               {uploadingIndex === index && (
                 <div className="absolute inset-0 flex items-center justify-center bg-black/50">
@@ -476,11 +438,6 @@ export const ImageMultiUpload: React.FC<ImageMultiUploadProps> = ({
               >
                 <Trash2 className="h-4 w-4" />
               </Button>
-              {uploadErrors[index] && (
-                <div className="absolute bottom-0 left-0 right-0 bg-destructive text-destructive-foreground p-1 text-xs">
-                  {uploadErrors[index]}
-                </div>
-              )}
             </div>
           </div>
         ))}
@@ -525,9 +482,7 @@ export const ImageMultiUpload: React.FC<ImageMultiUploadProps> = ({
       </div>
 
       {/* 다중 이미지 모드에서 새로 업로드하려는 이미지의 오류 표시 */}
-      {uploadErrors[value.length] && (
-        <p className="text-xs text-destructive mt-1">{uploadErrors[value.length]}</p>
-      )}
+      {error && <p className="text-xs text-destructive mt-1">{error}</p>}
 
       <p className="text-xs text-muted-foreground mt-1">
         허용 파일 형식: {accept}
