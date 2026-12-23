@@ -85,13 +85,12 @@ export function CakeListItem({ product, href }: CakeListItemProps) {
         onClick={handleStoreClick}
         className="inline-flex items-center gap-1 py-1 px-2 text-2xs font-bold text-gray-700 bg-gray-50 rounded-full max-w-full"
       >
-        <span>
-          {formatAddress(product.pickupAddress)} ·{" "}
-          {product.productNoticeProducer.length > 10
-            ? `${product.productNoticeProducer.slice(0, 10)}...`
-            : product.productNoticeProducer}
+        {/* 가게 이름은 storeName(전에는 상품정보고시의 "제조사" 칸을 보여 줘, 제조사에 상호를 적거나 비운 가게는
+            다른 이름·빈칸으로 보였다 — 12-23 검토). 길면 칸 끝에서 줄인다 */}
+        <span className="min-w-0 truncate">
+          {formatAddress(product.pickupAddress)} · {product.storeName}
         </span>
-        <Icon name="arrow" width={16} height={16} className="text-gray-700 rotate-90" />
+        <Icon name="arrow" width={16} height={16} className="shrink-0 text-gray-700 rotate-90" />
       </button>
     </div>
   );

@@ -9,6 +9,7 @@ import { formatOrderItemSummary } from "@/apps/web-user/features/product/utils/c
 import { Icon } from "@/apps/web-user/common/components/icons";
 import { ImageSlider } from "@/apps/web-user/common/components/sliders";
 import { PATHS } from "@/apps/web-user/common/constants/paths.constant";
+import { formatRating } from "@/apps/web-user/features/review/utils/rating.util";
 
 interface MyReviewItemProps {
   review: MyReview;
@@ -70,7 +71,7 @@ export function MyReviewItem({ review, onDelete, onImageClick }: MyReviewItemPro
       <div className="flex items-center gap-2 mb-3">
         <span className="flex items-center gap-[2px]">
           <Icon name="star" width={18} height={18} className="text-yellow-400" />
-          <span className="text-sm font-bold text-gray-900">{Math.round(review.rating)}</span>
+          <span className="text-sm font-bold text-gray-900">{formatRating(review.rating)}</span>
         </span>
         <span className="text-xs text-gray-500">{formatDate(review.createdAt)}</span>
       </div>

@@ -5,6 +5,7 @@ import { Review } from "@/apps/web-user/features/review/types/review.type";
 import { ImageSlider } from "@/apps/web-user/common/components/sliders";
 import { Icon } from "@/apps/web-user/common/components/icons";
 import Image from "next/image";
+import { formatRating } from "@/apps/web-user/features/review/utils/rating.util";
 
 interface ReviewItemProps {
   review: Review;
@@ -31,11 +32,10 @@ export function ReviewItem({ review, onImageClick }: ReviewItemProps) {
   };
 
   const renderRating = (rating: number) => {
-    const roundedRating = Math.round(rating);
     return (
       <span className="flex items-center gap-[2px]">
         <Icon name="star" width={18} height={18} className="text-yellow-400" />
-        <span className="font-bold text-gray-900">{roundedRating}</span>
+        <span className="font-bold text-gray-900">{formatRating(rating)}</span>
       </span>
     );
   };
