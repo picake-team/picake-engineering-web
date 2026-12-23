@@ -95,6 +95,8 @@ export const StoreDetailEditPage: React.FC = () => {
     <div className="space-y-6">
       <PageTitle className="text-2xl font-bold">스토어 수정</PageTitle>
       <StoreCreationForm
+        // 다른 스토어로 바로 건너뛰면(방문 기록) 폼을 새로 만든다 — 쓰던 정산 계좌가 다른 가게에 얹히지 않게
+        key={storeId}
         onSubmit={handleUpdate}
         initialValue={storeForm}
         submitButtonText="저장하기"

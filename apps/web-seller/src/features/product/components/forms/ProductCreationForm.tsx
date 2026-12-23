@@ -41,6 +41,7 @@ import {
   PRODUCT_NOTICE_MODE,
   type ProductNoticeValues,
 } from "@/apps/web-seller/features/product/utils/product-notice.util";
+import { PRODUCT_FIELD_GROUPS } from "@/apps/web-seller/features/product/utils/product-form.util";
 import { validateProductForm } from "@/apps/web-seller/features/product/utils/validateProductForm";
 import {
   SELLER_CHECK_MARK,
@@ -269,9 +270,9 @@ export const ProductCreationForm: React.FC<Props> = ({
     if (!initialValue || baseRef.current === initialValue) return;
     // 뒤에서 다시 받은 값이 왔다: 손대지 않은 칸만 새 값으로 바꾸고, 쓰던 칸은 그대로 둔다
     const base = baseRef.current ?? initialValue;
-    const edited = changedKeys(base, formRef.current).size > 0;
+    const edited = changedKeys(base, formRef.current).size > 0; // 손댄 칸이 하나라도 있는지
     baseRef.current = initialValue;
-    formRef.current = rebaseEdits(base, formRef.current, initialValue);
+    formRef.current = rebaseEdits(base, formRef.current, initialValue, PRODUCT_FIELD_GROUPS);
     setForm(formRef.current);
     if (edited) return;
     setErrors({});
@@ -351,7 +352,7 @@ export const ProductCreationForm: React.FC<Props> = ({
       return setTimeout(() => scrollTo("section-notice"), 0);
     }
     setSaving(true);
-    const changed = changedKeys(baseRef.current ?? form, form);
+    const changed = changedKeys(baseRef.current ?? form, form, PRODUCT_FIELD_GROUPS);
     // 실패 안내는 저장 훅이 띄운다
     Promise.resolve(onSubmit(form, changed))
       .catch(() => undefined)
@@ -557,9 +558,15 @@ export const ProductCreationForm: React.FC<Props> = ({
                 onUploadingChange={setDetailUploading}
                 value={form.detailDescription || ""}
                 onChange={(detailDescription, byUser) => {
-                  // 편집기가 받은 설명을 자기 모양으로 정리한 것은 사장님이 고친 것이 아니다 — 견줄 값도 같이 맞춘다
+                  // 편집기가 받은 설명을 자기 모양으로 정리한 것은 사장님이 고친 것이 아니다 — 견줄 값도 같이 맞춘다.
+                  // 지금 폼(formRef)이 서버 값 그대로일 때만: 이 함수는 앞 렌더의 것이 불리므로 form과 견주면, 방금 넣은
+                  // AI 초안·네이버 설명까지 "서버 값"으로 굳어 저장할 때 빠진다(12-23 검토)
                   const base = baseRef.current;
-                  if (!byUser && base && base.detailDescription === form.detailDescription) {
+                  if (
+                    !byUser &&
+                    base &&
+                    base.detailDescription === formRef.current.detailDescription
+                  ) {
                     baseRef.current = { ...base, detailDescription };
                   }
                   patch({ detailDescription });

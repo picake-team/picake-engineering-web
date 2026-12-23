@@ -99,6 +99,8 @@ export const StoreDetailProductDetailPage: React.FC = () => {
       {/* 운영자가 가게 대신 만든 상품(기획 I-41) */}
       {product.enteredByOperator ? <StatusPill tone="wait">운영자 입력</StatusPill> : null}
       <ProductCreationForm
+        // 다른 상품으로 바로 건너뛰면(방문 기록) 폼을 새로 만든다 — 쓰던 칸이 다른 상품에 얹히지 않게
+        key={productId}
         onSubmit={handleUpdate}
         initialValue={productForm}
         disabled={false}
