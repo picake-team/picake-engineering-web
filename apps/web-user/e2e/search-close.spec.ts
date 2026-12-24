@@ -112,3 +112,39 @@ test("결과에서 상품을 보고 돌아와도 닫기 한 번으로 나간다"
   await close(page);
   await expect(page).toHaveURL(/3001\/$/);
 });
+
+// 12-24 독립 검토: 새로고침하면 Next가 돌아온 칸을 새로 만들어 세어 둔 값이 사라졌다
+test("상품 화면을 새로고침하고 돌아와도 닫기 한 번으로 나간다", async ({ page }) => {
+  await openSearchFromHome(page);
+  await searchFor(page, "하트");
+  await searchFor(page, "테스트 케이크");
+  await page.getByRole("button", { name: "상품", exact: true }).click();
+  await page
+    .getByRole("link", { name: /테스트 케이크/ })
+    .first()
+    .click();
+  await expect(page).toHaveURL(/\/product\//);
+  await page.reload();
+  await page.goBack();
+  await expect(page.getByRole("combobox")).toHaveValue("테스트 케이크");
+  await close(page);
+  await expect(page).toHaveURL(/3001\/$/);
+});
+
+// 12-24 독립 검토: 앞 이동이 끝나기 전에 앞 검색어로 되돌리면 무시되고 늦게 온 화면이 덮었다
+test("느린 망에서 찾다가 바로 앞 검색어로 되돌려도 마지막에 찾은 말이 남는다", async ({ page }) => {
+  await openSearchFromHome(page);
+  await searchFor(page, "하트");
+  await page.route(/\/search\?.*_rsc=/, async (route) => {
+    await new Promise((ok) => setTimeout(ok, 1_000));
+    await route.continue();
+  });
+  const box = page.getByRole("combobox");
+  await box.fill("딸기");
+  await box.press("Enter");
+  await box.fill("하트");
+  await box.press("Enter");
+  await page.waitForTimeout(3_000);
+  await expect(box).toHaveValue("하트");
+  await expect(page).toHaveURL(new RegExp(`q=${encodeURIComponent("하트")}`));
+});

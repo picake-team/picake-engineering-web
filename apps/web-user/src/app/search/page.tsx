@@ -69,7 +69,13 @@ export default function SearchPage() {
   useScrollRestoration(
     `/search?q=${searchParams.get("q") ?? ""}&category=${categoryParam ?? ""}&size=${sizeParam ?? ""}`,
   );
-  useSearchDepth(searchParams.toString());
+  const address = searchParams.toString();
+  useSearchDepth(address);
+  // 마지막으로 보낸 주소(느린 망에서는 아직 안 바뀐 주소와 다르다). 뒤로·앞으로 바뀌면 같이 맞춘다
+  const lastAddressRef = useRef(address);
+  useEffect(() => {
+    lastAddressRef.current = address;
+  }, [address]);
   const router = useRouter();
   const inputRef = useRef<HTMLInputElement>(null);
   const [searchTerm, setSearchTerm] = useState(searchParams.get("q") || "");
@@ -271,7 +277,9 @@ export default function SearchPage() {
     setEditing(false);
     const query = `q=${encodeURIComponent(term.trim())}${from ? `&${SEARCH_FROM_PARAM}=${from}` : ""}`;
     // 같은 말을 다시 찾으면 주소는 그대로 둔다(다시 넣으면 "닫기"가 세어 둔 값만 지워진다)
-    if (new URLSearchParams(query).toString() === searchParams.toString()) return;
+    const next = new URLSearchParams(query).toString();
+    if (next === lastAddressRef.current) return;
+    lastAddressRef.current = next;
     router.push(`/search?${query}`);
   };
 

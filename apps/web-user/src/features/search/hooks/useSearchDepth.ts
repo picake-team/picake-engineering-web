@@ -12,6 +12,21 @@ interface SearchEntry {
 }
 
 const readEntry = (): SearchEntry | undefined => window.history.state?.[STATE_KEY];
+/**
+ * 뒤로·앞으로 온 순간 그 칸에 적혀 있던 값. 상품 화면을 새로고침한 뒤 돌아오면 Next가 검색 화면을 다시 받으며
+ * 그 칸의 state를 새로 덮어, 화면이 그려질 때는 값이 사라져 있다(server-patch-reducer)
+ */
+let arrived: { href: string; entry?: SearchEntry } | null = null;
+if (typeof window !== "undefined") {
+  window.addEventListener(
+    "popstate",
+    (e) => {
+      arrived = { href: window.location.href, entry: e.state?.[STATE_KEY] };
+    },
+    { capture: true },
+  );
+}
+
 const firstEntry = (): SearchEntry => ({ depth: 0, noWayBack: window.history.length === 1 });
 
 /**
@@ -26,7 +41,9 @@ export function useSearchDepth(address: string) {
 
   useEffect(() => {
     const last = lastRef.current;
-    const entry = readEntry() ?? (last ? { ...last, depth: last.depth + 1 } : firstEntry());
+    const kept = arrived?.href === window.location.href ? arrived.entry : undefined;
+    arrived = null;
+    const entry = readEntry() ?? kept ?? (last ? { ...last, depth: last.depth + 1 } : firstEntry());
     lastRef.current = entry;
     window.history.replaceState({ ...window.history.state, [STATE_KEY]: entry }, "");
   }, [address]);
