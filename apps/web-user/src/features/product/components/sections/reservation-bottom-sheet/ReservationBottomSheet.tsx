@@ -24,6 +24,7 @@ import { saveReservationDraft } from "@/apps/web-user/features/product/utils/res
 import { getStoreLinkEntrySource } from "@/apps/web-user/features/store/utils/store-link.util";
 import { useAuthStore } from "@/apps/web-user/common/store/auth.store";
 import { useLoginSheetStore } from "@/apps/web-user/common/store/login-sheet.store";
+import { fromKstWall } from "@/apps/web-user/common/utils/kst-wall.util";
 
 export function ReservationBottomSheet({
   isOpen,
@@ -207,7 +208,7 @@ export function ReservationBottomSheet({
 
       // API 요청 데이터 구성 (주문 시점의 정보 전달)
       const orderRequest: CreateOrderRequest = {
-        pickupDate: selectedDate ? selectedDate.toISOString() : "",
+        pickupDate: selectedDate ? fromKstWall(selectedDate).toISOString() : "",
         productId,
         productName: cakeTitle,
         productImages: cakeImages.length > 0 ? cakeImages : cakeImageUrl ? [cakeImageUrl] : [],

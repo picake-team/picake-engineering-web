@@ -7,6 +7,7 @@ import { useUserCurrentLocationStore } from "@/apps/web-user/common/store/user-c
 import { PATHS } from "@/apps/web-user/common/constants/paths.constant";
 import { navigateBack } from "@/apps/web-user/common/utils/navigate-back.util";
 import { useAlarmUnreadCount } from "@/apps/web-user/features/alarm/hooks/queries/useAlarmUnreadCount";
+import { closeSearch } from "@/apps/web-user/features/search/hooks/useSearchDepth";
 import { trackEvent } from "@/apps/web-user/common/utils/analytics.util";
 
 interface HeaderProps {
@@ -134,7 +135,10 @@ export default function Header({
       <>
         <header className="sticky top-0 left-0 right-0 z-50 bg-white max-w-[638px] mx-auto px-5 flex justify-between items-center h-[46px]">
           <LocationButton />
-          <button onClick={handleBack} className="text-sm font-bold text-gray-500 underline">
+          <button
+            onClick={() => closeSearch(router)}
+            className="text-sm font-bold text-gray-500 underline"
+          >
             닫기
           </button>
         </header>

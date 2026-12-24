@@ -9,6 +9,7 @@ import { Feed } from "@/apps/web-user/features/feed/types/feed.type";
 import { useStoreFeeds } from "@/apps/web-user/features/feed/hooks/queries/useStoreFeeds";
 import { EmptyState } from "@/apps/web-user/common/components/fallbacks/EmptyState";
 import { smallPhotoUrl } from "@/apps/web-user/common/utils/photo-url.util";
+import { toKstWall } from "@/apps/web-user/common/utils/kst-wall.util";
 
 interface StoreDetailFeedSectionProps {
   storeId: string;
@@ -97,7 +98,7 @@ function FeedItem({ feed }: FeedItemProps) {
   }, [textContent]);
 
   const formatDate = (date: Date) => {
-    const d = new Date(date);
+    const d = toKstWall(date);
     return `${d.getFullYear()}.${String(d.getMonth() + 1).padStart(2, "0")}.${String(d.getDate()).padStart(2, "0")}`;
   };
 

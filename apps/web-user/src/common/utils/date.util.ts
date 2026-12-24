@@ -1,3 +1,5 @@
+import { toKstWall } from "@/apps/web-user/common/utils/kst-wall.util";
+
 /**
  * 날짜를 상대 시간 문자열로 포맷팅
  *
@@ -38,7 +40,7 @@ export const formatRelativeTime = (date: Date | null): string => {
 };
 
 /**
- * 날짜를 시간 문자열로 포맷팅 (HH:mm 형식)
+ * 날짜를 시간 문자열로 포맷팅 (HH:mm 형식, 한국 시각)
  *
  * @param date - 포맷팅할 날짜 (Date 객체 또는 string)
  * @returns 시간 문자열 (예: "14:30", "09:05")
@@ -50,13 +52,14 @@ export const formatRelativeTime = (date: Date | null): string => {
 export const formatTime = (date: Date | string): string => {
   const dateObj = typeof date === "string" ? new Date(date) : date;
   return dateObj.toLocaleTimeString("ko-KR", {
+    timeZone: "Asia/Seoul",
     hour: "2-digit",
     minute: "2-digit",
   });
 };
 
 /**
- * 날짜를 점 구분 문자열로 포맷팅 (YYYY.MM.DD 형식)
+ * 날짜를 점 구분 문자열로 포맷팅 (YYYY.MM.DD 형식, 한국 날짜)
  *
  * @param date - 포맷팅할 날짜 (Date 객체 또는 ISO 문자열)
  * @returns 날짜 문자열 (예: "2024.01.05")
@@ -66,7 +69,7 @@ export const formatTime = (date: Date | string): string => {
  * formatDateDot("2024-01-05T12:00:00.000Z") // "2024.01.05"
  */
 export const formatDateDot = (date: Date | string): string => {
-  const d = typeof date === "string" ? new Date(date) : date;
+  const d = toKstWall(date);
   const y = d.getFullYear();
   const m = d.getMonth() + 1;
   const day = d.getDate();
