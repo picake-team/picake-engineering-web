@@ -1,9 +1,10 @@
 import { Icon } from "@/apps/web-user/common/components/icons";
+import { kstWallNow, toKstWall } from "@/apps/web-user/common/utils/kst-wall.util";
 
 function getDDay(pickupDate: string) {
-  const today = new Date();
+  const today = kstWallNow();
   today.setHours(0, 0, 0, 0);
-  const pickup = new Date(pickupDate);
+  const pickup = toKstWall(pickupDate);
   pickup.setHours(0, 0, 0, 0);
   const diff = Math.ceil((pickup.getTime() - today.getTime()) / (1000 * 60 * 60 * 24));
   if (diff === 0) return "D-Day";
@@ -12,7 +13,7 @@ function getDDay(pickupDate: string) {
 }
 
 function formatPickupDateTime(pickupDate: string) {
-  const date = new Date(pickupDate);
+  const date = toKstWall(pickupDate);
   const year = date.getFullYear();
   const month = String(date.getMonth() + 1).padStart(2, "0");
   const day = String(date.getDate()).padStart(2, "0");

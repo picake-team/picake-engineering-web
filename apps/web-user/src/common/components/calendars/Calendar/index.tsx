@@ -5,6 +5,7 @@ import { ChevronLeft, ChevronRight } from "lucide-react";
 import { cn } from "@/apps/web-user/common/lib/utils";
 import type { StoreBusinessCalendar } from "@/apps/web-user/features/store/types/store.type";
 import { isStoreOpenOnSeoulCalendarDay } from "@/apps/web-user/features/store/utils/store-business-calendar.util";
+import { kstWallNow } from "@/apps/web-user/common/utils/kst-wall.util";
 
 export interface CalendarProps {
   /**
@@ -61,7 +62,7 @@ export const Calendar: React.FC<CalendarProps> = ({
   const displayMonthSource = initialMonth ?? selectedDate ?? null;
 
   const [currentMonth, setCurrentMonth] = useState(() =>
-    displayMonthSource ? getMonthStart(displayMonthSource) : getMonthStart(new Date()),
+    displayMonthSource ? getMonthStart(displayMonthSource) : getMonthStart(kstWallNow()),
   );
 
   const displayMonthKey = displayMonthSource
@@ -74,7 +75,7 @@ export const Calendar: React.FC<CalendarProps> = ({
     }
   }, [displayMonthKey]);
 
-  const today = new Date();
+  const today = kstWallNow();
   today.setHours(0, 0, 0, 0);
 
   // 현재 월의 첫 번째 날과 마지막 날 계산

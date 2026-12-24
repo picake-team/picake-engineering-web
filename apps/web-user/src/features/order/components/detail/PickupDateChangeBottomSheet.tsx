@@ -7,6 +7,7 @@ import { ReservationCalendarView } from "@/apps/web-user/features/product/compon
 import { useUpdateReservationPickupDate } from "@/apps/web-user/features/order/hooks/mutations/useUpdateReservationPickupDate";
 import type { StoreBusinessCalendar } from "@/apps/web-user/features/store/types/store.type";
 import { trackEvent } from "@/apps/web-user/common/utils/analytics.util";
+import { fromKstWall, toKstWall } from "@/apps/web-user/common/utils/kst-wall.util";
 
 interface PickupDateChangeBottomSheetProps {
   isOpen: boolean;
@@ -35,7 +36,7 @@ export function PickupDateChangeBottomSheet({
   // 시트 오픈 시 현재 예약된 일시로 초기화
   useEffect(() => {
     if (isOpen) {
-      const d = new Date(initialPickupDate);
+      const d = toKstWall(initialPickupDate);
       setTempDate(d);
       setTempTime(d);
     }
@@ -54,7 +55,7 @@ export function PickupDateChangeBottomSheet({
       change_type: "pickup_date",
     });
     mutate(
-      { orderId, pickupDate: combined.toISOString() },
+      { orderId, pickupDate: fromKstWall(combined).toISOString() },
       {
         onSuccess: () => {
           trackEvent("success_change_reservation", {

@@ -104,3 +104,29 @@ test("응답을 놓치고 다시 누르면 예약은 하나만 생긴다", async
   expect(orderIds).toHaveLength(2);
   expect(orderIds[1]).toBe(orderIds[0]);
 });
+
+// 12-23 검토: 해외 기기에서는 고른 시각이 그 나라 시각으로 들어가, 중국에서 오후 2시를 고르면 가게에는 오후 3시로 갔다
+test.describe("한국 밖 기기", () => {
+  test.use({ timezoneId: "Asia/Shanghai" });
+
+  test("고른 픽업 시각이 한국 시각으로 들어가고 그대로 보인다", async ({ page, request }) => {
+    test.setTimeout(60_000);
+    const sheet = await fillReservation(page, request);
+    // 고른 시각: "2026.12.24(목) · 오전 10:00"
+    const picked = await sheet
+      .getByText(/\) · (오전|오후) \d{1,2}:\d{2}$/)
+      .first()
+      .innerText();
+    const [sent] = await Promise.all([
+      page.waitForRequest((r) => r.method() === "POST" && r.url().endsWith("/v1/consumer/orders")),
+      sheet.getByRole("button", { name: "예약신청" }).click(),
+    ]);
+    const kst = new Date(new Date(sent.postDataJSON().pickupDate).getTime() + 9 * 3_600_000);
+    const hour = kst.getUTCHours();
+    expect(picked).toContain(`.${kst.getUTCDate()}(`);
+    expect(picked).toContain(`${hour < 12 ? "오전" : "오후"} ${hour % 12 || 12}:`);
+
+    await page.waitForURL(/\/reservation\/complete\?orderId=.+/);
+    await expect(page.getByText(picked)).toBeVisible();
+  });
+});

@@ -6,11 +6,12 @@ import { PATHS } from "@/apps/web-user/common/constants/paths.constant";
 import { OrderResponse, OrderStatus } from "@/apps/web-user/features/order/types/order.type";
 import { OrderActionButtons } from "@/apps/web-user/features/mypage/order/components/OrderActionButtons";
 import { OrderDetailSectionTitle } from "./OrderDetailSectionTitle";
+import { toKstWall } from "@/apps/web-user/common/utils/kst-wall.util";
 
 // 버튼 자체를 숨기는 상태
 
 function formatPickupDateTime(iso: string) {
-  const d = new Date(iso);
+  const d = toKstWall(iso);
   const yyyy = d.getFullYear();
   const mm = String(d.getMonth() + 1).padStart(2, "0");
   const dd = String(d.getDate()).padStart(2, "0");

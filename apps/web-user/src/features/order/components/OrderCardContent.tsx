@@ -2,12 +2,13 @@ import Image from "next/image";
 import { OrderResponse } from "@/apps/web-user/features/order/types/order.type";
 import { formatAddressToDistrict } from "@/apps/web-user/common/utils/address.util";
 import { smallPhotoUrl } from "@/apps/web-user/common/utils/photo-url.util";
+import { kstWallNow, toKstWall } from "@/apps/web-user/common/utils/kst-wall.util";
 
 const DAY_NAMES = ["일", "월", "화", "수", "목", "금", "토"];
 
 function getDday(pickupDate: string): number {
-  const now = new Date();
-  const pickup = new Date(pickupDate);
+  const now = kstWallNow();
+  const pickup = toKstWall(pickupDate);
   const todayStart = new Date(now.getFullYear(), now.getMonth(), now.getDate());
   const pickupStart = new Date(pickup.getFullYear(), pickup.getMonth(), pickup.getDate());
   return Math.ceil((pickupStart.getTime() - todayStart.getTime()) / (1000 * 60 * 60 * 24));
@@ -20,7 +21,7 @@ function formatDday(dday: number): string {
 }
 
 function formatPickupDate(pickupDate: string): string {
-  const date = new Date(pickupDate);
+  const date = toKstWall(pickupDate);
   const year = date.getFullYear();
   const month = String(date.getMonth() + 1).padStart(2, "0");
   const day = String(date.getDate()).padStart(2, "0");

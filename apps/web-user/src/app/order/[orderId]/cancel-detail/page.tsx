@@ -14,10 +14,11 @@ import { OrderResponse, OrderStatus } from "@/apps/web-user/features/order/types
 import { ReservationItemCard } from "@/apps/web-user/features/order/components/detail/ReservationItemCard";
 import { OrderStatusBadge } from "@/apps/web-user/features/order/components/OrderStatusBadge";
 import { NO_REPLAY } from "@/apps/web-user/common/constants/replay.constant";
+import { toKstWall } from "@/apps/web-user/common/utils/kst-wall.util";
 
 function formatCancelDateTime(iso: string | null | undefined): string {
   if (!iso) return "-";
-  const d = new Date(iso);
+  const d = toKstWall(iso);
   const year = d.getFullYear();
   const month = String(d.getMonth() + 1).padStart(2, "0");
   const day = String(d.getDate()).padStart(2, "0");

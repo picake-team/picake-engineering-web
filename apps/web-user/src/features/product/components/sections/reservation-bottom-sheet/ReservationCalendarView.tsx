@@ -7,6 +7,7 @@ import { cn } from "@/apps/web-user/common/lib/utils";
 import type { MapPickupPeriodKind } from "@/apps/web-user/features/store/utils/map.util";
 import type { StoreBusinessCalendar } from "@/apps/web-user/features/store/types/store.type";
 import { getEffectiveSeoulDayOpenMinuteRange } from "@/apps/web-user/features/store/utils/store-business-calendar.util";
+import { kstWallNow } from "@/apps/web-user/common/utils/kst-wall.util";
 
 interface ReservationCalendarViewProps {
   tempSelectedDate: Date | null;
@@ -53,7 +54,7 @@ export function ReservationCalendarView({
     const openMin = timeRange?.openMin;
     if (!tempSelectedDate) return openMin;
 
-    const now = new Date();
+    const now = kstWallNow();
     const isToday =
       tempSelectedDate.getFullYear() === now.getFullYear() &&
       tempSelectedDate.getMonth() === now.getMonth() &&
@@ -86,7 +87,7 @@ export function ReservationCalendarView({
       <Calendar
         selectedDate={tempSelectedDate}
         onDateSelect={setTempSelectedDate}
-        minDate={new Date()}
+        minDate={kstWallNow()}
         businessCalendar={businessCalendar}
         className="border-0 shadow-none p-0"
       />

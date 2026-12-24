@@ -10,6 +10,7 @@ import { Icon } from "@/apps/web-user/common/components/icons";
 import { usePageScrollLock } from "@/apps/web-user/common/hooks/usePageScrollLock";
 import { formatRating } from "@/apps/web-user/features/review/utils/rating.util";
 import { useEscapeKey } from "@/apps/web-user/common/hooks/useEscapeKey";
+import { toKstWall } from "@/apps/web-user/common/utils/kst-wall.util";
 
 interface ImageWithReview {
   url: string;
@@ -113,7 +114,7 @@ export const ReviewDetailModal: React.FC<ReviewDetailModalProps> = ({
   if (!currentReview) return null;
 
   const formatDate = (date: Date) => {
-    const d = new Date(date);
+    const d = toKstWall(date);
     return `${d.getFullYear()}.${String(d.getMonth() + 1).padStart(2, "0")}.${String(d.getDate()).padStart(2, "0")}`;
   };
 
