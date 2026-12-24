@@ -11,6 +11,7 @@ import { ImageSlider } from "@/apps/web-user/common/components/sliders";
 import { PATHS } from "@/apps/web-user/common/constants/paths.constant";
 import { formatRating } from "@/apps/web-user/features/review/utils/rating.util";
 import { smallPhotoUrl } from "@/apps/web-user/common/utils/photo-url.util";
+import { toKstWall } from "@/apps/web-user/common/utils/kst-wall.util";
 
 interface MyReviewItemProps {
   review: MyReview;
@@ -38,7 +39,7 @@ export function MyReviewItem({ review, onDelete, onImageClick }: MyReviewItemPro
   }, [review.content]);
 
   const formatDate = (date: Date) => {
-    const d = new Date(date);
+    const d = toKstWall(date);
     return `${d.getFullYear()}.${String(d.getMonth() + 1).padStart(2, "0")}.${String(d.getDate()).padStart(2, "0")}`;
   };
 

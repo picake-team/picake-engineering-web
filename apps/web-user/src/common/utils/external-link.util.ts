@@ -46,6 +46,6 @@ export function storeKakaoChatUrl(channelId?: string | null): string | null {
 export function storeInstagramUrl(instagramId?: string | null): string | null {
   const raw = (instagramId ?? "").trim();
   if (!raw) return null;
-  const id = (raw.match(/instagram\.com\/([A-Za-z0-9._]+)/)?.[1] ?? raw).replace(/^@/, "");
+  const id = (raw.match(/instagram\.com\/@?([A-Za-z0-9._]+)/i)?.[1] ?? raw).replace(/^@/, "");
   return /^[A-Za-z0-9._]{1,30}$/.test(id) ? `https://instagram.com/${id}` : null;
 }

@@ -125,6 +125,19 @@ test("스토어 정보: 연락 채널 줄을 눌러 적고, 전화번호가 비�
   ).toHaveCount(0);
   await phoneSheet.getByRole("button", { name: "확인" }).click();
   await expect(phoneRow).toContainText("02-1234-5678");
+
+  // 카카오톡 채널: 손님 화면이 열 수 없는 채널 이름은 창에서 알리고, 주소를 붙여 넣으면 ID만 남긴다(12-23 검토)
+  const kakaoRow = page.getByRole("button", { name: /^카카오톡 채널/ });
+  await kakaoRow.click();
+  const kakaoSheet = page.getByRole("dialog", { name: "카카오톡 채널 ID" });
+  const kakaoInput = kakaoSheet.getByRole("textbox", { name: "카카오톡 채널 ID" });
+  await kakaoInput.fill("달콤케이크");
+  await kakaoSheet.getByRole("button", { name: "확인" }).click();
+  await expect(kakaoSheet.getByText(/채널 이름 말고/)).toBeVisible();
+  await kakaoInput.fill("https://pf.kakao.com/_xeaCon/chat");
+  await kakaoSheet.getByRole("button", { name: "확인" }).click();
+  await expect(kakaoSheet).toBeHidden();
+  await expect(kakaoRow).toContainText("_xeaCon");
   await expect(page.getByRole("button", { name: /고칠 곳/ })).toHaveCount(0);
   await expectNoSideScroll(page);
 });
@@ -136,9 +149,14 @@ test("스토어 만들기: 칸 하나를 고쳐도 다른 고칠 곳은 남는�
     route.fulfill({ json: { success: true, data: { available: true } } }),
   );
   await page.goto("/store/create");
-  await page.getByPlaceholder("예: 1234567890 (숫자 10자리)").fill("1234567890");
+  // 사업자등록증에서 붙여 넣은 꼴: 하이픈 앞까지만 들어가던 것(12-23 검토)
+  const businessNo = page.getByPlaceholder("예: 1234567890 (숫자 10자리)");
+  await businessNo.fill("123-45-67890");
+  await expect(businessNo).toHaveValue("1234567890");
   await page.getByPlaceholder("예: 홍길동").fill("홍길동");
-  await page.getByPlaceholder("예: 20251030 (숫자 8자리)").fill("20251030");
+  const startDate = page.getByPlaceholder("예: 20251030 (숫자 8자리)");
+  await startDate.fill("2025년 10월 3일");
+  await expect(startDate).toHaveValue("20251003");
   await page.getByPlaceholder("예: 달콤케이크").fill("달콤케이크");
   await page.getByPlaceholder("예: 제조업").fill("제조업");
   await page.getByPlaceholder("예: 제과점업").fill("제과점업");

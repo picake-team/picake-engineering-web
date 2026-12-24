@@ -21,6 +21,7 @@ import {
 import { isWebViewEnvironment } from "@/apps/web-user/common/utils/webview.bridge";
 import { PATHS } from "@/apps/web-user/common/constants/paths.constant";
 import { trackEvent } from "@/apps/web-user/common/utils/analytics.util";
+import { toKstWall } from "@/apps/web-user/common/utils/kst-wall.util";
 
 const STORAGE_KEY = "picake:payment-pending-launch-shown";
 
@@ -46,7 +47,7 @@ function writeShownIds(ids: string[]) {
 }
 
 function formatPickupDate(iso: string): string {
-  const date = new Date(iso);
+  const date = toKstWall(iso);
   if (Number.isNaN(date.getTime())) return "";
   const dayNames = ["일", "월", "화", "수", "목", "금", "토"];
   const y = date.getFullYear();

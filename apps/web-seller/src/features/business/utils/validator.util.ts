@@ -70,7 +70,7 @@ export const validateStartDate = (startDate: string): string | null => {
 
   // 형식 체크 (8자리 숫자)
   if (!START_DATE_PATTERN.test(trimmed)) {
-    return "YYYYMMDD 형식으로 입력해 주세요.";
+    return "개업일은 숫자 8자리로 입력해 주세요. 예: 20251030";
   }
 
   // 날짜 파싱

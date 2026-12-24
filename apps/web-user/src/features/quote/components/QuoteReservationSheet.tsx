@@ -15,6 +15,7 @@ import { ReservationContactAgreements } from "@/apps/web-user/features/product/c
 import { useReserveQuote } from "@/apps/web-user/features/quote/hooks/useQuoteRequests";
 import { quotePriceText } from "@/apps/web-user/features/quote/components/QuoteCards";
 import type { ConsumerQuote } from "@/apps/web-user/features/quote/types/quote.type";
+import { fromKstWall, kstWallNow } from "@/apps/web-user/common/utils/kst-wall.util";
 
 /** "2026.11.21(토) · 오후 2:00"(상품 예약 창과 같은 모양) */
 function formatDateTime(date: Date | null): string {
@@ -39,7 +40,7 @@ function dayOf(ymd: string): Date | null {
   const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(ymd);
   if (!m) return null;
   const day = new Date(Number(m[1]), Number(m[2]) - 1, Number(m[3]));
-  const today = new Date();
+  const today = kstWallNow();
   today.setHours(0, 0, 0, 0);
   return day.getTime() < today.getTime() ? null : day;
 }
@@ -123,7 +124,7 @@ export function QuoteReservationSheet({
         requestId,
         body: {
           quoteId: quote.id,
-          pickupDate: selected.toISOString(),
+          pickupDate: fromKstWall(selected).toISOString(),
           expectedTotal: quote.total,
           ...(reserverName.trim() && { reservationContactName: reserverName.trim() }),
           ...(reserverPhone.trim() && { reservationPhone: reserverPhone.trim() }),

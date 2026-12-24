@@ -20,10 +20,11 @@ import {
   COPY_FAILED_IN_BUTTON_MESSAGE,
   copyText,
 } from "@/apps/web-user/common/utils/clipboard.util";
+import { toKstWall } from "@/apps/web-user/common/utils/kst-wall.util";
 
 const formatDateTime = (dateString: string | null) => {
   if (!dateString) return "";
-  const date = new Date(dateString);
+  const date = toKstWall(dateString);
   const year = date.getFullYear();
   const month = date.getMonth() + 1;
   const day = date.getDate();

@@ -1,8 +1,9 @@
 import type { RecentProduct } from "@/apps/web-user/features/recent/apis/recent.api";
+import { toKstWall } from "@/apps/web-user/common/utils/kst-wall.util";
 
-/** "2026.12.23" — 기기 시간대 기준 날짜 */
+/** "2026.12.23" — 한국 날짜 */
 export function formatRecentDateLabel(dateStr: string): string {
-  const date = new Date(dateStr);
+  const date = toKstWall(dateStr);
   const year = date.getFullYear();
   const month = String(date.getMonth() + 1).padStart(2, "0");
   const day = String(date.getDate()).padStart(2, "0");
