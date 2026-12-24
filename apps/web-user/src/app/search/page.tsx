@@ -269,9 +269,10 @@ export default function SearchPage() {
     setSubmittedTerm(term.trim());
     setParsed(parseSearchQuery(term.trim()));
     setEditing(false);
-    router.push(
-      `/search?q=${encodeURIComponent(term.trim())}${from ? `&${SEARCH_FROM_PARAM}=${from}` : ""}`,
-    );
+    const query = `q=${encodeURIComponent(term.trim())}${from ? `&${SEARCH_FROM_PARAM}=${from}` : ""}`;
+    // 같은 말을 다시 찾으면 주소는 그대로 둔다(다시 넣으면 "닫기"가 세어 둔 값만 지워진다)
+    if (new URLSearchParams(query).toString() === searchParams.toString()) return;
+    router.push(`/search?${query}`);
   };
 
   const handlePick = (term: string, source: SearchPickSource) => {

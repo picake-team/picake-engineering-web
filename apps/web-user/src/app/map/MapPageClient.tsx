@@ -160,7 +160,7 @@ export default function MapPageClient() {
   const handlePickupConfirm = useCallback(
     (f: MapPickupFilter) => {
       trackEvent("success_pickup_date_select", {
-        selected_date: f.date.toISOString(),
+        selected_date: mapPickupFilterToStoreListQuery(f)?.pickupFilterDate ?? "",
         selected_time_slot: f.kind,
       });
       setPickupFilter(f);

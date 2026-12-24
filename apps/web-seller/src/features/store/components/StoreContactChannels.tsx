@@ -117,7 +117,12 @@ export function StoreContactChannels({ form, patch, phoneError, locked }: Props)
 
   const text = (c: Channel) => (c.value ? (form[c.value.key] ?? "").trim() : "");
   const hasValue = (c: Channel) => !c.value || !!text(c);
-  const errorOf = (c: Channel) => (c.value?.key === "phoneNumber" ? phoneError : undefined);
+  const errorOf = (c: Channel) => {
+    if (c.value?.key === "phoneNumber") return phoneError;
+    // 전에 저장된 값도 손님이 열 수 없으면 줄에서 알린다(저장은 막지 않는다)
+    const idRule = c.value && ID_RULES[c.value.key];
+    return idRule && text(c) && !idRule.toId(text(c)) ? idRule.error : undefined;
+  };
   // 저장을 눌러 고칠 곳이 생긴 뒤에는 창 안에서도 적는 대로 다시 검사해 보인다
   const sheetError =
     editing?.value?.key === "phoneNumber" && phoneError ? validateStorePhoneNumber(draft) : idError;

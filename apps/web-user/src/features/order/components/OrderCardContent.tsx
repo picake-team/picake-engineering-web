@@ -11,7 +11,7 @@ function getDday(pickupDate: string): number {
   const pickup = toKstWall(pickupDate);
   const todayStart = new Date(now.getFullYear(), now.getMonth(), now.getDate());
   const pickupStart = new Date(pickup.getFullYear(), pickup.getMonth(), pickup.getDate());
-  return Math.ceil((pickupStart.getTime() - todayStart.getTime()) / (1000 * 60 * 60 * 24));
+  return Math.round((pickupStart.getTime() - todayStart.getTime()) / (1000 * 60 * 60 * 24));
 }
 
 function formatDday(dday: number): string {

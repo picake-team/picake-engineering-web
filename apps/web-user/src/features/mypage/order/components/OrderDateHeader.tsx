@@ -6,7 +6,7 @@ function getDDay(pickupDate: string) {
   today.setHours(0, 0, 0, 0);
   const pickup = toKstWall(pickupDate);
   pickup.setHours(0, 0, 0, 0);
-  const diff = Math.ceil((pickup.getTime() - today.getTime()) / (1000 * 60 * 60 * 24));
+  const diff = Math.round((pickup.getTime() - today.getTime()) / (1000 * 60 * 60 * 24));
   if (diff === 0) return "D-Day";
   if (diff > 0) return `D-${diff}`;
   return `D+${Math.abs(diff)}`;

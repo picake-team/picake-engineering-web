@@ -19,7 +19,10 @@ describe("손님 연락 채널에 적은 값", () => {
     ["@picake.app", "picake.app"],
     ["https://www.instagram.com/picake_app?igsh=MXg%3D&utm_source=qr", "picake_app"],
     ["instagram.com/picake_app/", "picake_app"],
+    ["Instagram.com/@picake_app", "picake_app"],
     ["https://www.instagram.com/p/DAbCdEf/", null],
+    ["https://www.instagram.com/share/BAbCdEf", null],
+    ["https://www.instagram.com/accounts/login/", null],
     ["달콤케이크", null],
     ["picake app", null],
   ])("인스타그램 %s → %s", (raw, expected) => {
