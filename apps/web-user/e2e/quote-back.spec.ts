@@ -41,7 +41,10 @@ async function fillDraft(page: Page, step: number) {
       };
       localStorage.setItem(
         key as string,
-        JSON.stringify({ state: { step: at, started: true, draft }, version: 1 }),
+        JSON.stringify({
+          state: { step: at, started: true, touchedAt: Date.now(), draft },
+          version: 1,
+        }),
       );
     },
     [DRAFT_KEY, step, kstDate(7)] as const,
@@ -53,10 +56,22 @@ const atStep = (page: Page, n: number) =>
 const next = (page: Page) => page.getByRole("button", { name: "다음", exact: true }).click();
 const arrow = (page: Page) => page.getByRole("button", { name: "이전 단계" }).click();
 
-/** 홈의 견적 카드 → 요청서(같은 문서 안에서 옮겨 와 뒤로 갈 곳이 있게) */
+/** 홈의 "쓰던 견적 요청서" 칸. 기기에 있는 것이라 React가 붙은 뒤에 나타난다 */
+const resumeCard = (page: Page) => page.getByRole("link", { name: /쓰던 견적 요청서/ });
+
+/** 홈의 "이어 쓰기" → 쓰던 단계(같은 문서 안에서 옮겨 와 뒤로 갈 곳이 있게) */
 async function openFromHome(page: Page) {
   if (!HOME.test(page.url())) await page.goto("/");
-  await page.locator('a[href^="/quote/new"]').first().click();
+  await resumeCard(page).click();
+  await expect(page).toHaveURL(/\/quote\/new/);
+}
+
+/** 홈의 디자인 카드로 들어오면 쓰던 요청서가 있다고 먼저 묻는다 */
+async function openFromDesign(page: Page) {
+  await page.goto("/");
+  // 화면이 준비된 뒤에 누른다(이어 쓰기 칸은 React가 붙은 뒤에 나타나고, 그때 아래 카드들이 밀린다)
+  await expect(resumeCard(page)).toBeVisible();
+  await page.locator('a[href^="/quote/new?"]').first().click();
   await expect(page).toHaveURL(/\/quote\/new/);
   const ask = page.getByRole("dialog", { name: "쓰던 요청서가 있어요" });
   await ask.getByRole("button", { name: "이어 쓰기" }).click();
@@ -65,7 +80,7 @@ async function openFromHome(page: Page) {
 
 test("뒤로 단추는 앞 단계로 가고, 첫 단계에서 들어온 화면으로 나간다", async ({ page }) => {
   await fillDraft(page, 1);
-  await openFromHome(page);
+  await openFromDesign(page);
   await atStep(page, 1);
   for (const n of [2, 3, 4]) {
     await next(page);
@@ -183,7 +198,7 @@ test("쓰다 나온 요청서는 홈에서 쓰던 단계부터 이어 쓴다", a
   await atStep(page, 4);
   await page.getByRole("textbox").first().fill("파란 바다 케이크");
   await page.goto("/");
-  await page.getByRole("link", { name: /쓰던 견적 요청서/ }).click();
+  await resumeCard(page).click();
   await atStep(page, 4);
   await expect(page.getByRole("textbox").first()).toHaveValue("파란 바다 케이크");
 });

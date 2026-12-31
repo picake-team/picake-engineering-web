@@ -228,12 +228,13 @@ jobs:
           cat /tmp/web-seller.log || true
           echo "::endgroup::"
 
-      - name: Upload Playwright report
+      # 실패한 시도마다 그때 화면 글(error-context.md)과 trace가 들어 있다
+      - name: Upload web-user test results
         if: failure()
         uses: actions/upload-artifact@v4
         with:
-          name: playwright-report
-          path: apps/web-user/playwright-report/
+          name: web-user-test-results
+          path: apps/web-user/test-results/
           retention-days: 7
 
       # 사장님 웹은 실패한 테스트의 trace(retain-on-failure)를 남긴다: npx playwright show-trace <zip>
