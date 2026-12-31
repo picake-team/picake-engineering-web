@@ -48,6 +48,11 @@ import {
   visibleTrendItems,
 } from "@/apps/web-user/features/search-trend/utils/search-trend.util";
 
+/**
+ * 홈 카테고리로 왔는데 상품이 이만큼 이하면 디자인 탭을 먼저 연다(12-31). 전에는 0개일 때만 넘겨서,
+ * 케이크 한두 개만 보고 떠났다(28명 중 20명이 60초 안에)
+ */
+const FEW_PRODUCTS = 3;
 /** 필터 시트의 기본 정렬. 이 값과 다르면 정렬을 바꾼 것으로 본다 */
 const DEFAULT_SORT_BY: SearchSortBy = "distance";
 
@@ -112,7 +117,8 @@ export default function SearchPage() {
   );
   // 요즘 뜨는 검색어(입력 전 순위)를 눌러 온 검색(12-14): 디자인 탭을 먼저 연다
   const fromTrend = searchParams.get(SEARCH_FROM_PARAM) === SEARCH_FROM_TREND;
-  // 처음 들어올 때 값이 있는 탭을 먼저(2026-11-28 결정 1번): 상품이 0개고 맞는 디자인이 있으면 디자인 탭으로.
+  // 처음 들어올 때 값이 있는 탭을 먼저(2026-11-28 결정 1번): 상품이 0개(홈 카테고리로 왔으면 3개까지)고
+  // 맞는 디자인이 있으면 디자인 탭으로.
   // 주소로 탭을 정해 왔거나(?tab=) 손님이 탭을 직접 눌렀으면 바꾸지 않는다. 검색마다 한 번만 본다
   const explicitTab = searchParams.get("tab");
   const entryKey = `${qParam}|${rawCategoryParam ?? ""}|${sizeParam ?? ""}`;
@@ -214,11 +220,11 @@ export default function SearchPage() {
     if (userPickedTabRef.current) return;
     // 요즘 뜨는 검색어로 왔으면 상품 이름에 그 말이 있을 때만 상품 탭에 둔다
     // (카테고리만 같은 상품이 위에 나와 "꽃"을 눌렀는데 곰인형 케이크가 보이던 것, 12-14)
-    if (
-      resultCount > 0 &&
-      !(fromTrend && !productNamesMatch(result?.names ?? [], submittedTermRef.current))
-    )
-      return;
+    const otherCakesOnly =
+      fromTrend && !productNamesMatch(result?.names ?? [], submittedTermRef.current);
+    const fewInCategory =
+      enteredFromHome && !submittedTermRef.current.trim() && resultCount <= FEW_PRODUCTS;
+    if (resultCount > 0 && !otherCakesOnly && !fewInCategory) return;
     const filter = effectiveFilterRef.current;
     // "맞는 디자인이 없어 전체를 보여 드려요"(matched false)는 0개로 본다
     const { items, matched } = searchDesigns({
@@ -326,6 +332,8 @@ export default function SearchPage() {
           <input
             ref={inputRef}
             type="search"
+            // 화면이 준비되기 전(느린 휴대폰)에 엔터를 치면 브라우저가 그대로 보내 이 이름으로 검색된다
+            name="q"
             role="combobox"
             aria-autocomplete="list"
             aria-expanded={suggestionListOpen}
@@ -444,6 +452,7 @@ export default function SearchPage() {
                 sizes={effectiveFilter.sizes}
                 sortBy={sortBy}
                 entryPoint={isBrowsingCategory ? "category" : "search"}
+                emptySearchTerm={submittedTerm.trim()}
                 onResultCountChange={handleResultCount}
               />
             ) : (

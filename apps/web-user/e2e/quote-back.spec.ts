@@ -172,3 +172,18 @@ test("새 탭에서 바로 연 요청서는 닫으면 홈으로 간다", async (
   await tab.getByRole("button", { name: "닫기", exact: true }).click();
   await expect(tab).toHaveURL(HOME);
 });
+
+// 12-21 앱 안 브라우저로 온 손님은 창이 닫혔다 열릴 때마다 홈에서 디자인부터 다시 골랐다
+test("쓰다 나온 요청서는 홈에서 쓰던 단계부터 이어 쓴다", async ({ page }) => {
+  await fillDraft(page, 1);
+  await openFromHome(page);
+  await next(page);
+  await next(page);
+  await next(page);
+  await atStep(page, 4);
+  await page.getByRole("textbox").first().fill("파란 바다 케이크");
+  await page.goto("/");
+  await page.getByRole("link", { name: /쓰던 견적 요청서/ }).click();
+  await atStep(page, 4);
+  await expect(page.getByRole("textbox").first()).toHaveValue("파란 바다 케이크");
+});

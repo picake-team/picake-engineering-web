@@ -372,6 +372,8 @@ export interface AnalyticsEventMap {
   };
 
   // ── 견적 요청(I-46) ──
+  /** 홈 "이어 쓰기"(이 기기에 쓰던 견적 요청서가 있을 때만 보이는 칸)를 누름 */
+  engage_quote_resume: never;
   /** 견적 요청서의 한 단계가 보임(단계별 이탈: step_number 1 → total_steps → success_quote_request) */
   view_quote_step: {
     step_name: QuoteStepName;
