@@ -42,7 +42,8 @@ const responseErrorHandler = async (error: AxiosError<any>) => {
   // 401 && ACCESS_TOKEN_INVALID 오류 처리
   if (status === 401 && message?.includes("ACCESS_TOKEN_INVALID")) {
     removeAccessToken();
-    window.location.href = ROUTES.AUTH.LOGIN;
+    // 이미 로그인 화면이면(한 시간 쓰지 않아 로그아웃한 뒤 늦게 온 답) 새로 열지 않는다 — 안내가 사라진다
+    if (window.location.pathname !== ROUTES.AUTH.LOGIN) window.location.href = ROUTES.AUTH.LOGIN;
     // 페이지 이동 전까지 코드가 계속 실행되므로, resolve 하면 호출부가 성공으로 오인해
     // 응답(undefined)을 참조하다 터진다. 반드시 reject 로 요청 체인을 끊는다.
     return Promise.reject(error);
