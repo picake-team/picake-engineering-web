@@ -175,6 +175,9 @@ describe("카드 글자", () => {
   it("상태마다 필요한 정보", () => {
     const now = new Date("2026-11-06T03:00:00.000Z").getTime();
     expect(orderCardMeta(order({}), now)).toBe("주문 11월 6일 09:12");
+    // 해가 바뀌면 작년 주문에는 해를 붙인다(시계가 아니라 넘겨받은 지금으로)
+    const nextYear = new Date("2027-01-02T03:00:00.000Z").getTime();
+    expect(orderCardMeta(order({}), nextYear)).toBe("주문 2026년 11월 6일 09:12");
     expect(
       orderCardMeta(
         order({ orderStatus: OrderStatus.PAYMENT_COMPLETED, depositorName: "김○○" }),
