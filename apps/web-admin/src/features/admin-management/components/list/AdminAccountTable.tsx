@@ -1,3 +1,4 @@
+import { BaseButton as Button } from "@/apps/web-admin/common/components/buttons/BaseButton";
 import { StatusBadge } from "@/apps/web-admin/common/components/badges/StatusBadge";
 import {
   LIST_TABLE_CELL,
@@ -14,9 +15,11 @@ import { formatAdminManagementDateTime } from "@/apps/web-admin/features/admin-m
 
 interface AdminAccountTableProps {
   items: AdminAccountItemResponseDto[];
+  onEndLogins: (item: AdminAccountItemResponseDto) => void;
+  isBusy: boolean;
 }
 
-export function AdminAccountTable({ items }: AdminAccountTableProps) {
+export function AdminAccountTable({ items, onEndLogins, isBusy }: AdminAccountTableProps) {
   return (
     <div className="overflow-x-auto">
       <table className="w-full min-w-[640px]">
@@ -27,6 +30,7 @@ export function AdminAccountTable({ items }: AdminAccountTableProps) {
             <th className={cn("px-4 py-3 text-left", LIST_TABLE_HEAD)}>OTP</th>
             <th className={cn("px-4 py-3 text-left", LIST_TABLE_HEAD)}>마지막 로그인</th>
             <th className={cn("px-4 py-3 text-left", LIST_TABLE_HEAD)}>가입일시</th>
+            <th className={cn("px-4 py-3 text-left", LIST_TABLE_HEAD)}>관리</th>
           </tr>
         </thead>
         <tbody>
@@ -50,6 +54,16 @@ export function AdminAccountTable({ items }: AdminAccountTableProps) {
               </td>
               <td className={cn("px-4 py-3", LIST_TABLE_CELL_MUTED)}>
                 {formatAdminManagementDateTime(item.createdAt)}
+              </td>
+              <td className={cn("px-4 py-3", LIST_TABLE_CELL)}>
+                <Button
+                  variant="outline"
+                  size="sm"
+                  onClick={() => onEndLogins(item)}
+                  disabled={isBusy}
+                >
+                  로그인 끊기
+                </Button>
               </td>
             </tr>
           ))}

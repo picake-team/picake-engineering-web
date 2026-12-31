@@ -20,8 +20,12 @@ import {
 import { AdminAccountTable } from "@/apps/web-admin/features/admin-management/components/list/AdminAccountTable";
 import { AdminManagementPagination } from "@/apps/web-admin/features/admin-management/components/shared/AdminManagementPagination";
 import { ADMIN_ACCOUNT_LIST_PAGE_SIZE } from "@/apps/web-admin/features/admin-management/constants/adminManagement.constant";
+import { useEndAdminLogins } from "@/apps/web-admin/features/admin-management/hooks/mutations/useAdminManagementMutation";
 import { useAdminAccountList } from "@/apps/web-admin/features/admin-management/hooks/queries/useAdminManagementQuery";
-import { AdminApprovalStatus } from "@/apps/web-admin/features/admin-management/types/admin-management-account.dto";
+import {
+  type AdminAccountItemResponseDto,
+  AdminApprovalStatus,
+} from "@/apps/web-admin/features/admin-management/types/admin-management-account.dto";
 import { ADMIN_APPROVAL_STATUS_FILTER_OPTIONS } from "@/apps/web-admin/features/admin-management/utils/admin-approval-status.ui.util";
 
 export const AdminAccountsListPage: React.FC = () => {
@@ -37,6 +41,13 @@ export const AdminAccountsListPage: React.FC = () => {
     limit: ADMIN_ACCOUNT_LIST_PAGE_SIZE,
     approvalStatus,
   });
+
+  const endLoginsMutation = useEndAdminLogins();
+
+  const handleEndLogins = (item: AdminAccountItemResponseDto) => {
+    const message = `'${item.username}' 관리자를 모든 기기에서 로그아웃시킬까요?\n\n내 계정이면 지금 화면도 로그아웃됩니다.`;
+    if (window.confirm(message)) endLoginsMutation.mutate(item.id);
+  };
 
   const items = data?.data ?? [];
   const meta = data?.meta;
@@ -90,7 +101,11 @@ export const AdminAccountsListPage: React.FC = () => {
           ) : (
             <>
               <Card className={LIST_CARD}>
-                <AdminAccountTable items={items} />
+                <AdminAccountTable
+                  items={items}
+                  onEndLogins={handleEndLogins}
+                  isBusy={endLoginsMutation.isPending}
+                />
               </Card>
               {meta && <AdminManagementPagination page={page} meta={meta} onPageChange={setPage} />}
             </>

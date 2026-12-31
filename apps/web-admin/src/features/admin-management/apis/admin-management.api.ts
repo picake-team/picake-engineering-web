@@ -45,4 +45,9 @@ export const adminManagementApi = {
     const response = await adminClient.get("/admin-management/accounts", { params });
     return response.data.data;
   },
+
+  // 관리자 계정의 모든 기기 로그인 끊기
+  endLogins: async (adminId: string): Promise<void> => {
+    await adminClient.post(`/admin-management/accounts/${adminId}/end-logins`);
+  },
 };

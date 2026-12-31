@@ -42,6 +42,8 @@ export interface StoreManagementListQueryDto {
   /** 스토어명·사업자명·사업자번호·연락처·판매자 이름·닉네임·휴대폰 */
   search?: string;
   sellerStatus?: MemberStatus;
+  /** 앱 심사용 가게·예시 스토어 빼기 */
+  excludeSamples?: boolean;
 }
 
 /** 스토어에 연결된 판매자 요약 */
@@ -87,8 +89,6 @@ export interface StoreManagementDetailResponseDto extends StoreManagementItemRes
   latitude: number | null;
   longitude: number | null;
   openingDate: string;
-  businessSector: string;
-  businessType: string;
   permissionManagementNumber: string | null;
   bankAccountNumber: string | null;
   bankName: StoreBankName | null;
