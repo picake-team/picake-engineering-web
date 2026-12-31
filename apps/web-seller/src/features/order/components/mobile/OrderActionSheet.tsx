@@ -27,7 +27,7 @@ import { NO_REPLAY } from "@/apps/web-seller/common/constants/replay.constant";
 const IRREVERSIBLE = "처리하면 되돌릴 수 없어요.";
 
 /** 예약 취소 사유(지금 PC와 같음) */
-const CANCEL_REASONS = ["재료 소진", "매장 사정 (휴무)", "손님 요청", "기타"] as const;
+const CANCEL_REASONS = ["재료 소진", "가게 사정 (휴무)", "손님 요청", "기타"] as const;
 
 interface ActionCopy {
   title: string;

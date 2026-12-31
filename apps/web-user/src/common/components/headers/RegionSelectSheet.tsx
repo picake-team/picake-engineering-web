@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useEffect, useRef } from "react";
+import Link from "next/link";
 import clsx from "clsx";
 import { Button } from "@/apps/web-user/common/components/buttons/Button";
 import {
@@ -18,6 +19,7 @@ import {
 import { Icon } from "@/apps/web-user/common/components/icons";
 import { useEscapeKey } from "@/apps/web-user/common/hooks/useEscapeKey";
 import { usePageScrollLock } from "@/apps/web-user/common/hooks/usePageScrollLock";
+import { buildQuoteNewHref } from "@/apps/web-user/features/quote/components/entry/QuoteEntry";
 
 interface RegionSelectSheetProps {
   isOpen: boolean;
@@ -47,6 +49,9 @@ export function RegionSelectSheet({
   onGpsNoStore,
 }: RegionSelectSheetProps) {
   const setAddress = useUserCurrentLocationStore((s) => s.setAddress);
+  const quoteEntry = useUserCurrentLocationStore((s) =>
+    s.regionSheet.entryPoint === "search" ? "SEARCH" : "HOME",
+  );
   const [isWaitingForLocation, setIsWaitingForLocation] = useState(false);
   // "현재 위치로 설정"으로 위치를 못 받았을 때 한 줄(창은 그대로, 손으로 고를 수 있다)
   const [locationNotFound, setLocationNotFound] = useState(false);
@@ -405,6 +410,18 @@ export function RegionSelectSheet({
               );
             })}
         </div>
+      </div>
+
+      {/* 가게가 있는 동네만 보이는 창이라, 찾는 동네가 없으면 그 동네에 견적을 물어보게(12-31) */}
+      <div className="flex h-[56px] shrink-0 items-center justify-between border-t border-gray-100 px-5">
+        <span className="text-sm text-gray-700">찾는 동네가 없나요?</span>
+        <Link
+          href={buildQuoteNewHref(quoteEntry)}
+          onClick={onClose}
+          className="flex h-full items-center text-sm font-bold text-primary"
+        >
+          그 동네에 견적 물어보기 ›
+        </Link>
       </div>
 
       {/* 푸터 */}

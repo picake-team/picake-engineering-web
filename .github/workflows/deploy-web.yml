@@ -286,6 +286,12 @@ jobs:
               }]
             }')
 
+          # staging 배포 성공은 소리 없이 보낸다(채널에는 그대로 남음, 4096 = 디스코드 "조용히 보내기").
+          # 상용까지 같은 목록이 두 번 울려 하루 수십 번이 되던 것(2026-12-31). 실패·취소와 상용은 그대로 울린다
+          if [ "$JOB_STATUS" = "success" ] && [ "$ENVIRONMENT" = "staging" ]; then
+            PAYLOAD=$(echo "$PAYLOAD" | jq '. + {flags: 4096}')
+          fi
+
           HTTP_STATUS=$(curl -s -o /tmp/discord_response.txt -w "%{http_code}" \
             -X POST \
             -H "Content-Type: application/json" \

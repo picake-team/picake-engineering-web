@@ -18,10 +18,16 @@ import {
 interface MemberConsumerTableProps {
   items: MemberConsumerItemResponseDto[];
   onToggleActive: (item: MemberConsumerItemResponseDto) => void;
+  onEndLogins: (item: MemberConsumerItemResponseDto) => void;
   isBusy: boolean;
 }
 
-export function MemberConsumerTable({ items, onToggleActive, isBusy }: MemberConsumerTableProps) {
+export function MemberConsumerTable({
+  items,
+  onToggleActive,
+  onEndLogins,
+  isBusy,
+}: MemberConsumerTableProps) {
   return (
     <div className="overflow-x-auto">
       <table className="w-full min-w-[880px]">
@@ -67,14 +73,24 @@ export function MemberConsumerTable({ items, onToggleActive, isBusy }: MemberCon
                 </td>
                 <td className={cn("px-4 py-3", LIST_TABLE_CELL)}>
                   {!isWithdrawn && (
-                    <Button
-                      variant="outline"
-                      size="sm"
-                      onClick={() => onToggleActive(item)}
-                      disabled={isBusy}
-                    >
-                      {item.isActive ? "비활성 처리" : "활성 처리"}
-                    </Button>
+                    <div className="flex gap-2 whitespace-nowrap">
+                      <Button
+                        variant="outline"
+                        size="sm"
+                        onClick={() => onToggleActive(item)}
+                        disabled={isBusy}
+                      >
+                        {item.isActive ? "비활성 처리" : "활성 처리"}
+                      </Button>
+                      <Button
+                        variant="outline"
+                        size="sm"
+                        onClick={() => onEndLogins(item)}
+                        disabled={isBusy}
+                      >
+                        로그인 끊기
+                      </Button>
+                    </div>
                   )}
                 </td>
               </tr>

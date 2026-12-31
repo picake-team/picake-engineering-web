@@ -5,11 +5,12 @@ import Link from "next/link";
 import { DragScrollRow } from "@/apps/web-user/common/components/lists/DragScrollRow";
 import { FadeInImage } from "@/apps/web-user/common/components/motion/FadeInImage";
 import { trackEvent } from "@/apps/web-user/common/utils/analytics.util";
+import type { SeasonKey } from "@/apps/web-user/common/constants/season.constant";
 import {
   designDetailHref,
   designImageSrc,
   designQuoteHref,
-  getDesign,
+  magazineCards,
 } from "@/apps/web-user/features/design/utils/design.util";
 
 /**
@@ -23,21 +24,18 @@ import {
  * 사진 카드 제목 · 부제는 186까지 두 줄 · 한 줄 그대로
  */
 export function DesignMagazineSection({
-  designIds,
+  seasons,
   title = "케이크 디자인",
   tail,
 }: {
-  designIds: string[];
+  /** 지금 철(서버가 날짜로 정해 넘긴다 — 서버 그림과 휴대폰 그림이 어긋나지 않게). 그 철의 카드가 맨 앞 */
+  seasons: SeasonKey[];
   /** 칸 제목(홈 새 화면 시안: "이런 디자인은 어떠세요?") */
   title?: React.ReactNode;
   /** 카드 줄 맨 끝에 붙일 카드(같은 크기 틀 안에 그린다. 홈 새 화면 시안의 견적 카드) */
   tail?: React.ReactNode;
 }) {
-  // 시즌(크리스마스 12월 25일까지)은 서버에서 정해 넘긴다(서버 그림과 휴대폰 그림이 어긋나지 않게)
-  const designs = useMemo(
-    () => designIds.map((id) => getDesign(id)).filter((d) => d !== null),
-    [designIds],
-  );
+  const cards = useMemo(() => magazineCards(seasons), [seasons]);
   const scrollRef = useRef<HTMLDivElement>(null);
   const sectionRef = useRef<HTMLElement>(null);
   const [active, setActive] = useState(0);
@@ -65,10 +63,8 @@ export function DesignMagazineSection({
     const card = el.firstElementChild as HTMLElement | null;
     if (!card) return;
     const step = card.offsetWidth + 12;
-    setActive(Math.min(designs.length - 1, Math.max(0, Math.round(el.scrollLeft / step))));
+    setActive(Math.min(cards.length - 1, Math.max(0, Math.round(el.scrollLeft / step))));
   };
-
-  if (designs.length === 0) return null;
 
   return (
     <section ref={sectionRef} className="pb-[4px] pt-[28px]">
@@ -84,7 +80,7 @@ export function DesignMagazineSection({
         // 첫 카드는 제목과 같은 왼쪽 20px에서 시작하고 다음 카드가 오른쪽에 보인다(2026-11-29: 가운데 맞춤이라 첫 카드 왼쪽이 비어 제목과 어긋나던 것)
         className="mt-[16px] snap-x snap-mandatory scroll-px-5 gap-[12px] px-5 pb-[10px] pt-[4px]"
       >
-        {designs.map((d) => (
+        {cards.map(({ design: d, title: cardTitle, subtitle }) => (
           <div
             key={d.id}
             className="relative aspect-[5/7] w-[200px] shrink-0 snap-start overflow-hidden rounded-2xl bg-gray-50 shadow-[0_6px_18px_rgba(0,0,0,0.12)]"
@@ -103,12 +99,10 @@ export function DesignMagazineSection({
               </span>
               <span className="absolute left-[16px] right-[56px] top-[18px] text-white [text-shadow:0_1px_8px_rgba(0,0,0,0.35)]">
                 <span className="block whitespace-pre-line text-xl font-bold leading-[1.3]">
-                  {d.magazine?.title}
+                  {cardTitle}
                 </span>
                 {/* 부제는 "참고 사진" 알약 아래라 카드 오른쪽 16까지 쓴다(320·360에서 "요"만 다음 줄로 가던 것) */}
-                <span className="-mr-[40px] mt-[6px] block break-keep text-2sm">
-                  {d.magazine?.subtitle}
-                </span>
+                <span className="-mr-[40px] mt-[6px] block break-keep text-2sm">{subtitle}</span>
               </span>
             </Link>
             <Link
@@ -131,9 +125,9 @@ export function DesignMagazineSection({
         )}
       </DragScrollRow>
       <div className="mt-[10px] flex justify-center gap-[7px]" aria-hidden>
-        {designs.map((d, i) => (
+        {cards.map((c, i) => (
           <span
-            key={d.id}
+            key={c.design.id}
             className={`h-[7px] w-[7px] rounded-full ${i === active ? "bg-primary" : "bg-gray-200"}`}
           />
         ))}

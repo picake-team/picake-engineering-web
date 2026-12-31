@@ -13,6 +13,7 @@ import { StoreDetailSkeleton } from "@/apps/web-user/common/components/skeleton/
 import { trackEvent } from "@/apps/web-user/common/utils/analytics.util";
 import { StoreQuoteEntry } from "@/apps/web-user/features/quote/components/entry/StoreQuoteEntry";
 import { StoreInquiryFab } from "@/apps/web-user/features/store/components/StoreInquiryFab";
+import { InfoNotice } from "@/apps/web-user/common/components/notice/InfoNotice";
 import { useScrollRestoration } from "@/apps/web-user/common/hooks/useScrollRestoration";
 import { useStoreLinkVisit } from "@/apps/web-user/features/store/hooks/useStoreLinkVisit";
 import type { StoreInfo } from "@/apps/web-user/features/store/types/store.type";
@@ -60,13 +61,19 @@ export default function StoreDetailScreen({
   }
 
   if (!data) {
-    return <div>스토어 정보를 불러오지 못했어요.</div>;
+    return <div>가게 정보를 불러오지 못했어요.</div>;
   }
+
+  // 정지된 가게: 화면은 열리지만 예약·견적은 받지 않는다. 견적 입구를 두면 요청서를 다 쓴 뒤에야 막혔다(12-23 검토)
+  const closedForNow = data.acceptsReservations === false;
 
   return (
     <div className="w-full pb-[calc(160px+env(safe-area-inset-bottom))]">
       <div className="px-[20px]">
         <StoreDetailIntroSection store={data} likeDisabled={isPlaceholderData} />
+        {closedForNow && (
+          <InfoNotice className="mb-[16px]" message="지금은 예약을 받지 않는 가게예요." />
+        )}
       </div>
       <Tabs
         defaultTab="product"
@@ -92,9 +99,12 @@ export default function StoreDetailScreen({
         ]}
       />
       {/* 견적 요청 입구(기획 I-46 SC-13 3): 상품·후기·피드 탭 모두 같은 자리 */}
-      <StoreQuoteEntry store={data} />
+      {!closedForNow && <StoreQuoteEntry store={data} />}
       {/* 떠 있는 문의 버튼(기획 I-01): 아래 견적 칸(76px, 아래 12px) 위로 12px */}
-      <StoreInquiryFab store={data} bottom="calc(100px + env(safe-area-inset-bottom))" />
+      <StoreInquiryFab
+        store={data}
+        bottom={`calc(${closedForNow ? 12 : 100}px + env(safe-area-inset-bottom))`}
+      />
     </div>
   );
 }

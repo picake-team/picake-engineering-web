@@ -106,7 +106,7 @@ const PAGE_URL = `${SITE_BASE_URL}/seller/about`;
  */
 const [VISITORS, VIEWS] = SITE_STATS.lines;
 const SHARE_IMAGE = {
-  url: `${SITE_BASE_URL}/images/og/seller-about.jpg?v=6`,
+  url: `${SITE_BASE_URL}/images/og/seller-about.jpg?v=7`,
   width: 1200,
   height: 630,
   alt: `픽케이크 사장님 입점: 지금까지 다녀간 손님 ${VISITORS.value}, 조회수는 ${VIEWS.value} 쌓였어요`,
@@ -179,7 +179,7 @@ const START_HELP = [
   ["처음 상품 등록", "사진과 가격만 보내 주세요"],
   ["지금 받아 둔 카톡 주문", "캡처를 보내 주시면 달력에 넣어 드려요"],
   // 날마다 받을 수량·주문 마감일은 아직 기능이 없어(기획 I-07) 약속하지 않는다(2026-11-17 검토). 영업 캘린더(F-24)로 되는 것만
-  ["크리스마스 같은 대목", "대목 상품과 픽업 날짜·영업시간을 맞춰 드려요"],
+  ["어버이날 같은 대목", "대목 상품과 픽업 날짜·영업시간을 맞춰 드려요"],
   ["주문서 링크", "인스타 프로필·카카오톡 채널에 거는 법을 알려 드려요"],
   ["예약 안내 이미지", "“픽케이크로 예약받아요” 인스타 게시물을 만들어 드려요"],
 ] as const;
@@ -549,7 +549,7 @@ export default function SellerAboutPage() {
 
         {/* 9. 0원 + 정산(R-03 "즉시 정산 선호") */}
         <ZeroPrice
-          steps="사업자등록번호 확인 → 매장 정보"
+          steps="사업자등록번호 확인 → 가게 정보"
           note="손님 입금은 가게 계좌로 바로 · 정산을 기다리지 않아요"
         />
 

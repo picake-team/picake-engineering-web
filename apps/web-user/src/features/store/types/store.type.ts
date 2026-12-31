@@ -120,6 +120,8 @@ export interface StoreInfo {
   businessCalendar?: StoreBusinessCalendar;
   /** 환불·취소 규정(상세 API, 견적 예약 창에서 씀) */
   refundCancellationPolicy?: RefundCancellationPolicy;
+  /** 지금 예약을 받는 가게인지(상세 API). 정지된 가게는 링크로 열리지만 예약·견적은 못 한다. 옛 응답에는 없다(없으면 받음) */
+  acceptsReservations?: boolean;
   createdAt: Date;
   updatedAt: Date;
 }

@@ -218,6 +218,8 @@ export interface ConsumerQuote extends Quote {
   unseen: boolean;
   chosen: boolean;
   canChoose: boolean;
+  /** 지금 예약을 받지 않는 가게(정지·탈퇴)의 견적(옛 서버는 없음) */
+  storeNotOrderable?: boolean;
   threadId: string | null;
 }
 

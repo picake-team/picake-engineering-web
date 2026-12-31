@@ -20,6 +20,7 @@ import { BusinessInfoFooter } from "@/apps/web-user/common/components/layouts/Bu
 import BannerSlider from "@/apps/web-user/features/home-banner/components/BannerSlider";
 import { DesignMagazineSection } from "@/apps/web-user/features/design/components/DesignMagazineSection";
 import { DesignSearchSection } from "@/apps/web-user/features/design/components/DesignListSections";
+import type { SeasonKey } from "@/apps/web-user/common/constants/season.constant";
 import { trackEvent } from "@/apps/web-user/common/utils/analytics.util";
 import {
   cameBackRecently,
@@ -47,6 +48,7 @@ import { HomeTrendBand } from "@/apps/web-user/features/search-trend/components/
 import { useSearchTrends } from "@/apps/web-user/features/search-trend/hooks/queries/useSearchTrends";
 import type { SearchTrends } from "@/apps/web-user/features/search-trend/types/search-trend.type";
 import { visibleTrendItems } from "@/apps/web-user/features/search-trend/utils/search-trend.util";
+import { QuoteDraftCard } from "@/apps/web-user/features/quote/components/entry/QuoteDraftCard";
 
 /** 상품·디자인을 보고 뒤로 오면 보던 탭 그대로(새로 들어오면 "홈") */
 const HOME_TAB_KEY = "picake:homeTab";
@@ -80,18 +82,18 @@ function usePassedTopBar() {
   return [passed, ref] as const;
 }
 
+const NO_SEASONS: SeasonKey[] = [];
+
 export default function HomeScreen({
   initialBanners,
   initialTrends,
-  magazineIds = [],
-  showSeason = false,
+  seasons = NO_SEASONS,
 }: {
   initialBanners?: HomeBanner[];
   /** 요즘 뜨는 검색어(서버가 미리 받아 띠가 첫 HTML에 들어간다 — 늦게 끼어들며 아이콘이 밀리지 않게) */
   initialTrends?: SearchTrends | null;
-  magazineIds?: string[];
-  /** "어떤 날" 시즌 칸·크리스마스 아이콘을 보일지(11/1~12/25). 서버가 날짜로 정해 넘긴다(매거진과 같게) */
-  showSeason?: boolean;
+  /** 지금 철(season.constant). "어떤 날" 맨 앞 칸·카테고리 아이콘·디자인 카드가 따라 바뀐다. 서버가 날짜로 정해 넘긴다 */
+  seasons?: SeasonKey[];
 }) {
   // 뒤로 오면 보던 자리 그대로(새로 들어오면 맨 위부터)
   useScrollRestoration();
@@ -177,8 +179,11 @@ export default function HomeScreen({
                 <HomeSearchBox />
               </div>
               {trendItems.length > 0 && <HomeTrendBand items={trendItems} />}
+              <QuoteDraftCard
+                className={trendItems.length > 0 ? "mb-[14px] mt-[6px]" : "mt-[20px]"}
+              />
               <div className={trendItems.length > 0 ? "pt-[6px]" : "pt-[24px]"}>
-                <CategoryTiles showSeason={showSeason} />
+                <CategoryTiles seasons={seasons} />
               </div>
             </div>
             <GrayBand />
@@ -190,12 +195,12 @@ export default function HomeScreen({
             {/* 어떤 날 칸: 12-13 운영자 "주석 처리해서 UI에서 안 보이게". 다시 넣으려면 이 주석과 위 import 주석을 푼다
             <section className="pb-[18px] pt-[28px]">
               <SectionTitle title="어떤 날 케이크가 필요하세요?" />
-              <OccasionGrid showSeason={showSeason} />
+              <OccasionGrid seasons={seasons} />
             </section>
             */}
             {/* 제목은 주황 없이 검정(12-06 운영자) */}
             <DesignMagazineSection
-              designIds={magazineIds}
+              seasons={seasons}
               title="이런 디자인은 어떠세요?"
               tail={<QuoteEndCard />}
             />

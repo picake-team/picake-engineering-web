@@ -1,5 +1,8 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
+// 시험 안에서 화면 코드를 새로 불러와, 컴퓨터가 바쁘면 기본 5초를 넘는다
+vi.setConfig({ testTimeout: 20_000 });
+
 /** 브라우저 저장소·창 흉내 */
 async function setup() {
   vi.resetModules();
@@ -20,6 +23,7 @@ async function setup() {
     dispatchEvent: target.dispatchEvent.bind(target),
   });
   vi.stubGlobal("localStorage", localStorage);
+  vi.stubGlobal("fetch", vi.fn().mockResolvedValue(new Response()));
   const { useAuthStore } = await import("@/apps/web-user/common/store/auth.store");
   const { useQuoteDraftStore } =
     await import("@/apps/web-user/features/quote/store/quote-draft.store");

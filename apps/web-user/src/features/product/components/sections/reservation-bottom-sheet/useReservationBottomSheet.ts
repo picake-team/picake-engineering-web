@@ -23,7 +23,7 @@ interface UseReservationBottomSheetProps {
   price: number;
   cakeSizeOptions?: CakeSizeOption[];
   customOptions?: CustomOption[];
-  /** 로그인 전에 고른 내용. 있으면 열 때 그대로 채우고 주문확인 화면부터 보인다 */
+  /** 로그인 전에 고른 내용. 있으면 열 때 그대로 채우고 예약 확인 화면부터 보인다 */
   initialDraft?: ReservationDraft | null;
   onClose: () => void;
 }
@@ -31,7 +31,7 @@ interface UseReservationBottomSheetProps {
 /**
  * 예약 바텀시트 로직을 관리하는 커스텀 훅
  *
- * 플로우: options(옵션선택) -> calendar(날짜선택) -> confirm(주문확인)
+ * 플로우: options(옵션선택) -> calendar(날짜선택) -> confirm(예약 확인)
  * - options: 픽업날짜, 사이즈, 추가 옵션(맛 등, 판매자 설정 순서), 요청사항 선택
  * - calendar: 날짜와 시간 선택 (TimePicker 포함)
  * - confirm: 선택한 상품 목록 확인, 수량 조절, 상품 추가/삭제

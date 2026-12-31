@@ -12,6 +12,7 @@ import { useMypageProfile } from "@/apps/web-user/features/mypage/hooks/queries/
 import { useStoreDetail } from "@/apps/web-user/features/store/hooks/queries/useStoreDetail";
 import { ReservationCalendarView } from "@/apps/web-user/features/product/components/sections/reservation-bottom-sheet/ReservationCalendarView";
 import { ReservationContactAgreements } from "@/apps/web-user/features/product/components/sections/reservation-bottom-sheet/ReservationContactAgreements";
+import { firstMissingContactField } from "@/apps/web-user/features/product/utils/reservation-contact.util";
 import { useReserveQuote } from "@/apps/web-user/features/quote/hooks/useQuoteRequests";
 import { quotePriceText } from "@/apps/web-user/features/quote/components/QuoteCards";
 import type { ConsumerQuote } from "@/apps/web-user/features/quote/types/quote.type";
@@ -86,6 +87,8 @@ export function QuoteReservationSheet({
   const [agreeRefund, setAgreeRefund] = useState(false);
   const [agreeChange, setAgreeChange] = useState(false);
   const allAgreed = agreePayment && agreeRefund && agreeChange;
+  // 빈 곳이 있는데 '예약신청'을 누르면 그곳으로 내려가 무엇이 빠졌는지 보인다(상품 예약 창과 같게)
+  const [missingFieldSignal, setMissingFieldSignal] = useState(0);
 
   // 닫히면 다음에 열 때를 위해 요청서 날짜·시간으로 되돌린다(열릴 때 바꾸면 달력이 먼저 오늘을 고름)
   useEffect(() => {
@@ -97,6 +100,7 @@ export function QuoteReservationSheet({
     setAgreePayment(false);
     setAgreeRefund(false);
     setAgreeChange(false);
+    setMissingFieldSignal(0);
   }, [isOpen, pickupDate, pickupHourFrom]);
 
   // 예약자 칸은 가입한 이름·번호로(상품 예약 창과 같게)
@@ -118,6 +122,12 @@ export function QuoteReservationSheet({
 
   const submit = () => {
     if (!selected || reserve.isPending) return;
+    if (
+      firstMissingContactField({ isAuthenticated: true, reserverName, reserverPhone, allAgreed })
+    ) {
+      setMissingFieldSignal((n) => n + 1);
+      return;
+    }
     trackEvent("request_quote_reservation", { quote_request_id: requestId });
     reserve.mutate(
       {
@@ -175,11 +185,7 @@ export function QuoteReservationSheet({
           </span>
         </div>
         <div className="py-[12px]">
-          <Button
-            onClick={submit}
-            loading={reserve.isPending}
-            disabled={!reserverName.trim() || !reserverPhone.trim() || !allAgreed}
-          >
+          <Button onClick={submit} loading={reserve.isPending}>
             {reserve.isPending ? "예약 신청 중…" : "예약신청"}
           </Button>
         </div>
@@ -252,6 +258,7 @@ export function QuoteReservationSheet({
             setAgreeChange(v);
           }}
           refundCancellationPolicy={store?.refundCancellationPolicy}
+          missingFieldSignal={missingFieldSignal}
         />
       </>
     ),
@@ -266,6 +273,7 @@ export function QuoteReservationSheet({
       agreeChange,
       allAgreed,
       store?.refundCancellationPolicy,
+      missingFieldSignal,
     ],
   );
 
@@ -273,7 +281,7 @@ export function QuoteReservationSheet({
     <BottomSheet
       isOpen={isOpen}
       onClose={onClose}
-      title={view === "calendar" ? "날짜 선택" : "주문확인"}
+      title={view === "calendar" ? "날짜 선택" : "예약 확인"}
       footer={footer}
       fullScreen={view === "confirm"}
     >

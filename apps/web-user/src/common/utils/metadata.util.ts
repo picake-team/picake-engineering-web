@@ -6,7 +6,7 @@ import {
 } from "@/apps/web-user/common/constants/site.constants";
 
 const DEFAULT_DESCRIPTION =
-  "픽케이크(Picake)에서 내 주변 케이크 전문 매장을 찾고 예약하세요. 생일케이크, 레터링케이크, 커스텀케이크 등 다양한 케이크를 간편하게 주문할 수 있어요.";
+  "픽케이크(Picake)에서 내 주변 케이크 가게를 찾고 예약하세요. 생일케이크, 레터링케이크, 커스텀케이크 등 다양한 케이크를 간편하게 예약할 수 있어요.";
 
 export function toAbsoluteUrl(path: string): string {
   if (path.startsWith("http://") || path.startsWith("https://")) return path;

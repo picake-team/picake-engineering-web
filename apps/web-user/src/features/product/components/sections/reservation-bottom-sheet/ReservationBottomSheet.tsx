@@ -9,6 +9,7 @@ import { Modal } from "@/apps/web-user/common/components/modals/Modal";
 import { Button } from "@/apps/web-user/common/components/buttons/Button";
 import { ReservationBottomSheetProps } from "./types";
 import { useReservationBottomSheet } from "./useReservationBottomSheet";
+import { firstMissingContactField } from "@/apps/web-user/features/product/utils/reservation-contact.util";
 import { useKeyboardOpen } from "@/apps/web-user/common/hooks/useKeyboardOpen";
 import { ReservationOptionsView } from "./ReservationOptionsView";
 import { ReservationCalendarView } from "./ReservationCalendarView";
@@ -158,6 +159,20 @@ export function ReservationBottomSheet({
   // 모바일 키보드가 올라오면 옵션 선택 뷰의 하단 버튼(취소/선택완료) 숨김
   const isKeyboardOpen = useKeyboardOpen();
 
+  // 주문 확인에서 빈 곳이 있는데 '예약신청'을 누르면 그곳으로 내려가 무엇이 빠졌는지 보인다(12-31 — 전에는 단추만
+  // 꺼져 있고, 동의 칸은 화면 아래라 왜 안 눌리는지 알 수 없었다)
+  const [missingFieldSignal, setMissingFieldSignal] = useState(0);
+  const missingField = firstMissingContactField({
+    isAuthenticated,
+    reserverName,
+    reserverPhone,
+    allAgreed,
+  });
+  const submitOrPointOut = (submit: () => unknown) => {
+    if (missingField) setMissingFieldSignal((n) => n + 1);
+    else void submit();
+  };
+
   const [requestIds] = useState(createRequestIdKeeper);
   const handleCreateOrder = async () => {
     // 이미 제출 중이면 중복 호출 차단 (더블클릭 방지)
@@ -259,7 +274,7 @@ export function ReservationBottomSheet({
   const getTitle = () => {
     if (view === "options") return "상품 옵션 선택";
     if (view === "calendar") return "날짜 선택";
-    return "주문확인";
+    return "예약 확인";
   };
 
   const renderFooter = () => {
@@ -316,13 +331,8 @@ export function ReservationBottomSheet({
         <div className="py-[12px]">
           {isAuthenticated ? (
             <Button
-              onClick={handleCreateOrder}
-              disabled={
-                orderItems.length === 0 ||
-                !reserverName.trim() ||
-                !reserverPhone.trim() ||
-                !allAgreed
-              }
+              onClick={() => submitOrPointOut(handleCreateOrder)}
+              disabled={orderItems.length === 0}
               loading={isSubmitting}
             >
               {isSubmitting ? "예약 신청 중…" : "예약신청"}
@@ -330,8 +340,8 @@ export function ReservationBottomSheet({
           ) : (
             // 예약자 칸은 로그인하면 가입 정보로 채워지므로 비어 있어도 된다
             <Button
-              onClick={() => void handleLoginToReserve()}
-              disabled={orderItems.length === 0 || !allAgreed}
+              onClick={() => submitOrPointOut(handleLoginToReserve)}
+              disabled={orderItems.length === 0}
               loading={isSavingDraft}
             >
               로그인하고 예약신청
@@ -400,6 +410,7 @@ export function ReservationBottomSheet({
       handleToggleAllAgreements={handleToggleAllAgreements}
       refundCancellationPolicy={refundCancellationPolicy}
       isAuthenticated={isAuthenticated}
+      missingFieldSignal={missingFieldSignal}
     />
   );
 
@@ -442,7 +453,7 @@ export function ReservationBottomSheet({
         isOpen={isDateChangeModalOpen}
         onClose={() => setIsDateChangeModalOpen(false)}
         title="픽업 날짜 변경"
-        description="픽업 날짜를 바꾸면 함께 주문하는 다른 상품의 픽업 날짜도 같이 바뀌어요."
+        description="픽업 날짜를 바꾸면 함께 예약하는 다른 상품의 픽업 날짜도 같이 바뀌어요."
         confirmText="변경취소"
         cancelText="확인"
         confirmVariant="outline"

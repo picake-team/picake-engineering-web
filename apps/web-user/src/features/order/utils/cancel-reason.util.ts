@@ -2,7 +2,7 @@ export type CancelReasonOption = "CHANGE_OF_MIND" | "ORDER_MISTAKE" | "OTHER";
 
 export const CANCEL_REASON_LABELS: Record<CancelReasonOption, string> = {
   CHANGE_OF_MIND: "단순 변심",
-  ORDER_MISTAKE: "주문 실수 (디자인 변경, 옵션 누락 등)",
+  ORDER_MISTAKE: "예약 실수 (디자인 변경, 옵션 누락 등)",
   OTHER: "기타",
 };
 

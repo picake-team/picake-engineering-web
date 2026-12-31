@@ -96,8 +96,6 @@ export interface StoreResponseDto extends StoreAddressDto {
   representativeName: string;
   openingDate: string;
   businessName: string;
-  businessSector: string;
-  businessType: string;
   /** 통신판매업 신고번호 (받지 않았으면 null) */
   permissionManagementNumber: string | null;
   /** 정산 계좌번호 */

@@ -43,6 +43,8 @@ interface ReservationConfirmViewProps {
   refundCancellationPolicy?: RefundCancellationPolicy;
   /** 로그인 전이면 예약자 칸은 비워 둬도 된다고 알린다 */
   isAuthenticated?: boolean;
+  /** '예약신청'을 눌렀는데 빈 곳이 있을 때마다 1씩 는다 */
+  missingFieldSignal?: number;
 }
 
 export function ReservationConfirmView({
@@ -71,6 +73,7 @@ export function ReservationConfirmView({
   handleToggleAllAgreements,
   refundCancellationPolicy,
   isAuthenticated = true,
+  missingFieldSignal,
 }: ReservationConfirmViewProps) {
   return (
     <>
@@ -201,6 +204,7 @@ export function ReservationConfirmView({
         handleToggleAllAgreements={handleToggleAllAgreements}
         refundCancellationPolicy={refundCancellationPolicy}
         isAuthenticated={isAuthenticated}
+        missingFieldSignal={missingFieldSignal}
       />
     </>
   );

@@ -23,7 +23,7 @@ export interface RadioOption<T = string> {
  *   label="취소사유"
  *   options={[
  *     { value: "CHANGE_OF_MIND", label: "단순 변심" },
- *     { value: "ORDER_MISTAKE", label: "주문 실수 (디자인 변경, 옵션 누락 등)" },
+ *     { value: "ORDER_MISTAKE", label: "예약 실수 (디자인 변경, 옵션 누락 등)" },
  *     { value: "OTHER", label: "기타" },
  *   ]}
  * />

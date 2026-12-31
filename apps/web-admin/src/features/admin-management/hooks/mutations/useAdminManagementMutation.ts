@@ -63,3 +63,21 @@ export function useUpdateAdminRegistrationApproval() {
     },
   });
 }
+
+// 관리자 계정의 모든 기기 로그인 끊기
+export function useEndAdminLogins() {
+  const { addAlert } = useAlertStore();
+
+  return useMutation<void, Error, string>({
+    mutationFn: (adminId) => adminManagementApi.endLogins(adminId),
+    onSuccess: () => {
+      addAlert({
+        severity: "success",
+        message: "모든 기기에서 로그인을 끊었습니다. 다시 로그인하면 쓸 수 있습니다.",
+      });
+    },
+    onError: (error) => {
+      addAlert({ severity: "error", message: getApiMessage.error(error) });
+    },
+  });
+}

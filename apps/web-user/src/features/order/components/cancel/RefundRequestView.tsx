@@ -206,6 +206,7 @@ export function RefundRequestView({ order }: RefundRequestViewProps) {
 
         {/* 안내 텍스트 */}
         <ul className="text-xs text-gray-400 space-y-1 list-disc pl-4">
+          <li>환불 계좌와 취소 사유는 환불해 드릴 가게에 전달돼요.</li>
           <li>가게가 환불을 보내면 알림으로 알려 드려요.</li>
           <li>환불 정보가 정확하지 않으면 환불이 늦어질 수 있어요.</li>
         </ul>

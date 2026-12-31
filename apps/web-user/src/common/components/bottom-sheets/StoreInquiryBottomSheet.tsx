@@ -59,7 +59,7 @@ export function StoreInquiryBottomSheet({
       <BottomSheet
         isOpen={isOpen}
         onClose={onClose}
-        title="스토어 문의"
+        title="가게 문의"
         footerShadow={false}
         footer={
           <div className="px-5 py-4">

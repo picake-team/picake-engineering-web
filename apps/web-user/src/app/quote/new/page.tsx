@@ -37,21 +37,18 @@ import {
   StepWhere,
 } from "@/apps/web-user/features/quote/components/form/QuoteFormSteps";
 import { useCreateQuoteRequest } from "@/apps/web-user/features/quote/hooks/useQuoteRequests";
+import { useQuoteStepHistory } from "@/apps/web-user/features/quote/hooks/useQuoteStepHistory";
 import { quoteLocalApi } from "@/apps/web-user/features/quote/apis/quote.api";
+import { pickupWindow } from "@/apps/web-user/features/quote/utils/quote-time.util";
 import {
-  formatPickupDate,
-  pickupWindow,
-} from "@/apps/web-user/features/quote/utils/quote-time.util";
+  draftHeadline,
+  hasDraftContent,
+} from "@/apps/web-user/features/quote/utils/quote-draft.util";
 
 /** 쓰던 요청서 한 줄: "11월 15일(일) 픽업 · 성수동2가 요청서를 쓰고 있었어요" */
 function draftSummary(draft: QuoteDraft): string {
-  const parts = [
-    draft.pickupDate ? `${formatPickupDate(draft.pickupDate)} 픽업` : null,
-    draft.area?.name ?? null,
-  ].filter(Boolean);
-  return parts.length
-    ? `${parts.join(" · ")} 요청서를 쓰고 있었어요`
-    : "쓰던 내용이 이 휴대폰에 남아 있어요";
+  const headline = draftHeadline(draft);
+  return headline ? `${headline} 요청서를 쓰고 있었어요` : "쓰던 내용이 이 휴대폰에 남아 있어요";
 }
 
 const ENTRIES: QuoteRequestEntry[] = [
@@ -151,10 +148,6 @@ function readInit(params: URLSearchParams): Partial<QuoteDraft> | null {
 /** 상품 사진이 올라가는 주소(next.config images와 같은 곳) */
 const PRODUCT_PHOTO_URL = /^https:\/\/static(-staging|-production)?\.picakes\.com\//;
 
-function hasContent(d: QuoteDraft) {
-  return Boolean(d.pickupDate || d.area || d.photos.length || d.description.trim() || d.size);
-}
-
 function QuoteNewContent() {
   const router = useRouter();
   const params = useSearchParams();
@@ -166,6 +159,8 @@ function QuoteNewContent() {
   const [hydrated, setHydrated] = useState(false);
   const [pendingInit, setPendingInit] = useState<Partial<QuoteDraft> | null>(null);
   const [pendingProductName, setPendingProductName] = useState<string | null>(null);
+  // 동네 화면에서 고른 동네("서울 마포구"). 받을 동네를 그곳으로 채운다
+  const areaQueryRef = useRef<string | null>(null);
   const [now, setNow] = useState(() => new Date());
 
   useEffect(() => {
@@ -179,7 +174,7 @@ function QuoteNewContent() {
   useEffect(() => {
     const done = () => {
       const s = useQuoteDraftStore.getState();
-      hadDraftRef.current = s.started && hasContent(s.draft);
+      hadDraftRef.current = s.started && hasDraftContent(s.draft);
       setHydrated(true);
     };
     const unsub = useQuoteDraftStore.persist.onFinishHydration(done);
@@ -194,25 +189,39 @@ function QuoteNewContent() {
     setInitDone(true);
     const init = readInit(new URLSearchParams(params.toString()));
     if (!init) return;
+    areaQueryRef.current = params.get("area")?.trim() || null;
     if (hadDraftRef.current) {
       setPendingInit(init);
       // 아래에서 주소를 지우므로 이어 쓰기 창에 보일 상품 이름은 지금 담아 둔다
       setPendingProductName(cutText(params.get("productName")?.trim() ?? "", 50) || null);
     } else {
       start(init);
-      fillAreaFromStore(init);
+      fillArea(init);
     }
-    router.replace(PATHS.QUOTE.NEW);
+    // 화면을 다시 받지 않고 주소만 짧게(router.replace는 그 칸에 적어 둔 단계를 지운다 — useQuoteStepHistory)
+    window.history.replaceState(null, "", PATHS.QUOTE.NEW);
     // 처음 한 번만
   }, [hydrated]);
 
-  /** "다른 가게에도 물어보기"로 들어오면 받을 동네를 그 가게 위치로 채운다(손님이 바꿀 수 있음) */
-  function fillAreaFromStore(init: Partial<QuoteDraft>) {
+  /**
+   * 받을 동네를 미리 채운다(손님이 바꿀 수 있음): "다른 가게에도 물어보기"로 들어오면 그 가게 위치,
+   * 동네 화면의 "마포구 가게에 견적 물어보기"로 들어오면 고른 동네. 이미 고른 동네가 있으면 그대로 둔다
+   */
+  function fillArea(init: Partial<QuoteDraft>) {
     const store = init.stores?.[0];
-    if (init.onlyDesignatedStores || !store?.latitude || !store?.longitude) return;
-    quoteLocalApi
-      .areaFromCoords(store.latitude, store.longitude)
-      .then((area) => {
+    const areaQuery = areaQueryRef.current;
+    const lookUp = () => {
+      if (init.onlyDesignatedStores) return null;
+      if (store?.latitude && store?.longitude)
+        return quoteLocalApi.areaFromCoords(store.latitude, store.longitude);
+      if (areaQuery)
+        return quoteLocalApi
+          .searchAreas(areaQuery)
+          .then((areas) => areas.find((a) => a.fullName.startsWith(areaQuery)) ?? null);
+      return null;
+    };
+    lookUp()
+      ?.then((area) => {
         if (area && !useQuoteDraftStore.getState().draft.area) update({ area });
       })
       .catch(() => undefined);
@@ -273,9 +282,25 @@ function QuoteNewContent() {
     });
   }, [initDone, pendingInit, current, position, order.length]);
 
+  // 휴대폰이 이미 움직임을 보여 준 이동(아이폰에서 밀어서 뒤로)에는 우리 움직임을 겹치지 않는다
+  const movedRef = useRef(false);
+  const stepHistory = useQuoteStepHistory({
+    ready: initDone,
+    step: current,
+    order,
+    onArrive: (to, { animated }) => {
+      movedRef.current = animated;
+      // 그 사이 요청서가 비워졌으면(로그아웃) 처음부터
+      setStep(hasDraftContent(useQuoteDraftStore.getState().draft) ? to : 1);
+    },
+  });
+
   const goBack = () => {
-    if (position === 0) navigateBack(router, { fallbackPath: PATHS.HOME });
-    else setStep(order[position - 1]);
+    if (position > 0) return stepHistory.backTo(order[position - 1]);
+    stepHistory.leave(({ noWayBack }) => {
+      if (noWayBack) router.replace(PATHS.HOME);
+      else navigateBack(router, { fallbackPath: PATHS.HOME });
+    });
   };
 
   // 보내기를 빠르게 두 번 눌러도 요청이 두 개 생기지 않게
@@ -298,7 +323,7 @@ function QuoteNewContent() {
         entry_point: entryPoint(draft.entry),
         fail_reason: "pickup_time",
       });
-      setStep(1);
+      stepHistory.backTo(1);
       return;
     }
     sendingRef.current = true;
@@ -375,8 +400,10 @@ function QuoteNewContent() {
         onSuccess: (res) => {
           trackEvent("success_quote_request", { quote_request_id: res.id, entry_point: entry });
           sentRef.current = true;
-          reset();
-          router.replace(PATHS.QUOTE.SENT(res.id));
+          stepHistory.leave(() => {
+            reset();
+            router.replace(PATHS.QUOTE.SENT(res.id));
+          });
         },
         onSettled: () => {
           sendingRef.current = false;
@@ -395,14 +422,16 @@ function QuoteNewContent() {
 
   const next = () => {
     if (current === 6) send();
-    else setStep(order[position + 1]);
+    else stepHistory.push(order[position + 1]);
   };
 
   // 단계를 넘기면 다음은 오른쪽에서, 뒤로는 왼쪽에서 살짝 들어온다(처음 그릴 때는 그대로)
   const prevPositionRef = useRef(position);
   const stepDirRef = useRef<"forward" | "backward" | null>(null);
   if (prevPositionRef.current !== position) {
-    stepDirRef.current = position > prevPositionRef.current ? "forward" : "backward";
+    if (movedRef.current) stepDirRef.current = null;
+    else stepDirRef.current = position > prevPositionRef.current ? "forward" : "backward";
+    movedRef.current = false;
     prevPositionRef.current = position;
   }
 
@@ -436,7 +465,7 @@ function QuoteNewContent() {
         {current === 4 && <StepCake />}
         {current === 5 && <StepSizeBudget />}
         {current === 6 && (
-          <StepConfirm now={now} onEdit={(s) => setStep(order.includes(s) ? s : 1)} />
+          <StepConfirm now={now} onEdit={(s) => stepHistory.backTo(order.includes(s) ? s : 1)} />
         )}
       </div>
       <FixedFooter>
@@ -489,7 +518,7 @@ function QuoteNewContent() {
             className="flex-1"
             onClick={() => {
               start(pendingInit ?? undefined);
-              if (pendingInit) fillAreaFromStore(pendingInit);
+              if (pendingInit) fillArea(pendingInit);
               setPendingInit(null);
             }}
           >
@@ -537,6 +566,7 @@ function QuoteNewContent() {
               if (pendingStore && canAddPendingStore && !pendingStoreIn) {
                 update({ stores: [...draft.stores, pendingStore] });
               }
+              if (areaQueryRef.current && !draft.onlyDesignatedStores) fillArea({});
               setPendingInit(null);
             }}
           >
