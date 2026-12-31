@@ -38,15 +38,20 @@ export function useIdleLogout() {
       markActive(now);
     };
 
+    // 돌아왔을 때만 본다. 가려질 때도 보면 새로 고치는 순간 로그아웃돼 까닭을 못 본 채 로그인 화면이 떴다
+    const onVisible = () => {
+      if (document.visibilityState === "visible") check();
+    };
+
     onUse();
     const timer = setInterval(check, CHECK_MS);
     const events = ["pointerdown", "keydown", "wheel"] as const;
     events.forEach((name) => window.addEventListener(name, onUse, { passive: true }));
-    document.addEventListener("visibilitychange", check);
+    document.addEventListener("visibilitychange", onVisible);
     return () => {
       clearInterval(timer);
       events.forEach((name) => window.removeEventListener(name, onUse));
-      document.removeEventListener("visibilitychange", check);
+      document.removeEventListener("visibilitychange", onVisible);
     };
   }, [navigate]);
 }
