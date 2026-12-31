@@ -8,6 +8,7 @@
  */
 
 import { useEffect, useRef } from "react";
+import { closeTop } from "@/apps/web-user/common/hooks/useEscapeKey";
 import { useAuthStore } from "@/apps/web-user/common/store/auth.store";
 import { useUserCurrentLocationStore } from "@/apps/web-user/common/store/user-current-location.store";
 import { reverseGeocode } from "@/apps/web-user/common/utils/kakao-geocode.util";
@@ -39,6 +40,11 @@ interface PicakeApp {
   openExternal(url: string): Promise<void>;
   on(event: "pushToken", listener: (registration: PushRegistration) => void): () => void;
   on(event: "pushPermission", listener: (status: PushPermission) => void): () => void;
+  /**
+   * 안드로이드 손님 앱 1.0.3부터. 더 돌아갈 기록이 없는 첫 화면에서 뒤로를 누름 — true면 앱은 종료 확인을 띄우지 않는다.
+   * 그 전 앱은 모르는 이름이라 아무것도 걸지 않는다
+   */
+  on(event: "back", listener: () => boolean): () => void;
   /** 손님 앱만. 권한이 정해지지 않았으면 휴대폰이 묻는다. 거부 code "denied", 위치 꺼짐·시간 넘김 "unavailable" */
   getLocation?(onLastKnown?: (position: LatLng) => void): Promise<LatLng>;
   /**
@@ -272,6 +278,7 @@ export async function unregisterPushDevice(): Promise<void> {
  * 앱과의 연결을 건다. 앱 초기화 시 한 번 호출한다(AuthProvider).
  * - 알림: 로그인해 있으면 ① 웹을 열 때 ② 로그인 직후 ③ 알림 토큰이 바뀔 때 ④ 알림이 허용으로 바뀔 때 등록
  * - 위치: 전에 받은 적이 있으면 들어올 때 묻는 창 없이 한 번 다시 받는다
+ * - 뒤로(안드로이드): 앱을 막 켠 첫 화면에서도 열린 창이 있으면 창만 닫는다
  */
 export function useWebViewBridge() {
   const isAuthenticated = useAuthStore((state) => state.isAuthenticated);
@@ -298,9 +305,11 @@ export function useWebViewBridge() {
       lastPermission = status;
       if (turnedOn) void registerPushDevice();
     });
+    const offBack = app.on("back", closeTop);
     return () => {
       offPushToken();
       offPushPermission();
+      offBack();
     };
   }, []);
 
