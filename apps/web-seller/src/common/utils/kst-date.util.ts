@@ -68,8 +68,8 @@ export function kstTime(date: Date | string): string {
 }
 
 /** 올해가 아니면 "2025년 " (작년 주문·내년 픽업이 올해 날짜처럼 보이지 않게), 올해면 "" */
-function yearPrefix(year: number): string {
-  return year === kstParts(new Date()).year ? "" : `${year}년 `;
+function yearPrefix(year: number, now = Date.now()): string {
+  return year === kstParts(new Date(now)).year ? "" : `${year}년 `;
 }
 
 /** "11월 12일" (올해가 아니면 "2025년 12월 24일") */
@@ -89,10 +89,10 @@ export function formatKstMonthDayWeekTime(date: Date | string): string {
   return `${formatKstMonthDayWeek(date)} ${kstTime(date)}`;
 }
 
-/** "11월 6일 09:12" (주문 시각처럼 요일이 필요 없는 곳, 올해가 아니면 해 붙임) */
-export function formatKstMonthDayTime(date: Date | string): string {
+/** "11월 6일 09:12" (주문 시각처럼 요일이 필요 없는 곳, 올해가 아니면 해 붙임). now를 넘기면 그때를 올해로 본다 */
+export function formatKstMonthDayTime(date: Date | string, now?: number): string {
   const p = kstParts(date);
-  return `${yearPrefix(p.year)}${p.month}월 ${p.day}일 ${pad2(p.hour)}:${pad2(p.minute)}`;
+  return `${yearPrefix(p.year, now)}${p.month}월 ${p.day}일 ${pad2(p.hour)}:${pad2(p.minute)}`;
 }
 
 function keyToUtc(key: string): Date {

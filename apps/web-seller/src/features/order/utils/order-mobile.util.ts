@@ -287,7 +287,7 @@ export function orderCardMeta(order: OrderResponseDto, now: number): string {
     case OrderStatus.PAYMENT_COMPLETED:
       return name(order.depositorName)
         ? `입금자명 ${name(order.depositorName)}`
-        : `주문 ${formatKstMonthDayTime(order.createdAt)}`;
+        : `주문 ${formatKstMonthDayTime(order.createdAt, now)}`;
     case OrderStatus.PAYMENT_PENDING: {
       const left = paymentDeadlineMs(order) - now;
       return left > 0 ? `입금 마감까지 ${formatRemainingHm(left)}` : "입금 마감 지남";
@@ -296,9 +296,9 @@ export function orderCardMeta(order: OrderResponseDto, now: number): string {
     case OrderStatus.PICKUP_PENDING:
       return name(order.reservationContactName)
         ? `예약자 ${name(order.reservationContactName)}`
-        : `주문 ${formatKstMonthDayTime(order.createdAt)}`;
+        : `주문 ${formatKstMonthDayTime(order.createdAt, now)}`;
     default:
-      return `주문 ${formatKstMonthDayTime(order.createdAt)}`;
+      return `주문 ${formatKstMonthDayTime(order.createdAt, now)}`;
   }
 }
 
@@ -314,7 +314,7 @@ export function orderSubline(
 ): string {
   if (mode === "group") return orderCardMeta(order, now);
   const name = order.reservationContactName?.trim();
-  return name ? `예약자 ${name}` : `주문 ${formatKstMonthDayTime(order.createdAt)}`;
+  return name ? `예약자 ${name}` : `주문 ${formatKstMonthDayTime(order.createdAt, now)}`;
 }
 
 /**
