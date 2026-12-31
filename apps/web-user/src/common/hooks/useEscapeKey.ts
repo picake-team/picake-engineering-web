@@ -7,7 +7,12 @@ type CloseRef = { current: () => void };
 /** 지금 열려 있는 창들의 닫기(연 차례대로) */
 const opened: CloseRef[] = [];
 
-const closeTop = () => opened[opened.length - 1]?.current();
+/** 맨 위 창을 닫는다. @returns 닫을 창이 있었는지 */
+export function closeTop(): boolean {
+  const top = opened[opened.length - 1];
+  top?.current();
+  return top !== undefined;
+}
 
 /** 창 위에 창이 열려 있으면 Esc 한 번에 맨 위 창 하나만 닫는다. 한글을 조합하다 누른 Esc는 조합 취소라 닫지 않는다 */
 function onKeyDown(e: KeyboardEvent) {
@@ -36,7 +41,8 @@ function chromiumNavigation(): NavigationLike | undefined {
 
 /**
  * 손님이 뒤로 단추를 누르면 화면을 나가지 않고 맨 위 창만 닫는다. 방문 기록에 칸을 넣지 않아 화면 이동과 부딪히지 않는다.
- * 창을 닫지 못하는 때에도 갇히지 않는다 — 브라우저가 한 번만 붙잡게 해, 화면을 누르지 않고 한 번 더 누르면 뒤로 간다
+ * 창을 닫지 못하는 때에도 갇히지 않는다 — 브라우저가 한 번만 붙잡게 해, 화면을 누르지 않고 한 번 더 누르면 뒤로 간다.
+ * 안드로이드 앱을 막 켠 첫 화면은 뒤로 갈 기록이 없어 이 알림이 안 온다 — 그때는 앱이 `on("back")`으로 묻는다(webview.bridge)
  */
 function onNavigate(event: Event) {
   const e = event as NavigateEventLike;
