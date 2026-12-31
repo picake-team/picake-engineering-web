@@ -158,8 +158,6 @@ test("스토어 만들기: 칸 하나를 고쳐도 다른 고칠 곳은 남는�
   await startDate.fill("2025년 10월 3일");
   await expect(startDate).toHaveValue("20251003");
   await page.getByPlaceholder("예: 달콤케이크").fill("달콤케이크");
-  await page.getByPlaceholder("예: 제조업").fill("제조업");
-  await page.getByPlaceholder("예: 제과점업").fill("제과점업");
   // 칸에 초점이 있으면 키보드가 뜬 것으로 보고 아래 버튼 줄을 숨긴다 — 초점을 뺀다
   await page.evaluate(() => (document.activeElement as HTMLElement | null)?.blur());
   await page.getByRole("button", { name: "다음" }).click();

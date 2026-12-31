@@ -1,9 +1,11 @@
 import { expect, test, type Page } from "@playwright/test";
+import { hydrated } from "./helpers/hydrated";
 
 /** 12-23 검토: "닫기"가 앞 검색어로 한 칸씩만 돌아가, 두 번 찾은 손님은 세 번 눌러야 나갔다 */
 async function searchFor(page: Page, word: string) {
   const box = page.getByRole("combobox");
-  // 화면이 준비되기 전에 친 글은 사라질 수 있어 주소가 바뀔 때까지
+  await hydrated(box);
+  // 화면이 다시 그려지며 친 글이 사라질 수 있어 주소가 바뀔 때까지
   await expect(async () => {
     await box.fill(word);
     await box.press("Enter");
@@ -125,6 +127,7 @@ test("상품 화면을 새로고침하고 돌아와도 닫기 한 번으로 나�
     .click();
   await expect(page).toHaveURL(/\/product\//);
   await page.reload();
+  await hydrated(page.getByRole("button", { name: "예약신청" }));
   await page.goBack();
   await expect(page.getByRole("combobox")).toHaveValue("테스트 케이크");
   await close(page);

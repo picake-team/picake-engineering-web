@@ -25,7 +25,7 @@ export const metadata: Metadata = {
     template: "%s | 픽케이크",
   },
   description:
-    "픽케이크(Picake)에서 내 주변 케이크 전문 매장을 찾고 예약하세요. 생일케이크, 레터링케이크, 커스텀케이크 등 다양한 케이크를 간편하게 주문할 수 있어요.",
+    "픽케이크(Picake)에서 내 주변 케이크 가게를 찾고 예약하세요. 생일케이크, 레터링케이크, 커스텀케이크 등 다양한 케이크를 간편하게 예약할 수 있어요.",
   keywords: [
     "케이크 주문",
     "케이크 예약",
@@ -58,7 +58,7 @@ export const metadata: Metadata = {
     siteName: SITE_NAME,
     title: "픽케이크 - 주문제작 케이크 예약",
     description:
-      "픽케이크(Picake)에서 내 주변 케이크 전문 매장을 찾고 예약하세요. 생일케이크, 레터링케이크, 커스텀케이크 등 다양한 케이크를 간편하게 주문할 수 있어요.",
+      "픽케이크(Picake)에서 내 주변 케이크 가게를 찾고 예약하세요. 생일케이크, 레터링케이크, 커스텀케이크 등 다양한 케이크를 간편하게 예약할 수 있어요.",
     // 카카오톡·인스타그램은 SVG 미리보기를 보여 주지 않아 PNG
     images: [SITE_OG_IMAGE],
   },
@@ -70,7 +70,7 @@ export const metadata: Metadata = {
     creator: "@picake_kr",
     title: "픽케이크 - 주문제작 케이크 예약",
     description:
-      "픽케이크(Picake)에서 내 주변 케이크 전문 매장을 찾고 예약하세요. 생일케이크, 레터링케이크, 커스텀케이크 등 다양한 케이크를 간편하게 주문할 수 있어요.",
+      "픽케이크(Picake)에서 내 주변 케이크 가게를 찾고 예약하세요. 생일케이크, 레터링케이크, 커스텀케이크 등 다양한 케이크를 간편하게 예약할 수 있어요.",
     images: [SITE_OG_IMAGE.url],
   },
 

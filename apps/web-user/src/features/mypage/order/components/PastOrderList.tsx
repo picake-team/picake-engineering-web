@@ -169,16 +169,16 @@ function PastOrderItem({ order, isLast }: { order: OrderResponse; isLast: boolea
         {/* 상태별 안내 */}
         <OrderStatusNotice order={order} />
 
-        {/* 스토어 문의 / 길찾기 */}
+        {/* 가게 문의 / 길찾기 */}
         {/* 픽업완료, 입금대기, 예약취소: 버튼 없음 */}
-        {/* 픽업대기: 스토어 문의 + 길찾기 / 그 외: 스토어 문의만 */}
+        {/* 픽업대기: 가게 문의 + 길찾기 / 그 외: 가게 문의만 */}
         {order.orderStatus !== OrderStatus.PICKUP_COMPLETED &&
           order.orderStatus !== OrderStatus.PAYMENT_PENDING &&
           !isCancelled && (
             <OrderActionButtons
               buttons={[
                 {
-                  label: "스토어 문의",
+                  label: "가게 문의",
                   icon: "reviewQna",
                   onClick: () => setIsInquirySheetOpen(true),
                 },

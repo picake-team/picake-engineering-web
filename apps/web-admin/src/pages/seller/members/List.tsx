@@ -3,6 +3,7 @@ import { BaseButton as Button } from "@/apps/web-admin/common/components/buttons
 import { Card } from "@/apps/web-admin/common/components/cards/Card";
 import { EmptyState } from "@/apps/web-admin/common/components/fallbacks/EmptyState";
 import { BaseInput } from "@/apps/web-admin/common/components/inputs/BaseInput";
+import { Checkbox } from "@/apps/web-admin/common/components/inputs/Checkbox";
 import { Label } from "@/apps/web-admin/common/components/labels/Label";
 import { ContentLoading } from "@/apps/web-admin/common/components/loading/ContentLoading";
 import {
@@ -19,10 +20,20 @@ import {
   LIST_SECTION_GAP,
   LIST_STATS_TEXT,
 } from "@/apps/web-admin/common/constants/list-typography.constant";
+import { useAlertStore } from "@/apps/web-admin/common/store/alert.store";
+import getApiMessage from "@/apps/web-admin/common/utils/getApiMessage";
 import { MemberSellerTable } from "@/apps/web-admin/features/member-management/components/list/MemberSellerTable";
 import { MemberManagementPagination } from "@/apps/web-admin/features/member-management/components/shared/MemberManagementPagination";
-import { MEMBER_LIST_PAGE_SIZE } from "@/apps/web-admin/features/member-management/constants/memberManagement.constant";
-import { useUpdateMemberSellerActive } from "@/apps/web-admin/features/member-management/hooks/mutations/useMemberManagementMutation";
+import { memberManagementApi } from "@/apps/web-admin/features/member-management/apis/member-management.api";
+import {
+  endLoginsConfirm,
+  MEMBER_LIST_PAGE_SIZE,
+  suspendSellerConfirm,
+} from "@/apps/web-admin/features/member-management/constants/memberManagement.constant";
+import {
+  useEndMemberLogins,
+  useUpdateMemberSellerActive,
+} from "@/apps/web-admin/features/member-management/hooks/mutations/useMemberManagementMutation";
 import { useMemberSellerList } from "@/apps/web-admin/features/member-management/hooks/queries/useMemberManagementQuery";
 import type {
   MemberSellerItemResponseDto,
@@ -42,10 +53,11 @@ export const SellerMembersListPage: React.FC = () => {
   >(undefined);
   const [searchInput, setSearchInput] = useState("");
   const [search, setSearch] = useState<string | undefined>(undefined);
+  const [showSamples, setShowSamples] = useState(false);
 
   useEffect(() => {
     setPage(1);
-  }, [status, verificationStatus, search]);
+  }, [status, verificationStatus, search, showSamples]);
 
   const { data, isLoading } = useMemberSellerList({
     page,
@@ -53,24 +65,45 @@ export const SellerMembersListPage: React.FC = () => {
     search,
     status,
     verificationStatus,
+    excludeSamples: !showSamples,
   });
   const updateActiveMutation = useUpdateMemberSellerActive();
+  const endLoginsMutation = useEndMemberLogins("sellers");
+  const { addAlert } = useAlertStore();
 
   const items = data?.data ?? [];
   const meta = data?.meta;
-  const isBusy = updateActiveMutation.isPending;
+  const isBusy = updateActiveMutation.isPending || endLoginsMutation.isPending;
 
   const handleSearch = () => {
     const keyword = searchInput.trim();
     setSearch(keyword ? keyword : undefined);
   };
 
-  const handleToggleActive = (item: MemberSellerItemResponseDto) => {
+  const handleToggleActive = async (item: MemberSellerItemResponseDto) => {
     const nextActive = !item.isActive;
-    const label = nextActive ? "활성" : "비활성";
     const name = item.nickname ?? item.name ?? item.phone;
-    if (!window.confirm(`'${name}' 판매자 계정을 ${label} 처리할까요?`)) return;
+    let message = `'${name}' 판매자 계정을 활성 처리할까요?`;
+    if (!nextActive) {
+      // 비활성 처리는 손님 예약까지 바꾸므로 몇 건인지 알고 누르게 한다. 수를 모르면 진행하지 않는다
+      try {
+        message = suspendSellerConfirm(
+          name,
+          await memberManagementApi.getSellerOpenOrders(item.id),
+        );
+      } catch (error) {
+        addAlert({ severity: "error", message: getApiMessage.error(error) });
+        return;
+      }
+    }
+    if (!window.confirm(message)) return;
     updateActiveMutation.mutate({ sellerId: item.id, dto: { isActive: nextActive } });
+  };
+
+  const handleEndLogins = (item: MemberSellerItemResponseDto) => {
+    const name = item.nickname ?? item.name ?? item.phone;
+    if (!window.confirm(endLoginsConfirm(name))) return;
+    endLoginsMutation.mutate(item.id);
   };
 
   return (
@@ -86,6 +119,7 @@ export const SellerMembersListPage: React.FC = () => {
           <div className={LIST_STATS_TEXT}>
             총 <span className="font-semibold text-foreground">{meta?.totalItems ?? 0}</span>명
           </div>
+          <Checkbox checked={showSamples} onChange={setShowSamples} label="앱 심사용 계정도 보기" />
         </div>
         <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
           <div className="min-w-0 space-y-1">
@@ -163,7 +197,8 @@ export const SellerMembersListPage: React.FC = () => {
               <Card className={LIST_CARD}>
                 <MemberSellerTable
                   items={items}
-                  onToggleActive={handleToggleActive}
+                  onToggleActive={(item) => void handleToggleActive(item)}
+                  onEndLogins={handleEndLogins}
                   isBusy={isBusy}
                 />
               </Card>

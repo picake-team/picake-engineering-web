@@ -26,7 +26,8 @@ export default defineConfig({
   reporter: [["list"]],
   use: {
     baseURL: "http://localhost:3001",
-    trace: "on-first-retry",
+    // 다시 하면 통과하는 실패도 까닭을 볼 수 있게 첫 시도부터 남긴다(CI가 실패하면 test-results를 올린다)
+    trace: "retain-on-failure",
   },
   projects: [{ name: "chromium", use: { ...devices["Desktop Chrome"] } }],
   webServer: [

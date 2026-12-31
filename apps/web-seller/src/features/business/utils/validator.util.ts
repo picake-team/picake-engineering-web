@@ -128,52 +128,6 @@ export const validateBusinessName = (businessName: string): string | null => {
 };
 
 /**
- * 업태 유효성 검증 및 에러 메시지 반환
- */
-export const validateBusinessSector = (businessSector: string): string | null => {
-  if (!businessSector || !businessSector.trim()) {
-    return "업태를 입력해 주세요.";
-  }
-
-  const trimmed = businessSector.trim();
-
-  // 2자 미만 체크
-  if (trimmed.length < 2) {
-    return "업태는 2자 이상 입력해 주세요.";
-  }
-
-  // 50자 초과 체크
-  if (trimmed.length > 50) {
-    return "업태는 50자 이하로 입력해 주세요.";
-  }
-
-  return null;
-};
-
-/**
- * 종목 유효성 검증 및 에러 메시지 반환
- */
-export const validateBusinessType = (businessType: string): string | null => {
-  if (!businessType || !businessType.trim()) {
-    return "종목을 입력해 주세요.";
-  }
-
-  const trimmed = businessType.trim();
-
-  // 2자 미만 체크
-  if (trimmed.length < 2) {
-    return "종목은 2자 이상 입력해 주세요.";
-  }
-
-  // 50자 초과 체크
-  if (trimmed.length > 50) {
-    return "종목은 50자 이하로 입력해 주세요.";
-  }
-
-  return null;
-};
-
-/**
  * 인허가관리번호 유효성 검증 및 에러 메시지 반환
  * 형식: YYYY-한글지역명-숫자4자리 (예: 2021-서울강동-0422)
  */

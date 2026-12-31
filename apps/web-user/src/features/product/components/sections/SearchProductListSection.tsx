@@ -30,6 +30,8 @@ interface SearchProductListSectionProps {
   sortBy?: MapListSortBy;
   /** 상품 상세 view_product_detail의 entry_point. 검색어 없이 홈 카테고리로 왔으면 "category" */
   entryPoint?: Extract<ProductEntryPoint, "search" | "category">;
+  /** 결과가 없을 때 견적 요청서에 옮겨 줄 말. 손님이 친 그대로("2호 저당 케이크" — `search`는 조건을 뺀 말) */
+  emptySearchTerm?: string;
   /**
    * 검색 결과 개수를 상위(검색 화면)로 보고 — 애널리틱스 이벤트용.
    * 첫 쪽 상품 이름도 같이 준다(요즘 뜨는 검색어로 왔을 때 상품 이름이 맞는지 보고 탭을 고른다, 12-14)
@@ -54,6 +56,7 @@ export function SearchProductListSection({
   sizes,
   sortBy = "distance",
   entryPoint = "search",
+  emptySearchTerm,
   onResultCountChange,
 }: SearchProductListSectionProps) {
   const loadMoreRef = useRef<HTMLDivElement>(null);
@@ -122,6 +125,7 @@ export function SearchProductListSection({
         fill
         entryPoint="search"
         emptyMessage="검색 결과가 없어요."
+        searchTerm={emptySearchTerm}
       />
     );
   }

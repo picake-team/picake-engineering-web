@@ -4,6 +4,8 @@ import { useAuthStore } from "@/apps/web-admin/features/auth/store/auth.store";
 import { authApi } from "@/apps/web-admin/features/auth/apis/auth.api";
 import { useAlertStore } from "@/apps/web-admin/common/store/alert.store";
 import getApiMessage from "@/apps/web-admin/common/utils/getApiMessage";
+import { revokeLogin } from "@/apps/web-admin/common/utils/revoke-login.util";
+import { getAccessToken } from "@/apps/web-admin/common/utils/token.util";
 import { ROUTES } from "@/apps/web-admin/common/constants/paths.constant";
 import type {
   AdminAuthTotpSetupState,
@@ -20,6 +22,7 @@ export function useLogout() {
   return useMutation({
     mutationFn: async () => Promise.resolve(),
     onSuccess: () => {
+      revokeLogin(getAccessToken());
       logout(navigate);
     },
   });

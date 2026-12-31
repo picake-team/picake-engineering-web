@@ -70,6 +70,7 @@ import { shrinkPhoto } from "@/apps/web-user/features/quote/utils/quote-photo.ut
 import { useUserLocation } from "@/apps/web-user/common/hooks/useUserLocation";
 import { requestCurrentPosition } from "@/apps/web-user/common/utils/current-position.util";
 import { reverseGeocode } from "@/apps/web-user/common/utils/kakao-geocode.util";
+import { recordLocationUsage } from "@/apps/web-user/common/utils/location-usage.util";
 import { isWebViewEnvironment } from "@/apps/web-user/common/utils/webview.bridge";
 import { useUserCurrentLocationStore } from "@/apps/web-user/common/store/user-current-location.store";
 import { useAlertStore } from "@/apps/web-user/common/store/alert.store";
@@ -248,6 +249,7 @@ export function StepWhere() {
         if (address) useUserCurrentLocationStore.getState().setAddress(address);
       });
     }
+    if (position) recordLocationUsage("AREA_NAME");
     const area =
       position &&
       (await quoteLocalApi

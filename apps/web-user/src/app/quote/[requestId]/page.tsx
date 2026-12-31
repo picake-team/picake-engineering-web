@@ -241,7 +241,9 @@ function QuoteRequestDetailContent() {
                 {chosen.isPicakeStore
                   ? section?.reservationOrderId
                     ? "이 견적으로 예약했어요. 예약 상태와 입금 안내는 예약 화면에서 볼 수 있어요."
-                    : "이 견적으로 예약하면 사장님이 확인한 뒤 입금 안내가 가요. 금액이 바뀌면 사장님이 견적을 고쳐 드려요."
+                    : chosen.storeNotOrderable
+                      ? "지금은 예약을 받지 않는 가게예요."
+                      : "이 견적으로 예약하면 사장님이 확인한 뒤 입금 안내가 가요. 금액이 바뀌면 사장님이 견적을 고쳐 드려요."
                   : "Picake는 가게를 이어 드려요. 주문과 결제는 가게와 직접 해요."}
                 {rechooseOpen && section?.rechooseUntil
                   ? ` 다른 견적은 ${kstShort(section.rechooseUntil)}까지 다시 고를 수 있어요.`

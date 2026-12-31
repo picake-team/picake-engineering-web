@@ -186,7 +186,7 @@ export default function ReservationCompletePage() {
             <div className="relative flex items-start justify-between mb-[24px] px-[16px] text-sm after:content-[''] after:absolute after:bottom-[-12px] after:left-4 after:right-4 after:h-[1px] after:bg-gray-50">
               <span className="text-gray-500">픽업장소</span>
               <span className="flex flex-col items-end text-gray-900">
-                <span>{orderData.storeName || "스토어명 없음"}</span>
+                <span>{orderData.storeName || "가게 이름 없음"}</span>
                 <button
                   type="button"
                   onClick={handleAddressCopy}

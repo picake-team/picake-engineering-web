@@ -1,4 +1,4 @@
-import { kstMonthDay } from "@/apps/web-user/common/utils/date.util";
+import { SEASONS, seasonsOn } from "@/apps/web-user/common/constants/season.constant";
 import { matchHangul } from "@/apps/web-user/common/utils/hangul-match.util";
 import {
   KEYWORD_CATEGORY,
@@ -111,32 +111,23 @@ export function suggestSearchKeywords(
 }
 
 /**
- * 입력 전 화면 "추천 검색어": 달력에 맞춘 말 + 늘 찾는 말(2026-11-16).
+ * 입력 전 화면 "추천 검색어": 지금 철의 말(season.constant) + 늘 찾는 말(2026-11-16).
  * 모두 카테고리와 같은 뜻으로 이어지는 말만 둔다(누르면 결과가 나오게). 순위가 아니라 날짜로 정한다.
  */
-const SEASONAL_KEYWORDS: { words: string[]; from: [number, number]; to: [number, number] }[] = [
-  { words: ["크리스마스", "연말"], from: [11, 1], to: [12, 25] },
-  { words: ["합격"], from: [11, 1], to: [11, 30] },
-  { words: ["졸업"], from: [1, 15], to: [2, 28] },
-  { words: ["입학"], from: [2, 10], to: [3, 15] },
-  { words: ["어버이날"], from: [4, 20], to: [5, 8] },
-  { words: ["스승의날"], from: [5, 1], to: [5, 15] },
-];
 /** 늘 보이는 말: 상용에서 많이 찾은 말(PostHog 검색어 9-17~11-16) */
 export const EVERGREEN_KEYWORDS = ["생일", "레터링", "연인", "도시락", "100일", "결혼기념일"];
 // 철 말(최대 3개)이 붙어도 늘 보이는 말 6개가 잘리지 않게 9개(11월엔 8개로 잘라 '결혼기념일'이 안 보였다, 11-17 운영자)
 const MAX_RECOMMENDED = 9;
 
 export function recommendedSearchKeywords(now = new Date()): string[] {
-  const [m, d] = kstMonthDay(now);
-  const today = m * 100 + d;
-  const seasonal = SEASONAL_KEYWORDS.filter(
-    ({ from, to }) => today >= from[0] * 100 + from[1] && today <= to[0] * 100 + to[1],
-  ).flatMap((s) => s.words);
+  const seasonal = seasonsOn(now).flatMap((key) => SEASONS[key].searchWords ?? []);
   return [...new Set([...seasonal, ...EVERGREEN_KEYWORDS])].slice(0, MAX_RECOMMENDED);
 }
 
 /** 추천 검색어 칩에 쓰는 모든 말(테스트가 모두 카테고리·크기로 이어지는지 본다) */
 export const ALL_RECOMMENDED_KEYWORDS = [
-  ...new Set([...SEASONAL_KEYWORDS.flatMap((s) => s.words), ...EVERGREEN_KEYWORDS]),
+  ...new Set([
+    ...Object.values(SEASONS).flatMap((s) => s.searchWords ?? []),
+    ...EVERGREEN_KEYWORDS,
+  ]),
 ];

@@ -79,7 +79,7 @@ export type ReservationDetailEntryPoint =
   | "payment_alarm"
   | "reservation_complete";
 
-/** 채팅 입구(기획 I-11): 스토어 문의 창(스토어 상세) / 스토어 문의 창(예약에서 열어 주문 카드가 붙음) / MY 바로가기 */
+/** 채팅 입구(기획 I-11): 가게 문의 창(가게 상세) / 가게 문의 창(예약에서 열어 주문 카드가 붙음) / MY 바로가기 */
 export type ChatEntryPoint = "store_inquiry" | "product_inquiry" | "order_inquiry" | "mypage";
 
 /** 간편 입금 결제 수단 */
@@ -372,6 +372,8 @@ export interface AnalyticsEventMap {
   };
 
   // ── 견적 요청(I-46) ──
+  /** 홈 "이어 쓰기"(이 기기에 쓰던 견적 요청서가 있을 때만 보이는 칸)를 누름 */
+  engage_quote_resume: never;
   /** 견적 요청서의 한 단계가 보임(단계별 이탈: step_number 1 → total_steps → success_quote_request) */
   view_quote_step: {
     step_name: QuoteStepName;

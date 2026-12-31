@@ -12,7 +12,7 @@ type WithdrawReason = "CAKE_VARIETY" | "ORDER_INCONVENIENT" | "NO_NEEDED_SERVICE
 
 const WITHDRAW_REASON_LABELS: Record<WithdrawReason, string> = {
   CAKE_VARIETY: "케이크 종류가 많이 없어서",
-  ORDER_INCONVENIENT: "주문 방식이 불편해서",
+  ORDER_INCONVENIENT: "예약 방식이 불편해서",
   NO_NEEDED_SERVICE: "필요한 서비스가 없어서",
   OTHER: "기타",
 };
@@ -79,7 +79,10 @@ export function WithdrawBottomSheet({ isOpen, onClose }: WithdrawBottomSheetProp
         }
       >
         <div className="px-5 pt-5 pb-10 flex flex-col gap-6">
-          <InfoNotice tone="red" message="계정 정보가 모두 지워지고 되돌릴 수 없어요." />
+          <InfoNotice
+            tone="red"
+            message="계정 정보가 지워지고 되돌릴 수 없어요. 주문했던 기록은 법에 따라 5년 보관한 뒤 지워요."
+          />
           <div>
             <RadioGroup<WithdrawReason>
               label="탈퇴사유"
@@ -109,7 +112,7 @@ export function WithdrawBottomSheet({ isOpen, onClose }: WithdrawBottomSheetProp
         title="회원탈퇴"
         description={
           <>
-            계정 정보가 모두 지워지고
+            계정 정보가 지워지고
             <br />
             되돌릴 수 없어요.
             <br />

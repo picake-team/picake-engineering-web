@@ -133,7 +133,7 @@ export function MyReviewItem({ review, onDelete, onImageClick }: MyReviewItemPro
             onClick={() => setIsOptionExpanded(!isOptionExpanded)}
             className="absolute right-4 top-3 flex items-center gap-[2px] text-sm text-gray-500"
           >
-            주문옵션
+            고른 옵션
             <Icon
               name="arrow"
               width={16}

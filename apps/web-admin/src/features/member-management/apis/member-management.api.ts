@@ -3,9 +3,10 @@ import type {
   MemberConsumerItemResponseDto,
   MemberConsumerListQueryDto,
   MemberConsumerListResponseDto,
-  MemberSellerItemResponseDto,
+  MemberSellerActiveResponseDto,
   MemberSellerListQueryDto,
   MemberSellerListResponseDto,
+  SellerOpenOrdersResponseDto,
   UpdateMemberActiveRequestDto,
 } from "@/apps/web-admin/features/member-management/types/member-management.dto";
 
@@ -36,12 +37,23 @@ export const memberManagementApi = {
     return response.data.data;
   },
 
+  // 판매자의 진행 중 예약 수 (비활성 처리하기 전에 보여 줌)
+  getSellerOpenOrders: async (sellerId: string): Promise<SellerOpenOrdersResponseDto> => {
+    const response = await adminClient.get(`/member-management/sellers/${sellerId}/open-orders`);
+    return response.data.data;
+  },
+
   // 판매자 계정 활성/비활성 변경
   updateSellerActive: async (
     sellerId: string,
     dto: UpdateMemberActiveRequestDto,
-  ): Promise<MemberSellerItemResponseDto> => {
+  ): Promise<MemberSellerActiveResponseDto> => {
     const response = await adminClient.patch(`/member-management/sellers/${sellerId}/active`, dto);
     return response.data.data;
+  },
+
+  // 모든 기기 로그인 끊기
+  endLogins: async (kind: "consumers" | "sellers", id: string): Promise<void> => {
+    await adminClient.post(`/member-management/${kind}/${id}/end-logins`);
   },
 };

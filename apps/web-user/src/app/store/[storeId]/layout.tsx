@@ -20,7 +20,7 @@ export async function generateMetadata({ params }: StoreDetailLayoutProps): Prom
   const result = await fetchStoreForMetadata(storeId);
 
   if (result.status === "not_found") {
-    return buildNotFoundMetadata("스토어를 찾을 수 없어요");
+    return buildNotFoundMetadata("가게를 찾을 수 없어요");
   }
 
   // 시간 초과·서버 오류는 "없는 스토어"가 아니므로 제목을 만들지 않고 루트 기본값을 쓴다

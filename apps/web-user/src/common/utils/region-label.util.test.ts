@@ -3,6 +3,7 @@ import {
   ALL_REGIONS_LABEL,
   ALL_REGIONS_RESULT,
   getEffectiveRegion,
+  getQuoteRegion,
   getRegionLabel,
 } from "./region-label.util";
 import { findNearestActiveRegion, type RegionMatchResult } from "./region-match.util";
@@ -20,6 +21,27 @@ const gangnamEmpty: RegionMatchResult = {
   depth1Label: "서울",
   selectedLabels: ["강남구"],
 };
+
+/** 고른 동네로 견적을 물어볼 때(12-31) */
+describe("getQuoteRegion", () => {
+  it("한 곳만 골랐으면 그 이름과, 요청서가 받을 동네를 찾을 말", () => {
+    expect(getQuoteRegion(gangnamEmpty)).toEqual({ name: "강남구", query: "서울 강남구" });
+    // 가까운 동네를 권해 고른 값에는 selectedLabels가 없다
+    const nearest = { label: "전주", storeCount: 1, depth1Label: "전북" };
+    expect(getQuoteRegion(nearest)).toEqual({ name: "전주", query: "전북 전주" });
+  });
+
+  it("한 곳으로 정할 수 없으면 null", () => {
+    const seoul = { storeCount: 0, depth1Label: "서울" };
+    expect(getQuoteRegion(null)).toBeNull();
+    expect(getQuoteRegion(ALL_REGIONS_RESULT)).toBeNull();
+    expect(getQuoteRegion({ ...seoul, label: "서울" })).toBeNull();
+    expect(getQuoteRegion({ ...seoul, label: "서울 전지역" })).toBeNull();
+    expect(getQuoteRegion({ ...seoul, label: "마포구 외 2곳" })).toBeNull();
+    const two = { ...seoul, label: "마포구 외 1곳", selectedLabels: ["마포구", "강남구"] };
+    expect(getQuoteRegion(two)).toBeNull();
+  });
+});
 
 /** 동네 버튼 이름(2026-11-28 결정 2번 A) */
 describe("getRegionLabel", () => {

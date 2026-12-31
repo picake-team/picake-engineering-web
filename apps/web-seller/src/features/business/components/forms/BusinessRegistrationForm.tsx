@@ -5,8 +5,6 @@ import {
   validateRepresentativeName,
   validateStartDate,
   validateBusinessName,
-  validateBusinessSector,
-  validateBusinessType,
 } from "@/apps/web-seller/features/business/utils/validator.util";
 import {
   toBusinessNoDigits,
@@ -32,8 +30,6 @@ export const defaultForm: BusinessRegistrationFormValues = {
   p_nm: "", // 대표자명
   start_dt: "", // 개업일
   b_nm: "", // 상호
-  b_sector: "", // 업태
-  b_type: "", // 종목
 };
 
 /** 숫자 칸은 붙여 넣은 하이픈·"년월일"을 정리해 숫자만 남긴다 */
@@ -74,14 +70,6 @@ export const BusinessRegistrationForm: React.FC<Props> = ({ onSubmit, initialVal
     const businessNameError = validateBusinessName(form.b_nm);
     if (businessNameError) {
       newErrors.b_nm = businessNameError;
-    }
-    const businessSectorError = validateBusinessSector(form.b_sector);
-    if (businessSectorError) {
-      newErrors.b_sector = businessSectorError;
-    }
-    const businessTypeError = validateBusinessType(form.b_type);
-    if (businessTypeError) {
-      newErrors.b_type = businessTypeError;
     }
 
     setErrors(newErrors);
@@ -153,28 +141,6 @@ export const BusinessRegistrationForm: React.FC<Props> = ({ onSubmit, initialVal
             className={errors.b_nm ? "border-destructive" : ""}
           />
           {errors.b_nm && <p className="text-sm text-destructive mt-1">{errors.b_nm}</p>}
-        </div>
-        <div>
-          <Label className="after:content-['*'] after:ml-0.5 after:text-destructive">업태</Label>
-          <Input
-            placeholder="예: 제조업"
-            value={form.b_sector}
-            onChange={handleChange("b_sector")}
-            maxLength={50}
-            className={errors.b_sector ? "border-destructive" : ""}
-          />
-          {errors.b_sector && <p className="text-sm text-destructive mt-1">{errors.b_sector}</p>}
-        </div>
-        <div>
-          <Label className="after:content-['*'] after:ml-0.5 after:text-destructive">종목</Label>
-          <Input
-            placeholder="예: 제과점업"
-            value={form.b_type}
-            onChange={handleChange("b_type")}
-            maxLength={50}
-            className={errors.b_type ? "border-destructive" : ""}
-          />
-          {errors.b_type && <p className="text-sm text-destructive mt-1">{errors.b_type}</p>}
         </div>
       </div>
 

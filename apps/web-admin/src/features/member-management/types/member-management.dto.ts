@@ -24,6 +24,8 @@ export interface MemberListQueryDto {
   /** 이름·닉네임·휴대폰 부분 일치 */
   search?: string;
   status?: MemberStatus;
+  /** 앱 심사용 계정 빼기 */
+  excludeSamples?: boolean;
 }
 
 /** 구매자 목록 조회 쿼리 */
@@ -99,6 +101,20 @@ export type MemberConsumerListResponseDto = ListResponseDto<MemberConsumerItemRe
 
 /** 판매자 목록 응답 */
 export type MemberSellerListResponseDto = ListResponseDto<MemberSellerItemResponseDto>;
+
+/** 판매자의 진행 중 예약 수 (심사용·예시 스토어 뺌) */
+export interface SellerOpenOrdersResponseDto {
+  /** 입금 전 — 비활성 처리하면 취소되고 손님에게 알림이 간다 */
+  unpaid: number;
+  /** 입금한 뒤 — 비활성 처리해도 그대로 남는다 */
+  paid: number;
+}
+
+/** 판매자 활성/비활성 변경 응답 */
+export interface MemberSellerActiveResponseDto extends MemberSellerItemResponseDto {
+  /** 비활성 처리하면서 취소한 입금 전 예약 수 */
+  canceledOrderCount: number;
+}
 
 /** 계정 활성/비활성 변경 요청 */
 export interface UpdateMemberActiveRequestDto {

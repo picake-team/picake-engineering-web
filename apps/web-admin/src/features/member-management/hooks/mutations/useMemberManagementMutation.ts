@@ -5,7 +5,7 @@ import { memberManagementApi } from "@/apps/web-admin/features/member-management
 import { memberManagementQueryKeys } from "@/apps/web-admin/features/member-management/constants/memberManagementQueryKeys.constant";
 import type {
   MemberConsumerItemResponseDto,
-  MemberSellerItemResponseDto,
+  MemberSellerActiveResponseDto,
   UpdateMemberActiveRequestDto,
 } from "@/apps/web-admin/features/member-management/types/member-management.dto";
 
@@ -42,16 +42,20 @@ export function useUpdateMemberSellerActive() {
   const { addAlert } = useAlertStore();
 
   return useMutation<
-    MemberSellerItemResponseDto,
+    MemberSellerActiveResponseDto,
     Error,
     { sellerId: string; dto: UpdateMemberActiveRequestDto }
   >({
     mutationFn: ({ sellerId, dto }) => memberManagementApi.updateSellerActive(sellerId, dto),
-    onSuccess: (_, variables) => {
+    onSuccess: ({ canceledOrderCount }, variables) => {
       void queryClient.invalidateQueries({ queryKey: memberManagementQueryKeys.sellers() });
+      const canceled =
+        canceledOrderCount > 0
+          ? ` 입금 전 예약 ${canceledOrderCount}건을 취소하고 손님에게 알렸습니다.`
+          : "";
       addAlert({
         severity: "success",
-        message: `판매자 계정이 ${variables.dto.isActive ? "활성" : "비활성"} 처리되었습니다.`,
+        message: `판매자 계정이 ${variables.dto.isActive ? "활성" : "비활성"} 처리되었습니다.${canceled}`,
       });
     },
     onError: (error) => {
@@ -59,6 +63,24 @@ export function useUpdateMemberSellerActive() {
         severity: "error",
         message: getApiMessage.error(error),
       });
+    },
+  });
+}
+
+// 모든 기기 로그인 끊기
+export function useEndMemberLogins(kind: "consumers" | "sellers") {
+  const { addAlert } = useAlertStore();
+
+  return useMutation<void, Error, string>({
+    mutationFn: (id) => memberManagementApi.endLogins(kind, id),
+    onSuccess: () => {
+      addAlert({
+        severity: "success",
+        message: "모든 기기에서 로그인을 끊었습니다. 다시 로그인하면 쓸 수 있습니다.",
+      });
+    },
+    onError: (error) => {
+      addAlert({ severity: "error", message: getApiMessage.error(error) });
     },
   });
 }

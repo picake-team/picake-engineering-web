@@ -35,7 +35,7 @@ export const useAlertStore = create<AlertStore>((set) => ({
       ...alert,
       title,
       id,
-      autoHideDuration: alert.autoHideDuration ?? 6000, // 기본 6초
+      autoHideDuration: alert.autoHideDuration === undefined ? 6000 : alert.autoHideDuration, // 기본 6초
     };
 
     set((state) => ({

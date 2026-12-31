@@ -1,12 +1,14 @@
 import { existsSync } from "fs";
 import path from "path";
 import { describe, expect, it } from "vitest";
+import { seasonsOn } from "@/apps/web-user/common/constants/season.constant";
 import { DESIGNS } from "@/apps/web-user/features/design/constants/designs.constant";
 import type { Design } from "@/apps/web-user/features/design/types/design.type";
 import { ProductCategoryType as C } from "@/apps/web-user/features/product/types/product.type";
 import {
   designCaption,
   designHashtags,
+  magazineCards,
   getDesign,
   isInSeason,
   searchDesigns,
@@ -139,6 +141,14 @@ describe("searchDesigns (11-15 카테고리 묶음)", () => {
 describe("시즌 디자인이 보이는 때(12-14)", () => {
   const at = (iso: string) => new Date(`${iso}T03:00:00+09:00`);
   const make = (seasonal: Design["seasonal"]) => ({ ...DESIGNS[0], seasonal }) as Design;
+
+  it("디자인 카드 맨 앞은 지금 철의 카드, 철이 없으면 늘 보이는 카드부터", () => {
+    const first = (iso: string) => magazineCards(seasonsOn(at(iso)))[0].title;
+    expect(first("2026-12-25")).toBe("크리스마스엔\n초록 리스");
+    expect(first("2026-12-26")).toBe("졸업 축하는\n학사모 케이크");
+    expect(first("2027-02-14")).toBe("발렌타인엔\n빨간 하트");
+    expect(first("2027-07-01")).toBe("한글 레터링\n백일 케이크");
+  });
 
   it("크리스마스 11-01~12-25", () => {
     expect(isInSeason(make("CHRISTMAS"), at("2026-11-01"))).toBe(true);

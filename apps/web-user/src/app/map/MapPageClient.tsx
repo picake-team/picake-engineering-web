@@ -20,6 +20,7 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { BottomNav } from "@/apps/web-user/common/components/navigation/BottomNav";
 import { useLocationWhenNeeded } from "@/apps/web-user/common/hooks/useLocationWhenNeeded";
 import { useUserLocation } from "@/apps/web-user/common/hooks/useUserLocation";
+import { recordLocationUsage } from "@/apps/web-user/common/utils/location-usage.util";
 import { useUserCurrentLocationStore } from "@/apps/web-user/common/store/user-current-location.store";
 import { Toast } from "@/apps/web-user/common/components/toast/Toast";
 import { useDeviceHeading } from "@/apps/web-user/common/hooks/useDeviceHeading";
@@ -951,6 +952,7 @@ export default function MapPageClient() {
   useEffect(() => {
     if (!mapReady || !mapInstanceRef.current) return;
     updateUserLocationMarker(userLocation ?? null);
+    if (userLocation) recordLocationUsage("MAP");
   }, [userLocation, updateUserLocationMarker, mapReady]);
 
   // 휴대폰이 향한 방향: 점 바깥 작은 삼각형(운영자 2026-11-21 H3). 나침반이 없거나 아이폰에서 아직 허용 전이면 점만.
