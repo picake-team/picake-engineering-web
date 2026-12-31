@@ -69,7 +69,13 @@ async function fillReservation(page: Page, request: APIRequestContext): Promise<
   // 심사용 계정 프로필의 전화번호(REVIEW_LOGIN_ACCOUNT_PHONE_MARKER)는 실제 휴대폰 형식이
   // 아니라서 prefill 여부와 무관하게 유효한 값으로 덮어써야 한다.
   await sheet.getByPlaceholder("예약자명을 입력해주세요.").fill("테스트예약자");
-  await sheet.getByPlaceholder("휴대폰 번호를 입력해주세요.").fill("01099998888");
+  // 같은 번호로는 하루 3건까지라(서버 ORDER_DAILY_LIMIT) 시험마다 다른 번호를 쓴다
+  await sheet
+    .getByPlaceholder("휴대폰 번호를 입력해주세요.")
+    .fill(`010${String(Date.now()).slice(-8)}`);
+  // 동의하지 않고 누르면 주문을 보내지 않고, 동의 칸으로 내려가 무엇이 빠졌는지 보인다
+  await sheet.getByRole("button", { name: "예약신청" }).click();
+  await expect(sheet.getByText("필수 항목에 모두 동의해주세요.")).toBeInViewport();
   // Checkbox의 실제 input은 sr-only(시각적으로 숨김)라 label 텍스트를 클릭해 토글한다
   await sheet.getByText("모두 동의해요", { exact: true }).click();
   return sheet;
