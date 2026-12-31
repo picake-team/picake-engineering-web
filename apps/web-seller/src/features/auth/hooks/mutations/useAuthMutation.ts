@@ -4,7 +4,10 @@ import { useAuthStore } from "@/apps/web-seller/features/auth/store/auth.store";
 import { authApi } from "@/apps/web-seller/features/auth/apis/auth.api";
 import { useAlertStore } from "@/apps/web-seller/common/store/alert.store";
 import { logoutWithDevice } from "@/apps/web-seller/common/components/providers/SellerAppBridgeProvider";
+import { isActAsMode } from "@/apps/web-seller/common/utils/act-as.util";
 import getApiMessage from "@/apps/web-seller/common/utils/getApiMessage";
+import { revokeLogin } from "@/apps/web-seller/common/utils/revoke-login.util";
+import { getAccessToken } from "@/apps/web-seller/common/utils/token.util";
 import { isRegisterTicketInvalid } from "@/apps/web-seller/features/auth/constants/auth.constant";
 import { clearPendingOAuthRegister } from "@/apps/web-seller/features/auth/utils/oauth-callback-pending.util";
 import { ROUTES } from "@/apps/web-seller/common/constants/route-paths.constant";
@@ -23,7 +26,11 @@ export function useLogout() {
     onSuccess: () => {
       // 판매자 앱이면 이 휴대폰의 알림 토큰을 먼저 해제한다(손님 앱과 같은 흐름, 길어도 3초).
       // 기다리는 동안 로그아웃 버튼이 처리 중으로 보이게(두 번 눌리지 않게) 돌려준다
-      return logoutWithDevice(() => logout(navigate));
+      return logoutWithDevice(() => {
+        // 대신 입력 중(기획 I-41)의 로그아웃은 대신 입력만 끝낸다 — 사장님 출입증은 그대로 둔다
+        if (!isActAsMode()) revokeLogin(getAccessToken());
+        logout(navigate);
+      });
     },
   });
 }

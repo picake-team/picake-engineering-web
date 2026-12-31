@@ -20,6 +20,7 @@ async function setup() {
     dispatchEvent: target.dispatchEvent.bind(target),
   });
   vi.stubGlobal("localStorage", localStorage);
+  vi.stubGlobal("fetch", vi.fn().mockResolvedValue(new Response()));
   const { useAuthStore } = await import("@/apps/web-user/common/store/auth.store");
   const { useQuoteDraftStore } =
     await import("@/apps/web-user/features/quote/store/quote-draft.store");
