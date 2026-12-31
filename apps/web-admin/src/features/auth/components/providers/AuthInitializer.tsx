@@ -8,7 +8,7 @@ interface AuthInitializerProviderProps {
 }
 
 export function AuthInitializerProvider({ children }: AuthInitializerProviderProps) {
-  useIdleLogout(); // 한 시간 쓰지 않으면 로그아웃(useMe보다 먼저 — 끝난 로그인으로 조회하지 않게)
+  useIdleLogout(); // 7일 쓰지 않으면 로그아웃(useMe보다 먼저 — 끝난 로그인으로 조회하지 않게)
   useMe(); // 사용자 정보 조회 (새로고침 시 자동 실행)
   const { isInitialized } = useAuthStore();
 
