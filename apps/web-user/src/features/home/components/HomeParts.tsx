@@ -11,6 +11,7 @@ import Link from "next/link";
 import { Icon } from "@/apps/web-user/common/components/icons";
 import { cn } from "@/apps/web-user/common/lib/utils";
 import { PATHS } from "@/apps/web-user/common/constants/paths.constant";
+import { SEASONS, type SeasonKey } from "@/apps/web-user/common/constants/season.constant";
 import { useDragScroll } from "@/apps/web-user/common/hooks/useDragScroll";
 import { FadeInImage } from "@/apps/web-user/common/components/motion/FadeInImage";
 import { LoadErrorState } from "@/apps/web-user/common/components/fallbacks/LoadErrorState";
@@ -213,14 +214,10 @@ const sizeTile = (size: string, icon: string): Tile => ({
 
 /**
  * 카테고리 15칸(2026-11-28 결정 9번, 11-29 아이콘은 지금 앱 그림·칸 48px): 5칸 × 3줄, 줄마다 글·그림 / 장식 / 모양·크기.
- * 크리스마스는 철에만(11/1~12/25, 서버가 정해 넘김) 맨 앞에 "N"과 함께 — 12/26부터 14칸(마지막 줄 4칸).
+ * 아이콘 그림이 있는 철(크리스마스 11/1~12/25, season.constant)에만 맨 앞에 "N"과 함께 — 그 밖에는 14칸(마지막 줄 4칸).
  * 당일픽업·주문 제작은 위 탭에 있어 아이콘에서 뺐다(예전 "오늘 바로 가져갈 수 있어요" 줄도 없앰).
  * 숫자·생화는 새 카테고리(서버 backend #195), 그림은 지금 앱 그림과 같은 세 색·모양으로 새로 그림(트리만 초록)
  */
-const SEASON_TILE: Tile = {
-  ...categoryTile(C.SEASON, "category-christmas.svg", "크리스마스"),
-  isNew: true,
-};
 const CATEGORY_TILES: Tile[] = [
   categoryTile(C.LETTERING, "category-lettering.svg"),
   categoryTile(C.NUMBER, "category-number.svg"),
@@ -253,8 +250,12 @@ function TileIcon({ icon }: { icon: string }) {
   );
 }
 
-export function CategoryTiles({ showSeason }: { showSeason: boolean }) {
-  const tiles = showSeason ? [SEASON_TILE, ...CATEGORY_TILES] : CATEGORY_TILES;
+export function CategoryTiles({ seasons }: { seasons: SeasonKey[] }) {
+  const seasonal = seasons.flatMap((key): Tile[] => {
+    const { label, categoryIcon } = SEASONS[key];
+    return categoryIcon ? [{ ...categoryTile(C.SEASON, categoryIcon, label), isNew: true }] : [];
+  });
+  const tiles = [...seasonal.slice(0, 1), ...CATEGORY_TILES];
   return (
     <nav aria-label="카테고리">
       <div className="grid grid-cols-5 gap-y-[14px]">
@@ -584,18 +585,22 @@ export function RegionTiles() {
 }
 
 /**
- * 어떤 날 칸: 상황 카테고리 7개(무슨 날·누구에게, 시즌 칸은 철에만), 칸마다 정해 둔 디자인 사진.
- * 누르면 그 상황의 케이크 디자인. 시즌 칸은 그 시즌 디자인이 보일 때만(크리스마스 11월 1일 ~ 12월 25일)
+ * 어떤 날 칸: 상황 카테고리 6개(무슨 날·누구에게), 칸마다 정해 둔 디자인 사진. 누르면 그 상황의 케이크 디자인.
+ * 맨 앞에는 지금 철의 칸이 붙는다(크리스마스·졸업·발렌타인… — season.constant의 표)
  */
-const OCCASIONS: { value: C; label: string; designId: string; seasonal?: boolean }[] = [
+const OCCASIONS: { value: C; label: string; designId: string }[] = [
   { value: C.BIRTHDAY, label: "생일", designId: "sprinkle-mint-lettering" },
   { value: C.COUPLE, label: "연인·기념일", designId: "heart-love-red" },
   { value: C.THANKS, label: "부모님·감사", designId: "carnation-pearl" },
   { value: C.BABY, label: "백일·돌", designId: "baegil-gold-lettering" },
   { value: C.CONGRATS, label: "축하", designId: "white-wave-sparkler" },
   { value: C.WEDDING, label: "결혼·프로포즈", designId: "heart-white-engaged" },
-  { value: C.SEASON, label: "크리스마스", designId: "christmas-wreath-lettering", seasonal: true },
 ];
+
+/** 철 칸은 그 말(졸업·발렌타인)도 같이 넘겨 딱 맞는 디자인이 먼저 나온다 */
+const occasionHref = (category: C, q?: string) =>
+  buildCategorySearchHref(category, "design", "home_occasion") +
+  (q ? `&q=${encodeURIComponent(q)}` : "");
 
 /**
  * 동그란 사진 + 이름은 사진 아래, 한 줄로 옆으로 넘긴다(11-15 운영자: D3 원, 한 줄 ②).
@@ -606,15 +611,21 @@ const OCCASIONS: { value: C; label: string; designId: string; seasonal?: boolean
  * 사이는 일관되게 조금 더" 칸 −4 · 사이 20. 처음엔 원 64 · 칸 72 · 사이 12).
  * 폭마다 오른쪽 끝에 다음 칸이 걸쳐 밀 수 있음을 알린다. 시즌 칸은 철에만 보이고 맨 앞에 둔다
  */
-export function OccasionGrid({ showSeason }: { showSeason: boolean }) {
+export function OccasionGrid({ seasons }: { seasons: SeasonKey[] }) {
   const { ref, isDragging, dragProps } = useDragScroll();
   const items = useMemo(() => {
-    const visible = OCCASIONS.filter((o) => showSeason || !o.seasonal).map((o) => {
+    const seasonal = seasons.flatMap((key) => {
+      const { label, occasion } = SEASONS[key];
+      if (!occasion) return [];
+      const { category, q, designId } = occasion;
+      return [{ key: key as string, label, designId, href: occasionHref(category, q) }];
+    });
+    const always = OCCASIONS.map((o) => ({ ...o, key: o.value, href: occasionHref(o.value) }));
+    return [...seasonal, ...always].map((o) => {
       const design = getDesign(o.designId);
       return { ...o, src: design ? designImageSrc(design.image.thumb) : undefined };
     });
-    return [...visible.filter((o) => o.seasonal), ...visible.filter((o) => !o.seasonal)];
-  }, [showSeason]);
+  }, [seasons]);
   return (
     <div
       ref={ref}
@@ -628,8 +639,8 @@ export function OccasionGrid({ showSeason }: { showSeason: boolean }) {
       <div className="flex w-max gap-[20px] px-5 py-[2px]">
         {items.map((o) => (
           <Link
-            key={o.value}
-            href={buildCategorySearchHref(o.value, "design", "home_occasion")}
+            key={o.key}
+            href={o.href}
             draggable={false}
             className="press flex w-[59px] shrink-0 flex-col items-center gap-[6px] max-[420px]:w-[66px] max-[404px]:w-[64px] max-[374px]:w-[59px]"
           >

@@ -104,6 +104,8 @@ interface QuoteDraftState {
   step: number;
   /** 쓰기 시작했는지(이어 쓰기 묻기용) */
   started: boolean;
+  /** 마지막으로 고친 시각(홈 "이어 쓰기"를 며칠까지 보일지) */
+  touchedAt: number | null;
   update: (patch: Partial<QuoteDraft>) => void;
   setStep: (step: number) => void;
   start: (init?: Partial<QuoteDraft>) => void;
@@ -147,15 +149,23 @@ export const useQuoteDraftStore = create<QuoteDraftState>()(
       draft: EMPTY_QUOTE_DRAFT,
       step: 1,
       started: false,
-      update: (patch) => set((s) => ({ draft: { ...s.draft, ...patch }, started: true })),
+      touchedAt: null,
+      update: (patch) =>
+        set((s) => ({ draft: { ...s.draft, ...patch }, started: true, touchedAt: Date.now() })),
       setStep: (step) => set({ step }),
       start: (init) =>
-        set({ draft: withAutoFill({ ...EMPTY_QUOTE_DRAFT, ...init }), step: 1, started: true }),
-      reset: () => set({ draft: EMPTY_QUOTE_DRAFT, step: 1, started: false }),
+        set({
+          draft: withAutoFill({ ...EMPTY_QUOTE_DRAFT, ...init }),
+          step: 1,
+          started: true,
+          touchedAt: Date.now(),
+        }),
+      reset: () => set({ draft: EMPTY_QUOTE_DRAFT, step: 1, started: false, touchedAt: null }),
       setPhotos: (photos) =>
         set((s) => ({
           draft: withAutoFill({ ...s.draft, photos }),
           started: true,
+          touchedAt: Date.now(),
         })),
       updatePhotoRead: (id, patch) =>
         set((s) => ({

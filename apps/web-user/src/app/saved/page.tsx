@@ -53,7 +53,7 @@ function AuthedSavedContent() {
     },
     {
       id: "store",
-      label: `스토어 ${storeCount}`,
+      label: `가게 ${storeCount}`,
       content: <LikedStoreListSection />,
     },
     {
@@ -82,7 +82,7 @@ function UnauthenticatedSavedContent({ onLoginClick }: { onLoginClick: () => voi
 
   const tabs: Tab[] = [
     { id: "product", label: "상품", content: loginPrompt },
-    { id: "store", label: "스토어", content: loginPrompt },
+    { id: "store", label: "가게", content: loginPrompt },
     { id: "design", label: "디자인", content: loginPrompt },
   ];
 

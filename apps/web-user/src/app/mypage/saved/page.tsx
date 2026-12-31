@@ -27,7 +27,7 @@ export default function SavedPage() {
     },
     {
       id: "store",
-      label: `스토어 ${storeCount}`,
+      label: `가게 ${storeCount}`,
       content: <LikedStoreListSection />,
     },
     {

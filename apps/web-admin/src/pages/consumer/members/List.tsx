@@ -3,6 +3,7 @@ import { BaseButton as Button } from "@/apps/web-admin/common/components/buttons
 import { Card } from "@/apps/web-admin/common/components/cards/Card";
 import { EmptyState } from "@/apps/web-admin/common/components/fallbacks/EmptyState";
 import { BaseInput } from "@/apps/web-admin/common/components/inputs/BaseInput";
+import { Checkbox } from "@/apps/web-admin/common/components/inputs/Checkbox";
 import { Label } from "@/apps/web-admin/common/components/labels/Label";
 import { ContentLoading } from "@/apps/web-admin/common/components/loading/ContentLoading";
 import {
@@ -21,8 +22,14 @@ import {
 } from "@/apps/web-admin/common/constants/list-typography.constant";
 import { MemberConsumerTable } from "@/apps/web-admin/features/member-management/components/list/MemberConsumerTable";
 import { MemberManagementPagination } from "@/apps/web-admin/features/member-management/components/shared/MemberManagementPagination";
-import { MEMBER_LIST_PAGE_SIZE } from "@/apps/web-admin/features/member-management/constants/memberManagement.constant";
-import { useUpdateMemberConsumerActive } from "@/apps/web-admin/features/member-management/hooks/mutations/useMemberManagementMutation";
+import {
+  endLoginsConfirm,
+  MEMBER_LIST_PAGE_SIZE,
+} from "@/apps/web-admin/features/member-management/constants/memberManagement.constant";
+import {
+  useEndMemberLogins,
+  useUpdateMemberConsumerActive,
+} from "@/apps/web-admin/features/member-management/hooks/mutations/useMemberManagementMutation";
 import { useMemberConsumerList } from "@/apps/web-admin/features/member-management/hooks/queries/useMemberManagementQuery";
 import type {
   MemberConsumerItemResponseDto,
@@ -35,22 +42,25 @@ export const ConsumerMembersListPage: React.FC = () => {
   const [status, setStatus] = useState<MemberStatus | undefined>(undefined);
   const [searchInput, setSearchInput] = useState("");
   const [search, setSearch] = useState<string | undefined>(undefined);
+  const [showSamples, setShowSamples] = useState(false);
 
   useEffect(() => {
     setPage(1);
-  }, [status, search]);
+  }, [status, search, showSamples]);
 
   const { data, isLoading } = useMemberConsumerList({
     page,
     limit: MEMBER_LIST_PAGE_SIZE,
     search,
     status,
+    excludeSamples: !showSamples,
   });
   const updateActiveMutation = useUpdateMemberConsumerActive();
+  const endLoginsMutation = useEndMemberLogins("consumers");
 
   const items = data?.data ?? [];
   const meta = data?.meta;
-  const isBusy = updateActiveMutation.isPending;
+  const isBusy = updateActiveMutation.isPending || endLoginsMutation.isPending;
 
   const handleSearch = () => {
     const keyword = searchInput.trim();
@@ -63,6 +73,12 @@ export const ConsumerMembersListPage: React.FC = () => {
     const name = item.nickname ?? item.name ?? item.phone;
     if (!window.confirm(`'${name}' 구매자 계정을 ${label} 처리할까요?`)) return;
     updateActiveMutation.mutate({ consumerId: item.id, dto: { isActive: nextActive } });
+  };
+
+  const handleEndLogins = (item: MemberConsumerItemResponseDto) => {
+    const name = item.nickname ?? item.name ?? item.phone;
+    if (!window.confirm(endLoginsConfirm(name))) return;
+    endLoginsMutation.mutate(item.id);
   };
 
   return (
@@ -78,6 +94,7 @@ export const ConsumerMembersListPage: React.FC = () => {
           <div className={LIST_STATS_TEXT}>
             총 <span className="font-semibold text-foreground">{meta?.totalItems ?? 0}</span>명
           </div>
+          <Checkbox checked={showSamples} onChange={setShowSamples} label="앱 심사용 계정도 보기" />
         </div>
         <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
           <div className="min-w-0 space-y-1">
@@ -133,6 +150,7 @@ export const ConsumerMembersListPage: React.FC = () => {
                 <MemberConsumerTable
                   items={items}
                   onToggleActive={handleToggleActive}
+                  onEndLogins={handleEndLogins}
                   isBusy={isBusy}
                 />
               </Card>

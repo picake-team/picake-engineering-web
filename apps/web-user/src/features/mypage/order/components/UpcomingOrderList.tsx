@@ -168,7 +168,7 @@ function UpcomingOrderItem({ order, isLast }: { order: OrderResponse; isLast: bo
           <OrderActionButtons
             buttons={[
               {
-                label: "스토어 문의",
+                label: "가게 문의",
                 icon: "reviewQna",
                 onClick: () => setIsInquirySheetOpen(true),
               },

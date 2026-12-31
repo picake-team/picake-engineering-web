@@ -14,6 +14,22 @@ export const ALL_REGIONS_RESULT: RegionMatchResult = {
   isAll: true,
 };
 
+/**
+ * 고른 동네로 견적을 물어볼 때의 이름과, 요청서가 받을 동네를 찾을 말("서울 마포구").
+ * 여러 곳이나 시·도 전체를 골랐으면 한 곳으로 정할 수 없어 null
+ */
+export function getQuoteRegion(
+  region: RegionMatchResult | null | undefined,
+): { name: string; query: string } | null {
+  if (!region || region.isAll) return null;
+  const labels = region.selectedLabels ?? [region.label];
+  const name = labels[0];
+  if (labels.length !== 1 || name === region.depth1Label) return null;
+  // selectedLabels가 없는 옛 저장값("서울 전지역", "마포구 외 2곳")
+  if (/ (전지역|외 \d+곳)$/.test(name)) return null;
+  return { name, query: `${region.depth1Label} ${name}` };
+}
+
 export function isAllRegions(result: RegionMatchResult | null | undefined): boolean {
   return !!result?.isAll;
 }

@@ -43,11 +43,7 @@ export const DESIGNS: Design[] = [
     },
     description:
       '사진처럼 흰 크림 원형 케이크 윗면에 초록 크림으로 리스를 짜고 빨간 점 열매를 올린 뒤, 리스 오른쪽 아래에 빨간 필기체로 "Merry Christmas"라고 써 주세요.',
-    magazine: {
-      order: 1,
-      title: "크리스마스엔\n초록 리스",
-      subtitle: "12월 예약은 미리 해 두세요",
-    },
+    magazine: null, // 크리스마스 카드는 season.constant의 표에서
   },
   {
     id: "bento-gold-glitter-candle",

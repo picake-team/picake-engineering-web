@@ -105,7 +105,7 @@ export function ReviewItem({ review, onImageClick }: ReviewItemProps) {
             onClick={() => setIsOptionExpanded(!isOptionExpanded)}
             className="absolute right-[16px] top-[22px] flex items-center gap-[2px] text-sm text-gray-500"
           >
-            주문옵션{" "}
+            고른 옵션{" "}
             <Icon
               name="arrow"
               width={16}

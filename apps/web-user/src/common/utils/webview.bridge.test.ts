@@ -36,7 +36,11 @@ function withCode(code: string) {
   return Object.assign(new Error(code), { code });
 }
 
+/** 로그아웃하면 서버에서도 출입증을 끊는다(revoke-login.util) */
+const revoke = vi.fn();
+
 beforeEach(() => {
+  vi.stubGlobal("fetch", revoke.mockReset().mockResolvedValue(new Response()));
   syncConsumerFcmToken.mockReset().mockResolvedValue(undefined);
   reverseGeocode.mockReset().mockResolvedValue("서울특별시 강남구");
   vi.spyOn(console, "warn").mockImplementation(() => undefined);
@@ -94,7 +98,7 @@ describe("로그아웃 (앱이면 이 휴대폰의 알림 연결을 먼저 지�
     expect(useAuthStore.getState().isAuthenticated).toBe(false);
   });
 
-  it("브라우저면 서버를 부르지 않고 바로 로그아웃한다", async () => {
+  it("브라우저면 알림 연결을 건드리지 않고 바로 로그아웃한다", async () => {
     stubApp(null);
     useAuthStore.getState().login("token-web");
 
@@ -102,6 +106,31 @@ describe("로그아웃 (앱이면 이 휴대폰의 알림 연결을 먼저 지�
 
     expect(syncConsumerFcmToken).not.toHaveBeenCalled();
     expect(useAuthStore.getState().isAuthenticated).toBe(false);
+  });
+
+  it("손님이 누른 로그아웃은 쓰던 출입증을 서버에서도 끊고, 실패해도 로그아웃한다", async () => {
+    stubApp(null);
+    revoke.mockRejectedValue(new Error("network"));
+    useAuthStore.getState().login("token-revoke");
+
+    await useAuthStore.getState().handleLogoutByEnvironment();
+
+    expect(revoke).toHaveBeenCalledTimes(1);
+    const [url, init] = revoke.mock.calls[0] as [string, RequestInit];
+    expect(url).toMatch(/\/v1\/consumer\/auth\/logout$/);
+    expect(init).toMatchObject({
+      method: "POST",
+      headers: { Authorization: "Bearer token-revoke" },
+      keepalive: true,
+    });
+    expect(useAuthStore.getState().isAuthenticated).toBe(false);
+  });
+
+  it("로그인이 만료돼(401) 저절로 된 로그아웃은 서버를 부르지 않는다", () => {
+    stubApp(null);
+    useAuthStore.getState().login("token-expired");
+    useAuthStore.getState().logout();
+    expect(revoke).not.toHaveBeenCalled();
   });
 });
 

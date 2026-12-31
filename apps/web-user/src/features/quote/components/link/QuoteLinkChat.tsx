@@ -165,7 +165,7 @@ export function QuoteLinkChat({
     // 견적 링크 "대화" 탭의 흰 카드(탭 이름이 제목이라 따로 두지 않음, 안쪽 스크롤 상자는 두지 않음)
     <section aria-label="손님과 대화" className="rounded-2xl bg-white px-[16px] py-[16px]">
       <div className="flex flex-col gap-[10px]">
-        {messages.length === 0 && (
+        {messages.length === 0 && canWrite && (
           <p className="py-[16px] text-center text-sm text-gray-400">
             손님이 궁금한 것을 물어보면 여기에 보여요
           </p>

@@ -10,8 +10,6 @@ export interface BusinessValidationRequestDto {
   p_nm: string;
   start_dt: string;
   b_nm: string;
-  b_sector: string;
-  b_type: string;
 }
 
 /** 통신판매사업자 등록상세 조회 요청 (2단계) */

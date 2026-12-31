@@ -68,7 +68,7 @@ export function LikedStoreListSection() {
   if (isLoading) return <></>;
 
   if (stores.length === 0) {
-    return <EmptyState message="저장한 스토어가 없어요." fill fillOffset={60} />;
+    return <EmptyState message="저장한 가게가 없어요." fill fillOffset={60} />;
   }
 
   return (
@@ -169,7 +169,7 @@ export function LikedStoreListSection() {
           {isFetchingNextPage && (
             <div className="flex flex-col items-center gap-3 text-sm text-gray-400">
               <Spinner size={16} className="text-gray-300" />
-              <span>더 많은 스토어를 불러오는 중...</span>
+              <span>더 많은 가게를 불러오는 중...</span>
             </div>
           )}
         </div>

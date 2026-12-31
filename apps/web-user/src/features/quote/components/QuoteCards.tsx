@@ -89,6 +89,12 @@ export function QuoteCard({
         </div>
       )}
 
+      {quote.storeNotOrderable && !quote.chosen && (
+        <p className="mt-[10px] text-xs text-gray-500">
+          지금은 예약을 받지 않는 가게라 고를 수 없어요.
+        </p>
+      )}
+
       {/* 고른 가게는 화면 아래 큰 "○○과 채팅하기" 하나로(운영자 11-12) */}
       {((quote.threadId && !quote.chosen) || quote.canChoose) && (
         <div className="mt-[12px] flex gap-[8px]">

@@ -1,9 +1,10 @@
 import { DESIGNS } from "@/apps/web-user/features/design/constants/designs.constant";
-import type {
-  Design,
-  DesignPart,
-  DesignSeason,
-} from "@/apps/web-user/features/design/types/design.type";
+import type { Design, DesignPart } from "@/apps/web-user/features/design/types/design.type";
+import {
+  SEASONS,
+  isSeasonOn,
+  type SeasonKey,
+} from "@/apps/web-user/common/constants/season.constant";
 import { ProductCategoryType } from "@/apps/web-user/features/product/types/product.type";
 import {
   PRODUCT_CATEGORY_GROUPS,
@@ -13,7 +14,6 @@ import {
 } from "@/apps/web-user/features/product/constants/product-category.constant";
 import { buildCategorySearchHref } from "@/apps/web-user/features/search/utils/search-category.util";
 import type { QuoteDraftPhoto } from "@/apps/web-user/features/quote/store/quote-draft.store";
-import { kstMonthDay } from "@/apps/web-user/common/utils/date.util";
 
 /**
  * 디자인 사진은 미리 줄여 넣었다(목록용 `-s` 320×480 평균 37KB, 큰 사진 720×1080 평균 139KB).
@@ -26,41 +26,28 @@ const BY_ID = new Map(DESIGNS.map((d) => [d.id, d]));
 export const getDesign = (id: string | null | undefined): Design | null =>
   (id && BY_ID.get(id)) || null;
 
-/**
- * 시즌 디자인이 보이는 때(한국 날짜, 처음·끝 날 포함)와 해시태그 이름.
- * 크리스마스 11-01~12-25, 신년 12-01~01-31(해를 넘김), 발렌타인 01-15~02-14, 화이트데이 02-15~03-14, 할로윈 10월
- */
-export const SEASON_WINDOWS: Record<
-  DesignSeason,
-  { from: [number, number]; to: [number, number]; label: string }
-> = {
-  CHRISTMAS: { from: [11, 1], to: [12, 25], label: "크리스마스" },
-  NEW_YEAR: { from: [12, 1], to: [1, 31], label: "신년" },
-  VALENTINE: { from: [1, 15], to: [2, 14], label: "발렌타인" },
-  WHITE_DAY: { from: [2, 15], to: [3, 14], label: "화이트데이" },
-  HALLOWEEN: { from: [10, 1], to: [10, 31], label: "할로윈" },
-};
-
-/** 시즌 디자인은 그 날 무렵에만 보인다(SEASON_WINDOWS) */
+/** 시즌 디자인은 그 철에만 보인다(때는 season.constant의 표) */
 export function isInSeason(d: Design, now = new Date()): boolean {
-  if (!d.seasonal) return true;
-  const { from, to } = SEASON_WINDOWS[d.seasonal];
-  const [m, day] = kstMonthDay(now);
-  const v = m * 100 + day;
-  const start = from[0] * 100 + from[1];
-  const end = to[0] * 100 + to[1];
-  return start <= end ? v >= start && v <= end : v >= start || v <= end;
+  return !d.seasonal || isSeasonOn(d.seasonal, now);
 }
 
 export function visibleDesigns(now = new Date()): Design[] {
   return DESIGNS.filter((d) => isInSeason(d, now));
 }
 
-/** 홈 매거진 카드(정해 둔 순서, 시즌이 지난 카드는 뺀다) */
-export function magazineDesigns(now = new Date()): Design[] {
-  return visibleDesigns(now)
-    .filter((d) => d.magazine)
-    .sort((a, b) => (a.magazine?.order ?? 0) - (b.magazine?.order ?? 0));
+/** 홈 "케이크 디자인" 카드: 지금 철의 카드가 맨 앞, 그 뒤에 늘 보이는 카드(정해 둔 순서) */
+export function magazineCards(
+  seasons: readonly SeasonKey[],
+): { design: Design; title: string; subtitle: string }[] {
+  const seasonal = seasons.flatMap((key) => {
+    const card = SEASONS[key].magazine;
+    const design = getDesign(card?.designId);
+    return card && design ? [{ design, title: card.title, subtitle: card.subtitle }] : [];
+  });
+  const always = DESIGNS.filter((d) => d.magazine)
+    .sort((a, b) => (a.magazine?.order ?? 0) - (b.magazine?.order ?? 0))
+    .map((d) => ({ design: d, title: d.magazine!.title, subtitle: d.magazine!.subtitle }));
+  return [...seasonal, ...always];
 }
 
 /**
@@ -257,7 +244,7 @@ const SITUATIONS = new Set<ProductCategoryType>(
 
 /** 해시태그 이름. 시즌은 그 디자인의 시즌 이름(크리스마스·신년…) */
 function tagLabel(d: Design, value: ProductCategoryType): string {
-  if (value === ProductCategoryType.SEASON && d.seasonal) return SEASON_WINDOWS[d.seasonal].label;
+  if (value === ProductCategoryType.SEASON && d.seasonal) return SEASONS[d.seasonal].label;
   return PRODUCT_CATEGORY_LABEL[value] ?? value;
 }
 

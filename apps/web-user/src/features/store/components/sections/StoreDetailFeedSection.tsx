@@ -110,7 +110,7 @@ function FeedItem({ feed }: FeedItemProps) {
           <div className="w-[32px] h-[32px] relative rounded-full overflow-hidden flex-shrink-0">
             <Image
               src={smallPhotoUrl(feed.storeLogoImageUrl)}
-              alt="스토어 로고"
+              alt="가게 로고"
               fill
               sizes="32px"
               className="object-cover"

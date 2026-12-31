@@ -1,4 +1,5 @@
 import { coarseCoord } from "@/apps/web-user/common/utils/coarse-coords.util";
+import { recordLocationUsage } from "@/apps/web-user/common/utils/location-usage.util";
 
 interface RegionDocument {
   region_type: "B" | "H";
@@ -16,6 +17,7 @@ interface KakaoRegionResponse {
  * "시/도 구" 형태의 문자열을 반환 (예: "서울특별시 강남구")
  */
 export async function reverseGeocode(latitude: number, longitude: number): Promise<string | null> {
+  recordLocationUsage("AREA_NAME");
   try {
     const response = await fetch(
       `/api/geocode?latitude=${coarseCoord(latitude)}&longitude=${coarseCoord(longitude)}`,

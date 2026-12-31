@@ -3,6 +3,7 @@ import { BaseButton as Button } from "@/apps/web-admin/common/components/buttons
 import { Card } from "@/apps/web-admin/common/components/cards/Card";
 import { EmptyState } from "@/apps/web-admin/common/components/fallbacks/EmptyState";
 import { BaseInput } from "@/apps/web-admin/common/components/inputs/BaseInput";
+import { Checkbox } from "@/apps/web-admin/common/components/inputs/Checkbox";
 import { Label } from "@/apps/web-admin/common/components/labels/Label";
 import { ContentLoading } from "@/apps/web-admin/common/components/loading/ContentLoading";
 import {
@@ -33,17 +34,19 @@ export const SellerStoresListPage: React.FC = () => {
   const [sellerStatus, setSellerStatus] = useState<MemberStatus | undefined>(undefined);
   const [searchInput, setSearchInput] = useState("");
   const [search, setSearch] = useState<string | undefined>(undefined);
+  const [showSamples, setShowSamples] = useState(false);
   const [detailStoreId, setDetailStoreId] = useState<string | null>(null);
 
   useEffect(() => {
     setPage(1);
-  }, [sellerStatus, search]);
+  }, [sellerStatus, search, showSamples]);
 
   const { data, isLoading } = useStoreManagementList({
     page,
     limit: STORE_LIST_PAGE_SIZE,
     search,
     sellerStatus,
+    excludeSamples: !showSamples,
   });
 
   const items = data?.data ?? [];
@@ -71,6 +74,11 @@ export const SellerStoresListPage: React.FC = () => {
           <div className={LIST_STATS_TEXT}>
             총 <span className="font-semibold text-foreground">{meta?.totalItems ?? 0}</span>개
           </div>
+          <Checkbox
+            checked={showSamples}
+            onChange={setShowSamples}
+            label="심사용 가게·예시 스토어도 보기"
+          />
         </div>
         <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
           <div className="min-w-0 space-y-1">

@@ -9,6 +9,7 @@ import {
 } from "@/apps/web-user/common/utils/webview.bridge";
 import { getQueryClient } from "@/apps/web-user/common/config/query-client";
 import { clearPersonalDrafts } from "@/apps/web-user/common/utils/personal-drafts.util";
+import { revokeLogin } from "@/apps/web-user/common/utils/revoke-login.util";
 import { decodeJwtPayload } from "@/apps/web-user/features/auth/utils/jwt.util";
 
 /**
@@ -69,11 +70,14 @@ export const useAuthStore = create<AuthState>()(
         });
       },
 
-      // 손님이 누른 로그아웃. 앱이면 서버에서 이 휴대폰의 알림 연결을 먼저 지운다(3초까지만 기다리고 그래도 로그아웃)
+      // 손님이 누른 로그아웃. 앱이면 서버에서 이 휴대폰의 알림 연결을 먼저 지우고(3초까지만 기다리고 그래도 로그아웃),
+      // 출입증을 서버에서도 끊는다
       handleLogoutByEnvironment: async () => {
+        const token = get().accessToken;
         if (isWebViewEnvironment()) {
           await unregisterPushDevice();
         }
+        revokeLogin(token);
         get().logout();
         clearPersonalDrafts();
       },

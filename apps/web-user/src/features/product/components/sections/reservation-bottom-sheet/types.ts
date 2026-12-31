@@ -47,9 +47,9 @@ export interface ReservationBottomSheetProps {
   pickupLongitude: number;
   /** 스토어 영업 캘린더 — 캘린더에서 휴무일 disable + 영업 시간만 노출 */
   businessCalendar?: StoreBusinessCalendar;
-  /** 판매자 환불·취소 규정 — 주문확인 단계 안내 박스에 노출 */
+  /** 판매자 환불·취소 규정 — 예약 확인 단계 안내 박스에 노출 */
   refundCancellationPolicy?: RefundCancellationPolicy;
-  /** 로그인 전에 고른 내용(로그인하고 돌아왔을 때). 있으면 주문확인 화면부터 그대로 보인다 */
+  /** 로그인 전에 고른 내용(로그인하고 돌아왔을 때). 있으면 예약 확인 화면부터 그대로 보인다 */
   initialDraft?: ReservationDraft | null;
   onClose: () => void;
 }
