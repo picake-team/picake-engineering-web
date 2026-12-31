@@ -37,6 +37,7 @@ import {
   StepWhere,
 } from "@/apps/web-user/features/quote/components/form/QuoteFormSteps";
 import { useCreateQuoteRequest } from "@/apps/web-user/features/quote/hooks/useQuoteRequests";
+import { useQuoteStepHistory } from "@/apps/web-user/features/quote/hooks/useQuoteStepHistory";
 import { quoteLocalApi } from "@/apps/web-user/features/quote/apis/quote.api";
 import {
   formatPickupDate,
@@ -202,7 +203,8 @@ function QuoteNewContent() {
       start(init);
       fillAreaFromStore(init);
     }
-    router.replace(PATHS.QUOTE.NEW);
+    // 화면을 다시 받지 않고 주소만 짧게(router.replace는 그 칸에 적어 둔 단계를 지운다 — useQuoteStepHistory)
+    window.history.replaceState(null, "", PATHS.QUOTE.NEW);
     // 처음 한 번만
   }, [hydrated]);
 
@@ -273,9 +275,25 @@ function QuoteNewContent() {
     });
   }, [initDone, pendingInit, current, position, order.length]);
 
+  // 휴대폰이 이미 움직임을 보여 준 이동(아이폰에서 밀어서 뒤로)에는 우리 움직임을 겹치지 않는다
+  const movedRef = useRef(false);
+  const stepHistory = useQuoteStepHistory({
+    ready: initDone,
+    step: current,
+    order,
+    onArrive: (to, { animated }) => {
+      movedRef.current = animated;
+      // 그 사이 요청서가 비워졌으면(로그아웃) 처음부터
+      setStep(hasContent(useQuoteDraftStore.getState().draft) ? to : 1);
+    },
+  });
+
   const goBack = () => {
-    if (position === 0) navigateBack(router, { fallbackPath: PATHS.HOME });
-    else setStep(order[position - 1]);
+    if (position > 0) return stepHistory.backTo(order[position - 1]);
+    stepHistory.leave(({ noWayBack }) => {
+      if (noWayBack) router.replace(PATHS.HOME);
+      else navigateBack(router, { fallbackPath: PATHS.HOME });
+    });
   };
 
   // 보내기를 빠르게 두 번 눌러도 요청이 두 개 생기지 않게
@@ -298,7 +316,7 @@ function QuoteNewContent() {
         entry_point: entryPoint(draft.entry),
         fail_reason: "pickup_time",
       });
-      setStep(1);
+      stepHistory.backTo(1);
       return;
     }
     sendingRef.current = true;
@@ -375,8 +393,10 @@ function QuoteNewContent() {
         onSuccess: (res) => {
           trackEvent("success_quote_request", { quote_request_id: res.id, entry_point: entry });
           sentRef.current = true;
-          reset();
-          router.replace(PATHS.QUOTE.SENT(res.id));
+          stepHistory.leave(() => {
+            reset();
+            router.replace(PATHS.QUOTE.SENT(res.id));
+          });
         },
         onSettled: () => {
           sendingRef.current = false;
@@ -395,14 +415,16 @@ function QuoteNewContent() {
 
   const next = () => {
     if (current === 6) send();
-    else setStep(order[position + 1]);
+    else stepHistory.push(order[position + 1]);
   };
 
   // 단계를 넘기면 다음은 오른쪽에서, 뒤로는 왼쪽에서 살짝 들어온다(처음 그릴 때는 그대로)
   const prevPositionRef = useRef(position);
   const stepDirRef = useRef<"forward" | "backward" | null>(null);
   if (prevPositionRef.current !== position) {
-    stepDirRef.current = position > prevPositionRef.current ? "forward" : "backward";
+    if (movedRef.current) stepDirRef.current = null;
+    else stepDirRef.current = position > prevPositionRef.current ? "forward" : "backward";
+    movedRef.current = false;
     prevPositionRef.current = position;
   }
 
@@ -436,7 +458,7 @@ function QuoteNewContent() {
         {current === 4 && <StepCake />}
         {current === 5 && <StepSizeBudget />}
         {current === 6 && (
-          <StepConfirm now={now} onEdit={(s) => setStep(order.includes(s) ? s : 1)} />
+          <StepConfirm now={now} onEdit={(s) => stepHistory.backTo(order.includes(s) ? s : 1)} />
         )}
       </div>
       <FixedFooter>
