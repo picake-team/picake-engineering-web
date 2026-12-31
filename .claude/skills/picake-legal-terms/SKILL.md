@@ -59,8 +59,8 @@ description: 약관·개인정보처리방침·통신판매업·사업자 정보
 **상용(picakes.com) 반영은 picake-hq 워크플로 `법무 · 공지와 약관 올리기`로 한다(2026-11-09부터).** 관리자 API 키(GitHub 비밀값)를 써서 토큰을 묻지 않는다.
 
 1. 새 버전 글을 picake-hq `legal/drafts/`에 HTML로 두고(파일 이름은 `legal/terms/`와 같게) `legal/drafts/schedule.json`에 한 줄(종류·버전·시행일·불리한 변경인지·공지 글) 더한다.
-2. 시행일 7일 전(불리한 변경은 30일 전)에 `step=notice`로 손님 앱 공지를 올린다. 시행일에 `step=register`로 새 버전을 등록·적용한다. 둘 다 먼저 `dry=true`로 보낼 내용을 확인하고, 운영자 허락을 받은 뒤 `dry=false`로 돌린다. 시행일은 picake-hq `today/todo.md`에 AI 할 일로 남긴다.
-3. 다음 날 `법무 · 매일 확인`이 `legal/terms/`에 새 버전을 기록했는지 본다.
+2. 시행일 7일 전(불리한 변경이나 개인정보의 중요한 변경은 30일 전)에 `step=notice`로 손님 앱 공지를 올린다. 먼저 `dry=true`로 보낼 내용을 확인하고, 운영자 허락을 받은 뒤 `dry=false`로 돌린다.
+3. **등록은 저절로 된다**(2026-12-31~): 공지를 올린 것(`noticedAt`이 있는 줄)은 시행일 아침 `법무 · 매일 확인`이 새 버전을 등록·적용하고, 실제 글이 초안과 같은지 확인한 뒤 `legal/terms/`에 기록하고 초안을 지운다. 손으로 할 때만 `step=register`. picake-hq `today/todo.md`에는 시행 다음 날 확인하는 줄 하나만 남긴다.
 
 staging에 먼저 넣어 보거나 이 워크플로가 다루지 않는 경우에만 아래처럼 직접 API를 부른다.
 
