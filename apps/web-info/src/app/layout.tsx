@@ -9,7 +9,7 @@ import {
 } from "@/apps/web-info/common/constants/site.constants";
 
 const DESCRIPTION =
-  "Picake는 내 주변 케이크 전문 매장을 찾고 예약하는 케이크 주문 플랫폼이에요. 매장 사장님을 위한 주문·예약 관리도 한 곳에서 할 수 있어요.";
+  "Picake는 내 주변 케이크 가게를 찾고 예약하는 주문제작 케이크 플랫폼이에요. 가게 사장님을 위한 주문·예약 관리도 한 곳에서 할 수 있어요.";
 
 export const metadata: Metadata = {
   // 하위 페이지의 상대경로 canonical(`/seller` 등)을 절대 주소로 해석하는 기준

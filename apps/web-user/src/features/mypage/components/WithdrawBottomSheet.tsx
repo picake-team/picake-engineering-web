@@ -12,7 +12,7 @@ type WithdrawReason = "CAKE_VARIETY" | "ORDER_INCONVENIENT" | "NO_NEEDED_SERVICE
 
 const WITHDRAW_REASON_LABELS: Record<WithdrawReason, string> = {
   CAKE_VARIETY: "케이크 종류가 많이 없어서",
-  ORDER_INCONVENIENT: "주문 방식이 불편해서",
+  ORDER_INCONVENIENT: "예약 방식이 불편해서",
   NO_NEEDED_SERVICE: "필요한 서비스가 없어서",
   OTHER: "기타",
 };

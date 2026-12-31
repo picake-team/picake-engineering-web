@@ -46,7 +46,7 @@ export function StoreInquiryFab({
         >
           <button
             type="button"
-            aria-label="스토어 문의"
+            aria-label="가게 문의"
             onClick={() => setOpen(true)}
             className="pointer-events-auto flex h-[48px] w-[48px] flex-col items-center justify-center rounded-full border border-gray-100 bg-white text-gray-900 shadow-[0_2px_8px_rgba(0,0,0,0.12)] active:scale-95"
           >

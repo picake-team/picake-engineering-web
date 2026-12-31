@@ -70,7 +70,7 @@ export function ChatListScreen() {
       {threads.length === 0 ? (
         <EmptyState message="아직 채팅이 없어요." fill>
           <span className="-mt-[12px] text-center text-xs text-gray-500">
-            가게 화면이나 주문에서 사장님께 물어볼 수 있어요
+            가게 화면이나 예약에서 사장님께 물어볼 수 있어요
           </span>
         </EmptyState>
       ) : (

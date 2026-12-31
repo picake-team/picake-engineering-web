@@ -41,12 +41,12 @@ const SIMILARITY: { value: QuoteSimilarity; label: string; detail: string }[] = 
   {
     value: "SIMILAR",
     label: "비슷하게",
-    detail: "전체 모양과 색은 같고, 캐릭터 표정·장식은 가게 솜씨대로 만들어요",
+    detail: "전체 모양과 색은 같고, 캐릭터 표정·장식은 사장님 솜씨대로 만들어요",
   },
   {
     value: "INSPIRED",
     label: "느낌만 살려서",
-    detail: "색과 분위기를 살려 가게 디자인으로 만들어요",
+    detail: "색과 분위기를 살려 사장님 디자인으로 만들어요",
   },
 ];
 
@@ -62,7 +62,7 @@ const STATE_TEXT: Record<QuoteTargetState, { tone: "turn" | "wait" | "done"; tex
   SENT: { tone: "wait", text: "견적 보냄" },
   DECLINED: { tone: "done", text: "어려워요로 답함" },
   CHOSEN_ME: { tone: "turn", text: "손님이 골랐어요" },
-  CHOSEN_OTHER: { tone: "done", text: "다른 가게를 골랐어요" },
+  CHOSEN_OTHER: { tone: "done", text: "다른 스토어를 골랐어요" },
   CLOSED: { tone: "done", text: "마감" },
   FULL: { tone: "done", text: "견적이 다 모였어요" },
 };
@@ -146,7 +146,7 @@ function QuoteSendSheet({
       onClose();
     } catch (e) {
       setError(getApiMessage.error(e));
-      // 그사이 손님이 닫았거나 다른 가게를 골랐을 수 있어 카드 상태를 다시 읽는다
+      // 그사이 손님이 닫았거나 다른 스토어를 골랐을 수 있어 카드 상태를 다시 읽는다
       void queryClient.invalidateQueries({ queryKey: quoteViewKey(storeId, view.requestId) });
     } finally {
       setSending(false);
@@ -305,7 +305,7 @@ export function QuoteRequestPanel({ storeId, requestId }: { storeId: string; req
     queryKey: quoteViewKey(storeId, requestId),
     queryFn: () => quoteApi.view(storeId, requestId),
     // 채팅방은 새 글만 가져와 이 카드 상태는 다시 읽지 않는다. 손님이 닫거나 다른 가게를 고르면
-    // 30초 안에 "마감"·"다른 가게를 골랐어요"로 바뀌게, 아직 끝나지 않은 동안만 다시 읽는다
+    // 30초 안에 "마감"·"다른 스토어를 골랐어요"로 바뀌게, 아직 끝나지 않은 동안만 다시 읽는다
     refetchInterval: (q) =>
       q.state.data && ["OPEN", "SENT", "CHOSEN_ME"].includes(q.state.data.state) ? 30_000 : false,
     refetchIntervalInBackground: false,

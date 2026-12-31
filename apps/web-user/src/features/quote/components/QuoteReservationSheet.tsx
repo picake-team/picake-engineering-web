@@ -281,7 +281,7 @@ export function QuoteReservationSheet({
     <BottomSheet
       isOpen={isOpen}
       onClose={onClose}
-      title={view === "calendar" ? "날짜 선택" : "주문확인"}
+      title={view === "calendar" ? "날짜 선택" : "예약 확인"}
       footer={footer}
       fullScreen={view === "confirm"}
     >

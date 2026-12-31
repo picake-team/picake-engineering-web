@@ -136,7 +136,7 @@ export function ReservationOptionsView({
             onOpen={handleOpenCalendar}
             hint={
               isAddingFromConfirm || isEditingFromConfirm
-                ? "*바꾸면 함께 주문하는 모든 상품의 픽업 날짜도 같이 바뀌어요."
+                ? "*바꾸면 함께 예약하는 모든 상품의 픽업 날짜도 같이 바뀌어요."
                 : undefined
             }
           />

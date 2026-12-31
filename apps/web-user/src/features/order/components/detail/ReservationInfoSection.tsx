@@ -79,7 +79,7 @@ export function ReservationInfoSection({
       <div className="mt-5">
         <OrderActionButtons
           buttons={[
-            { label: "스토어 문의", icon: "reviewQna", onClick: onInquiryClick },
+            { label: "가게 문의", icon: "reviewQna", onClick: onInquiryClick },
             ...(showChangePickup ? [{ label: "픽업 날짜 변경", onClick: onChangePickupDate }] : []),
           ]}
         />

@@ -274,7 +274,7 @@ export function ReservationBottomSheet({
   const getTitle = () => {
     if (view === "options") return "상품 옵션 선택";
     if (view === "calendar") return "날짜 선택";
-    return "주문확인";
+    return "예약 확인";
   };
 
   const renderFooter = () => {
@@ -453,7 +453,7 @@ export function ReservationBottomSheet({
         isOpen={isDateChangeModalOpen}
         onClose={() => setIsDateChangeModalOpen(false)}
         title="픽업 날짜 변경"
-        description="픽업 날짜를 바꾸면 함께 주문하는 다른 상품의 픽업 날짜도 같이 바뀌어요."
+        description="픽업 날짜를 바꾸면 함께 예약하는 다른 상품의 픽업 날짜도 같이 바뀌어요."
         confirmText="변경취소"
         cancelText="확인"
         confirmVariant="outline"

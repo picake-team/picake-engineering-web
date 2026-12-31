@@ -45,7 +45,7 @@ export function ConfirmedOrderCard({ order }: { order: OrderResponse }) {
                 className="flex-1 h-[32px] flex items-center justify-center gap-0.5 rounded-lg border border-gray-100 text-xs font-bold text-gray-900 bg-white"
               >
                 <Icon name="reviewQna" width={16} height={16} className="text-gray-700" />
-                스토어 문의
+                가게 문의
               </button>
               <button
                 type="button"

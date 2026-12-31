@@ -222,7 +222,7 @@ export function SearchStoreListSection({
           {isFetchingNextPage && (
             <div className="flex flex-col items-center gap-3 text-sm text-gray-400">
               <Spinner size={16} className="text-gray-300" />
-              <span>더 많은 스토어를 불러오는 중...</span>
+              <span>더 많은 가게를 불러오는 중...</span>
             </div>
           )}
         </div>

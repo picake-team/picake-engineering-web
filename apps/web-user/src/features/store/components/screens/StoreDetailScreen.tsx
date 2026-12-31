@@ -61,7 +61,7 @@ export default function StoreDetailScreen({
   }
 
   if (!data) {
-    return <div>스토어 정보를 불러오지 못했어요.</div>;
+    return <div>가게 정보를 불러오지 못했어요.</div>;
   }
 
   // 정지된 가게: 화면은 열리지만 예약·견적은 받지 않는다. 견적 입구를 두면 요청서를 다 쓴 뒤에야 막혔다(12-23 검토)

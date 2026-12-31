@@ -79,7 +79,7 @@ export type ReservationDetailEntryPoint =
   | "payment_alarm"
   | "reservation_complete";
 
-/** 채팅 입구(기획 I-11): 스토어 문의 창(스토어 상세) / 스토어 문의 창(예약에서 열어 주문 카드가 붙음) / MY 바로가기 */
+/** 채팅 입구(기획 I-11): 가게 문의 창(가게 상세) / 가게 문의 창(예약에서 열어 주문 카드가 붙음) / MY 바로가기 */
 export type ChatEntryPoint = "store_inquiry" | "product_inquiry" | "order_inquiry" | "mypage";
 
 /** 간편 입금 결제 수단 */

@@ -22,7 +22,7 @@ async function selectDropdownOption(sheet: Locator, triggerLabel: string, option
   await option.click();
 }
 
-/** 로그인하고 상품을 골라 예약 창의 주문확인 단계까지 채운다. 돌려준 창의 "예약신청"만 누르면 된다 */
+/** 로그인하고 상품을 골라 예약 창의 예약 확인 단계까지 채운다. 돌려준 창의 "예약신청"만 누르면 된다 */
 async function fillReservation(page: Page, request: APIRequestContext): Promise<Locator> {
   await reviewLogin(page);
 
@@ -60,7 +60,7 @@ async function fillReservation(page: Page, request: APIRequestContext): Promise<
   await selectDropdownOption(sheet, "초 추가", "큰초");
 
   await sheet.getByRole("button", { name: "선택완료" }).click();
-  await expect(sheet.getByText("주문확인")).toBeVisible();
+  await expect(sheet.getByText("예약 확인")).toBeVisible();
   // 확인 화면에 추가 옵션과 옵션가가 그대로 보인다
   await expect(sheet.getByText("맛 : 바닐라 (+2,000원)")).toBeVisible();
   await expect(sheet.getByText("레터링 문구 : 생일 축하해")).toBeVisible();
