@@ -6,6 +6,9 @@ import { reviewLogin } from "./helpers/review-login";
  * 뒤로는 열린 창 → 앞 단계 → 들어온 화면 순서로 가고, 머리글 화살표와 같은 곳으로 간다.
  */
 const DRAFT_KEY = "picake:quoteDraft";
+/** 개발 서버는 처음 여는 화면을 그때 만든다(CI에서 5초를 넘긴 적이 있음) */
+const FIRST_OPEN = { timeout: 20_000 };
+test.describe.configure({ timeout: 60_000 });
 const HOME = /\/\/[^/]+\/$/;
 
 const kstDate = (daysLater: number) =>
@@ -63,7 +66,7 @@ const resumeCard = (page: Page) => page.getByRole("link", { name: /쓰던 견적
 async function openFromHome(page: Page) {
   if (!HOME.test(page.url())) await page.goto("/");
   await resumeCard(page).click();
-  await expect(page).toHaveURL(/\/quote\/new/);
+  await expect(page).toHaveURL(/\/quote\/new/, FIRST_OPEN);
 }
 
 /** 홈의 디자인 카드로 들어오면 쓰던 요청서가 있다고 먼저 묻는다 */
@@ -72,7 +75,7 @@ async function openFromDesign(page: Page) {
   // 화면이 준비된 뒤에 누른다(이어 쓰기 칸은 React가 붙은 뒤에 나타나고, 그때 아래 카드들이 밀린다)
   await expect(resumeCard(page)).toBeVisible();
   await page.locator('a[href^="/quote/new?"]').first().click();
-  await expect(page).toHaveURL(/\/quote\/new/);
+  await expect(page).toHaveURL(/\/quote\/new/, FIRST_OPEN);
   const ask = page.getByRole("dialog", { name: "쓰던 요청서가 있어요" });
   await ask.getByRole("button", { name: "이어 쓰기" }).click();
   await expect(ask).toBeHidden();
@@ -167,7 +170,7 @@ test("보낸 뒤 뒤로 가면 빈 요청서가 아니라 들어온 화면이 �
     await atStep(page, n);
   }
   await page.getByRole("button", { name: "견적 요청 보내기" }).click();
-  await expect(page).toHaveURL(/\/quote\/sent/);
+  await expect(page).toHaveURL(/\/quote\/sent/, FIRST_OPEN);
   await page.goBack();
   await expect(page).toHaveURL(HOME);
 });
