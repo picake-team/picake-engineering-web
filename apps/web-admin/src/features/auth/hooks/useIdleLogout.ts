@@ -10,7 +10,7 @@ const CHECK_MS = 60 * 1000;
 /** 쓰는 동안 저장소에 너무 자주 적지 않게 */
 const MARK_MS = 10 * 1000;
 
-/** 한 시간 쓰지 않으면 로그아웃한다. 창을 닫았다 다시 열거나 컴퓨터가 자다 깨도 마지막으로 쓴 때로 본다 */
+/** 7일 쓰지 않으면 로그아웃한다. 창을 닫았다 다시 열거나 컴퓨터가 자다 깨도 마지막으로 쓴 때로 본다 */
 export function useIdleLogout() {
   const navigate = useNavigate();
 
@@ -23,7 +23,7 @@ export function useIdleLogout() {
       useAuthStore.getState().logout(navigate);
       useAlertStore.getState().addAlert({
         severity: "info",
-        message: "한 시간 동안 쓰지 않아 로그아웃했습니다. 다시 로그인해 주세요.",
+        message: "7일 동안 쓰지 않아 로그아웃했습니다. 다시 로그인해 주세요.",
         autoHideDuration: null,
       });
       return true;
