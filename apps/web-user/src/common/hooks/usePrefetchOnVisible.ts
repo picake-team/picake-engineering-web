@@ -22,7 +22,8 @@ export function usePrefetchOnVisible<T extends Element>(href: string) {
 
     const observer = new IntersectionObserver((entries) => {
       if (!entries.some((entry) => entry.isIntersecting)) return;
-      router.prefetch(href);
+      // full: 상품 화면까지 다 받아 둔다. Next 16부터 기본값은 뼈대(loading.tsx)까지만 받아, 누르면 서버를 다시 다녀온다
+      router.prefetch(href, { kind: "full" });
       observer.disconnect();
     });
     observer.observe(el);

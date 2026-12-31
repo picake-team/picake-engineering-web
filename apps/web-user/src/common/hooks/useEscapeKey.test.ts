@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { pushEscape } from "@/apps/web-user/common/hooks/useEscapeKey";
+import { closeTop, pushEscape } from "@/apps/web-user/common/hooks/useEscapeKey";
 
 describe("Esc로 창 닫기", () => {
   let listeners: ((e: Partial<KeyboardEvent>) => void)[] = [];
@@ -28,6 +28,15 @@ describe("Esc로 창 닫기", () => {
     press();
     expect(closed).toHaveLength(2);
     expect(listeners).toHaveLength(0);
+  });
+
+  it("앱이 물으면 맨 위 창을 닫고, 닫을 창이 있었는지 답한다", () => {
+    expect(closeTop()).toBe(false);
+    const close = vi.fn(() => remove());
+    const remove = pushEscape({ current: close });
+    expect(closeTop()).toBe(true);
+    expect(close).toHaveBeenCalledTimes(1);
+    expect(closeTop()).toBe(false);
   });
 
   it("다른 키와 한글 조합 중의 Esc에는 닫지 않는다", () => {
