@@ -75,8 +75,9 @@ export const MypageWithdrawMobilePage: React.FC = () => {
       }
     >
       <div className="rounded-card border border-ink-100 p-4 text-sub leading-normal text-ink-600">
-        탈퇴하면 계정·스토어·상품 정보가 모두 지워져요. 같은 {SELLER_LOGIN_METHODS_LABEL} 계정과
-        휴대폰 번호로 다시 가입할 수 있어요.
+        탈퇴하면 계정과 스토어가 닫히고 정산 계좌·연락처가 바로 지워져요. 주문이 있던 스토어의 거래
+        기록은 법에 따라 5년 보관한 뒤 지워요. 같은 {SELLER_LOGIN_METHODS_LABEL} 계정과 휴대폰
+        번호로 다시 가입할 수 있어요.
       </div>
       {activeCount > 0 ? (
         <WarningBox className="rounded-control">
@@ -120,7 +121,7 @@ export const MypageWithdrawMobilePage: React.FC = () => {
         onClose={() => setConfirmOpen(false)}
         dismissible={!withdraw.isPending}
         title="정말 탈퇴할까요?"
-        description="계정·스토어·상품 등 모든 정보가 지워지고 되돌릴 수 없어요."
+        description="계정과 스토어가 닫히고 되돌릴 수 없어요."
         footer={
           <ButtonPair>
             <Button
