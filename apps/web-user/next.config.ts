@@ -19,6 +19,8 @@ const NOINDEX_HEADERS =
 
 const nextConfig: NextConfig = {
   poweredByHeader: false,
+  // `next dev`가 앱 폴더에 AGENTS.md를 만들지 않게 한다(Next 16 기본값. 이 레포의 AI 규칙은 CLAUDE.md)
+  agentRules: false,
   async headers() {
     // 보안 헤더: 다른 사이트가 이 화면을 틀(iframe)에 넣어 누르게 하는 것을 막고, 파일 종류를 추측하지 않게 한다(2026-11-12 전체 검토)
     return [
@@ -34,10 +36,11 @@ const nextConfig: NextConfig = {
     ];
   },
   experimental: {
+    agentUpgrade: false, // agentRules와 같은 이유. 보안 공지는 GitHub Dependabot 알림으로 받는다
     optimizePackageImports: ["swiper", "lucide-react"],
     /**
      * 클라이언트 라우터 캐시 유지 시간(초).
-     * Next 15 기본값은 dynamic 0이라 탭 이동·뒤로가기마다 서버 왕복이 발생해
+     * Next 15부터 기본값이 dynamic 0이라 탭 이동·뒤로가기마다 서버 왕복이 발생해
      * 웹뷰에서 페이지 전환이 느리게 느껴짐 — 최근 방문 페이지는 캐시로 즉시 복원.
      * (페이지 데이터 신선도는 TanStack Query staleTime이 별도로 관리)
      */
@@ -66,10 +69,6 @@ const nextConfig: NextConfig = {
       // 옛 채팅을 숨기던 /chat → / 돌려보내기는 새 채팅(기획 I-11)에서 지웠다. 채팅이 닫혀 있으면 화면이 "준비 중"을 보여 준다
     ];
   },
-  eslint: {
-    // ESLint 검사를 비활성화하고 루트(yarn run common:lint)에서 별도로 실행
-    ignoreDuringBuilds: true,
-  },
   images: {
     /**
      * Vercel 사진 변환을 쓰지 않는다(2026-12-02 운영자 — CDN을 이미 쓰고 있어서). `<Image>`는 `/_next/image` 대신
@@ -81,14 +80,11 @@ const nextConfig: NextConfig = {
      */
     unoptimized: true,
   },
-  webpack(config) {
-    // SVG를 React 컴포넌트로 import하기 위한 설정
-    config.module.rules.push({
-      test: /\.svg$/i,
-      use: ["@svgr/webpack"],
-    });
-
-    return config;
+  turbopack: {
+    rules: {
+      // SVG를 React 컴포넌트로 import하기 위한 설정
+      "*.svg": { loaders: ["@svgr/webpack"], as: "*.js" },
+    },
   },
 };
 

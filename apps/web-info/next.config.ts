@@ -11,6 +11,11 @@ const NOINDEX_HEADERS =
 
 const nextConfig: NextConfig = {
   poweredByHeader: false,
+  // `next dev`가 앱 폴더에 AGENTS.md를 만들지 않게 한다(Next 16 기본값. 이 레포의 AI 규칙은 CLAUDE.md)
+  agentRules: false,
+  experimental: {
+    agentUpgrade: false, // agentRules와 같은 이유. 보안 공지는 GitHub Dependabot 알림으로 받는다
+  },
   // 첫 주소(info.picakes.com)는 손님 소개 페이지(src/app/page.tsx, 2026-11-20)다. 그 전에는 페이지가 없어
   // 사장님 소개를 그대로 보여 주는 rewrite를 두었다(네이버 서치어드바이저 소유 확인이 첫 주소 404로 막혀서, 2026-11-14).
   // 네이버 확인 태그는 layout의 metadata.verification이라 첫 주소에도 그대로 있다.
@@ -38,22 +43,15 @@ const nextConfig: NextConfig = {
     /** GitHub Actions 빌드 커밋 SHA를 클라이언트에 주입합니다. */
     NEXT_PUBLIC_GITHUB_SHA: process.env.GITHUB_SHA ?? "",
   },
-  eslint: {
-    // ESLint 검사를 비활성화하고 루트(yarn run common:lint)에서 별도로 실행
-    ignoreDuringBuilds: true,
-  },
   images: {
     // Vercel 사진 변환을 쓰지 않는다(2026-12-02 운영자, web-user와 같음). 사진은 넣을 때 줄여 넣는다(docs/web-info/README.md "사진")
     unoptimized: true,
   },
-  webpack(config) {
-    // SVG를 React 컴포넌트로 import하기 위한 설정
-    config.module.rules.push({
-      test: /\.svg$/i,
-      use: ["@svgr/webpack"],
-    });
-
-    return config;
+  turbopack: {
+    rules: {
+      // SVG를 React 컴포넌트로 import하기 위한 설정
+      "*.svg": { loaders: ["@svgr/webpack"], as: "*.js" },
+    },
   },
 };
 

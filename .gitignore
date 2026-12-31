@@ -68,6 +68,8 @@ jspm_packages/
 
 # Next.js build output
 .next
+# next dev와 next build가 서로 다르게 고쳐 쓰는 자동 생성 파일(Next 16 문서 권장)
+next-env.d.ts
 
 # Nuxt.js build / generate output
 .nuxt

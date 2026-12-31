@@ -6,7 +6,7 @@
  * - 인터넷이 끊겨서 못 받았으면 새로고침하지 않는다(브라우저·앱의 "연결 안 됨" 화면이 뜨므로).
  */
 
-/** webpack이 조각을 못 받으면 내는 오류 — 브라우저와 상관없이 이름·글이 같다 */
+/** 조각을 못 받으면 내는 오류 — 브라우저와 상관없이 같다. 이름은 Turbopack(Next 16)도 webpack과 같고, 이 글은 webpack만 쓴다 */
 const CHUNK_ERROR = /Loading (CSS )?chunk [\w-]+ failed/i;
 
 const RELOAD_AT_KEY = "picake-user:chunk-reload-at";
