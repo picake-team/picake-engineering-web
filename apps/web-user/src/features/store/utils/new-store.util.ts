@@ -7,12 +7,18 @@ export const NEW_STORE_DAYS = 90;
 export const NEW_STORE_PHOTOS = 3;
 const DAY_MS = 24 * 60 * 60 * 1000;
 
-/** 홈에 보일 새 가게: 확인용 가게를 빼고, 만든 지 90일 안, 케이크 사진 세 장부터(2027-01-02) */
+/**
+ * 홈에 보일 새 가게: 확인용 가게를 빼고, 만든 지 90일 안, 케이크 사진 세 장부터(2027-01-02).
+ * 90일 안에 만든 가게가 하나도 없으면 가장 최근 가게 한 곳을 남긴다 — 칸이 홈에서 사라지지 않게(운영자 2027-01-02).
+ * stores는 새로 만든 순서(useNewestStores)
+ */
 export function pickNewStores(stores: readonly StoreInfo[], now = Date.now()): StoreInfo[] {
-  return stores.filter(
+  const ready = stores.filter(
     (store) =>
-      !TEST_STORE_IDS.has(store.id) &&
-      store.productRepresentativeImages.length >= NEW_STORE_PHOTOS &&
-      now - new Date(store.createdAt).getTime() < NEW_STORE_DAYS * DAY_MS,
+      !TEST_STORE_IDS.has(store.id) && store.productRepresentativeImages.length >= NEW_STORE_PHOTOS,
   );
+  const fresh = ready.filter(
+    (store) => now - new Date(store.createdAt).getTime() < NEW_STORE_DAYS * DAY_MS,
+  );
+  return fresh.length > 0 ? fresh : ready.slice(0, 1);
 }

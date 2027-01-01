@@ -30,10 +30,7 @@ function NewStoreCard({ store, className }: { store: StoreInfo; className?: stri
       href={PATHS.STORE.DETAIL(store.id)}
       draggable={false}
       onClick={() => trackEvent("engage_home_new_store", { store_id: store.id })}
-      className={cn(
-        "press block overflow-hidden rounded-2xl bg-white shadow-[0_6px_18px_rgba(0,0,0,0.12)]",
-        className,
-      )}
+      className={cn("press block overflow-hidden rounded-2xl bg-white", className)}
     >
       <span className="grid aspect-[3/2] grid-cols-[2fr_1fr] gap-[2px]">
         {photo(main.imageUrl, "420px")}
@@ -58,8 +55,8 @@ function NewStoreCard({ store, className }: { store: StoreInfo; className?: stri
 }
 
 /**
- * 홈 "새로 들어온 가게"(2027-01-02): 만든 지 90일 안, 케이크 사진 세 장부터(pickNewStores).
- * 한 곳이면 화면 폭 카드 하나, 여러 곳이면 옆으로 넘긴다. 없으면 칸을 그리지 않는다.
+ * 홈 "새로 들어온 가게"(2027-01-02): 만든 지 90일 안, 케이크 사진 세 장부터. 90일이 모두 지나도 가장 최근 한 곳은 남는다(pickNewStores).
+ * 한 곳이면 화면 폭 카드 하나, 여러 곳이면 옆으로 넘긴다. 보일 가게가 아예 없을 때만 칸을 그리지 않는다.
  * 고른 동네로 거르지 않는다 — 가게가 몇 곳뿐인 동안은 어느 동네를 보든 새 가게를 알린다(동네 이름을 같이 보인다)
  */
 export function NewStoreSection({
@@ -77,12 +74,17 @@ export function NewStoreSection({
       <SectionTitle title="새로 들어온 가게" />
       {stores.length === 1 ? (
         <div className="px-5">
-          <NewStoreCard store={stores[0]} />
+          <NewStoreCard store={stores[0]} className="shadow-[0_6px_18px_rgba(0,0,0,0.12)]" />
         </div>
       ) : (
-        <DragScrollRow className="snap-x snap-mandatory scroll-px-5 gap-[12px] px-5 pb-[20px] pt-[2px]">
+        // 나란히 놓이면 그림자끼리 겹쳐 카드 사이가 회색 띠로 보여서 가는 테두리로
+        <DragScrollRow className="snap-x snap-mandatory scroll-px-5 gap-[12px] px-5">
           {stores.map((store) => (
-            <NewStoreCard key={store.id} store={store} className="w-[280px] shrink-0 snap-start" />
+            <NewStoreCard
+              key={store.id}
+              store={store}
+              className="w-[280px] shrink-0 snap-start border border-gray-100"
+            />
           ))}
         </DragScrollRow>
       )}
