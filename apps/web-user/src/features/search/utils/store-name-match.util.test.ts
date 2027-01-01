@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { isStoreNameMatch } from "./store-name-match.util";
+import { isStoreNameMatch, pickNamedStores } from "./store-name-match.util";
 
 describe("isStoreNameMatch", () => {
   it("이름의 한 부분이나 띄어 쓴 이름도 맞다", () => {
@@ -20,5 +20,25 @@ describe("isStoreNameMatch", () => {
     expect(isStoreNameMatch("마음샘플케이크", "떡케이크")).toBe(false);
     expect(isStoreNameMatch("마음샘플케이크", "마")).toBe(false);
     expect(isStoreNameMatch("마음샘플케이크", "수원")).toBe(false);
+  });
+});
+
+describe("pickNamedStores", () => {
+  const stores = [
+    { name: "마음샘플케이크", address: "경기 수원시 장안구 정자동 1", roadAddress: "" },
+    { name: "샘플 하우스", address: "서울 강남구 역삼동 1", roadAddress: "" },
+  ];
+  const names = (term: string) => pickNamedStores(stores, term).map((store) => store.name);
+
+  it("동네를 앞뒤로 붙여 적어도 그 가게다", () => {
+    expect(names("장안구 마음샘플")).toEqual(["마음샘플케이크"]);
+    expect(names("마음샘플 수원")).toEqual(["마음샘플케이크"]);
+    expect(names("강남 샘플")).toEqual(["샘플 하우스"]);
+  });
+
+  it("동네만 적거나 동네와 흔한 말만 적으면 가게를 찾는 것이 아니다", () => {
+    expect(names("수원")).toEqual([]);
+    expect(names("수원 떡케이크")).toEqual([]);
+    expect(names("강남 마음샘플")).toEqual([]);
   });
 });

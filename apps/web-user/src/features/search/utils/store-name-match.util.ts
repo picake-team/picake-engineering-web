@@ -34,5 +34,19 @@ export function isStoreNameMatch(storeName: string, term: string): boolean {
   return name.includes(query) || (name.length > MIN_LENGTH && query.includes(name));
 }
 
-export const pickNamedStores = (stores: readonly StoreInfo[], term: string): StoreInfo[] =>
-  stores.filter((store) => isStoreNameMatch(store.name, term));
+type NamedStore = Pick<StoreInfo, "name" | "address" | "roadAddress">;
+
+/** 친 말에서 그 가게 주소에 있는 말을 뺀다: "장안구 마음샘플" → "마음샘플" */
+function withoutTown(store: NamedStore, term: string): string {
+  const address = `${store.roadAddress} ${store.address}`;
+  return term
+    .split(/\s+/)
+    .filter((word) => word.length < MIN_LENGTH || !address.includes(word))
+    .join(" ");
+}
+
+export const pickNamedStores = <T extends NamedStore>(stores: readonly T[], term: string): T[] =>
+  stores.filter(
+    (store) =>
+      isStoreNameMatch(store.name, term) || isStoreNameMatch(store.name, withoutTown(store, term)),
+  );
