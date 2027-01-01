@@ -11,6 +11,12 @@ describe("목록용 작은 사진 주소", () => {
     expect(smallPhotoUrl(`${BASE}/1798000000000_ab12cd34_t.png`)).toMatch(/_s\.png$/);
   });
 
+  it("스마트스토어 사진은 네이버가 줄인 것을 받는다(이미 크기가 붙은 주소는 그대로)", () => {
+    const photo = "https://shop-phinf.pstatic.net/20260101_1/cake.png";
+    expect(smallPhotoUrl(photo)).toBe(`${photo}?type=f200`);
+    expect(smallPhotoUrl(`${photo}?type=m510`)).toBe(`${photo}?type=m510`);
+  });
+
   it("예전 사진·바깥 사진·디자인 모음 사진·빈 값은 그대로", () => {
     for (const url of [
       `${BASE}/1796259244681_b4a520d6.jpg`,
