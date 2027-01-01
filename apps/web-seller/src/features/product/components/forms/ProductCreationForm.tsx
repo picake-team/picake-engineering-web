@@ -37,6 +37,7 @@ import {
   ProductChoiceCards,
 } from "@/apps/web-seller/features/product/components/sections/ProductChoiceCards";
 import { ProductCopySheet } from "@/apps/web-seller/features/product/components/ProductCopySheet";
+import { ProductGuideRow } from "@/apps/web-seller/features/product/components/ProductGuideRow";
 import { useProductDetail } from "@/apps/web-seller/features/product/hooks/queries/useProductQuery";
 import { ListRowButton, ListRowLink } from "@/apps/web-seller/common/ui/List";
 import { useAlertStore } from "@/apps/web-seller/common/store/alert.store";
@@ -55,6 +56,7 @@ import {
   defaultProductForm,
   PRODUCT_FIELD_GROUPS,
 } from "@/apps/web-seller/features/product/utils/product-form.util";
+import { linkSizePrices } from "@/apps/web-seller/features/product/utils/size-price.util";
 import { validateProductForm } from "@/apps/web-seller/features/product/utils/validateProductForm";
 import {
   SELLER_CHECK_MARK,
@@ -179,7 +181,9 @@ export const ProductCreationForm: React.FC<Props> = ({
     setNoticeCopyError(false);
   }, [initialValue]);
 
-  const commit = (next: ProductForm) => {
+  const commit = (draft: ProductForm) => {
+    // 사이즈를 더하거나 지우면 사이즈마다 다른 추가금도 같이 맞춘다
+    const next = linkSizePrices(draft);
     formRef.current = next;
     setForm(next);
     onChange?.(next);
@@ -292,9 +296,9 @@ export const ProductCreationForm: React.FC<Props> = ({
       ) : (
         <ListRowLink
           tall
-          to={ROUTES.STORE_DETAIL_EDIT(storeId!)}
+          to={ROUTES.STORE_DETAIL_PRODUCTS_IMPORT(storeId!)}
           title="네이버에서 가져오기"
-          description="스토어 정보에서 네이버 매장을 먼저 연결해 주세요"
+          description="스마트스토어 엑셀을 올리거나 네이버 매장을 연결해요"
         />
       )}
       <ListRowButton
@@ -476,7 +480,7 @@ export const ProductCreationForm: React.FC<Props> = ({
             <ProductCreationCustomOptionsSection
               form={form}
               errors={errors}
-              onCustomOptionsChange={(customOptions) => patch({ customOptions })}
+              onChange={patch}
               disabled={disabled}
             />
 
@@ -523,6 +527,11 @@ export const ProductCreationForm: React.FC<Props> = ({
                   AI가 남긴 {SELLER_CHECK_MARK} 표시가 있어요. 그 부분을 사실대로 고쳐야 저장돼요.
                 </p>
               )}
+              {tools && store ? (
+                <div className="mt-4">
+                  <ProductGuideRow storeId={storeId!} guide={store.productGuide} />
+                </div>
+              ) : null}
             </FormSection>
 
             {PRODUCT_NOTICE_MODE === "ORIGIN_ONLY" ? (
@@ -709,7 +718,13 @@ export const ProductCreationForm: React.FC<Props> = ({
             </FormSection>
           </aside>
         </div>
-        {withPreview ? <ProductCustomerPreview form={form} storeName={store?.name ?? ""} /> : null}
+        {withPreview ? (
+          <ProductCustomerPreview
+            form={form}
+            storeName={store?.name ?? ""}
+            guide={store?.productGuide}
+          />
+        ) : null}
       </div>
 
       {/* 저장 버튼은 항상 화면 아래에 */}

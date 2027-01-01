@@ -8,15 +8,15 @@ import { productApi } from "@/apps/web-seller/features/product/apis/product.api"
 import { productNaverApi } from "@/apps/web-seller/features/product/apis/product-naver.api";
 import { productQueryKeys } from "@/apps/web-seller/features/product/constants/productQueryKeys.constant";
 import { EnableStatus } from "@/apps/web-seller/features/product/types/product.dto";
-import type { NaverProductListItemDto } from "@/apps/web-seller/features/product/types/product-naver.dto";
 import {
   toBulkCreateRequest,
   type BulkCommonValues,
+  type BulkImportItem,
 } from "@/apps/web-seller/features/product/utils/naver-bulk-import.util";
 import getApiMessage from "@/apps/web-seller/common/utils/getApiMessage";
 
 export interface BulkOutcome {
-  item: NaverProductListItemDto;
+  item: BulkImportItem;
   productId?: string;
   error?: string;
 }
@@ -42,11 +42,13 @@ export function useNaverBulkImport(storeId: string) {
   );
 
   const importOne = async (
-    item: NaverProductListItemDto,
+    item: BulkImportItem,
     common: BulkCommonValues,
   ): Promise<BulkOutcome> => {
     try {
-      const { urls } = await productNaverApi.importNaverImages(storeId, item.itemKey, [0]);
+      const { urls } = item.file
+        ? await productNaverApi.importSmartstoreFileImages(storeId, item.file.imageUrls)
+        : await productNaverApi.importNaverImages(storeId, item.itemKey, [0]);
       const { id } = await productApi.createProduct(
         toBulkCreateRequest({ storeId, item, images: urls, common }),
       );
@@ -56,7 +58,7 @@ export function useNaverBulkImport(storeId: string) {
     }
   };
 
-  const run = async (items: NaverProductListItemDto[], common: BulkCommonValues) => {
+  const run = async (items: BulkImportItem[], common: BulkCommonValues) => {
     stopped.current = false;
     for (let i = 0; i < items.length && !stopped.current; i += 1) {
       const item = items[i];

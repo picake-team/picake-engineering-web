@@ -3,10 +3,14 @@
  * 공유 창은 앱이면 앱 공유 창(PicakeApp.share), 휴대폰 브라우저면 브라우저 공유 창, 둘 다 없으면 복사.
  * 손님 화면을 "열어 보기"하는 링크는 두지 않는다(운영자 결정).
  * 링크 효과(기획 I-45): 스토어 칸 아래에 최근 30일 이 링크로 온 손님 수와 예약 신청 수를 보인다.
+ * QR 그림: 매장·명함에 붙이는 것. 스토어 링크와 같은 주소라 찍고 온 손님도 같은 숫자에 들어간다.
  */
+import { useRef } from "react";
+import { QRCodeCanvas } from "qrcode.react";
 import { BottomSheet } from "@/apps/web-seller/common/ui/Sheet";
 import { Button, ButtonPair, CircleIconButton } from "@/apps/web-seller/common/ui/Button";
 import { Thumb } from "@/apps/web-seller/common/ui/Surface";
+import { phoneImageSaver } from "@/apps/web-seller/common/utils/app-actions.util";
 import { copyWithToast } from "@/apps/web-seller/common/utils/clipboard.util";
 import { shareViaDevice } from "@/apps/web-seller/common/utils/webview.bridge";
 import {
@@ -31,6 +35,43 @@ function productState(p: ProductResponseDto): string | null {
   if (p.visibilityStatus === EnableStatus.DISABLE) return "숨김";
   if (p.salesStatus === EnableStatus.DISABLE) return "판매중지";
   return null;
+}
+
+/** 저장되는 QR 한 변(px). 300dpi로 찍으면 10cm라 명함·매장 안내판에 충분하다 */
+const QR_PX = 1200;
+
+function StoreQrRow({ url, storeName }: { url: string; storeName: string }) {
+  const canvas = useRef<HTMLCanvasElement>(null);
+  const save = () => {
+    const src = canvas.current?.toDataURL("image/png");
+    if (!src || phoneImageSaver()?.(src)) return;
+    const a = document.createElement("a");
+    a.href = src;
+    a.download = `${storeName.replace(/[\\/:*?"<>|]/g, "").trim() || "스토어"}_QR.png`;
+    a.click();
+  };
+  return (
+    <div className="-mx-4 mt-1 flex items-center gap-3 border-t border-ink-100 px-4 pt-3">
+      <QRCodeCanvas
+        ref={canvas}
+        value={url}
+        // 부품이 화면 배율을 곱해 그리므로 나눠 두어야 어느 기기에서나 같은 크기로 저장된다
+        size={QR_PX / (window.devicePixelRatio || 1)}
+        marginSize={4}
+        level="M"
+        style={{ width: 52, height: 52 }}
+        className="-m-1 shrink-0"
+        aria-hidden="true"
+      />
+      <span className="flex min-w-0 flex-1 flex-col gap-1">
+        <span className="text-body font-semibold text-ink-900">QR 그림</span>
+        <span className="text-caption text-ink-600">매장·명함에 붙여 두세요</span>
+      </span>
+      <Button variant="secondary" size="md" onClick={save}>
+        저장하기
+      </Button>
+    </div>
+  );
 }
 
 export function ShareLinkSheet({
@@ -71,6 +112,7 @@ export function ShareLinkSheet({
             공유하기
           </Button>
         </ButtonPair>
+        <StoreQrRow url={storeUrl} storeName={storeName} />
         <div className="-mx-4 -mb-4 mt-1 grid grid-cols-2 border-t border-ink-100">
           {[
             {
@@ -92,9 +134,9 @@ export function ShareLinkSheet({
           ))}
         </div>
       </div>
-      <p className="-mt-2 text-caption leading-normal text-ink-600">
+      <p className="-mt-2 break-keep text-caption leading-normal text-ink-600">
         {noVisitsYet
-          ? "아직 링크로 온 손님이 없어요. 카카오톡 채널 자동응답이나 인스타 프로필에 걸어 두세요."
+          ? "아직 링크로 온 손님이 없어요. 네이버 매장 페이지, 인스타 프로필, 카카오톡 채널에 걸어 두세요."
           : "최근 30일, 이 창에서 보낸 스토어·상품 링크로 들어온 숫자예요."}
       </p>
       {list.length > 0 ? (

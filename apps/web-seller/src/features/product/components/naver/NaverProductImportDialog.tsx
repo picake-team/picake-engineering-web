@@ -39,6 +39,7 @@ import {
   NAVER_IMAGE_IMPORT_MAX,
   NAVER_SOURCE_LABEL,
   plainPriceOf,
+  sizeHintText,
   type ImportMode,
   type NaverImportSelection,
   type OptionChoice,
@@ -477,7 +478,9 @@ export function NaverProductImportDialog({
         const base = picked.find((o) => useOf(o) === "BASE");
         if (base) return [`판매가 ${won(base.price)}`];
         const names = new Set(picked.map((o) => choiceOf(o)?.sizeDisplayName).filter(Boolean));
-        const sizes = preview.cakeSizeOptions.filter((s) => names.has(s.displayName));
+        const sizes = preview.cakeSizeOptions.filter(
+          (s) => !s.topDisplayName && names.has(s.displayName),
+        );
         if (sizes.length) {
           return [
             `판매가 ${won(preview.salePrice)}`,
@@ -685,9 +688,7 @@ export function NaverProductImportDialog({
                     </p>
                     {mode === "create" && detail.sizeHint && (
                       <p className="text-sm text-muted-foreground">
-                        {[detail.sizeHint.displayName, detail.sizeHint.description]
-                          .filter(Boolean)
-                          .join(" · ")}
+                        {sizeHintText(detail.sizeHint)}
                       </p>
                     )}
                   </div>
