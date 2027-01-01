@@ -9,6 +9,7 @@ import { Checkbox } from "@/apps/web-seller/common/components/inputs/Checkbox";
 import { NumberInput } from "@/apps/web-seller/common/components/inputs/NumberInput";
 import { Dialog } from "@/apps/web-seller/common/components/dialogs/Dialog";
 import { useAlertStore } from "@/apps/web-seller/common/store/alert.store";
+import { smallPhotoUrl } from "@/apps/web-seller/common/utils/photo-url.util";
 import {
   CakeSizeDisplayName,
   EnableStatus,
@@ -338,7 +339,7 @@ export function NaverProductImportDialog({
           >
             {item.imageUrl ? (
               <img
-                src={item.imageUrl}
+                src={smallPhotoUrl(item.imageUrl)}
                 alt=""
                 loading="lazy"
                 referrerPolicy="no-referrer"
@@ -510,7 +511,7 @@ export function NaverProductImportDialog({
         <div className="flex items-center gap-3">
           {detail.imageUrls[0] ? (
             <img
-              src={detail.imageUrls[0]}
+              src={smallPhotoUrl(detail.imageUrls[0])}
               alt=""
               referrerPolicy="no-referrer"
               className="h-14 w-14 rounded object-cover"
@@ -560,7 +561,7 @@ export function NaverProductImportDialog({
                     >
                       {o.imageUrl ? (
                         <img
-                          src={o.imageUrl}
+                          src={smallPhotoUrl(o.imageUrl)}
                           alt=""
                           referrerPolicy="no-referrer"
                           className="h-10 w-10 rounded object-cover"
@@ -655,7 +656,7 @@ export function NaverProductImportDialog({
                             className={`h-14 w-14 overflow-hidden rounded border-2 ${on ? "border-primary" : "border-transparent opacity-40"}`}
                           >
                             <img
-                              src={url}
+                              src={smallPhotoUrl(url)}
                               alt=""
                               referrerPolicy="no-referrer"
                               className="h-full w-full object-cover"

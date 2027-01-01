@@ -2,7 +2,7 @@
  * 네이버에 올린 상품 한꺼번에 만들기(2027-01-02).
  * 고르기 → 모든 상품에 똑같이 넣을 것 → 만드는 중 → 결과. 사진·이름·가격은 네이버에서, 나머지는 한 번만 적는다.
  * 연결한 네이버 매장에서 바로 불러오거나, 스마트스토어센터에서 내려받은 파일을 올린다(매장을 연결하지 않아도 된다).
- * 만든 상품은 숨김이라 결과 화면에서 "모두 손님에게 보이기"를 누르거나 하나씩 확인한 뒤에 보인다. 휴대폰·PC 같은 화면.
+ * 만든 상품은 숨김이라 결과 화면에서 "손님에게 보이기"를 누르거나 하나씩 확인한 뒤에 보인다. 휴대폰·PC 같은 화면.
  */
 import React, { useEffect, useMemo, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
@@ -15,6 +15,7 @@ import { Field, TextInput } from "@/apps/web-seller/common/ui/Field";
 import { ListRowLink } from "@/apps/web-seller/common/ui/List";
 import { useAlertStore } from "@/apps/web-seller/common/store/alert.store";
 import { isActAsMode } from "@/apps/web-seller/common/utils/act-as.util";
+import { smallPhotoUrl } from "@/apps/web-seller/common/utils/photo-url.util";
 import { formatWon } from "@/apps/web-seller/common/utils/won.util";
 import { useStoreDetail } from "@/apps/web-seller/features/store/hooks/queries/useStoreQuery";
 import { ProductType } from "@/apps/web-seller/features/product/types/product.dto";
@@ -95,7 +96,7 @@ function PickRow({
       <span className="flex items-center gap-3">
         <span className="size-12 shrink-0 overflow-hidden rounded-control bg-ink-50">
           <img
-            src={item.imageUrl ?? undefined}
+            src={smallPhotoUrl(item.imageUrl) ?? undefined}
             alt=""
             loading="lazy"
             referrerPolicy="no-referrer"
