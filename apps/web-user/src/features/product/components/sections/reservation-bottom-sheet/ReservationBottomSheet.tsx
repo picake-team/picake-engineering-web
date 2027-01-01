@@ -55,7 +55,7 @@ export function ReservationBottomSheet({
   // 시트를 연 시점의 옵션 버전을 고정한다. 시트가 열린 채 상품이 다시 조회돼도(창 복귀 등)
   // 그 사이 판매자가 옵션을 바꿨다면 서버가 409로 알려 처음부터 다시 고르게 하기 위함
   const [optionsVersionAtOpen] = useState(optionsVersion);
-  const { mutate: createOrder } = useCreateOrder();
+  const { mutate: createOrder } = useCreateOrder(storeId);
   const { mutateAsync: uploadFile } = useUploadFile();
   // 로그인 없이도 예약 창에서 다 고르고, "예약신청"을 누를 때 로그인한다(I-59 A)
   const { isAuthenticated } = useAuthStore();
@@ -180,7 +180,11 @@ export function ReservationBottomSheet({
     if (isSubmitting) return;
     setIsSubmitting(true);
 
-    trackEvent("request_reservation", { product_count: totalQuantity, product_id: productId });
+    trackEvent("request_reservation", {
+      product_count: totalQuantity,
+      product_id: productId,
+      store_id: storeId,
+    });
 
     try {
       // 각 항목의 사진첨부형 옵션 사진을 업로드하고 옵션 ID별 URL 받기
@@ -268,6 +272,11 @@ export function ReservationBottomSheet({
       });
     } catch {
       // 이미지 업로드 실패 등 주문 생성 이전 단계에서 실패한 경우 락 해제
+      trackEvent("fail_reservation", {
+        product_id: productId,
+        store_id: storeId,
+        fail_reason: "photo_upload",
+      });
       setIsSubmitting(false);
     }
   };

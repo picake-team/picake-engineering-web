@@ -2,12 +2,12 @@
 
 import { SalesStatus } from "@/apps/web-user/features/product/types/product.type";
 import { formatProductPrice } from "@/apps/web-user/features/product/utils/product-price.util";
+import { productHrefFrom } from "@/apps/web-user/features/product/utils/product-entry-point.util";
 import { useEffect, useState } from "react";
 import Image from "next/image";
 import { FadeInImage } from "@/apps/web-user/common/components/motion/FadeInImage";
 import { useRouter } from "next/navigation";
 import { Product } from "@/apps/web-user/features/product/types/product.type";
-import { PATHS } from "@/apps/web-user/common/constants/paths.constant";
 import { Icon } from "@/apps/web-user/common/components/icons";
 import { LikePop } from "@/apps/web-user/common/components/motion/LikePop";
 import { useAddProductLike } from "@/apps/web-user/features/like/hooks/mutations/useAddProductLike";
@@ -23,6 +23,7 @@ interface ProductListProps {
   likeDisabled?: boolean;
 }
 
+/** 가게 화면의 상품 목록 */
 export function ProductList({ products, likeDisabled = false }: ProductListProps) {
   return (
     <div className="grid grid-cols-2 gap-x-[8px] gap-y-[32px]">
@@ -60,7 +61,7 @@ function ProductItem({ product, likeDisabled, priority }: ProductItemProps) {
   const openLoginSheet = useLoginSheetStore((s) => s.openLoginSheet);
 
   const ImageTag = priority ? Image : FadeInImage;
-  const detailHref = PATHS.PRODUCT.DETAIL(product.id);
+  const detailHref = productHrefFrom(product.id, "store");
   const cardRef = usePrefetchOnVisible<HTMLDivElement>(detailHref);
 
   const handleProductClick = () => {

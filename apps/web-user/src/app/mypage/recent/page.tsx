@@ -13,7 +13,7 @@ import { flattenAndDeduplicateInfiniteData } from "@/apps/web-user/common/utils/
 import { SalesStatus } from "@/apps/web-user/features/product/types/product.type";
 import type { RecentProduct } from "@/apps/web-user/features/recent/apis/recent.api";
 import { groupRecentProductsByViewedDate } from "@/apps/web-user/features/recent/utils/recent-group.util";
-import { PATHS } from "@/apps/web-user/common/constants/paths.constant";
+import { productHrefFrom } from "@/apps/web-user/features/product/utils/product-entry-point.util";
 import { Icon } from "@/apps/web-user/common/components/icons";
 import { formatAddress } from "@/apps/web-user/common/utils/address.util";
 import { RecentProductsSkeleton } from "@/apps/web-user/common/components/skeleton/RecentProductsSkeleton";
@@ -80,7 +80,7 @@ function RecentProducts() {
                   <li key={product.id}>
                     <button
                       type="button"
-                      onClick={() => router.push(PATHS.PRODUCT.DETAIL(product.id))}
+                      onClick={() => router.push(productHrefFrom(product.id, "recent"))}
                       className="flex items-center gap-3 w-full text-left"
                     >
                       <div className="relative w-[96px] h-[96px] rounded-xl overflow-hidden bg-gray-100 shrink-0">
