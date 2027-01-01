@@ -76,13 +76,13 @@ function toNumber(text: string): number | null {
 /** 판매를 멈춘 상품의 상태(판매중지·판매종료·판매금지·판매대기·승인대기) */
 const STOPPED = /중지|종료|금지|대기|삭제/;
 
+/** 스마트스토어 상품 사진이 있는 서버. 서버도 여기 것만 옮긴다(toSmartstoreImageUrl) */
+const IMAGE_ORIGIN = "https://shop-phinf.pstatic.net/";
 /** 적힌 사진 주소. 파일에는 옛 주소(http://shop1.phinf.naver.net)로 적혀 있어, 같은 사진이 있는 지금 주소로 바꾼다 */
 const readImageUrls = (text: string): string[] =>
   (text.match(/https?:\/\/[^\s,;"']+/g) ?? [])
-    .map((url) =>
-      url.replace(/^https?:\/\/shop\d*\.phinf\.naver\.net\//, "https://shop-phinf.pstatic.net/"),
-    )
-    .filter((url) => /^https:\/\/[\w.-]+\.pstatic\.net\//.test(url));
+    .map((url) => url.replace(/^https?:\/\/shop\d*\.phinf\.naver\.net\//, IMAGE_ORIGIN))
+    .filter((url) => url.startsWith(IMAGE_ORIGIN));
 
 const lines = (text: string) =>
   text
