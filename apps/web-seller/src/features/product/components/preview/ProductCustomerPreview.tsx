@@ -2,18 +2,19 @@
  * 상품 등록·수정 중 손님 화면 미리보기(PC에만, 기획 I-54, 운영자 결정 2026-11-19).
  * 스마트스토어 "미리보기는 PC만"·쿠팡이츠 "손님에게 보이는 메뉴를 보며 편집" 근거.
  * 넓은 PC 화면 오른쪽에 손님 앱 상품 화면을 줄여 그린다: 대표 사진 · 스토어 · 상품 이름 · 가격(할인, 뒤 물결) · 분류 ·
- * 사이즈(추가금) · 추가 옵션 · 상세 설명 · 아래 버튼(예약신청 / 견적 받기 상품이면 "이 디자인으로 견적 받기", 기획 I-01).
+ * 사이즈(인원·추가금) · 추가 옵션 · 상세 설명 · 주문 안내 · 아래 버튼(예약신청 / 견적 받기 상품이면 "이 디자인으로 견적 받기", 기획 I-01).
  * 입력하는 대로 바로 바뀐다(저장 전 값).
  */
 import { cx } from "@/apps/web-seller/common/ui/cx";
 import { Icon } from "@/apps/web-seller/common/ui/icons";
-import {
-  CAKE_SIZE_DISPLAY_NAME_OPTIONS,
-  PRODUCT_CATEGORY_GROUPS,
-} from "@/apps/web-seller/features/product/constants/product.constant";
+import { PRODUCT_CATEGORY_GROUPS } from "@/apps/web-seller/features/product/constants/product.constant";
 import { EnableStatus } from "@/apps/web-seller/features/product/types/product.dto";
 import type { ProductForm } from "@/apps/web-seller/features/product/types/product.ui";
 import { formatWon } from "@/apps/web-seller/common/utils/won.util";
+import {
+  sizeOptionLabel,
+  sizePeopleLabel,
+} from "@/apps/web-seller/features/product/utils/cake-size.util";
 import {
   customerButtonLabel,
   descriptionText,
@@ -26,16 +27,16 @@ const CATEGORY_LABEL = new Map<string, string>(
     g.options.map((o) => [o.value as string, o.label] as const),
   ),
 );
-const SIZE_LABEL = new Map<string, string>(
-  CAKE_SIZE_DISPLAY_NAME_OPTIONS.map((o) => [o.value as string, o.label] as const),
-);
 
 export function ProductCustomerPreview({
   form,
   storeName,
+  guide,
 }: {
   form: ProductForm;
   storeName: string;
+  /** 모든 상품에 같은 안내(손님 화면의 "주문 안내") */
+  guide?: string | null;
 }) {
   const photo = form.images?.[0];
   const sale = form.salePrice;
@@ -109,10 +110,13 @@ export function ProductCustomerPreview({
             <span className="flex flex-wrap gap-1.5">
               {sizes.map((s, i) => (
                 <span
-                  key={`${s.displayName}-${i}`}
+                  key={`${sizeOptionLabel(s)}-${i}`}
                   className="rounded-control border border-ink-200 px-2.5 py-1 text-caption text-ink-900"
                 >
-                  {SIZE_LABEL.get(s.displayName) ?? s.displayName}
+                  {sizeOptionLabel(s)}
+                  {sizePeopleLabel(s) ? (
+                    <span className="text-ink-600"> {sizePeopleLabel(s)}</span>
+                  ) : null}
                   {s.price > 0 ? (
                     <span className="text-ink-600"> +{formatWon(s.price)}</span>
                   ) : null}
@@ -136,6 +140,14 @@ export function ProductCustomerPreview({
           <p className="line-clamp-6 whitespace-pre-line border-t border-ink-100 px-4 py-3 text-caption leading-relaxed text-ink-700">
             {text}
           </p>
+        ) : null}
+        {guide ? (
+          <div className="flex flex-col gap-1 border-t border-ink-100 px-4 py-3">
+            <span className="text-caption font-bold text-ink-700">주문 안내</span>
+            <p className="line-clamp-4 whitespace-pre-line text-caption leading-relaxed text-ink-700">
+              {guide}
+            </p>
+          </div>
         ) : null}
         <div className="border-t border-ink-100 px-4 py-3">
           {/* 손님 화면 아래 버튼(누를 수 없는 그림) */}

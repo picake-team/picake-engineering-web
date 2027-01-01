@@ -1,24 +1,21 @@
 import { useEffect, useRef, useState } from "react";
 import { Plus, Trash2 } from "lucide-react";
 import { BaseButton as Button } from "@/apps/web-seller/common/components/buttons/BaseButton";
-import { BaseInput as Input } from "@/apps/web-seller/common/components/inputs/BaseInput";
-import { SheetSelect } from "@/apps/web-seller/common/ui/OptionSheet";
 import { Switch } from "@/apps/web-seller/common/ui/Toggle";
 import { useInMobileFrame } from "@/apps/web-seller/common/components/layouts/mobile-frame.context";
 import { NumberInput } from "@/apps/web-seller/common/components/inputs/NumberInput";
 import { AffixNumberInput } from "@/apps/web-seller/common/components/inputs/AffixNumberInput";
 import { Checkbox } from "@/apps/web-seller/common/components/inputs/Checkbox";
 import {
-  CakeSizeDisplayName,
   EnableStatus,
   type CakeSizeOptionDto,
 } from "@/apps/web-seller/features/product/types/product.dto";
 import type { ProductForm } from "@/apps/web-seller/features/product/types/product.ui";
 import { FormSection } from "@/apps/web-seller/common/components/sections/FormSection";
+import { CakeSizeFields } from "@/apps/web-seller/features/product/components/sections/CakeSizeFields";
 import {
-  newCakeSize,
-  nextCakeSizeName,
-  renameCakeSize,
+  nextCakeSize,
+  sizeOptionLabel,
 } from "@/apps/web-seller/features/product/utils/cake-size.util";
 
 type Errors = Partial<Record<keyof ProductForm, string>>;
@@ -30,13 +27,7 @@ interface Props {
   disabled?: boolean;
 }
 
-const SIZE_NAMES = Object.values(CakeSizeDisplayName);
 const won = (n: number) => `${n.toLocaleString()}원`;
-const SIZE_OPTIONS = SIZE_NAMES.map((name) => ({ value: name, label: name }));
-const SIZE_DESCRIPTION_EXAMPLE = "설명 (선택, 예: 2~3인용, 1호+3호 2단)";
-
-const selectClass =
-  "h-9 rounded-md border border-input bg-background px-2 text-sm focus:outline-none focus:ring-1 focus:ring-ring";
 
 /**
  * 가격과 사이즈. Picake는 "판매가 + 사이즈 추가금"이라, 사이즈마다 손님이 실제로 내는 금액을 옆에 보여 준다.
@@ -76,15 +67,10 @@ export function ProductPriceSizeSection({ form, errors, onChange, disabled }: Pr
     if (!on) changePrice({ originalPrice: form.salePrice });
   };
 
-  const updateSize = (index: number, patch: Partial<CakeSizeOptionDto>) =>
-    onChange({ cakeSizeOptions: sizes.map((s, i) => (i === index ? { ...s, ...patch } : s)) });
+  const replaceSize = (index: number, next: CakeSizeOptionDto) =>
+    onChange({ cakeSizeOptions: sizes.map((s, i) => (i === index ? next : s)) });
 
-  /** 이름을 바꾸면 지름도 그 사이즈의 흔한 값으로(직접 적은 지름은 그대로) */
-  const renameSize = (index: number, name: string) =>
-    updateSize(index, renameCakeSize(sizes[index], name as CakeSizeDisplayName));
-
-  const addSize = () =>
-    onChange({ cakeSizeOptions: [...sizes, newCakeSize(nextCakeSizeName(sizes))] });
+  const addSize = () => onChange({ cakeSizeOptions: [...sizes, nextCakeSize(sizes)] });
 
   const priceError = errors.salePrice || errors.originalPrice;
 
@@ -199,25 +185,21 @@ export function ProductPriceSizeSection({ form, errors, onChange, disabled }: Pr
         </div>
         <ul className="divide-y rounded-lg border">
           {sizes.map((size, index) => {
-            const hidden = size.visible !== EnableStatus.ENABLE;
-            if (inFrame) {
-              // 휴대폰 틀 안: 사이즈(앱 목록 창) + 삭제 / 지름·추가금 두 칸 / 설명 / 손님 결제 · 판매
-              return (
-                <li key={size.id ?? `new-${index}`} className="flex flex-col gap-2 p-4 font-app">
-                  <div className="flex items-center gap-2">
-                    <SheetSelect
-                      label="사이즈"
-                      value={size.displayName}
-                      options={SIZE_OPTIONS}
-                      disabled={disabled}
-                      className="min-w-0 flex-1"
-                      onChange={(v) => renameSize(index, v)}
-                    />
+            const on = size.visible === EnableStatus.ENABLE;
+            const name = sizeOptionLabel(size);
+            return (
+              <li key={size.id ?? `new-${index}`} className="flex flex-col gap-2 p-4 font-app">
+                <CakeSizeFields
+                  withPrice
+                  size={size}
+                  disabled={disabled}
+                  onChange={(next) => replaceSize(index, next)}
+                  action={
                     <Button
                       type="button"
                       variant="ghost"
                       size="icon"
-                      aria-label={`${size.displayName} 사이즈 삭제`}
+                      aria-label={`${name} 사이즈 삭제`}
                       className="h-9 w-9 shrink-0"
                       disabled={disabled || sizes.length <= 1}
                       onClick={() =>
@@ -226,141 +208,31 @@ export function ProductPriceSizeSection({ form, errors, onChange, disabled }: Pr
                     >
                       <Trash2 className="h-4 w-4" />
                     </Button>
-                  </div>
-                  <div className="grid grid-cols-2 gap-2">
-                    <AffixNumberInput
-                      prefix="지름"
-                      suffix="cm"
-                      aria-label="지름(cm)"
-                      value={size.lengthCm || undefined}
-                      onChange={(v) => updateSize(index, { lengthCm: v ?? 0 })}
-                      placeholder="0"
-                      disabled={disabled}
-                      integer={false}
-                    />
-                    <AffixNumberInput
-                      prefix="추가금"
-                      suffix="원"
-                      aria-label="추가금(원)"
-                      value={size.price}
-                      onChange={(v) => updateSize(index, { price: v ?? 0 })}
-                      placeholder="0"
-                      min={0}
-                      disabled={disabled}
-                    />
-                  </div>
-                  <Input
-                    aria-label="사이즈 설명"
-                    value={size.description ?? ""}
-                    onChange={(e) => updateSize(index, { description: e.target.value })}
-                    placeholder={SIZE_DESCRIPTION_EXAMPLE}
-                    disabled={disabled}
-                  />
-                  <div className="flex items-center justify-between gap-2">
-                    <span className="text-caption text-ink-600">
-                      {priceLabel}{" "}
-                      <b className="text-sub font-bold text-ink-900">
-                        {won(base + (size.price || 0))}
-                        {priceSuffix}
-                      </b>
-                    </span>
-                    <span className="flex items-center gap-2 text-sub text-ink-700">
-                      {hidden ? "판매 안 함" : "판매"}
-                      <Switch
-                        label={`${size.displayName} 판매`}
-                        checked={!hidden}
-                        disabled={disabled}
-                        onChange={(checked) =>
-                          updateSize(index, {
-                            visible: checked ? EnableStatus.ENABLE : EnableStatus.DISABLE,
-                          })
-                        }
-                      />
-                    </span>
-                  </div>
-                </li>
-              );
-            }
-            return (
-              <li key={size.id ?? `new-${index}`} className={`p-3 ${hidden ? "bg-muted/40" : ""}`}>
-                <div className="flex flex-wrap items-center gap-2">
-                  <select
-                    aria-label="사이즈"
-                    className={selectClass}
-                    value={size.displayName}
-                    disabled={disabled}
-                    onChange={(e) => renameSize(index, e.target.value)}
-                  >
-                    {SIZE_NAMES.map((name) => (
-                      <option key={name} value={name}>
-                        {name}
-                      </option>
-                    ))}
-                  </select>
-                  <div className="flex w-24 items-center gap-1">
-                    <NumberInput
-                      aria-label="지름"
-                      value={size.lengthCm || undefined}
-                      onChange={(v) => updateSize(index, { lengthCm: v ?? 0 })}
-                      placeholder="지름"
-                      disabled={disabled}
-                      integer={false}
-                    />
-                    <span className="text-xs text-muted-foreground">cm</span>
-                  </div>
-                  <div className="flex w-32 items-center gap-1">
-                    <span className="text-xs text-muted-foreground">+</span>
-                    <NumberInput
-                      aria-label="추가금"
-                      value={size.price}
-                      onChange={(v) => updateSize(index, { price: v ?? 0 })}
-                      placeholder="0"
-                      min={0}
-                      disabled={disabled}
-                    />
-                    <span className="text-xs text-muted-foreground">원</span>
-                  </div>
-                  <span className="text-sm text-muted-foreground">
-                    = {priceLabel}{" "}
-                    <b className="text-foreground">
+                  }
+                />
+                <div className="flex items-center justify-between gap-2">
+                  <span className="text-caption text-ink-600">
+                    {priceLabel}{" "}
+                    <b className="text-sub font-bold text-ink-900">
                       {won(base + (size.price || 0))}
                       {priceSuffix}
                     </b>
                   </span>
-                  <div className="ml-auto flex items-center gap-2">
-                    <Checkbox
-                      checked={!hidden}
+                  <span className="flex items-center gap-2 text-sub text-ink-700">
+                    {on ? "판매" : "판매 안 함"}
+                    <Switch
+                      label={`${name} 판매`}
+                      checked={on}
+                      disabled={disabled}
                       onChange={(checked) =>
-                        updateSize(index, {
+                        replaceSize(index, {
+                          ...size,
                           visible: checked ? EnableStatus.ENABLE : EnableStatus.DISABLE,
                         })
                       }
-                      disabled={disabled}
-                      label={<span className="text-xs">판매</span>}
                     />
-                    <Button
-                      type="button"
-                      variant="ghost"
-                      size="icon"
-                      aria-label={`${size.displayName} 사이즈 삭제`}
-                      className="h-auto w-auto rounded p-1 text-muted-foreground shadow-none hover:bg-transparent hover:text-destructive disabled:opacity-40"
-                      disabled={disabled || sizes.length <= 1}
-                      onClick={() =>
-                        onChange({ cakeSizeOptions: sizes.filter((_, i) => i !== index) })
-                      }
-                    >
-                      <Trash2 className="h-4 w-4" />
-                    </Button>
-                  </div>
+                  </span>
                 </div>
-                <Input
-                  aria-label="사이즈 설명"
-                  className="mt-2 h-8 text-sm"
-                  value={size.description ?? ""}
-                  onChange={(e) => updateSize(index, { description: e.target.value })}
-                  placeholder={SIZE_DESCRIPTION_EXAMPLE}
-                  disabled={disabled}
-                />
               </li>
             );
           })}

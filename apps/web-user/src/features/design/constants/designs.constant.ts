@@ -276,7 +276,7 @@ export const DESIGNS: Design[] = [
     },
     description:
       "사진처럼 연노랑 크림 원형 케이크 윗면 둘레를 하늘색 물결 테두리로 짜고 가운데에 분홍·자주·남색 장미와 초록 잎을 모은 뒤, 옆면은 늘어진 줄 장식과 진주, 작은 꽃으로 꾸며 주세요.",
-    magazine: { order: 3, title: "레트로 감성\n빈티지 케이크", subtitle: "파스텔 짜기 테두리" },
+    magazine: { order: 4, title: "레트로 감성\n빈티지 케이크", subtitle: "파스텔 짜기 테두리" },
   },
   {
     id: "heart-shell-proposal-ring",
@@ -504,7 +504,7 @@ export const DESIGNS: Design[] = [
     },
     description:
       '사진처럼 연분홍 크림 하트 모양 케이크 둘레를 연분홍 조개 모양으로 위·가운데·아래 세 줄 짜고 분홍 진주 알갱이와 반짝이를 올린 뒤, 윗면 가운데에 분홍색으로 "18"만 작게 넣어 주세요.',
-    magazine: { order: 4, title: "하트 모양\n빈티지", subtitle: "숫자 하나로 충분해요" },
+    magazine: { order: 5, title: "하트 모양\n빈티지", subtitle: "숫자 하나로 충분해요" },
   },
   {
     id: "white-strawberry-gold-candle",
@@ -633,7 +633,7 @@ export const DESIGNS: Design[] = [
     },
     description:
       '사진처럼 흰 크림 도시락 케이크 윗면에 검은 필기체로 "happy birthday"를 두 줄로 쓰고, 빈 곳에 빨간 작은 하트를 점처럼 흩어 찍어 주세요.',
-    magazine: { order: 5, title: "혼자 먹기 좋은\n도시락 케이크", subtitle: "1~2명이 딱 좋아요" },
+    magazine: { order: 6, title: "혼자 먹기 좋은\n도시락 케이크", subtitle: "1~2명이 딱 좋아요" },
   },
   {
     id: "christmas-tree-forest-cookie-house",
@@ -727,7 +727,7 @@ export const DESIGNS: Design[] = [
     description:
       "사진처럼 아이보리 크림 높은 원형 케이크 윗면 둘레를 흰 크림으로 짜고 딸기를 올린 뒤, 옆면은 흰 크림 줄을 늘어뜨리고 아래는 구슬 모양으로 둘러 주세요.",
     magazine: {
-      order: 6,
+      order: 7,
       title: "언제나 옳은\n딸기 케이크",
       subtitle: "아이보리 크림에 딸기 네 알",
     },
@@ -4917,7 +4917,7 @@ export const DESIGNS: Design[] = [
     },
     description:
       '사진처럼 흰 크림 2단 원형 케이크 윗면 왼쪽과 옆면 곳곳에 연보라·주황·살구·빨강 크림 장미를 묶어 올리고, 윗단 아래는 흰 구슬, 아랫단 아래는 분홍 구슬로 짠 뒤, 윗단 옆면에 "♥축환갑♥ 인생은 60부터~", 아랫단에 "어머님 사랑하고 감사합니다"를 코랄색으로 써 주세요.',
-    magazine: null,
+    magazine: { order: 3, title: "환갑·칠순엔\n꽃 올린 2단", subtitle: "숫자 초와 손글씨까지" },
   },
   {
     id: "carrot-rosette-mini-carrots",

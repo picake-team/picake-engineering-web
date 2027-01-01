@@ -73,9 +73,15 @@ export interface CakeSizeOption {
   id: string;
   visible: VisibleStatus;
   description: string;
+  /** 사이즈. 2단이면 아래 케이크 */
   displayName: string;
+  /** 2단이면 위 케이크 */
+  topDisplayName?: string | null;
   price: number;
   lengthCm: number;
+  /** 몇 명이 먹는지(사장님이 적은 값, 둘은 늘 같이 온다) */
+  minPeople?: number | null;
+  maxPeople?: number | null;
 }
 
 /** 추가 옵션 형식 */
@@ -89,7 +95,10 @@ export enum CustomOptionType {
 export interface CustomOptionChoice {
   id: string;
   label: string;
+  /** 추가금. 사이즈마다 다르면(sizePrices) 그중 가장 낮은 금액 */
   price: number;
+  /** 사이즈마다 추가금이 다를 때만 온다 */
+  sizePrices?: { sizeId: string; price: number }[];
   visible: VisibleStatus;
 }
 
@@ -135,6 +144,8 @@ export interface Product {
   productCategoryTypes: ProductCategoryType[]; // 카테고리 (없거나 여러 개)
   searchTags: string[]; // 검색 태그 (없거나 여러 개)
   detailDescription?: string;
+  /** 사장님이 모든 상품에 같이 보이게 적은 안내 (상세 응답에만 있다) */
+  storeProductGuide?: string | null;
   productNoticeFoodType: string;
   productNoticeProducer: string;
   productNoticeOrigin: string;

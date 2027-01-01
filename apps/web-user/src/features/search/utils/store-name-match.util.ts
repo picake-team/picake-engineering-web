@@ -5,7 +5,7 @@ const plain = (text: string) => text.toLowerCase().replace(/[\s·.,'’\-_()]/g,
 /** 이보다 짧은 말("떡", "꽃")은 가게 이름을 찾는 것으로 보지 않는다 */
 const MIN_LENGTH = 2;
 /** 가게 이름에 흔히 들어 있어 이 말만으로는 가게를 찾는 것이 아닌 말 */
-const COMMON_WORDS = new Set([
+export const COMMON_STORE_WORDS = [
   "케이크",
   "케익",
   "떡케이크",
@@ -14,12 +14,12 @@ const COMMON_WORDS = new Set([
   "베이커리",
   "디저트",
   "공방",
-]);
+];
 
 /** 가게 이름으로 찾아볼 만한 말인지(너무 짧거나 흔한 말이면 서버에 묻지도 않는다) */
 export function canBeStoreName(term: string): boolean {
   const query = plain(term);
-  return query.length >= MIN_LENGTH && !COMMON_WORDS.has(query);
+  return query.length >= MIN_LENGTH && !COMMON_STORE_WORDS.includes(query);
 }
 
 /** 손님이 친 말이 이 가게 이름인지: 이름의 한 부분이거나("마음샘플"), 이름에 다른 말을 붙였거나("마음샘플케이크 수원") */

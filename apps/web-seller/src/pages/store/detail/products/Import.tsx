@@ -1,6 +1,7 @@
 /**
  * 네이버에 올린 상품 한꺼번에 만들기(2027-01-02).
  * 고르기 → 모든 상품에 똑같이 넣을 것 → 만드는 중 → 결과. 사진·이름·가격은 네이버에서, 나머지는 한 번만 적는다.
+ * 연결한 네이버 매장에서 바로 불러오거나, 스마트스토어센터에서 내려받은 파일을 올린다(매장을 연결하지 않아도 된다).
  * 만든 상품은 숨김이라 결과 화면에서 "모두 손님에게 보이기"를 누르거나 하나씩 확인한 뒤에 보인다. 휴대폰·PC 같은 화면.
  */
 import React, { useEffect, useMemo, useState } from "react";
@@ -10,21 +11,19 @@ import { AppScreen, BackHeader, BottomActionBar } from "@/apps/web-seller/common
 import { Button, ButtonPair } from "@/apps/web-seller/common/ui/Button";
 import { EmptyState, LoadErrorState } from "@/apps/web-seller/common/ui/Surface";
 import { Checkbox } from "@/apps/web-seller/common/ui/Toggle";
-import { Field, TextArea, TextInput } from "@/apps/web-seller/common/ui/Field";
-import { SheetSelect } from "@/apps/web-seller/common/ui/OptionSheet";
-import { AffixNumberInput } from "@/apps/web-seller/common/components/inputs/AffixNumberInput";
+import { Field, TextInput } from "@/apps/web-seller/common/ui/Field";
+import { ListRowLink } from "@/apps/web-seller/common/ui/List";
 import { useAlertStore } from "@/apps/web-seller/common/store/alert.store";
 import { isActAsMode } from "@/apps/web-seller/common/utils/act-as.util";
 import { formatWon } from "@/apps/web-seller/common/utils/won.util";
 import { useStoreDetail } from "@/apps/web-seller/features/store/hooks/queries/useStoreQuery";
-import {
-  CakeSizeDisplayName,
-  ProductType,
-} from "@/apps/web-seller/features/product/types/product.dto";
-import type { NaverProductListItemDto } from "@/apps/web-seller/features/product/types/product-naver.dto";
+import { ProductType } from "@/apps/web-seller/features/product/types/product.dto";
 import { useProductList } from "@/apps/web-seller/features/product/hooks/queries/useProductQuery";
 import { useLoadNaverProducts } from "@/apps/web-seller/features/product/hooks/mutations/useProductNaverMutation";
 import { useNaverBulkImport } from "@/apps/web-seller/features/product/hooks/useNaverBulkImport";
+import { ProductGuideRow } from "@/apps/web-seller/features/product/components/ProductGuideRow";
+import { SmartstoreFileRow } from "@/apps/web-seller/features/product/components/SmartstoreFileRow";
+import { CakeSizeFields } from "@/apps/web-seller/features/product/components/sections/CakeSizeFields";
 import {
   ORDER_METHODS,
   PRODUCT_TYPES,
@@ -35,15 +34,13 @@ import {
   getBulkCommonProblem,
   initialBulkCommon,
   isBulkCandidate,
+  needsLength,
   type BulkCommonValues,
+  type BulkImportItem,
 } from "@/apps/web-seller/features/product/utils/naver-bulk-import.util";
-import { renameCakeSize } from "@/apps/web-seller/features/product/utils/cake-size.util";
+import type { SmartstoreFile } from "@/apps/web-seller/features/product/utils/smartstore-file.util";
 
-const SIZE_OPTIONS = Object.values(CakeSizeDisplayName).map((name) => ({
-  value: name,
-  label: name,
-}));
-const DESCRIPTION_MAX = 2000;
+const TITLE = "네이버 상품 한꺼번에 가져오기";
 
 type Step = "pick" | "common" | "run";
 
@@ -60,6 +57,14 @@ function FieldProblem({ children }: { children: React.ReactNode }) {
   return <p className="mt-2 text-caption font-semibold text-brand-ink">{children}</p>;
 }
 
+/** "45,000원". 파일에서 할인가를 읽었으면 정가도 보여 잘못 읽은 것을 알아보게 한다 */
+function priceText({ price, file }: BulkImportItem): string {
+  const sale = formatWon(price ?? 0);
+  return file && file.originalPrice !== price
+    ? `${sale} (정가 ${formatWon(file.originalPrice)})`
+    : sale;
+}
+
 /** 고르기 한 줄 */
 function PickRow({
   item,
@@ -67,7 +72,7 @@ function PickRow({
   sameName,
   onChange,
 }: {
-  item: NaverProductListItemDto;
+  item: BulkImportItem;
   checked: boolean;
   /** 같은 이름의 상품이 이미 있음(고를 수는 있다) */
   sameName: boolean;
@@ -77,7 +82,9 @@ function PickRow({
     ? "이미 가져왔어요"
     : sameName
       ? "같은 이름의 상품이 있어요"
-      : null;
+      : item.file?.optionsSkipped
+        ? "옵션은 따로 넣어 주세요"
+        : null;
   return (
     <Checkbox
       checked={checked}
@@ -100,7 +107,7 @@ function PickRow({
             {item.name}
           </span>
           <span className="text-caption text-ink-600">
-            {[formatWon(item.price ?? 0), note].filter(Boolean).join(" · ")}
+            {[priceText(item), note].filter(Boolean).join(" · ")}
           </span>
         </span>
       </span>
@@ -115,6 +122,7 @@ export const StoreDetailProductImportPage: React.FC = () => {
   const { data: store } = useStoreDetail(storeId);
   const products = useProductList({ storeId, limit: 50 });
   const { mutate: load, data: list, isError } = useLoadNaverProducts();
+  const [file, setFile] = useState<SmartstoreFile | null>(null);
   const job = useNaverBulkImport(storeId);
   const [step, setStep] = useState<Step>("pick");
   const [picked, setPicked] = useState<string[] | null>(null);
@@ -126,22 +134,32 @@ export const StoreDetailProductImportPage: React.FC = () => {
     if (connected) load(storeId);
   }, [connected, load, storeId]);
 
+  // 만든 상품을 모두 알아야 이미 가져온 것을 알아본다
+  const { hasNextPage, isFetching, isFetchNextPageError, fetchNextPage } = products;
+  const moreMine = hasNextPage && !isFetchNextPageError;
+  useEffect(() => {
+    if (moreMine && !isFetching) void fetchNextPage();
+  }, [moreMine, isFetching, fetchNextPage]);
   const mine = useMemo(
     () => products.data?.pages.flatMap((page) => page.data) ?? [],
     [products.data],
   );
   const names = useMemo(() => new Set(mine.map((p) => p.name.trim())), [mine]);
-  const candidates = useMemo(() => (list?.items ?? []).filter(isBulkCandidate), [list]);
+  const candidates = useMemo((): BulkImportItem[] => {
+    if (!file) return (list?.items ?? []).filter(isBulkCandidate);
+    const made = new Map(mine.map((p) => [p.naverBizItemId, { id: p.id, name: p.name }]));
+    return file.items.map((item) => ({ ...item, linkedProduct: made.get(item.itemKey) ?? null }));
+  }, [file, list, mine]);
   const open = candidates.filter(canBulkImport);
-  const left = (list?.items.length ?? 0) - candidates.length;
-  const ready = Boolean(list) && !products.isLoading;
+  const left = file ? file.left : (list?.items.length ?? 0) - candidates.length;
+  const ready = Boolean(file ?? list) && !products.isLoading && !moreMine;
 
   // 상품이 하나도 없으면 모두 골라 둔다. 이미 있으면 사장님이 고른다 — 같은 케이크를 다른 이름으로
   // 올려 둔 경우를 알 수 없어, 모두 골라 두면 같은 상품이 두 번 생긴다
   useEffect(() => {
     if (!ready || picked) return;
     setPicked(mine.length === 0 ? open.map((i) => i.itemKey) : []);
-    setCommon(initialBulkCommon(mine[0]));
+    setCommon((prev) => prev ?? initialBulkCommon(mine[0]));
   }, [ready, picked, open, mine]);
 
   const chosen = open.filter((i) => picked?.includes(i.itemKey));
@@ -158,46 +176,58 @@ export const StoreDetailProductImportPage: React.FC = () => {
   };
 
   const toList = () => navigate(ROUTES.STORE_DETAIL_PRODUCTS_LIST(storeId), { replace: true });
-  const header = (onBack?: () => void) => (
-    <BackHeader title="네이버 상품 한꺼번에 가져오기" onBack={onBack} />
+  const header = (onBack?: () => void) => <BackHeader title={TITLE} onBack={onBack} />;
+  const fileRow = (
+    <SmartstoreFileRow
+      file={file}
+      divider={!connected && !file}
+      onRead={(next) => {
+        setFile(next);
+        setPicked(null);
+      }}
+    />
   );
+  const fileCard = <div className="rounded-card border border-ink-100 px-4">{fileRow}</div>;
 
-  if (store && !connected) {
+  if (store && !connected && !file) {
     return (
       <AppScreen header={header()}>
-        <EmptyState
-          big
-          title="네이버 매장을 먼저 연결해 주세요"
-          action={
-            <Button onClick={() => navigate(ROUTES.STORE_DETAIL_EDIT(storeId))} className="px-8">
-              스토어 정보에서 연결하기
-            </Button>
-          }
-        />
+        <div className="rounded-card border border-ink-100 px-4">
+          {fileRow}
+          <ListRowLink
+            tall
+            divider={false}
+            to={ROUTES.STORE_DETAIL_EDIT(storeId)}
+            title="네이버 매장 연결하기"
+            description="매장에 보이는 상품을 바로 불러와요"
+          />
+        </div>
       </AppScreen>
     );
   }
-  if (isError) {
+  if (isError && !file) {
     return (
       <AppScreen header={header()}>
+        {fileCard}
         <LoadErrorState big onRetry={() => load(storeId)} />
       </AppScreen>
     );
   }
-  if (!ready || !picked || !common) {
+  if (!picked || !common) {
     return (
       <AppScreen header={header()}>
-        <p className="py-8 text-center text-sub text-ink-600">네이버에서 상품을 불러오는 중…</p>
+        <p className="py-8 text-center text-sub text-ink-600">상품을 불러오는 중…</p>
       </AppScreen>
     );
   }
   if (candidates.length === 0) {
     return (
       <AppScreen header={header()}>
+        {fileCard}
         <EmptyState
           big
-          title="한꺼번에 가져올 상품이 없어요"
-          description="사진과 가격이 있는 네이버 상품만 가져와요"
+          title="네이버 매장에 한꺼번에 가져올 상품이 없어요"
+          description="사진과 가격이 있는 상품만 가져와요"
           action={
             <Button
               className="px-8"
@@ -217,7 +247,7 @@ export const StoreDetailProductImportPage: React.FC = () => {
   if (step === "run" && job.progress) {
     const { order, total, name } = job.progress;
     return (
-      <AppScreen header={<BackHeader title="네이버 상품 한꺼번에 가져오기" noBack />}>
+      <AppScreen header={<BackHeader title={TITLE} noBack />}>
         <div className="flex flex-1 flex-col items-center justify-center gap-4 pb-16" role="status">
           <p className="text-title font-bold tabular-nums text-ink-900">
             {order} / {total}
@@ -243,7 +273,7 @@ export const StoreDetailProductImportPage: React.FC = () => {
     const made = job.created.length;
     return (
       <AppScreen
-        header={<BackHeader title="네이버 상품 한꺼번에 가져오기" onBack={toList} />}
+        header={header(toList)}
         footer={
           made > 0 && !isActAsMode() ? (
             <BottomActionBar>
@@ -321,7 +351,8 @@ export const StoreDetailProductImportPage: React.FC = () => {
 
   // ---------- 똑같이 넣을 것 ----------
   if (step === "common") {
-    const sizedByName = chosen.filter((i) => i.sizeHint?.displayName).length;
+    const sized = chosen.filter((i) => i.file?.sizes ?? i.sizeHint?.displayName).length;
+    const noLength = tried && needsLength(common.size);
     return (
       <AppScreen
         header={header(() => setStep("pick"))}
@@ -364,40 +395,17 @@ export const StoreDetailProductImportPage: React.FC = () => {
             />
           </div>
         ) : null}
-        <div className="flex flex-col gap-2">
+        <div>
           <FieldTitle required>사이즈</FieldTitle>
-          <div className="-mt-2 grid grid-cols-2 gap-2">
-            <SheetSelect
-              label="사이즈"
-              value={common.size.displayName}
-              options={SIZE_OPTIONS}
-              onChange={(v) =>
-                patch({ size: renameCakeSize(common.size, v as CakeSizeDisplayName) })
-              }
-            />
-            <AffixNumberInput
-              prefix="지름"
-              suffix="cm"
-              aria-label="지름(cm)"
-              value={common.size.lengthCm || undefined}
-              onChange={(v) => patch({ size: { ...common.size, lengthCm: v ?? 0 } })}
-              placeholder="0"
-              integer={false}
-              invalid={tried && !(common.size.lengthCm > 0)}
-            />
-          </div>
-          {tried && !(common.size.lengthCm > 0) ? (
-            <FieldProblem>지름(cm)을 넣어 주세요</FieldProblem>
-          ) : null}
-          <TextInput
-            aria-label="사이즈 설명"
-            value={common.size.description ?? ""}
-            onChange={(e) => patch({ size: { ...common.size, description: e.target.value } })}
-            placeholder="설명 (선택, 예: 1호+3호 2단)"
+          <CakeSizeFields
+            size={common.size}
+            onChange={(size) => patch({ size })}
+            lengthInvalid={noLength}
           />
-          {sizedByName > 0 ? (
-            <p className="text-caption text-ink-600">
-              이름에 호수가 적힌 {sizedByName}개는 그 사이즈로 넣어요
+          {noLength ? <FieldProblem>지름(cm)을 넣어 주세요</FieldProblem> : null}
+          {sized > 0 ? (
+            <p className="mt-2 text-caption text-ink-600">
+              이름이나 옵션에 사이즈가 적힌 {sized}개는 그 사이즈로 넣어요
             </p>
           ) : null}
         </div>
@@ -420,22 +428,7 @@ export const StoreDetailProductImportPage: React.FC = () => {
             />
           )}
         </Field>
-        <Field
-          label="손님 안내 (선택)"
-          counter={`${common.description.length}/${DESCRIPTION_MAX.toLocaleString("ko-KR")}`}
-        >
-          {({ id, describedBy }) => (
-            <TextArea
-              id={id}
-              aria-describedby={describedBy}
-              rows={5}
-              maxLength={DESCRIPTION_MAX}
-              value={common.description}
-              onChange={(e) => patch({ description: e.target.value })}
-              placeholder="예: 보관 방법, 픽업 시간, 취소 안내"
-            />
-          )}
-        </Field>
+        {store ? <ProductGuideRow storeId={storeId} guide={store.productGuide} /> : null}
       </AppScreen>
     );
   }
@@ -453,6 +446,7 @@ export const StoreDetailProductImportPage: React.FC = () => {
         </BottomActionBar>
       }
     >
+      {fileCard}
       <Checkbox
         checked={allPicked}
         disabled={open.length === 0}
@@ -480,7 +474,9 @@ export const StoreDetailProductImportPage: React.FC = () => {
       </div>
       {left > 0 ? (
         <p className="text-caption text-ink-600">
-          사진이나 가격이 없는 {left}개는 뺐어요. 상품 등록에서 하나씩 가져올 수 있어요.
+          {file
+            ? `팔고 있지 않거나 사진·가격이 없는 ${left}개는 뺐어요.`
+            : `사진이나 가격이 없는 ${left}개는 뺐어요. 상품 등록에서 하나씩 가져올 수 있어요.`}
         </p>
       ) : null}
     </AppScreen>

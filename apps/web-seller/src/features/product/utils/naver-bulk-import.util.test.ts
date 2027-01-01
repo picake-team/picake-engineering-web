@@ -1,13 +1,13 @@
 import { describe, expect, it } from "vitest";
 import {
   CakeSizeDisplayName,
+  CustomOptionType,
   EnableStatus,
   ProductCategoryType,
   ProductType,
   type ProductResponseDto,
 } from "@/apps/web-seller/features/product/types/product.dto";
-import type { NaverProductListItemDto } from "@/apps/web-seller/features/product/types/product-naver.dto";
-import { newCakeSize } from "./cake-size.util";
+import { newCakeSize, setTier } from "./cake-size.util";
 import {
   canBulkImport,
   categoriesFromName,
@@ -16,17 +16,22 @@ import {
   isBulkCandidate,
   toBulkCreateRequest,
   type BulkCommonValues,
+  type BulkImportItem,
 } from "./naver-bulk-import.util";
 
 // 네이버 응답을 본뜬 예시(실제 매장 데이터 아님)
-const item = (over: Partial<NaverProductListItemDto> = {}): NaverProductListItemDto => ({
+const item = (over: Partial<BulkImportItem> = {}): BulkImportItem => ({
   itemKey: "shop-1",
   source: "SMARTSTORE",
   name: "환갑 떡케이크 2단 3호+1호",
   summary: null,
   priceText: "180,000원",
   price: 180000,
-  sizeHint: { displayName: CakeSizeDisplayName.SIZE_3, description: "3호+1호 2단" },
+  sizeHint: {
+    displayName: CakeSizeDisplayName.SIZE_3,
+    topDisplayName: CakeSizeDisplayName.SIZE_1,
+    description: "3호+1호 2단",
+  },
   imageUrl: "https://shop-phinf.pstatic.net/1.jpg",
   isClosed: false,
   linkedProduct: null,
@@ -38,14 +43,10 @@ const common = (over: Partial<BulkCommonValues> = {}): BulkCommonValues => ({
   orderMethod: "QUOTE",
   size: newCakeSize(CakeSizeDisplayName.SIZE_1),
   origin: "쌀: 국내산",
-  description: "",
   ...over,
 });
 
-const request = (
-  over: Partial<NaverProductListItemDto> = {},
-  values: Partial<BulkCommonValues> = {},
-) =>
+const request = (over: Partial<BulkImportItem> = {}, values: Partial<BulkCommonValues> = {}) =>
   toBulkCreateRequest({
     storeId: "s1",
     item: item(over),
@@ -79,16 +80,27 @@ describe("똑같이 넣을 것", () => {
       productType: ProductType.CUSTOM_CAKE,
       orderMethod: "QUOTE",
       cakeSizeOptions: [
-        { ...newCakeSize(CakeSizeDisplayName.SIZE_2), id: "z", price: 9000, description: "2단" },
+        {
+          ...newCakeSize(CakeSizeDisplayName.SIZE_2),
+          id: "z",
+          price: 9000,
+          description: "디자인 포함",
+          minPeople: 4,
+          maxPeople: 6,
+        },
       ],
       productNoticeOrigin: "쌀: 국내산",
     } as unknown as ProductResponseDto;
     expect(initialBulkCommon(latest)).toEqual({
       productType: ProductType.CUSTOM_CAKE,
       orderMethod: "QUOTE",
-      size: { ...newCakeSize(CakeSizeDisplayName.SIZE_2), description: "2단" },
+      size: {
+        ...newCakeSize(CakeSizeDisplayName.SIZE_2),
+        description: "디자인 포함",
+        minPeople: 4,
+        maxPeople: 6,
+      },
       origin: "쌀: 국내산",
-      description: "",
     });
   });
 
@@ -98,6 +110,15 @@ describe("똑같이 넣을 것", () => {
     expect(getBulkCommonProblem(first)).toBe("종류를 골라 주세요");
     expect(getBulkCommonProblem({ ...common(), origin: " " })).toBe("원산지를 넣어 주세요");
     expect(getBulkCommonProblem(common())).toBeNull();
+  });
+
+  it("2단은 지름을 묻지 않는다", () => {
+    const { SIZE_1, SIZE_2 } = CakeSizeDisplayName;
+    const tier = setTier(newCakeSize(SIZE_2), SIZE_2, SIZE_1);
+    expect(getBulkCommonProblem(common({ size: tier }))).toBeNull();
+    expect(getBulkCommonProblem(common({ size: { ...newCakeSize(SIZE_2), lengthCm: 0 } }))).toBe(
+      "지름(cm)을 넣어 주세요",
+    );
   });
 });
 
@@ -115,9 +136,42 @@ describe("toBulkCreateRequest", () => {
       naverBizItemId: "shop-1",
       productCategoryTypes: [ProductCategoryType.THANKS, ProductCategoryType.TWO_TIER],
       cakeSizeOptions: [
-        { displayName: CakeSizeDisplayName.SIZE_3, lengthCm: 21, description: "3호+1호 2단" },
+        {
+          displayName: CakeSizeDisplayName.SIZE_3,
+          topDisplayName: CakeSizeDisplayName.SIZE_1,
+          lengthCm: 0,
+          description: "",
+        },
       ],
+      customOptions: [],
     });
+  });
+
+  it("파일에서 읽은 상품은 정가·사이즈·옵션까지 넣는다", () => {
+    const sizes = [
+      newCakeSize(CakeSizeDisplayName.SIZE_1),
+      newCakeSize(CakeSizeDisplayName.SIZE_2),
+    ];
+    const flavor = {
+      visible: EnableStatus.ENABLE,
+      type: CustomOptionType.SINGLE_SELECT,
+      name: "맛",
+      required: true,
+      choices: [{ visible: EnableStatus.ENABLE, label: "백설기", price: 0 }],
+    };
+    const created = request({
+      price: 45000,
+      file: {
+        originalPrice: 50000,
+        imageUrls: [],
+        sizes,
+        options: [flavor],
+        optionsSkipped: false,
+      },
+    });
+    expect(created).toMatchObject({ originalPrice: 50000, salePrice: 45000 });
+    expect(created.cakeSizeOptions).toEqual(sizes);
+    expect(created.customOptions).toEqual([flavor]);
   });
 
   it("이름에 사이즈가 없으면 똑같이 넣을 사이즈", () => {
@@ -128,8 +182,9 @@ describe("toBulkCreateRequest", () => {
     expect(request({}, { productType: ProductType.BASIC_CAKE }).orderMethod).toBe("RESERVATION");
   });
 
-  it("메뉴는 번호가 순번뿐이라 연결을 남기지 않는다", () => {
+  it("메뉴·번호 없는 파일은 순번뿐이라 연결을 남기지 않는다", () => {
     expect(request({ source: "MENU", itemKey: "menu-1" })).not.toHaveProperty("naverBizItemId");
+    expect(request({ itemKey: "row-3" })).not.toHaveProperty("naverBizItemId");
   });
 });
 
