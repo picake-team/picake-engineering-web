@@ -131,3 +131,9 @@ export const MAP_LIST_SIZE_OPTIONS: string[] = ["도시락", "미니", "1호", "
  * 검색·지도 필터의 카테고리(모든 값, 묶음 순서). 묶음은 PRODUCT_CATEGORY_GROUPS(상황·디자인·서비스)
  */
 export const MAP_LIST_CATEGORY_OPTIONS = PRODUCT_CATEGORY_OPTIONS;
+
+/** 입점 가게 마커·이름을 미입점 위에 그리는 순서(내 위치 점은 이보다 하나 위) */
+export const MAP_STORE_Z_INDEX = 2;
+
+/** 지도를 이만큼 넓히면(카카오 지도 단계, 클수록 넓음) 미입점 이름을 숨기고 점만 보인다 */
+export const MAP_UNENTERED_NAME_HIDE_LEVEL = 7;

@@ -7,7 +7,8 @@
  *   — 두 줄은 어느 탭에서든 흰색(2026-12-06~31에는 홈 탭에서 지금 배너의 맨 위 색을 따라갔다)
  * → [홈 탭] 배너(화면 끝까지, 아래 흰 판이 30px 겹침) → 흰 판에 검색창 · "요즘 뜨는" 띠(12-13, 순위가 있을 때만) · 카테고리 15칸
  *   (5칸 × 3줄, 위 20 · 검색창 44 · 6 · 띠 40 · 6 · 아이콘 · 아래 32 — 띠가 없으면 검색창과 아이콘 사이 24)
- *   → 회색 띠 → 어느 동네(명소 사진 두 줄, 누르면 그 동네 케이크 목록) → 이런 디자인(카드 줄 끝에 견적 카드)
+ *   → 회색 띠 → 새로 들어온 가게(2027-01-02, 만든 지 90일 안 — 없으면 칸을 그리지 않음)
+ *   → 어느 동네(명소 사진 두 줄, 누르면 그 동네 케이크 목록) → 이런 디자인(카드 줄 끝에 견적 카드)
  *   (어떤 날 칸은 12-13 운영자 "주석 처리해서 안 보이게" — 코드는 남겨 둠)
  *   → 바로 예약할 수 있는 케이크(3열 6개, 고른 동네로 거르고 없으면 칸을 그리지 않음).
  *   회색 띠는 흰 판 아래 하나뿐이고 칸 사이는 흰 여백 46(11-30 동네·어떤 날, 12-06 이런 디자인 위아래도 뺌)
@@ -42,11 +43,13 @@ import {
   ReserveCakeSection,
   SectionTitle,
 } from "@/apps/web-user/features/home/components/HomeParts";
+import { NewStoreSection } from "@/apps/web-user/features/home/components/NewStoreSection";
 import { HomeTrendBand } from "@/apps/web-user/features/search-trend/components/HomeTrendBand";
 import { useSearchTrends } from "@/apps/web-user/features/search-trend/hooks/queries/useSearchTrends";
 import type { SearchTrends } from "@/apps/web-user/features/search-trend/types/search-trend.type";
 import { visibleTrendItems } from "@/apps/web-user/features/search-trend/utils/search-trend.util";
 import { QuoteDraftCard } from "@/apps/web-user/features/quote/components/entry/QuoteDraftCard";
+import type { StoreListResponse } from "@/apps/web-user/features/store/types/store.type";
 
 /** 상품·디자인을 보고 뒤로 오면 보던 탭 그대로(새로 들어오면 "홈") */
 const HOME_TAB_KEY = "picake:homeTab";
@@ -85,11 +88,14 @@ const NO_SEASONS: SeasonKey[] = [];
 export default function HomeScreen({
   initialBanners,
   initialTrends,
+  initialStores,
   seasons = NO_SEASONS,
 }: {
   initialBanners?: HomeBanner[];
   /** 요즘 뜨는 검색어(서버가 미리 받아 띠가 첫 HTML에 들어간다 — 늦게 끼어들며 아이콘이 밀리지 않게) */
   initialTrends?: SearchTrends | null;
+  /** 새로 들어온 순 가게(서버가 미리 받아 "새로 들어온 가게" 칸이 첫 HTML에 들어간다) */
+  initialStores?: StoreListResponse | null;
   /** 지금 철(season.constant). "어떤 날" 맨 앞 칸·카테고리 아이콘·디자인 카드가 따라 바뀐다. 서버가 날짜로 정해 넘긴다 */
   seasons?: SeasonKey[];
 }) {
@@ -156,6 +162,8 @@ export default function HomeScreen({
               </div>
             </div>
             <GrayBand />
+            {/* 아래 18 + 다음 칸 위 28 = 다른 칸과 같은 46 */}
+            <NewStoreSection initialStores={initialStores} className="pb-[18px] pt-[28px]" />
             {/* 칸 사이는 띠 없이 흰 여백(캐치테이블처럼): 동네·어떤 날 11-30 운영자 1번, 이런 디자인 위아래 12-06 3번 */}
             <section className="pb-[18px] pt-[28px]">
               <SectionTitle title="어느 동네 케이크를 찾으세요?" />

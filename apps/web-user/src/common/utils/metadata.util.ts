@@ -8,6 +8,10 @@ import {
 const DEFAULT_DESCRIPTION =
   "픽케이크(Picake)에서 내 주변 케이크 가게를 찾고 예약하세요. 생일케이크, 레터링케이크, 커스텀케이크 등 다양한 케이크를 간편하게 예약할 수 있어요.";
 
+/** 읽는 글자(한글·영문·한자·가나·숫자·문장 부호)가 아닌 것 */
+const DECORATIONS =
+  /[^\p{Script=Hangul}\p{Script=Latin}\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}0-9\p{P}\p{Sc}\s~+=<>%|]/gu;
+
 export function toAbsoluteUrl(path: string): string {
   if (path.startsWith("http://") || path.startsWith("https://")) return path;
   return `${SITE_BASE_URL}${path.startsWith("/") ? path : `/${path}`}`;
@@ -23,6 +27,8 @@ export function toMetaDescription(
   const plain = text
     .replace(/<[^>]*>/g, " ")
     .replace(/&nbsp;/g, " ")
+    // 사장님이 소개에 넣은 꾸밈 글자(୨୧ ✿ 이모지)는 검색 결과·링크 미리보기에서 깨져 보여 뺀다
+    .replace(DECORATIONS, " ")
     .replace(/\s+/g, " ")
     .trim();
 
