@@ -2,6 +2,7 @@ import type { OrderResponseDto } from "@/apps/web-seller/features/order/types/or
 import { OrderStatus } from "@/apps/web-seller/features/order/types/order.dto";
 import { getOrderStatusLabel } from "@/apps/web-seller/features/order/utils/order-status-ui.util";
 import type { StoreBusinessCalendarDto } from "@/apps/web-seller/features/store/types/store.dto";
+import { effectiveRule } from "@/apps/web-seller/features/store/utils/business-day.util";
 import {
   formatSeoulPickupHm,
   isFullDayBusinessWindow,
@@ -38,28 +39,6 @@ function getSeoulMinuteOfDay(pickupUtc: Date | string): number {
   return h * 60 + m;
 }
 
-function getSeoulWeekday(pickupUtc: Date | string): number {
-  const d = typeof pickupUtc === "string" ? new Date(pickupUtc) : pickupUtc;
-  const parts = new Intl.DateTimeFormat("en-US", {
-    timeZone: "Asia/Seoul",
-    weekday: "short",
-  }).formatToParts(d);
-  const wk = (parts.find((p) => p.type === "weekday")?.value ?? "Sun")
-    .toLowerCase()
-    .replace(/\./g, "")
-    .slice(0, 3);
-  const weekdayMap: Record<string, number> = {
-    sun: 0,
-    mon: 1,
-    tue: 2,
-    wed: 3,
-    thu: 4,
-    fri: 5,
-    sat: 6,
-  };
-  return weekdayMap[wk] ?? 0;
-}
-
 function isMinuteWithinBusinessWindow(
   minuteOfDay: number,
   openHhmm: string,
@@ -76,26 +55,8 @@ export function pickupFitsStoreBusinessCalendarDto(
   pickupUtc: Date | string,
   calendar: StoreBusinessCalendarDto,
 ): boolean {
-  const dateKey = toSeoulDateKeyFromUtc(pickupUtc);
-  const minuteOfDay = getSeoulMinuteOfDay(pickupUtc);
-  const weekday = getSeoulWeekday(pickupUtc);
-
-  const override = calendar.dayOverrides.find((o) => o.date === dateKey);
-  if (override) {
-    if (!override.isOpen) return false;
-    if (!override.openTime || !override.closeTime) return false;
-    return isMinuteWithinBusinessWindow(minuteOfDay, override.openTime, override.closeTime);
-  }
-
-  if (calendar.weeklyClosedWeekdays.includes(weekday)) {
-    return false;
-  }
-
-  return isMinuteWithinBusinessWindow(
-    minuteOfDay,
-    calendar.standardOpenTime,
-    calendar.standardCloseTime,
-  );
+  const { isOpen, start, end } = effectiveRule(toSeoulDateKeyFromUtc(pickupUtc), calendar);
+  return isOpen && isMinuteWithinBusinessWindow(getSeoulMinuteOfDay(pickupUtc), start, end);
 }
 
 export function findCalendarOrderConflicts(

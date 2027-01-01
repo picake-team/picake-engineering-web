@@ -30,6 +30,29 @@ describe("그날만 영업 바꾸기", () => {
     expect(next.standardOpenTime).toBe("10:00");
   });
 
+  it("요일마다 다른 시간은 그대로 두고, 그 요일의 평소 시간과 견준다", () => {
+    const weekdayHours = [{ weekday: 2, openTime: "12:00", closeTime: "18:00" }];
+    const withTuesday = { ...cal, weekdayHours };
+    expect(draftForDay(withTuesday, "2026-11-24")).toEqual({
+      mode: "base",
+      start: "12:00",
+      end: "18:00",
+    });
+    const same = calendarWithDay(withTuesday, "2026-11-24", {
+      mode: "open",
+      start: "12:00",
+      end: "18:00",
+    });
+    expect(same).toEqual(withTuesday);
+    const changed = calendarWithDay(withTuesday, "2026-11-24", {
+      mode: "open",
+      start: "10:00",
+      end: "20:00",
+    });
+    expect(changed.weekdayHours).toEqual(weekdayHours);
+    expect(changed.dayOverrides.map((day) => day.date)).toEqual(["2026-11-24", "2026-11-25"]);
+  });
+
   it("쉬는 요일에 그날만 연다", () => {
     const next = calendarWithDay(cal, "2026-11-22", { mode: "open", start: "10:00", end: "20:00" });
     expect(next.dayOverrides).toContainEqual({

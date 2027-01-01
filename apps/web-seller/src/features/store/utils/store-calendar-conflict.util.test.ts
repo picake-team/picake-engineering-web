@@ -32,6 +32,23 @@ describe("영업 캘린더 겹침 검사(화면) — 앞으로의 픽업만(서�
     expect(conflicts.map((c) => c.orderId)).toEqual(["future"]);
   });
 
+  it("요일마다 다른 시간 밖의 예약도 알려 준다", () => {
+    const shortSaturday: StoreBusinessCalendarDto = {
+      weeklyClosedWeekdays: [],
+      standardOpenTime: "11:00",
+      standardCloseTime: "19:00",
+      weekdayHours: [{ weekday: 6, openTime: "11:00", closeTime: "14:00" }],
+      dayOverrides: [],
+    };
+    // 2026-11-21(토) 15:00, 2026-11-20(금) 15:00
+    const conflicts = findCalendarOrderConflicts(
+      shortSaturday,
+      [order("sat", "2026-11-21T06:00:00.000Z"), order("fri", "2026-11-20T06:00:00.000Z")],
+      now,
+    );
+    expect(conflicts.map((c) => c.orderId)).toEqual(["sat"]);
+  });
+
   it("끝난 상태(픽업 완료)는 앞으로의 픽업이어도 막지 않는다", () => {
     const conflicts = findCalendarOrderConflicts(
       allClosed,
