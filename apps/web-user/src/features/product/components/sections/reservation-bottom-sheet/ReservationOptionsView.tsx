@@ -98,7 +98,8 @@ export function ReservationOptionsView({
   }, [dateSelectionSignal, selectedSizeId]);
 
   useEffect(() => {
-    if (selectedSizeId && !prevSelectedSizeRef.current) {
+    // 예약한 옵션을 바꾸는 창은 고른 사이즈가 조금 뒤에 채워질 뿐이라 옮기지 않는다(글 칸으로 가면 키보드가 뜬다)
+    if (selectedSizeId && !prevSelectedSizeRef.current && !hideDatePicker) {
       scrollToOption(customOptions.find((option) => !selections[option.id]));
     }
     prevSelectedSizeRef.current = selectedSizeId;
