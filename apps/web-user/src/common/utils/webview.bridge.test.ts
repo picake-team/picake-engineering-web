@@ -15,8 +15,7 @@ import { hasLocationGranted } from "@/apps/web-user/common/utils/location-permis
 import {
   registerPushDevice,
   requestLocationFromApp,
-  setAppStatusBar,
-  resetAppStatusBarOnPageLoad,
+  resetAppStatusBar,
 } from "@/apps/web-user/common/utils/webview.bridge";
 
 /** 앱 안처럼: window.PicakeApp + 위치 허용 기억용 저장소 */
@@ -229,49 +228,28 @@ describe("앱 위치", () => {
   });
 });
 
-describe("상태 표시줄 색 (손님 앱 1.0.2부터)", () => {
-  it("앱에 메서드가 있으면 바탕색(대문자)·글자색을 넘긴다", () => {
+describe("상태 표시줄 색 되돌리기 (손님 앱 1.0.2부터)", () => {
+  it("흰 바탕·검정 글자로 되돌린다(예전 웹의 홈이 보낸 배너 색이 남지 않게)", () => {
     const setStatusBar = vi.fn().mockResolvedValue(undefined);
     stubApp({ setStatusBar });
-    setAppStatusBar("#231b18", "light");
-    expect(setStatusBar).toHaveBeenCalledWith({ color: "#231B18", content: "light" });
+    resetAppStatusBar();
+    expect(setStatusBar).toHaveBeenCalledTimes(1);
+    expect(setStatusBar).toHaveBeenCalledWith({ color: "#FFFFFF", content: "dark" });
   });
 
   it("메서드가 없는 예전 앱·앱 밖이면 아무것도 하지 않는다", () => {
     stubApp({ getDeviceId: vi.fn() });
-    expect(() => setAppStatusBar("#FFFFFF", "dark")).not.toThrow();
+    expect(() => resetAppStatusBar()).not.toThrow();
     stubApp(null);
-    expect(() => setAppStatusBar("#FFFFFF", "dark")).not.toThrow();
-  });
-
-  it("#RRGGBB가 아니면 부르지 않는다", () => {
-    const setStatusBar = vi.fn().mockResolvedValue(undefined);
-    stubApp({ setStatusBar });
-    setAppStatusBar("red", "dark");
-    setAppStatusBar("#fff", "dark");
-    expect(setStatusBar).not.toHaveBeenCalled();
+    expect(() => resetAppStatusBar()).not.toThrow();
   });
 
   it("앱이 실패해도 던지지 않는다", async () => {
     const setStatusBar = vi.fn().mockRejectedValue(withCode("failed"));
     stubApp({ setStatusBar });
-    setAppStatusBar("#EEEAE6", "dark");
+    resetAppStatusBar();
     await Promise.resolve();
     await Promise.resolve();
     expect(console.warn).toHaveBeenCalled();
-  });
-
-  it("홈이 아닌 페이지를 새로 열면 흰 바탕·검정 글자로 되돌린다(앞 페이지 색이 남지 않게)", () => {
-    const setStatusBar = vi.fn().mockResolvedValue(undefined);
-    stubApp({ setStatusBar });
-    resetAppStatusBarOnPageLoad("/order/abc");
-    expect(setStatusBar).toHaveBeenCalledWith({ color: "#FFFFFF", content: "dark" });
-  });
-
-  it("홈은 홈 화면이 직접 보내므로 건너뛴다", () => {
-    const setStatusBar = vi.fn().mockResolvedValue(undefined);
-    stubApp({ setStatusBar });
-    resetAppStatusBarOnPageLoad("/");
-    expect(setStatusBar).not.toHaveBeenCalled();
   });
 });

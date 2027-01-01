@@ -24,7 +24,6 @@ import { trackEvent } from "@/apps/web-user/common/utils/analytics.util";
 import { RegionEmptyState } from "@/apps/web-user/common/components/region/RegionEmptyState";
 import { useUserCurrentLocationStore } from "@/apps/web-user/common/store/user-current-location.store";
 import type { HomeTabName } from "@/apps/web-user/common/types/analytics.type";
-import type { HomeTopTone } from "@/apps/web-user/features/home/utils/home-top-tone.util";
 import { CakeListItem } from "@/apps/web-user/features/product/components/cards/CakeListItem";
 import { CakeGridCard } from "@/apps/web-user/features/product/components/cards/CakeGridCard";
 import { useStoreRegions } from "@/apps/web-user/features/store/hooks/queries/useStoreRegions";
@@ -65,32 +64,6 @@ export function SectionTitle({ title, right }: { title: string; right?: React.Re
   );
 }
 
-/**
- * 맨 위 줄·탭 글씨 색(톤마다). 흰 톤은 지금까지의 흰 머리줄.
- * 색 바탕에서는 회색 대신 글씨 색을 흐리게 써서 배너 색이 중간 밝기여도 읽힌다
- * (안 고른 탭 4.5:1 이상 — 12-06 검증 배너 #94B6C8에서 gray-600은 2.6:1, 검정 75%는 4.6:1)
- */
-const TOP_TONE = {
-  white: {
-    text: "text-gray-900",
-    tabOn: "text-gray-900 shadow-[inset_0_-2px_0_theme(colors.gray.900)]",
-    tabOff: "text-gray-500",
-  },
-  light: {
-    text: "text-gray-900",
-    tabOn: "text-gray-900 shadow-[inset_0_-2px_0_theme(colors.gray.900)]",
-    tabOff: "text-gray-900/75",
-  },
-  dark: {
-    text: "text-white",
-    tabOn: "text-white shadow-[inset_0_-2px_0_#fff]",
-    tabOff: "text-white/80",
-  },
-} as const satisfies Record<HomeTopTone, Record<string, string>>;
-
-/** 색이 바뀔 때(배너 넘김·내림) 스르륵. "동작 줄이기"면 바로 바뀐다 */
-const TONE_TRANSITION = "transition-colors duration-slow ease-enter motion-reduce:transition-none";
-
 /** 홈 검색 입구(흰 판 검색창 · 맨 위 줄 돋보기) 공통: 검색 페이지로 가면서 키보드를 누른 순간에 미리 띄운다 */
 function useOpenSearch() {
   const router = useRouter();
@@ -107,32 +80,15 @@ function useOpenSearch() {
  * 동네는 12-06 시안 4번 그대로 — 검색 화면 머리줄 동네 버튼과 같은 모양(핀 20 · 이름 16 굵게 · ▾ 20, 길면 …).
  * 검색창은 12-13 운영자 "검색 영역만 아이콘 위로, 예전 그 자리 검색 인풋 그대로"로 흰 판(`HomeSearchBox`)에 되돌렸고,
  * 그 검색창이 이 줄 아래로 지나가면(또는 검색창이 없는 다른 탭이면) 알림 왼쪽에 돋보기가 나온다(11-29~12-06과 같음).
- * 바탕은 홈 탭에서 지금 배너의 맨 위 색(`bg`)을 따라가고, 흰 판이 이 줄에 닿을 만큼 내리면 흰색으로 돌아온다
+ * 바탕은 늘 흰색(2027-01-01 운영자 시안 1번 — 배너가 넘어갈 때마다 색이 바뀌던 12-06 모양을 되돌림)
  */
-export function HomeTopBar({
-  bg,
-  tone,
-  showSearchIcon,
-}: {
-  bg: string | null;
-  tone: HomeTopTone;
-  showSearchIcon: boolean;
-}) {
+export function HomeTopBar({ showSearchIcon }: { showSearchIcon: boolean }) {
   const openSearch = useOpenSearch();
   const { data: unread = 0 } = useAlarmUnreadCount();
   const label = useUserCurrentLocationStore((s) => s.regionLabel);
   const openRegionSheet = useUserCurrentLocationStore((s) => s.openRegionSheet);
-  const t = TOP_TONE[tone];
   return (
-    <header
-      className={cn(
-        "sticky top-0 z-50 flex h-[56px] items-center gap-4 px-5",
-        tone === "white" && "bg-white",
-        TONE_TRANSITION,
-        t.text,
-      )}
-      style={tone === "white" || !bg ? undefined : { backgroundColor: bg }}
-    >
+    <header className="sticky top-0 z-50 flex h-[56px] items-center gap-4 bg-white px-5 text-gray-900">
       {/* 검색창이 빠져 동네 이름은 돋보기·알림 앞까지 쓴다(넘치면 …) */}
       <button
         type="button"
@@ -298,16 +254,10 @@ export const HOME_TABS: { key: HomeTabName; label: string }[] = [
 export function HomeTabs({
   value,
   onChange,
-  bg = null,
-  tone = "white",
 }: {
   value: HomeTabName;
   onChange: (next: HomeTabName) => void;
-  /** 홈 탭에서 지금 배너의 맨 위 색(맨 위 줄과 같은 색, 12-06 시안 4번). 없으면 흰 바탕 + 아래 선 */
-  bg?: string | null;
-  tone?: HomeTopTone;
 }) {
-  const t = TOP_TONE[bg ? tone : "white"];
   // 고른 탭이 화면 밖(글씨를 키운 기기에서 넘친 "디자인 모음")이면 옆으로 밀어 다 보이게(위아래로는 움직이지 않는다)
   const listRef = useRef<HTMLDivElement>(null);
   useEffect(() => {
@@ -329,12 +279,7 @@ export function HomeTabs({
     // 내릴 때 위에 붙지 않는다(26번: 붙는 건 맨 위 줄만)
     <div
       ref={listRef}
-      className={cn(
-        "scrollbar-hide relative h-11 overflow-x-auto",
-        TONE_TRANSITION,
-        bg ? "" : "border-b border-gray-100 bg-white",
-      )}
-      style={bg ? { backgroundColor: bg } : undefined}
+      className="scrollbar-hide relative h-11 overflow-x-auto border-b border-gray-100 bg-white"
     >
       <div
         role="tablist"
@@ -354,8 +299,9 @@ export function HomeTabs({
               onClick={() => onChange(key)}
               className={cn(
                 "shrink-0 whitespace-nowrap text-sm",
-                TONE_TRANSITION,
-                selected ? cn("font-bold", t.tabOn) : cn("font-medium", t.tabOff),
+                selected
+                  ? "font-bold text-gray-900 shadow-[inset_0_-2px_0_theme(colors.gray.900)]"
+                  : "font-medium text-gray-500",
               )}
             >
               {label}
