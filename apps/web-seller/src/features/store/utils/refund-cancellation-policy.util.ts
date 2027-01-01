@@ -100,19 +100,22 @@ export function trimRefundPolicyForSave(
 }
 
 /**
- * 자주 쓰는 규정(떡·크림 케이크 가게 15곳 규정을 모아 정함, 2027-01-01). 누르면 아래 줄이 채워지고 그대로 고칠 수 있다.
+ * 자주 쓰는 규정(떡·크림 케이크 가게 15곳 규정을 모아 정함, 2027-01-01). 카드를 고르면 아래 세 줄로 저장된다.
  * 손님 화면에는 "픽업 7일 전 | 이날까지 취소하면 전액 환불"로 보인다.
  * "주문제작이라 환불 불가"는 쓰지 않는다: 공정위 지침(2026-12-31)이 그 이유만으로 막는 것을 하면 안 되는 예로 든다.
  * 이유는 재료 준비·제작 시작으로 적는다.
  */
 export const REFUND_PRESETS: readonly {
   value: string;
+  /** 카드 제목과 아래 두 줄 */
   label: string;
+  lines: readonly string[];
   rules: readonly RefundRuleItemDto[];
 }[] = [
   {
     value: "week",
-    label: "7일 전까지 전액",
+    label: "7일 전까지 전액 환불",
+    lines: ["4일 전까지 50% 환불", "3일 전부터는 재료를 준비해 환불이 어려워요"],
     rules: [
       { daysBeforePickup: 7, refundDescription: "이날까지 취소하면 전액 환불" },
       { daysBeforePickup: 4, refundDescription: "이날까지 취소하면 50% 환불" },
@@ -121,7 +124,8 @@ export const REFUND_PRESETS: readonly {
   },
   {
     value: "short",
-    label: "3일 전까지 전액",
+    label: "3일 전까지 전액 환불",
+    lines: ["2일 전까지 50% 환불", "1일 전부터는 제작을 시작해 환불이 어려워요"],
     rules: [
       { daysBeforePickup: 3, refundDescription: "이날까지 취소하면 전액 환불" },
       { daysBeforePickup: 2, refundDescription: "이날까지 취소하면 50% 환불" },
@@ -130,7 +134,13 @@ export const REFUND_PRESETS: readonly {
   },
 ];
 
-/** 지금 규정이 자주 쓰는 규정 그대로인지(고른 칩 표시). 한 글자라도 고쳤으면 "" */
+/** 아직 아무것도 안 적은 처음 상태(빈 줄 하나) — 카드도 고르지 않은 것으로 본다 */
+export function isRefundPolicyBlank(policy: RefundCancellationPolicyDto): boolean {
+  const [first, ...rest] = policy.rules ?? [];
+  return !first || (rest.length === 0 && !first.refundDescription.trim());
+}
+
+/** 지금 규정이 자주 쓰는 규정 그대로인지(고른 카드 표시). 한 글자라도 고쳤으면 "" */
 export function matchRefundPreset(policy: RefundCancellationPolicyDto): string {
   const same = REFUND_PRESETS.find(
     ({ rules }) =>

@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import {
   applyRefundPreset,
   findRefundRuleProblem,
+  isRefundPolicyBlank,
   matchRefundPreset,
   REFUND_PRESETS,
   trimRefundPolicyForSave,
@@ -47,7 +48,7 @@ describe("환불 규정 저장", () => {
 });
 
 describe("자주 쓰는 환불 규정", () => {
-  it("고르면 그대로 저장할 수 있고, 고른 칩이 표시된다", () => {
+  it("고르면 그대로 저장할 수 있고, 고른 카드가 표시된다", () => {
     for (const { value } of REFUND_PRESETS) {
       const policy = applyRefundPreset(value)!;
       expect(findRefundRuleProblem(policy)).toBeNull();
@@ -65,6 +66,34 @@ describe("자주 쓰는 환불 규정", () => {
   it("주문제작이라는 이유만으로 막는 글은 쓰지 않는다(공정위 지침 2026-12-31)", () => {
     const text = REFUND_PRESETS.flatMap((p) => p.rules.map((r) => r.refundDescription)).join(" ");
     expect(text).not.toMatch(/주문\s?제작|불가/);
+  });
+});
+
+describe("isRefundPolicyBlank — 아직 안 고름", () => {
+  it("처음 상태(빈 줄 하나)만 빈 것으로 보고, 무엇이든 적으면 직접 정한 것으로 본다", () => {
+    expect(isRefundPolicyBlank({ rules: [] })).toBe(true);
+    expect(isRefundPolicyBlank({ rules: [{ daysBeforePickup: 0, refundDescription: " " }] })).toBe(
+      true,
+    );
+    expect(
+      isRefundPolicyBlank({ rules: [{ daysBeforePickup: 0, refundDescription: "상담 후 환불" }] }),
+    ).toBe(false);
+    expect(
+      isRefundPolicyBlank({
+        rules: [
+          { daysBeforePickup: 3, refundDescription: "" },
+          { daysBeforePickup: 1, refundDescription: "" },
+        ],
+      }),
+    ).toBe(false);
+  });
+
+  it("카드에 적힌 글과 저장되는 줄의 날짜가 같다", () => {
+    for (const { label, lines, rules } of REFUND_PRESETS) {
+      expect(label).toContain(`${rules[0].daysBeforePickup}일 전까지`);
+      expect(lines[0]).toContain(`${rules[1].daysBeforePickup}일 전까지 50%`);
+      expect(lines[1]).toContain(`${rules[2].daysBeforePickup}일 전부터`);
+    }
   });
 });
 
