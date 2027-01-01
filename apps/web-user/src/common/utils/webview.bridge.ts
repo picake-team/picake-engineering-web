@@ -51,11 +51,8 @@ interface PicakeApp {
    * 손님 앱 1.0.2부터. 상태 표시줄(시계 줄) 바탕색(`#RRGGBB`)과 글자색(content: "dark" 검정 · "light" 흰색).
    * 그 전 앱에는 없다(웹은 있을 때만 부른다)
    */
-  setStatusBar?(options: { color: string; content: StatusBarContent }): Promise<void>;
+  setStatusBar?(options: { color: string; content: "dark" | "light" }): Promise<void>;
 }
-
-/** 상태 표시줄 글자(시계·배터리) 색 */
-export type StatusBarContent = "dark" | "light";
 
 declare global {
   interface Window {
@@ -178,31 +175,18 @@ export async function openExternalInApp(url: string): Promise<void> {
 // 상태 표시줄(시계 줄)
 // ============================================================================
 
-/** 상태 표시줄 기본: 흰 바탕 + 검정 글자(앱이 켤 때와 같음) */
-export const DEFAULT_STATUS_BAR = { color: "#FFFFFF", content: "dark" } as const;
-
-const HEX_COLOR = /^#[0-9a-f]{6}$/i;
-
 /**
- * 앱의 상태 표시줄 바탕·글자색을 바꾼다(홈 맨 위 줄이 배너 색을 따라갈 때, 2026-12-06 운영자).
+ * 앱의 상태 표시줄을 흰 바탕 + 검정 글자로 되돌린다(앱이 켤 때와 같음). 페이지를 통째로 새로 열 때마다 한 번 부른다.
+ * 2027-01-01부터 홈 맨 위가 늘 흰색이라 다른 색을 보내는 곳은 없다. 다만 그 전 웹(홈이 배너 색을 보내던 것)을 띄운 채 켜져 있던
+ * 앱이 이 웹으로 넘어오면, 그때 색이 앱을 껐다 켤 때까지 남는다.
  * 앱 밖이거나 메서드가 없는 예전 앱(1.0.1까지)이면 아무것도 하지 않는다. 실패해도 화면은 그대로 둔다
  */
-export function setAppStatusBar(color: string, content: StatusBarContent): void {
+export function resetAppStatusBar(): void {
   const app = getPicakeApp();
-  if (typeof app?.setStatusBar !== "function" || !HEX_COLOR.test(color)) return;
-  app.setStatusBar({ color: color.toUpperCase(), content }).catch((error: unknown) => {
-    console.warn("[PicakeApp] 상태 표시줄 색 바꾸기 실패", errorCode(error));
+  if (typeof app?.setStatusBar !== "function") return;
+  app.setStatusBar({ color: "#FFFFFF", content: "dark" }).catch((error: unknown) => {
+    console.warn("[PicakeApp] 상태 표시줄 색 되돌리기 실패", errorCode(error));
   });
-}
-
-/**
- * 웹뷰가 페이지를 통째로 새로 열 때(켜져 있는 앱에서 알림톡·앱 링크를 누름, 로그인이 풀려 로그인 화면으로) 한 번 부른다.
- * 홈이 떠날 때 되돌리는 것은 화면 안 이동에서만 돌아서, 그대로 두면 홈 배너 색 시계 줄이 다음 페이지에 남는다.
- * 홈("/")이면 건너뛴다 — 홈 화면이 처음 그릴 때 배너 색이나 흰색을 직접 보낸다(같이 보내면 홈을 새로 열 때 깜빡임)
- */
-export function resetAppStatusBarOnPageLoad(pathname: string): void {
-  if (pathname === "/") return;
-  setAppStatusBar(DEFAULT_STATUS_BAR.color, DEFAULT_STATUS_BAR.content);
 }
 
 // ============================================================================
