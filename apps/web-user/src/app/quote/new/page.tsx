@@ -43,6 +43,8 @@ import { pickupWindow } from "@/apps/web-user/features/quote/utils/quote-time.ut
 import {
   draftHeadline,
   hasDraftContent,
+  quoteProductId,
+  quoteTargetProps,
 } from "@/apps/web-user/features/quote/utils/quote-draft.util";
 
 /** 쓰던 요청서 한 줄: "11월 15일(일) 픽업 · 성수동2가 요청서를 쓰고 있었어요" */
@@ -279,6 +281,7 @@ function QuoteNewContent() {
       total_steps: order.length,
       entry_point: entryPoint(draft.entry),
       only_store: draft.onlyDesignatedStores,
+      ...quoteTargetProps(draft),
     });
   }, [initDone, pendingInit, current, position, order.length]);
 
@@ -322,13 +325,16 @@ function QuoteNewContent() {
       trackEvent("fail_quote_request", {
         entry_point: entryPoint(draft.entry),
         fail_reason: "pickup_time",
+        ...quoteTargetProps(draft),
       });
       stepHistory.backTo(1);
       return;
     }
     sendingRef.current = true;
     const entry = entryPoint(draft.entry);
+    const target = quoteTargetProps(draft);
     trackEvent("request_quote_request", {
+      ...target,
       entry_point: entry,
       only_store: draft.onlyDesignatedStores,
       photo_count: draft.photos.length,
@@ -337,9 +343,7 @@ function QuoteNewContent() {
       // 사진 보고 채우는 칸은 설명 하나(11-14부터): 채운 그대로 보내면 1
       auto_filled_count: isAutoFilled("description", draft, draft.autoFill) ? 1 : 0,
     });
-    const sendProductId = Boolean(
-      draft.productId && draft.onlyDesignatedStores && draft.stores.length === 1,
-    );
+    const productId = quoteProductId(draft);
     create.mutate(
       {
         photos: draft.photos,
@@ -384,10 +388,8 @@ function QuoteNewContent() {
           budgetMin: draft.budgetMin,
           budgetMax: draft.budgetMax >= QUOTE_LIMITS.BUDGET_MAX ? undefined : draft.budgetMax,
           requestNote: draft.requestNote.trim() || undefined,
-          entry:
-            (draft.entry === "PRODUCT" && !sendProductId ? undefined : draft.entry) ?? undefined,
-          // 상품 화면에서 연 요청(기획 I-01): 서버는 "이 가게에만" 그 상품의 가게 하나일 때만 받는다
-          productId: sendProductId ? (draft.productId ?? undefined) : undefined,
+          entry: (draft.entry === "PRODUCT" && !productId ? undefined : draft.entry) ?? undefined,
+          productId,
           photoDetails: draft.photos.length
             ? draft.photos.map((p) => ({
                 designId: p.designId ?? null,
@@ -398,7 +400,11 @@ function QuoteNewContent() {
       },
       {
         onSuccess: (res) => {
-          trackEvent("success_quote_request", { quote_request_id: res.id, entry_point: entry });
+          trackEvent("success_quote_request", {
+            quote_request_id: res.id,
+            entry_point: entry,
+            ...target,
+          });
           sentRef.current = true;
           stepHistory.leave(() => {
             reset();
@@ -409,7 +415,11 @@ function QuoteNewContent() {
           sendingRef.current = false;
         },
         onError: (error) => {
-          trackEvent("fail_quote_request", { entry_point: entry, fail_reason: "api_error" });
+          trackEvent("fail_quote_request", {
+            entry_point: entry,
+            fail_reason: "api_error",
+            ...target,
+          });
           showAlert({
             type: "error",
             title: "보내지 못했어요",

@@ -11,6 +11,7 @@ import { StoreInfo } from "@/apps/web-user/features/store/types/store.type";
 import { useInfiniteScroll } from "@/apps/web-user/common/hooks/useInfiniteScroll";
 import { flattenAndDeduplicateInfiniteData } from "@/apps/web-user/common/utils/pagination.util";
 import { PATHS } from "@/apps/web-user/common/constants/paths.constant";
+import { productHrefFrom } from "@/apps/web-user/features/product/utils/product-entry-point.util";
 import { Icon } from "@/apps/web-user/common/components/icons";
 import { LikePop } from "@/apps/web-user/common/components/motion/LikePop";
 import { useOptimisticStoreLike } from "@/apps/web-user/features/like/hooks/useOptimisticStoreLike";
@@ -157,7 +158,7 @@ export function LikedStoreListSection() {
                   imageWidth={160}
                   imageHeight={120}
                   edgeToEdge={20}
-                  onImageClick={(image) => router.push(PATHS.PRODUCT.DETAIL(image.id))}
+                  onImageClick={(image) => router.push(productHrefFrom(image.id, "saved"))}
                 />
               )}
             </Link>

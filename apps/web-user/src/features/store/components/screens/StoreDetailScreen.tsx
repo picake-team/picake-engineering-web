@@ -49,12 +49,12 @@ export default function StoreDetailScreen({
   const productCount = productData?.pages[0]?.meta.totalItems ?? 0;
   const feedCount = feedData?.meta.totalItems ?? 0;
 
-  // 스토어 상세화면 노출
+  // 스토어 상세화면 노출. 데이터가 아니라 "받았는지"로 본다 — ♥를 누르면 새로 받아 한 번 더 남았다
+  const isDataLoaded = !!data;
   useEffect(() => {
-    if (data) {
-      trackEvent("view_store_detail", { store_id: storeId });
-    }
-  }, [data, storeId]);
+    if (!isDataLoaded) return;
+    trackEvent("view_store_detail", { store_id: storeId });
+  }, [isDataLoaded, storeId]);
 
   if (isLoading) {
     return <StoreDetailSkeleton />;
