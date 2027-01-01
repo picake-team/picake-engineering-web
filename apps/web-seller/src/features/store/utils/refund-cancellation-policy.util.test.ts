@@ -1,5 +1,9 @@
 import { describe, expect, it } from "vitest";
 import {
+  applyRefundPreset,
+  findRefundRuleProblem,
+  matchRefundPreset,
+  REFUND_PRESETS,
   trimRefundPolicyForSave,
   validateRefundCancellationPolicy,
 } from "./refund-cancellation-policy.util";
@@ -38,6 +42,41 @@ describe("환불 규정 저장", () => {
     } as unknown as StoreForm;
     expect(storeFormToUpdateRequest(form).refundCancellationPolicy).toEqual({
       rules: [{ daysBeforePickup: 1, refundDescription: "전액 환불" }],
+    });
+  });
+});
+
+describe("자주 쓰는 환불 규정", () => {
+  it("고르면 그대로 저장할 수 있고, 고른 칩이 표시된다", () => {
+    for (const { value } of REFUND_PRESETS) {
+      const policy = applyRefundPreset(value)!;
+      expect(findRefundRuleProblem(policy)).toBeNull();
+      expect(matchRefundPreset(policy)).toBe(value);
+    }
+  });
+
+  it("한 글자라도 고치면 표시가 꺼지고, 원본은 바뀌지 않는다", () => {
+    const policy = applyRefundPreset("week")!;
+    policy.rules[0].daysBeforePickup = 10;
+    expect(matchRefundPreset(policy)).toBe("");
+    expect(applyRefundPreset("week")!.rules[0].daysBeforePickup).toBe(7);
+  });
+
+  it("주문제작이라는 이유만으로 막는 글은 쓰지 않는다(공정위 지침 2026-12-31)", () => {
+    const text = REFUND_PRESETS.flatMap((p) => p.rules.map((r) => r.refundDescription)).join(" ");
+    expect(text).not.toMatch(/주문\s?제작|불가/);
+  });
+});
+
+describe("findRefundRuleProblem — 고칠 칸", () => {
+  it("몇 번째 줄의 어느 칸인지 알려 준다", () => {
+    const filled = { daysBeforePickup: 3, refundDescription: "전액 환불" };
+    expect(
+      findRefundRuleProblem({ rules: [filled, { daysBeforePickup: 1, refundDescription: " " }] }),
+    ).toMatchObject({ index: 1, field: "description" });
+    expect(findRefundRuleProblem({ rules: [{ ...filled, daysBeforePickup: NaN }] })).toMatchObject({
+      index: 0,
+      field: "days",
     });
   });
 });

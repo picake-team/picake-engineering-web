@@ -10,7 +10,17 @@ import type { ProductForm } from "@/apps/web-seller/features/product/types/produ
 import type {
   NaverProductDetailResponseDto,
   NaverProductOptionDto,
+  NaverProductSource,
+  NaverSizeHintDto,
 } from "@/apps/web-seller/features/product/types/product-naver.dto";
+import { newCakeSize } from "@/apps/web-seller/features/product/utils/cake-size.util";
+
+/** 화면에 보이는 출처 이름 */
+export const NAVER_SOURCE_LABEL: Record<NaverProductSource, string> = {
+  BOOKING: "네이버 예약",
+  SMARTSTORE: "스마트스토어",
+  MENU: "네이버 메뉴",
+};
 
 /** 상품 사진 최대 수 (대표 1 + 추가 7) */
 export const PRODUCT_MAX_IMAGES = 8;
@@ -48,7 +58,23 @@ export type NaverImportSelection = {
   optionChoices: OptionChoice[];
   /** 고른 옵션 ID */
   optionIds: string[];
+  /** 옵션이 없는 상품(스마트스토어·메뉴)의 가격과 이름에서 읽은 사이즈를 넣을지 */
+  usePlainPrice: boolean;
 };
+
+/** 옵션 없이 가격 하나만 있는 상품(스마트스토어·메뉴)의 가격 */
+export const plainPriceOf = (detail: NaverProductDetailResponseDto): number | null =>
+  detail.options.length === 0 && detail.suggestedSalePrice ? detail.suggestedSalePrice : null;
+
+/** 이름에서 읽은 사이즈를 사이즈 한 줄로. 이름에 "2단"만 있고 호수가 없으면 지금 사이즈에 설명만 붙인다 */
+export function sizeFromHint(
+  hint: NaverSizeHintDto | null | undefined,
+  fallback: CakeSizeOptionDto,
+): CakeSizeOptionDto {
+  if (!hint) return fallback;
+  const base = hint.displayName ? newCakeSize(hint.displayName) : fallback;
+  return { ...base, description: hint.description ?? base.description };
+}
 
 const normalize = (text: string | null | undefined) => (text ?? "").replace(/\s+/g, " ").trim();
 
@@ -137,7 +163,13 @@ export function defaultSelection(
     lengthCm: o.lengthCm,
   }));
   if (mode === "refresh") {
-    return { textKeys: [], imageIndexes: [], optionChoices, optionIds: [] };
+    return {
+      textKeys: [],
+      imageIndexes: [],
+      optionChoices,
+      optionIds: [],
+      usePlainPrice: false,
+    };
   }
   const textKeys = buildTextRows(detail, form)
     .filter((r) => r.status === "changed" && r.key !== "precautions")
@@ -150,6 +182,7 @@ export function defaultSelection(
       .slice(0, Math.min(room, NAVER_IMAGE_IMPORT_MAX)),
     optionChoices,
     optionIds: detail.options.filter((o) => o.selectedByDefault).map((o) => o.optionId),
+    usePlainPrice: plainPriceOf(detail) !== null,
   };
 }
 
@@ -303,10 +336,22 @@ export function applyNaverImport(
   } else if (base?.option.price) {
     // 사이즈 없이 기본 가격 옵션 하나가 이 상품의 가격
     setSalePrice(base.option.price);
+  } else if (detail.options.length === 0) {
+    // 스마트스토어·메뉴처럼 옵션이 없으면 가격 하나와, 이름에 적힌 사이즈("3호+1호 2단")를 채운다
+    const price = plainPriceOf(detail);
+    if (selection.usePlainPrice && price) {
+      setSalePrice(price);
+      if (mode === "create" && detail.sizeHint) {
+        const first = (form.cakeSizeOptions ?? [])[0] ?? newCakeSize(CakeSizeDisplayName.SIZE_1);
+        next.cakeSizeOptions = [
+          sizeFromHint(detail.sizeHint, first),
+          ...(form.cakeSizeOptions ?? []).slice(1),
+        ];
+      }
+    }
   } else if (mode === "create" && detail.suggestedSalePrice && !form.salePrice) {
-    // 메뉴처럼 옵션이 없으면 가격만 채운다
-    next.salePrice = detail.suggestedSalePrice;
-    next.originalPrice = detail.suggestedSalePrice;
+    // 사이즈를 하나도 고르지 않았으면 가장 싼 사이즈 가격만
+    setSalePrice(detail.suggestedSalePrice);
   }
 
   if (extras.length > 0) {

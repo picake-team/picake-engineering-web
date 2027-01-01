@@ -40,6 +40,8 @@ export interface SellerNotificationSettings {
   chatNotificationsEnabled?: boolean;
   /** 밤 9시~아침 8시에는 채팅 알림 끄기 */
   chatQuietNight?: boolean;
+  /** 앱에서 알림을 받는 기기 수(계정 기준). 0이면 앱 받기를 안내한다. 옛 서버는 주지 않음 */
+  appDeviceCount?: number;
 }
 
 export const DEFAULT_SELLER_NOTIFICATION_SETTINGS: SellerNotificationSettings = {

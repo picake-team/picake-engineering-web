@@ -202,9 +202,14 @@ export const StoreCreationForm: React.FC<Props> = ({
 
   const goToFirstError = (keys: string[]) => {
     const first = SECTION_ORDER.find((s) => s.keys.some((k) => keys.includes(k)));
-    if (first) {
-      document.getElementById(first.id)?.scrollIntoView({ behavior: "smooth", block: "start" });
-    }
+    if (!first) return;
+    // 표시(주황 테두리·문구)가 그려진 다음에 움직인다
+    setTimeout(() => {
+      const section = document.getElementById(first.id);
+      section?.scrollIntoView({ behavior: "smooth", block: "start" });
+      // 어느 칸인지 아는 곳(환불 규정)은 커서까지 보낸다
+      section?.querySelector<HTMLElement>('[aria-invalid="true"]')?.focus({ preventScroll: true });
+    }, 0);
   };
 
   // 로고를 올리는 동안은 저장하지 않는다(로고가 빠진 채 저장되던 것)

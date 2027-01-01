@@ -23,6 +23,7 @@ import { ProductFilterSheet } from "@/apps/web-seller/features/product/component
 import { LoadMoreSentinel } from "@/apps/web-seller/common/ui/LoadMoreSentinel";
 import { formatWon } from "@/apps/web-seller/common/utils/won.util";
 import { FilterSummaryBar } from "@/apps/web-seller/common/ui/FilterSummaryBar";
+import { FirstProductActions } from "@/apps/web-seller/features/product/components/FirstProductActions";
 import { useProductListState } from "@/apps/web-seller/features/product/hooks/useProductListState";
 import { smallPhotoUrl } from "@/apps/web-seller/common/utils/photo-url.util";
 
@@ -175,11 +176,7 @@ export const StoreDetailProductListDesktopPage: React.FC = () => {
             big
             title="등록된 상품이 없어요"
             description="첫 상품을 등록하면 손님 앱에 보여요"
-            action={
-              <Button className="px-8" onClick={create}>
-                상품 등록
-              </Button>
-            }
+            action={<FirstProductActions storeId={storeId} />}
           />
         </div>
       ) : (
