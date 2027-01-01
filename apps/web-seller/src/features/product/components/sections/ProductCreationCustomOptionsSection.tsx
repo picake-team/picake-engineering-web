@@ -3,6 +3,7 @@ import { ChevronDown, ChevronUp, Plus, Trash2 } from "lucide-react";
 import {
   CustomOptionType,
   EnableStatus,
+  type CakeSizeOptionDto,
   type CustomOptionChoiceDto,
   type CustomOptionDto,
 } from "@/apps/web-seller/features/product/types/product.dto";
@@ -11,14 +12,24 @@ import {
   CUSTOM_OPTION_LIMITS,
   CUSTOM_OPTION_TYPE_META,
   CUSTOM_OPTION_TYPE_ORDER,
-  VISIBILITY_STATUS_OPTIONS,
   createEmptyCustomOption,
 } from "@/apps/web-seller/features/product/constants/product.constant";
 import { getCustomOptionErrors } from "@/apps/web-seller/features/product/utils/validateCustomOptions";
+import {
+  sizeOptionLabel,
+  sizeShortLabel,
+} from "@/apps/web-seller/features/product/utils/cake-size.util";
+import {
+  choicePriceAt,
+  mergeSizePrices,
+  pricedBySize,
+  setChoicePriceAt,
+  splitPriceBySize,
+  withSizeIds,
+} from "@/apps/web-seller/features/product/utils/size-price.util";
 import { BaseButton as Button } from "@/apps/web-seller/common/components/buttons/BaseButton";
 import { BaseInput as Input } from "@/apps/web-seller/common/components/inputs/BaseInput";
 import { NumberInput } from "@/apps/web-seller/common/components/inputs/NumberInput";
-import { Checkbox } from "@/apps/web-seller/common/components/inputs/Checkbox";
 import { Label } from "@/apps/web-seller/common/components/labels/Label";
 import { Badge } from "@/apps/web-seller/common/components/badges/Badge";
 import { FormSection } from "@/apps/web-seller/common/components/sections/FormSection";
@@ -39,14 +50,21 @@ import {
 export interface ProductCreationCustomOptionsSectionProps {
   form: ProductForm;
   errors: Partial<Record<keyof ProductForm, string>>;
-  onCustomOptionsChange: (options: CustomOptionDto[]) => void;
+  onChange: (patch: Partial<ProductForm>) => void;
   disabled?: boolean;
 }
 
 const isSelectType = (type: CustomOptionType) =>
   type === CustomOptionType.SINGLE_SELECT || type === CustomOptionType.MULTI_SELECT;
 
-const formatPrice = (price: number) => (price > 0 ? ` +${price.toLocaleString()}원` : "");
+/** " +5,000원". 사이즈마다 다르면 " +5,000원~" */
+function priceSummary(choice: CustomOptionChoiceDto): string {
+  const prices = choice.sizePrices?.map(({ price }) => price) ?? [choice.price];
+  const highest = Math.max(0, ...prices);
+  if (highest === 0) return "";
+  const lowest = Math.min(...prices);
+  return ` +${lowest.toLocaleString()}원${lowest < highest ? "~" : ""}`;
+}
 
 /** 접힌 상태에서 보여줄 한 줄 요약 */
 function summarize(option: CustomOptionDto): string {
@@ -55,7 +73,7 @@ function summarize(option: CustomOptionDto): string {
   let detail = "";
   if (isSelectType(option.type)) {
     detail = (option.choices ?? [])
-      .map((choice) => `${choice.label || "(이름 없음)"}${formatPrice(choice.price)}`)
+      .map((choice) => `${choice.label || "(이름 없음)"}${priceSummary(choice)}`)
       .join(" / ");
     if (option.type === CustomOptionType.MULTI_SELECT && option.maxSelect) {
       detail += ` · 최대 ${option.maxSelect}개`;
@@ -71,13 +89,15 @@ function summarize(option: CustomOptionDto): string {
 // 상품 등록 폼 - 추가 옵션 섹션 (기존 레터링·이미지 등록 설정을 대체)
 export const ProductCreationCustomOptionsSection: React.FC<
   ProductCreationCustomOptionsSectionProps
-> = ({ form, errors, onCustomOptionsChange, disabled = false }) => {
+> = ({ form, errors, onChange, disabled = false }) => {
   const inFrame = useInMobileFrame();
   const options = form.customOptions;
+  const sizes = form.cakeSizeOptions;
+  const onCustomOptionsChange = (customOptions: CustomOptionDto[]) => onChange({ customOptions });
   // 펼쳐진 옵션 인덱스 (순서 변경·삭제 시 함께 갱신)
   const [expanded, setExpanded] = useState<Set<number>>(new Set());
   const [menuOpen, setMenuOpen] = useState(false);
-  const optionErrors = errors.customOptions ? getCustomOptionErrors(options) : [];
+  const optionErrors = errors.customOptions ? getCustomOptionErrors(options, sizes) : [];
 
   const isFull = options.length >= CUSTOM_OPTION_LIMITS.MAX_OPTIONS;
   const hasImageOption = options.some((option) => option.type === CustomOptionType.IMAGE);
@@ -133,6 +153,18 @@ export const ProductCreationCustomOptionsSection: React.FC<
       patch.maxSelect = choices.length > 0 ? choices.length : undefined;
     }
     updateOption(index, patch);
+  };
+
+  /** 추가금을 사이즈마다 따로 적기. 금액이 사이즈 번호를 가리키므로 새 사이즈에 번호를 먼저 붙인다 */
+  const toggleSizePrices = (index: number, on: boolean) => {
+    const cakeSizeOptions = withSizeIds(sizes);
+    onChange({
+      ...(on ? { cakeSizeOptions } : {}),
+      customOptions: options.map((option, i) => {
+        if (i !== index) return option;
+        return on ? splitPriceBySize(option, cakeSizeOptions) : mergeSizePrices(option);
+      }),
+    });
   };
 
   const addMenu = (
@@ -308,9 +340,12 @@ export const ProductCreationCustomOptionsSection: React.FC<
                   {isOpen && (
                     <CustomOptionEditor
                       option={option}
+                      sizes={sizes}
+                      showErrors={!!error}
                       disabled={disabled}
                       onChange={(patch) => updateOption(index, patch)}
                       onChoicesChange={(choices) => updateChoices(index, choices)}
+                      onSizePricesToggle={(on) => toggleSizePrices(index, on)}
                     />
                   )}
                 </li>
@@ -328,146 +363,148 @@ export const ProductCreationCustomOptionsSection: React.FC<
 
 interface CustomOptionEditorProps {
   option: CustomOptionDto;
+  /** 이 상품의 사이즈(추가금을 사이즈마다 적을 때) */
+  sizes: readonly CakeSizeOptionDto[];
+  /** 이 옵션에 고칠 곳이 있는지(빈 추가금 칸을 주황 테두리로) */
+  showErrors: boolean;
   disabled: boolean;
   onChange: (patch: Partial<CustomOptionDto>) => void;
   onChoicesChange: (choices: CustomOptionChoiceDto[]) => void;
+  onSizePricesToggle: (on: boolean) => void;
 }
 
 /** 옵션 1개의 세부 설정 (펼쳤을 때) */
 function CustomOptionEditor({
   option,
+  sizes,
+  showErrors,
   disabled,
   onChange,
   onChoicesChange,
+  onSizePricesToggle,
 }: CustomOptionEditorProps) {
   const choices = option.choices ?? [];
+  const bySize = pricedBySize(option);
 
-  const inFrame = useInMobileFrame();
+  const switches = [
+    {
+      key: "visible",
+      title: "손님에게 보이기",
+      desc: "끄면 손님 화면에서 이 옵션을 숨겨요",
+      on: option.visible === EnableStatus.ENABLE,
+      set: (on: boolean) => onChange({ visible: on ? EnableStatus.ENABLE : EnableStatus.DISABLE }),
+    },
+    {
+      key: "required",
+      title: "필수",
+      desc: "켜면 손님이 꼭 고르거나 적어야 주문할 수 있어요",
+      on: option.required,
+      set: (on: boolean) => onChange({ required: on }),
+    },
+  ];
+  // 사이즈가 하나뿐이면 나눌 것이 없다
+  if (choices.length > 0 && (bySize || sizes.length > 1)) {
+    switches.push({
+      key: "bySize",
+      title: "사이즈마다 다른 추가금",
+      desc: "켜면 1호·2호처럼 사이즈별로 적어요",
+      on: bySize,
+      set: onSizePricesToggle,
+    });
+  }
+
   const updateChoice = (index: number, patch: Partial<CustomOptionChoiceDto>) => {
     onChoicesChange(choices.map((choice, i) => (i === index ? { ...choice, ...patch } : choice)));
   };
 
   return (
     <div className="border-t px-4 py-4 space-y-4 bg-muted/30">
-      {inFrame ? (
-        // 휴대폰 틀 안: 켜고 끄는 것은 상품 "판매 상태"와 같은 스위치 줄(제목 + 한 줄 설명)
-        <div className="flex flex-col font-app">
-          <div className="pb-2">
-            <Label className="after:content-['*'] after:ml-0.5 after:text-destructive">
-              옵션명
-            </Label>
-            <Input
-              value={option.name}
-              maxLength={CUSTOM_OPTION_LIMITS.MAX_NAME_LENGTH}
-              placeholder="예: 초 추가"
-              disabled={disabled}
-              onChange={(e) => onChange({ name: e.target.value })}
-            />
-          </div>
-          {[
-            {
-              key: "visible",
-              title: "손님에게 보이기",
-              desc: "끄면 손님 화면에서 이 옵션을 숨겨요",
-              on: option.visible === EnableStatus.ENABLE,
-              set: (on: boolean) =>
-                onChange({ visible: on ? EnableStatus.ENABLE : EnableStatus.DISABLE }),
-            },
-            {
-              key: "required",
-              title: "필수",
-              desc: "켜면 손님이 꼭 고르거나 적어야 주문할 수 있어요",
-              on: option.required,
-              set: (on: boolean) => onChange({ required: on }),
-            },
-          ].map((row) => (
-            <div
-              key={row.key}
-              className="flex min-h-14 items-center gap-3 border-b border-ink-100 py-2 last:border-b-0"
-            >
-              <span className="flex min-w-0 flex-1 flex-col gap-1">
-                <span className="text-body font-semibold text-ink-900">{row.title}</span>
-                <span className="text-caption text-ink-600">{row.desc}</span>
-              </span>
-              <Switch label={row.title} checked={row.on} disabled={disabled} onChange={row.set} />
-            </div>
-          ))}
-        </div>
-      ) : (
-        <div className="grid grid-cols-1 md:grid-cols-[1fr_auto_auto] gap-4 items-end">
-          <div>
-            <Label className="after:content-['*'] after:ml-0.5 after:text-destructive">
-              옵션명
-            </Label>
-            <Input
-              value={option.name}
-              maxLength={CUSTOM_OPTION_LIMITS.MAX_NAME_LENGTH}
-              placeholder="예: 초 추가"
-              disabled={disabled}
-              onChange={(e) => onChange({ name: e.target.value })}
-            />
-          </div>
-          <div className="w-32">
-            <Label>노출 여부</Label>
-            <Select
-              sheetTitle="노출 여부"
-              value={option.visible}
-              onValueChange={(value) => onChange({ visible: value as EnableStatus })}
-              disabled={disabled}
-            >
-              <SelectTrigger>
-                <SelectValue />
-              </SelectTrigger>
-              <SelectContent>
-                {VISIBILITY_STATUS_OPTIONS.map((opt) => (
-                  <SelectItem key={opt.value} value={opt.value}>
-                    {opt.label}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
-          </div>
-          <Checkbox
-            checked={option.required}
-            onChange={(checked) => onChange({ required: checked })}
+      {/* 켜고 끄는 것은 상품 "판매 상태"와 같은 스위치 줄(제목 + 한 줄 설명) */}
+      <div className="flex flex-col font-app">
+        <div className="pb-2">
+          <Label className="after:content-['*'] after:ml-0.5 after:text-destructive">옵션명</Label>
+          <Input
+            value={option.name}
+            maxLength={CUSTOM_OPTION_LIMITS.MAX_NAME_LENGTH}
+            placeholder="예: 초 추가"
             disabled={disabled}
-            label="필수 옵션"
-            className="h-9"
+            onChange={(e) => onChange({ name: e.target.value })}
           />
         </div>
-      )}
+        {switches.map((row) => (
+          <div
+            key={row.key}
+            className="flex min-h-14 items-center gap-3 border-b border-ink-100 py-2 last:border-b-0"
+          >
+            <span className="flex min-w-0 flex-1 flex-col gap-1">
+              <span className="text-body font-semibold text-ink-900">{row.title}</span>
+              <span className="text-caption text-ink-600">{row.desc}</span>
+            </span>
+            <Switch label={row.title} checked={row.on} disabled={disabled} onChange={row.set} />
+          </div>
+        ))}
+      </div>
       {isSelectType(option.type) && (
         <div className="space-y-3">
-          {inFrame ? (
-            // 휴대폰 폭: 표 대신 옵션값마다 세 줄 — [이름 | ×] / [추가금 □ 원] / [손님에게 보이기]
-            // (상품 사이즈 줄처럼 숫자 칸 이름은 칸 안. 이름·추가금을 한 줄에 두면 "1,000,000원"이 칸에 안 들어간다)
-            <div className="flex flex-col gap-2">
-              {choices.map((choice, index) => (
-                <div
-                  key={choice.id ?? `new-${index}`}
-                  className="flex flex-col gap-2 rounded-control border border-ink-100 p-3"
-                >
-                  <div className="flex items-end gap-2">
-                    <label className="flex min-w-0 flex-1 flex-col gap-1">
-                      <span className="text-caption text-ink-600">옵션값 {index + 1}</span>
-                      <Input
-                        value={choice.label}
-                        maxLength={CUSTOM_OPTION_LIMITS.MAX_CHOICE_LABEL_LENGTH}
-                        placeholder="예: 큰초"
-                        disabled={disabled}
-                        onChange={(e) => updateChoice(index, { label: e.target.value })}
-                      />
-                    </label>
-                    <button
-                      type="button"
-                      aria-label={`옵션값 ${index + 1} 삭제`}
+          {/* 옵션값마다 [이름 | ×] / [추가금 □ 원](사이즈마다 다르면 사이즈별로) / [손님에게 보이기] */}
+          <div className="flex flex-col gap-2">
+            {choices.map((choice, index) => (
+              <div
+                key={choice.id ?? `new-${index}`}
+                className="flex flex-col gap-2 rounded-control border border-ink-100 p-3"
+              >
+                <div className="flex items-end gap-2">
+                  <label className="flex min-w-0 flex-1 flex-col gap-1">
+                    <span className="text-caption text-ink-600">옵션값 {index + 1}</span>
+                    <Input
+                      value={choice.label}
+                      maxLength={CUSTOM_OPTION_LIMITS.MAX_CHOICE_LABEL_LENGTH}
+                      placeholder="예: 큰초"
                       disabled={disabled}
-                      onClick={() => onChoicesChange(choices.filter((_, i) => i !== index))}
-                      className="relative mb-1.5 inline-flex size-9 shrink-0 items-center justify-center rounded-full border border-ink-200 bg-white text-ink-700 before:absolute before:-inset-1 before:content-[''] disabled:opacity-40"
-                    >
-                      <Icon name="close" size={16} strokeWidth={2} />
-                    </button>
+                      onChange={(e) => updateChoice(index, { label: e.target.value })}
+                    />
+                  </label>
+                  <button
+                    type="button"
+                    aria-label={`옵션값 ${index + 1} 삭제`}
+                    disabled={disabled}
+                    onClick={() => onChoicesChange(choices.filter((_, i) => i !== index))}
+                    className="relative mb-1.5 inline-flex size-9 shrink-0 items-center justify-center rounded-full border border-ink-200 bg-white text-ink-700 before:absolute before:-inset-1 before:content-[''] disabled:opacity-40"
+                  >
+                    <Icon name="close" size={16} strokeWidth={2} />
+                  </button>
+                </div>
+                {bySize ? (
+                  // 좁은 휴대폰(360 미만)은 "100,000원"이 들어가게 한 줄에 하나
+                  <div className="grid grid-cols-1 gap-2 min-[360px]:grid-cols-2">
+                    {sizes.map((size) => {
+                      if (!size.id) return null;
+                      const sizeId = size.id;
+                      const price = choicePriceAt(choice, sizeId);
+                      return (
+                        <div key={sizeId} className={size.topDisplayName ? "col-span-full" : ""}>
+                          <AffixNumberInput
+                            prefix={sizeShortLabel(size)}
+                            suffix="원"
+                            aria-label={`옵션값 ${index + 1} ${sizeOptionLabel(size)} 추가금(원)`}
+                            value={price}
+                            min={0}
+                            max={CUSTOM_OPTION_LIMITS.MAX_CHOICE_PRICE}
+                            placeholder="추가금"
+                            disabled={disabled}
+                            invalid={showErrors && price === undefined}
+                            onChange={(value) =>
+                              updateChoice(
+                                index,
+                                setChoicePriceAt(choice, sizes, sizeId, value ?? 0),
+                              )
+                            }
+                          />
+                        </div>
+                      );
+                    })}
                   </div>
+                ) : (
                   <AffixNumberInput
                     prefix="추가금"
                     suffix="원"
@@ -479,97 +516,23 @@ function CustomOptionEditor({
                     disabled={disabled}
                     onChange={(value) => updateChoice(index, { price: value ?? 0 })}
                   />
-                  <div className="flex items-center justify-between gap-2">
-                    <span className="text-sub text-ink-700">손님에게 보이기</span>
-                    <Switch
-                      label={`옵션값 ${index + 1} 손님에게 보이기`}
-                      checked={choice.visible === EnableStatus.ENABLE}
-                      disabled={disabled}
-                      onChange={(on) =>
-                        updateChoice(index, {
-                          visible: on ? EnableStatus.ENABLE : EnableStatus.DISABLE,
-                        })
-                      }
-                    />
-                  </div>
+                )}
+                <div className="flex items-center justify-between gap-2">
+                  <span className="text-sub text-ink-700">손님에게 보이기</span>
+                  <Switch
+                    label={`옵션값 ${index + 1} 손님에게 보이기`}
+                    checked={choice.visible === EnableStatus.ENABLE}
+                    disabled={disabled}
+                    onChange={(on) =>
+                      updateChoice(index, {
+                        visible: on ? EnableStatus.ENABLE : EnableStatus.DISABLE,
+                      })
+                    }
+                  />
                 </div>
-              ))}
-            </div>
-          ) : (
-            <div className="border rounded-md overflow-hidden bg-background">
-              <table className="w-full">
-                <thead className="bg-muted">
-                  <tr>
-                    <th className="px-3 py-2 text-left text-sm font-medium">
-                      옵션값 <span className="text-destructive">*</span>
-                    </th>
-                    <th className="px-3 py-2 text-left text-sm font-medium w-40">옵션가 (원)</th>
-                    <th className="px-3 py-2 text-left text-sm font-medium w-32">노출 여부</th>
-                    <th className="px-3 py-2 text-center text-sm font-medium w-16">삭제</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {choices.map((choice, index) => (
-                    <tr key={choice.id ?? `new-${index}`} className="border-t">
-                      <td className="px-3 py-2">
-                        <Input
-                          value={choice.label}
-                          maxLength={CUSTOM_OPTION_LIMITS.MAX_CHOICE_LABEL_LENGTH}
-                          placeholder="예: 큰초"
-                          disabled={disabled}
-                          onChange={(e) => updateChoice(index, { label: e.target.value })}
-                        />
-                      </td>
-                      <td className="px-3 py-2">
-                        <NumberInput
-                          value={choice.price}
-                          min={0}
-                          max={CUSTOM_OPTION_LIMITS.MAX_CHOICE_PRICE}
-                          placeholder="0"
-                          disabled={disabled}
-                          onChange={(value) => updateChoice(index, { price: value ?? 0 })}
-                        />
-                      </td>
-                      <td className="px-3 py-2">
-                        <Select
-                          sheetTitle="노출 여부"
-                          value={choice.visible}
-                          onValueChange={(value) =>
-                            updateChoice(index, { visible: value as EnableStatus })
-                          }
-                          disabled={disabled}
-                        >
-                          <SelectTrigger>
-                            <SelectValue />
-                          </SelectTrigger>
-                          <SelectContent>
-                            {VISIBILITY_STATUS_OPTIONS.map((opt) => (
-                              <SelectItem key={opt.value} value={opt.value}>
-                                {opt.label}
-                              </SelectItem>
-                            ))}
-                          </SelectContent>
-                        </Select>
-                      </td>
-                      <td className="px-3 py-2 text-center">
-                        <Button
-                          type="button"
-                          variant="ghost"
-                          size="icon"
-                          aria-label="옵션값 삭제"
-                          className="h-8 w-8"
-                          disabled={disabled}
-                          onClick={() => onChoicesChange(choices.filter((_, i) => i !== index))}
-                        >
-                          <Trash2 className="h-4 w-4 text-destructive" />
-                        </Button>
-                      </td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-          )}
+              </div>
+            ))}
+          </div>
           <div className="flex flex-wrap items-center justify-between gap-3">
             <Button
               type="button"

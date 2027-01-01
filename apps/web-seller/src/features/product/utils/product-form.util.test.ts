@@ -80,6 +80,14 @@ describe("toUpdateProductRequest — 고친 칸만 보낸다", () => {
     ]);
   });
 
+  it("사이즈를 고치면 추가 옵션도 같이 보낸다(추가금이 사이즈마다 다를 수 있다)", () => {
+    const cakeSizeOptions = [...defaultProductForm.cakeSizeOptions];
+    expect(Object.keys(request({ ...form, cakeSizeOptions })).sort()).toEqual([
+      "cakeSizeOptions",
+      "customOptions",
+    ]);
+  });
+
   it("판매가만 고쳐도 화면에 보이는 정가를 같이 보낸다(그사이 다른 기기에서 할인을 끝냈어도 막히지 않게)", () => {
     const opened = { ...form, originalPrice: 40_000, salePrice: 30_000 };
     expect(request({ ...opened, salePrice: 35_000 }, opened)).toEqual({
@@ -113,7 +121,10 @@ describe("copyProductIntoForm — 만든 상품에서 복사", () => {
         type: "SELECT",
         name: "맛",
         required: true,
-        choices: [{ id: "c1", name: "백설기", price: 0 }],
+        choices: [
+          { id: "c1", name: "백설기", price: 0 },
+          { id: "c2", name: "흑임자", price: 5000, sizePrices: [{ sizeId: "z1", price: 5000 }] },
+        ],
       },
     ],
     detailDescription: "<p>픽업 3일 전까지 예약</p>",
@@ -131,8 +142,14 @@ describe("copyProductIntoForm — 만든 상품에서 복사", () => {
     expect(copied.salePrice).toBe(38000);
     expect(copied.detailDescription).toBe("<p>픽업 3일 전까지 예약</p>");
     expect(copied.productNoticeOrigin).toBe("국내산");
-    expect(copied.cakeSizeOptions[0]).not.toHaveProperty("id");
     expect(copied.customOptions[0]).not.toHaveProperty("id");
     expect(copied.customOptions[0].choices?.[0]).toEqual({ name: "백설기", price: 0 });
+  });
+
+  it("사이즈에는 새 번호를 붙이고, 사이즈마다 다른 추가금이 그 번호를 가리킨다", () => {
+    const sizeId = copied.cakeSizeOptions[0].id;
+    expect(sizeId).toMatch(/^size_/);
+    expect(sizeId).not.toBe("z1");
+    expect(copied.customOptions[0].choices?.[1].sizePrices).toEqual([{ sizeId, price: 5000 }]);
   });
 });

@@ -1,6 +1,7 @@
 /**
  * 네이버에 올린 상품 여러 개를 한꺼번에 만들기(2027-01-02, 이미 네이버에 있는 상품을 하나씩 다시 적지 않게).
  * 사진과 가격이 다 있는 상품(스마트스토어·사진이 있는 메뉴)만 만든다. 네이버 예약 상품은 옵션이 있어 하나씩 가져온다.
+ * 연결한 매장에서 읽거나, 사장님이 올린 스마트스토어 파일에서 읽는다(smartstore-file.util).
  * 만든 상품은 모두 숨김이라 사장님이 확인한 뒤에만 손님에게 보인다.
  */
 import {
@@ -9,15 +10,26 @@ import {
   ProductType,
   type CakeSizeOptionDto,
   type CreateProductRequestDto,
+  type CustomOptionDto,
   type ProductOrderMethod,
   type ProductResponseDto,
 } from "@/apps/web-seller/features/product/types/product.dto";
 import type { NaverProductListItemDto } from "@/apps/web-seller/features/product/types/product-naver.dto";
 import { defaultProductForm } from "@/apps/web-seller/features/product/utils/product-form.util";
-import {
-  sizeFromHint,
-  textToHtml,
-} from "@/apps/web-seller/features/product/utils/naver-product.util";
+import { sizeFromHint } from "@/apps/web-seller/features/product/utils/naver-product.util";
+
+/** 한꺼번에 만들 상품. 파일에서 읽은 것은 정가·추가 사진·사이즈·옵션까지 있다 */
+export interface BulkImportItem extends NaverProductListItemDto {
+  file?: {
+    originalPrice: number;
+    imageUrls: string[];
+    /** 사이즈를 고르는 옵션에서 읽은 것 */
+    sizes?: CakeSizeOptionDto[];
+    options: CustomOptionDto[];
+    /** 옵션이 있는데 그대로 옮길 수 없어 뺐음 */
+    optionsSkipped: boolean;
+  };
+}
 
 /** 한꺼번에 만들 수 있는 모양인지(이미 가져온 것 포함) */
 export const isBulkCandidate = (item: NaverProductListItemDto): boolean =>
@@ -33,8 +45,6 @@ export interface BulkCommonValues {
   orderMethod: ProductOrderMethod;
   size: CakeSizeOptionDto;
   origin: string;
-  /** 손님 안내(보관·픽업·취소처럼 상품마다 같은 글) */
-  description: string;
 }
 
 /** 처음 값: 만든 상품이 있으면 가장 최근 것과 같게 */
@@ -47,20 +57,26 @@ export function initialBulkCommon(latest?: ProductResponseDto): BulkCommonValues
       ? {
           visible: EnableStatus.ENABLE,
           displayName: size.displayName,
+          topDisplayName: size.topDisplayName,
           lengthCm: size.lengthCm,
           price: 0,
           description: size.description ?? "",
+          minPeople: size.minPeople,
+          maxPeople: size.maxPeople,
         }
       : defaultProductForm.cakeSizeOptions[0],
     origin: latest?.productNoticeOrigin ?? "",
-    description: "",
   };
 }
+
+/** 지름을 안 넣었는지(2단은 지름 칸이 없다) */
+export const needsLength = (size: CakeSizeOptionDto): boolean =>
+  !size.topDisplayName && !(size.lengthCm > 0);
 
 /** 빠진 것 한 줄(없으면 null) */
 export function getBulkCommonProblem(common: BulkCommonValues): string | null {
   if (!common.productType) return "종류를 골라 주세요";
-  if (!(common.size.lengthCm > 0)) return "지름(cm)을 넣어 주세요";
+  if (needsLength(common.size)) return "지름(cm)을 넣어 주세요";
   if (!common.origin.trim()) return "원산지를 넣어 주세요";
   return null;
 }
@@ -89,6 +105,9 @@ const CATEGORY_WORDS: [ProductCategoryType, RegExp][] = [
 export const categoriesFromName = (name: string): ProductCategoryType[] =>
   CATEGORY_WORDS.filter(([, words]) => words.test(name)).map(([category]) => category);
 
+/** 스마트스토어 상품 번호가 있는 열쇠. 메뉴·번호 없는 파일은 순번뿐이라 나중에 같은 상품인지 알 수 없다 */
+const hasProductNo = (itemKey: string) => itemKey.startsWith("shop-");
+
 /** 네이버 상품 하나를 등록 요청으로. 사진은 Picake에 옮긴 주소 */
 export function toBulkCreateRequest({
   storeId,
@@ -97,7 +116,7 @@ export function toBulkCreateRequest({
   common,
 }: {
   storeId: string;
-  item: NaverProductListItemDto;
+  item: BulkImportItem;
   images: string[];
   common: BulkCommonValues;
 }): CreateProductRequestDto {
@@ -108,17 +127,16 @@ export function toBulkCreateRequest({
     storeId,
     name: item.name.trim(),
     images,
-    originalPrice: price,
+    originalPrice: item.file?.originalPrice ?? price,
     salePrice: price,
     visibilityStatus: EnableStatus.DISABLE,
     productType,
     // 기본 케이크는 정해진 디자인이라 예약만 받는다(기획 I-01)
     orderMethod: productType === ProductType.CUSTOM_CAKE ? common.orderMethod : "RESERVATION",
-    cakeSizeOptions: [sizeFromHint(item.sizeHint, common.size)],
+    cakeSizeOptions: item.file?.sizes ?? [sizeFromHint(item.sizeHint, common.size)],
+    customOptions: item.file?.options ?? [],
     productCategoryTypes: categoriesFromName(item.name),
-    detailDescription: common.description.trim() ? textToHtml(common.description.trim()) : "",
     productNoticeOrigin: common.origin.trim(),
-    // 메뉴는 순번뿐이라 나중에 같은 상품인지 알 수 없어 남기지 않는다
-    ...(item.source === "SMARTSTORE" ? { naverBizItemId: item.itemKey } : {}),
+    ...(hasProductNo(item.itemKey) ? { naverBizItemId: item.itemKey } : {}),
   };
 }

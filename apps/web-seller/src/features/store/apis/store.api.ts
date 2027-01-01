@@ -53,6 +53,12 @@ export const storeApi = {
     return response.data.data;
   },
 
+  // 모든 상품에 같은 안내. 빈 글이면 지운다
+  updateProductGuide: async (storeId: string, productGuide: string): Promise<string | null> => {
+    const response = await sellerClient.put(`/store/${storeId}/product-guide`, { productGuide });
+    return response.data.data.productGuide;
+  },
+
   updateBusinessCalendar: async (
     storeId: string,
     request: StoreBusinessCalendarDto,

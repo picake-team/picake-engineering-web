@@ -37,6 +37,31 @@ describe("손님 화면 미리보기 계산", () => {
       showsFromPrice({ customOptions: [{ visible: ON, choices: [{ visible: ON, price: 3000 }] }] }),
     ).toBe(true);
   });
+  it("사이즈마다 다른 추가금은 보이는 사이즈 것만 센다", () => {
+    const withPrices = (visible: EnableStatus) => ({
+      cakeSizeOptions: [
+        { id: "s1", visible: ON, price: 0 },
+        { id: "s2", visible, price: 0 },
+      ],
+      customOptions: [
+        {
+          visible: ON,
+          choices: [
+            {
+              visible: ON,
+              price: 0,
+              sizePrices: [
+                { sizeId: "s1", price: 0 },
+                { sizeId: "s2", price: 7000 },
+              ],
+            },
+          ],
+        },
+      ],
+    });
+    expect(showsFromPrice(withPrices(ON))).toBe(true);
+    expect(showsFromPrice(withPrices(OFF))).toBe(false);
+  });
   it("손님 화면 아래 버튼 글", () => {
     expect(customerButtonLabel({})).toBe("예약신청");
     expect(customerButtonLabel({ orderMethod: "QUOTE" })).toBe("이 디자인으로 견적 받기");

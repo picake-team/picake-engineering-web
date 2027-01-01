@@ -33,7 +33,14 @@ export function NamedStoreRows({ term }: { term: string }) {
         <li key={store.id}>
           <StoreRowCard
             store={store}
-            onClick={() => trackEvent("engage_search_store", { store_id: store.id, keyword: term })}
+            onClick={() =>
+              trackEvent("engage_search_store", {
+                store_id: store.id,
+                keyword: term,
+                source: "result",
+                page: "search",
+              })
+            }
           />
         </li>
       ))}

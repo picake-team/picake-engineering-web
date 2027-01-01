@@ -9,7 +9,22 @@ import { Icon } from "@/apps/web-user/common/components/icons";
 export interface SelectOption<T = string> {
   value: T;
   label: string;
+  /** 이름 뒤에 회색으로 붙는 짧은 설명. 자리가 모자라면 다음 줄로 내려간다 */
+  note?: string;
   subLabel?: string;
+}
+
+/** 옵션 한 줄: 왼쪽 이름·설명, 오른쪽 금액. 좁은 화면에서는 이름 쪽만 줄을 바꾼다 */
+function OptionText({ label, note, subLabel }: Omit<SelectOption<unknown>, "value">) {
+  return (
+    <span className="flex w-full items-center justify-between gap-[12px]">
+      <span className="flex min-w-0 flex-wrap gap-x-[6px] break-keep">
+        <span>{label}</span>
+        {note && <span className="text-gray-500">{note}</span>}
+      </span>
+      {subLabel && <span className="shrink-0 text-gray-900">{subLabel}</span>}
+    </span>
+  );
 }
 
 /**
@@ -67,9 +82,8 @@ export const Select = <T extends string | number = string>({
   const triggerRef = useRef<HTMLButtonElement>(null);
   const lastOpenSignalRef = useRef(openSignal);
 
-  // 선택된 옵션의 라벨 찾기
+  // 지금 고른 옵션
   const selectedOption = options.find((opt) => opt.value === value);
-  const displayLabel = selectedOption?.label || "";
 
   // 외부 클릭 시 드롭다운 닫기
   useEffect(() => {
@@ -125,7 +139,7 @@ export const Select = <T extends string | number = string>({
           aria-label={label || "Select"}
           ref={triggerRef}
           className={`
-            w-full h-[42px] pl-[12px] pr-[36px] text-left text-sm
+            w-full min-h-[42px] py-[10px] pl-[12px] pr-[36px] text-left text-sm
             border border-gray-100 transition-colors outline-none
             ${isOpen ? "rounded-t-lg border-b-0" : "rounded-lg"}
             ${isOpen && !value ? "bg-gray-50 text-gray-500" : value ? "bg-white text-gray-900" : "bg-white text-gray-500"}
@@ -134,12 +148,11 @@ export const Select = <T extends string | number = string>({
             .trim()
             .replace(/\s+/g, " ")}
         >
-          <span className="flex items-center justify-between w-full">
-            <span>{displayLabel}</span>
-            {selectedOption?.subLabel && (
-              <span className="text-gray-900">{selectedOption.subLabel}</span>
-            )}
-          </span>
+          <OptionText
+            label={selectedOption?.label || ""}
+            note={selectedOption?.note}
+            subLabel={selectedOption?.subLabel}
+          />
         </button>
         <Icon
           name="selectArrow"
@@ -156,17 +169,16 @@ export const Select = <T extends string | number = string>({
 
         {/* 드롭다운 메뉴 */}
         {isOpen && (
-          <ul className="w-full bg-white border border-gray-100 border-t-0 rounded-b-lg max-h-[200px] overflow-y-auto">
+          <ul className="w-full bg-white border border-gray-100 border-t-0 rounded-b-lg max-h-[236px] overflow-y-auto">
             {options
               .filter((option) => option.value !== "")
               .map((option) => (
                 <li
                   key={String(option.value)}
                   onClick={() => handleSelect(option)}
-                  className="flex items-center justify-between px-[12px] h-[42px] text-sm cursor-pointer transition-colors text-gray-900"
+                  className="flex min-h-[42px] items-center px-[12px] py-[11px] text-sm cursor-pointer transition-colors text-gray-900"
                 >
-                  <span>{option.label}</span>
-                  {option.subLabel && <span className="text-gray-900">{option.subLabel}</span>}
+                  <OptionText label={option.label} note={option.note} subLabel={option.subLabel} />
                 </li>
               ))}
           </ul>

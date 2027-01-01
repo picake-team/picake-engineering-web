@@ -103,6 +103,7 @@ export function OptionSheet({
 /** 고르는 칸(48) + 목록 창 */
 export function SheetSelect({
   label,
+  prefix,
   value,
   options,
   onChange,
@@ -113,6 +114,8 @@ export function SheetSelect({
 }: {
   /** 창 제목·읽어 주는 이름 */
   label: string;
+  /** 칸 안 왼쪽의 작은 이름("아래 1호"). 한 줄에 칸이 둘이라 무엇을 고르는지 알기 어려울 때 */
+  prefix?: string;
   value: string | undefined;
   options: readonly SheetOption[];
   onChange: (value: string) => void;
@@ -128,7 +131,16 @@ export function SheetSelect({
       <PickerButton
         aria-label={label}
         aria-haspopup="dialog"
-        value={current?.label}
+        value={
+          prefix && current ? (
+            <>
+              <span className="mr-2 text-caption text-ink-600">{prefix}</span>
+              {current.label}
+            </>
+          ) : (
+            current?.label
+          )
+        }
         placeholder={placeholder}
         disabled={disabled}
         invalid={invalid}

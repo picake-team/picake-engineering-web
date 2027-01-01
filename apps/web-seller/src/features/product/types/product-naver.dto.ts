@@ -6,6 +6,8 @@ export type NaverProductSource = "BOOKING" | "SMARTSTORE" | "MENU";
 /** 옵션이 없는 네이버 상품의 이름에서 읽은 사이즈("3호+1호 2단"). 이름에 호수가 없으면 displayName은 null */
 export interface NaverSizeHintDto {
   displayName: CakeSizeDisplayName | null;
+  /** 2단이고 위 케이크 호수까지 적혀 있을 때만. 옛 서버 응답에는 없다 */
+  topDisplayName?: CakeSizeDisplayName | null;
   description: string | null;
 }
 
