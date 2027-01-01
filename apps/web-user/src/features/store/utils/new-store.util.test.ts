@@ -19,6 +19,16 @@ describe("pickNewStores", () => {
     expect(pickNewStores(list, now).map((s) => s.id)).toEqual(["a", "b"]);
   });
 
+  it("90일 안에 만든 가게가 없으면 가장 최근 가게 한 곳을 남긴다", () => {
+    const list = [
+      store("few", "2026-09-20", 2),
+      store("cmsq2bbes000149x84qc07vom", "2026-09-10"),
+      store("b", "2026-09-01"),
+      store("c", "2026-08-01"),
+    ];
+    expect(pickNewStores(list, now).map((s) => s.id)).toEqual(["b"]);
+  });
+
   it("케이크 사진이 셋보다 적으면 빼고, 확인용 가게도 뺀다", () => {
     const list = [store("few", "2027-01-01", 2), store("cmsq2bbes000149x84qc07vom", "2027-01-01")];
     expect(pickNewStores(list, now)).toEqual([]);
