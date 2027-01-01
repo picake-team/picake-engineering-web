@@ -15,7 +15,7 @@ import { LoginBounceSheet } from "@/apps/web-user/features/auth/components/Login
 import { useAuthHasHydrated, useAuthStore } from "@/apps/web-user/common/store/auth.store";
 import {
   isWebViewEnvironment,
-  resetAppStatusBarOnPageLoad,
+  resetAppStatusBar,
 } from "@/apps/web-user/common/utils/webview.bridge";
 
 const PaymentPendingLaunchSheet = dynamic(
@@ -45,9 +45,9 @@ function PaymentPendingLaunchSheetGate() {
 export default function RootWrapperLayout({ children }: RootWrapperLayoutProps) {
   const pathname = useAppPathname();
 
-  // 앱 시계 줄: 페이지를 통째로 새로 열 때 한 번(이 틀은 화면 안 이동에서는 다시 붙지 않는다)
+  // 앱 시계 줄: 페이지를 통째로 새로 열 때 한 번 흰색으로(이 틀은 화면 안 이동에서는 다시 붙지 않는다)
   useEffect(() => {
-    resetAppStatusBarOnPageLoad(window.location.pathname);
+    resetAppStatusBar();
   }, []);
 
   // pathname에 따라 헤더 설정 결정
