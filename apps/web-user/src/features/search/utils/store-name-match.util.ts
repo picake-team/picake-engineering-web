@@ -1,13 +1,17 @@
 import type { StoreInfo } from "@/apps/web-user/features/store/types/store.type";
 
-const plain = (text: string) => text.toLowerCase().replace(/[\s·.,'’\-_()]/g, "");
+/** 견줄 꼴: 띄어쓰기·기호를 빼고, "케익"은 "케이크"로 (서버 searchSpellings와 같은 규칙) */
+const plain = (text: string) =>
+  text
+    .toLowerCase()
+    .replace(/[\s·.,'’\-_()]/g, "")
+    .replace(/케익/g, "케이크");
 
 /** 이보다 짧은 말("떡", "꽃")은 가게 이름을 찾는 것으로 보지 않는다 */
 const MIN_LENGTH = 2;
 /** 가게 이름에 흔히 들어 있어 이 말만으로는 가게를 찾는 것이 아닌 말 */
 export const COMMON_STORE_WORDS = [
   "케이크",
-  "케익",
   "떡케이크",
   "수제케이크",
   "주문제작케이크",
