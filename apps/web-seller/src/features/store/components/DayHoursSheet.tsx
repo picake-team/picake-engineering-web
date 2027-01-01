@@ -127,9 +127,9 @@ export function DayHoursSheet({
               setDraft({
                 ...draft,
                 mode: v,
-                // "영업"을 처음 고르면 평소 시각으로 시작(쉬는 요일이면 매주 영업시간)
+                // "영업"을 처음 고르면 그 요일의 평소 시각으로 시작(쉬는 요일이면 매주 영업시간)
                 ...(v === "open" && draft.mode !== "open"
-                  ? { start: calendar.standardOpenTime, end: calendar.standardCloseTime }
+                  ? { start: base.start, end: base.end }
                   : {}),
               });
             }}

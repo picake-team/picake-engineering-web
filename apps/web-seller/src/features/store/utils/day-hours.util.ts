@@ -4,10 +4,10 @@
  */
 import type { StoreBusinessCalendarDto } from "@/apps/web-seller/features/store/types/store.dto";
 import {
-  overridesRecordFromApi,
-  toStoreBusinessCalendarDto,
-} from "@/apps/web-seller/features/store/utils/store-calendar.util";
-import { baseRule, effectiveRule } from "@/apps/web-seller/features/store/utils/business-day.util";
+  baseRule,
+  effectiveRule,
+  hoursRangeError,
+} from "@/apps/web-seller/features/store/utils/business-day.util";
 
 export type DayHoursMode = "base" | "open" | "closed";
 
@@ -30,11 +30,6 @@ export function calendarWithDay(
   dateKey: string,
   draft: DayHoursDraft,
 ): StoreBusinessCalendarDto {
-  const overrides = overridesRecordFromApi(
-    cal.dayOverrides,
-    cal.standardOpenTime,
-    cal.standardCloseTime,
-  );
   const base = baseRule(dateKey, cal);
   const isOpen = draft.mode === "base" ? base.isOpen : draft.mode === "open";
   const start = draft.mode === "open" ? draft.start : base.start;
@@ -42,19 +37,18 @@ export function calendarWithDay(
   const sameAsBase =
     draft.mode === "base" ||
     (isOpen === base.isOpen && (!isOpen || (start === base.start && end === base.end)));
-  if (sameAsBase) delete overrides[dateKey];
-  else overrides[dateKey] = { isOpen, start, end };
-  return toStoreBusinessCalendarDto(
-    new Set(cal.weeklyClosedWeekdays),
-    cal.standardOpenTime,
-    cal.standardCloseTime,
-    overrides,
-  );
+  const others = cal.dayOverrides.filter((day) => day.date !== dateKey);
+  if (sameAsBase) return { ...cal, dayOverrides: others };
+  const changed = {
+    date: dateKey,
+    isOpen,
+    ...(isOpen ? { openTime: start, closeTime: end } : {}),
+  };
+  return {
+    ...cal,
+    dayOverrides: [...others, changed].sort((a, b) => a.date.localeCompare(b.date)),
+  };
 }
 
-/** 00:00~00:00은 하루 종일, 그 밖엔 끝이 시작보다 늦어야 한다(서버와 같다) */
-export function dayHoursTimeError(draft: DayHoursDraft): string | null {
-  if (draft.mode !== "open") return null;
-  if (draft.start === "00:00" && draft.end === "00:00") return null;
-  return draft.end <= draft.start ? "끝나는 시각을 시작 시각보다 늦게 골라 주세요" : null;
-}
+export const dayHoursTimeError = (draft: DayHoursDraft): string | null =>
+  draft.mode === "open" ? hoursRangeError(draft.start, draft.end) : null;

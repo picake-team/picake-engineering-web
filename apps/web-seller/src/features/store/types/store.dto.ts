@@ -133,10 +133,19 @@ export interface StoreBusinessDayOverrideDto {
 }
 
 /** 영업 캘린더 (백엔드 StoreBusinessCalendarDto) */
+/** 표준 영업시간과 다른 요일 하나 (0=일 … 6=토) */
+export interface StoreWeekdayHoursDto {
+  weekday: number;
+  openTime: string;
+  closeTime: string;
+}
+
 export interface StoreBusinessCalendarDto {
   weeklyClosedWeekdays: number[];
   standardOpenTime: string;
   standardCloseTime: string;
+  /** 표준과 다른 요일(요일마다 하나) */
+  weekdayHours?: StoreWeekdayHoursDto[];
   dayOverrides: StoreBusinessDayOverrideDto[];
 }
 
@@ -250,6 +259,8 @@ export interface NaverPlaceCalendarSuggestionDto {
   weeklyClosedWeekdays: number[] | null;
   standardOpenTime: string | null;
   standardCloseTime: string | null;
+  /** 표준과 다른 시간에 여는 요일 */
+  weekdayHours?: StoreWeekdayHoursDto[];
   /** 그대로 옮길 수 없어 직접 설정해야 하는 항목 */
   warnings: string[];
 }
