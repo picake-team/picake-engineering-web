@@ -1,7 +1,9 @@
 import {
   CustomOptionType,
   VisibleStatus,
+  type CakeSizeOption,
   type CustomOption,
+  type CustomOptionChoice,
 } from "@/apps/web-user/features/product/types/product.type";
 import type {
   OrderItemOptionInput,
@@ -64,10 +66,44 @@ export function findMissingRequiredOption(
   );
 }
 
+/**
+ * 고른 사이즈에서의 옵션값 추가금. 사이즈마다 다르지 않거나 그 사이즈 금액이 없으면 price.
+ * 서버 choicePriceForSize와 같은 규칙이어야 한다 — 금액이 다르면 서버가 주문을 거절한다.
+ */
+export function choicePriceForSize(
+  choice: Pick<CustomOptionChoice, "price" | "sizePrices">,
+  sizeId: string | null | undefined,
+): number {
+  return choice.sizePrices?.find((item) => item.sizeId === sizeId)?.price ?? choice.price;
+}
+
+/**
+ * 옵션값 옆 추가금 글: "+5,000원". 사이즈를 아직 안 골랐는데 사이즈마다 다르면 "+5,000원~".
+ * 추가금이 없으면 undefined
+ */
+export function choicePriceLabel(
+  choice: Pick<CustomOptionChoice, "price" | "sizePrices">,
+  sizeId: string | null | undefined,
+  /** 지금 고를 수 있는 사이즈(숨긴 사이즈의 금액은 보지 않는다) */
+  sizes: Pick<CakeSizeOption, "id">[],
+): string | undefined {
+  const isPicked = sizes.some((size) => size.id === sizeId);
+  const prices =
+    isPicked || sizes.length === 0
+      ? [choicePriceForSize(choice, sizeId)]
+      : sizes.map((size) => choicePriceForSize(choice, size.id));
+  const lowest = Math.min(...prices);
+  const highest = Math.max(...prices);
+  if (highest <= 0) return undefined;
+  return `+${lowest.toLocaleString()}원${lowest === highest ? "" : "~"}`;
+}
+
 /** 추가 옵션 금액 합계 (1개 기준). 서버 normalizeSelectedOptions와 같은 계산입니다. */
 export function calculateOptionsPrice(
   options: CustomOption[],
   selections: OptionSelections,
+  /** 고른 사이즈. 사이즈마다 추가금이 다른 옵션이 있다 */
+  sizeId: string | null | undefined,
 ): number {
   return options.reduce((sum, option) => {
     if (!isSelectType(option.type)) return sum;
@@ -76,7 +112,7 @@ export function calculateOptionsPrice(
       sum +
       (option.choices ?? [])
         .filter((choice) => selected.has(choice.id))
-        .reduce((choiceSum, choice) => choiceSum + choice.price, 0)
+        .reduce((choiceSum, choice) => choiceSum + choicePriceForSize(choice, sizeId), 0)
     );
   }, 0);
 }
@@ -124,6 +160,7 @@ export function toOrderItemOptionInputs(
 export function toSelectedOptionPreviews(
   options: CustomOption[],
   selections: OptionSelections,
+  sizeId: string | null | undefined,
   previewUrls: Record<string, string[]> = {},
 ): SelectedOption[] {
   const previews: SelectedOption[] = [];
@@ -135,7 +172,11 @@ export function toSelectedOptionPreviews(
       const selected = new Set(selection?.choiceIds ?? []);
       const choices = (option.choices ?? [])
         .filter((choice) => selected.has(choice.id))
-        .map(({ id, label, price }) => ({ id, label, price }));
+        .map((choice) => ({
+          id: choice.id,
+          label: choice.label,
+          price: choicePriceForSize(choice, sizeId),
+        }));
       previews.push({
         ...base,
         choices,

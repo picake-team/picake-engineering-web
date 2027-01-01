@@ -10,7 +10,21 @@ import type { ProductForm } from "@/apps/web-seller/features/product/types/produ
 import type {
   NaverProductDetailResponseDto,
   NaverProductOptionDto,
+  NaverProductSource,
+  NaverSizeHintDto,
 } from "@/apps/web-seller/features/product/types/product-naver.dto";
+import {
+  newCakeSize,
+  setTier,
+  sizeOptionLabel,
+} from "@/apps/web-seller/features/product/utils/cake-size.util";
+
+/** 화면에 보이는 출처 이름 */
+export const NAVER_SOURCE_LABEL: Record<NaverProductSource, string> = {
+  BOOKING: "네이버 예약",
+  SMARTSTORE: "스마트스토어",
+  MENU: "네이버 메뉴",
+};
 
 /** 상품 사진 최대 수 (대표 1 + 추가 7) */
 export const PRODUCT_MAX_IMAGES = 8;
@@ -48,7 +62,39 @@ export type NaverImportSelection = {
   optionChoices: OptionChoice[];
   /** 고른 옵션 ID */
   optionIds: string[];
+  /** 옵션이 없는 상품(스마트스토어·메뉴)의 가격과 이름에서 읽은 사이즈를 넣을지 */
+  usePlainPrice: boolean;
 };
+
+/** 옵션 없이 가격 하나만 있는 상품(스마트스토어·메뉴)의 가격 */
+export const plainPriceOf = (detail: NaverProductDetailResponseDto): number | null =>
+  detail.options.length === 0 && detail.suggestedSalePrice ? detail.suggestedSalePrice : null;
+
+/**
+ * 이름에서 읽은 사이즈를 사이즈 한 줄로. "3호+1호 2단"처럼 아래·위가 다 적혀 있으면 2단으로,
+ * 위 호수를 모르는 "1호 2단"은 1호에 설명만, 호수 없이 "2단"만 있으면 지금 사이즈에 설명만 붙인다
+ */
+export function sizeFromHint(
+  hint: NaverSizeHintDto | null | undefined,
+  fallback: CakeSizeOptionDto,
+): CakeSizeOptionDto {
+  if (!hint || (!hint.displayName && fallback.topDisplayName)) return fallback;
+  if (hint.displayName && hint.topDisplayName) {
+    return setTier(newCakeSize(hint.displayName), hint.displayName, hint.topDisplayName);
+  }
+  const base = hint.displayName ? newCakeSize(hint.displayName) : fallback;
+  return { ...base, description: hint.description ?? base.description };
+}
+
+/** 이름에서 읽은 사이즈를 글로: "2단 (아래 3호 + 위 1호)" · "1호 · 2단" */
+export const sizeHintText = ({
+  displayName,
+  topDisplayName,
+  description,
+}: NaverSizeHintDto): string =>
+  displayName && topDisplayName
+    ? sizeOptionLabel({ displayName, topDisplayName })
+    : [displayName, description].filter(Boolean).join(" · ");
 
 const normalize = (text: string | null | undefined) => (text ?? "").replace(/\s+/g, " ").trim();
 
@@ -137,7 +183,13 @@ export function defaultSelection(
     lengthCm: o.lengthCm,
   }));
   if (mode === "refresh") {
-    return { textKeys: [], imageIndexes: [], optionChoices, optionIds: [] };
+    return {
+      textKeys: [],
+      imageIndexes: [],
+      optionChoices,
+      optionIds: [],
+      usePlainPrice: false,
+    };
   }
   const textKeys = buildTextRows(detail, form)
     .filter((r) => r.status === "changed" && r.key !== "precautions")
@@ -150,6 +202,7 @@ export function defaultSelection(
       .slice(0, Math.min(room, NAVER_IMAGE_IMPORT_MAX)),
     optionChoices,
     optionIds: detail.options.filter((o) => o.selectedByDefault).map((o) => o.optionId),
+    usePlainPrice: plainPriceOf(detail) !== null,
   };
 }
 
@@ -216,6 +269,7 @@ function pickedOptions(detail: NaverProductDetailResponseDto, selection: NaverIm
  * 고른 네이버 값을 상품 폼에 넣는다.
  * - 사이즈 가격: Picake는 판매가 + 사이즈 추가금이라, 가장 싼 사이즈를 판매가로 두고 나머지는 차액으로 넣는다.
  * - 등록: 사이즈를 네이버 것으로 바꾼다. 다시 불러오기: 같은 사이즈는 가격만 바꾸고 없는 사이즈는 더한다(지우지 않음).
+ *   2단은 네이버 사이즈(1호·2호…)와 맞추지 않고 손님이 내는 금액을 그대로 둔다.
  * - 추가 옵션: '추가 선택' 그룹(또는 네이버 분류 이름)의 선택지로 넣는다. 같은 이름 선택지는 가격만 바꾼다.
  * - 사진: Picake에 올린 주소(uploadedImageUrls)를 뒤에 붙인다. 대표 사진이 없으면 첫 장이 대표가 된다.
  */
@@ -266,13 +320,12 @@ export function applyNaverImport(
       CakeSizeDisplayName,
       { base?: CakeSizeOptionDto; total: number; lengthCm: number }
     >();
+    const tiers: { base: CakeSizeOptionDto; total: number }[] = [];
     if (mode === "refresh") {
       for (const s of form.cakeSizeOptions ?? []) {
-        totals.set(s.displayName, {
-          base: s,
-          total: (form.salePrice ?? 0) + s.price,
-          lengthCm: s.lengthCm,
-        });
+        const total = (form.salePrice ?? 0) + s.price;
+        if (s.topDisplayName) tiers.push({ base: s, total });
+        else totals.set(s.displayName, { base: s, total, lengthCm: s.lengthCm });
       }
     }
     for (const { option, choice } of sizes) {
@@ -284,29 +337,45 @@ export function applyNaverImport(
         lengthCm: choice.lengthCm ?? prev?.lengthCm ?? 0,
       });
     }
-    const visibleTotals = [...totals.values()]
+    const visibleTotals = [...totals.values(), ...tiers]
       .filter((t) => (t.base?.visible ?? EnableStatus.ENABLE) === EnableStatus.ENABLE)
       .map((t) => t.total)
       .filter((t) => t > 0);
     const salePrice = visibleTotals.length > 0 ? Math.min(...visibleTotals) : (form.salePrice ?? 0);
-    // 작은 사이즈부터 (도시락 → 미니 → 1호 → 2호 → 3호)
+    // 작은 사이즈부터 (도시락 → 미니 → 1호 → 2호 → 3호 → 2단)
     const sizeOrder = Object.values(CakeSizeDisplayName);
-    next.cakeSizeOptions = [...totals.entries()]
-      .sort(([a], [b]) => sizeOrder.indexOf(a) - sizeOrder.indexOf(b))
-      .map(([displayName, t]) => ({
-        ...(t.base ?? { visible: EnableStatus.ENABLE, description: "" }),
-        displayName,
-        lengthCm: t.lengthCm,
-        price: Math.max(0, t.total - salePrice),
-      })) as CakeSizeOptionDto[];
+    const extraOf = (total: number) => Math.max(0, total - salePrice);
+    next.cakeSizeOptions = [
+      ...[...totals.entries()]
+        .sort(([a], [b]) => sizeOrder.indexOf(a) - sizeOrder.indexOf(b))
+        .map(([displayName, t]) => ({
+          ...(t.base ?? { visible: EnableStatus.ENABLE, description: "" }),
+          displayName,
+          lengthCm: t.lengthCm,
+          price: extraOf(t.total),
+        })),
+      ...tiers.map(({ base: tier, total }) => ({ ...tier, price: extraOf(total) })),
+    ];
     setSalePrice(salePrice);
   } else if (base?.option.price) {
     // 사이즈 없이 기본 가격 옵션 하나가 이 상품의 가격
     setSalePrice(base.option.price);
+  } else if (detail.options.length === 0) {
+    // 스마트스토어·메뉴처럼 옵션이 없으면 가격 하나와, 이름에 적힌 사이즈("3호+1호 2단")를 채운다
+    const price = plainPriceOf(detail);
+    if (selection.usePlainPrice && price) {
+      setSalePrice(price);
+      if (mode === "create" && detail.sizeHint) {
+        const first = (form.cakeSizeOptions ?? [])[0] ?? newCakeSize(CakeSizeDisplayName.SIZE_1);
+        next.cakeSizeOptions = [
+          sizeFromHint(detail.sizeHint, first),
+          ...(form.cakeSizeOptions ?? []).slice(1),
+        ];
+      }
+    }
   } else if (mode === "create" && detail.suggestedSalePrice && !form.salePrice) {
-    // 메뉴처럼 옵션이 없으면 가격만 채운다
-    next.salePrice = detail.suggestedSalePrice;
-    next.originalPrice = detail.suggestedSalePrice;
+    // 사이즈를 하나도 고르지 않았으면 가장 싼 사이즈 가격만
+    setSalePrice(detail.suggestedSalePrice);
   }
 
   if (extras.length > 0) {
@@ -340,7 +409,9 @@ export function applyNaverImport(
       };
       const existing = group.choices!.findIndex((c) => c.label === option.name);
       const price = Math.max(0, option.price ?? 0);
-      if (existing >= 0) group.choices![existing] = { ...group.choices![existing], price };
+      // 사이즈마다 다르게 적어 둔 추가금도 네이버 금액 하나로 바뀐다(사장님이 이 줄을 골랐을 때만)
+      if (existing >= 0)
+        group.choices![existing] = { ...group.choices![existing], price, sizePrices: undefined };
       else group.choices!.push({ label: option.name, price, visible: EnableStatus.ENABLE });
       groups[index] = group;
     }
@@ -380,7 +451,9 @@ export function compareSizePrice(
   form: ProductForm,
 ): { current: number | null; status: "new" | "same" | "changed" } {
   const name = choice?.sizeDisplayName ?? option.sizeDisplayName;
-  const current = (form.cakeSizeOptions ?? []).find((s) => s.displayName === name);
+  const current = (form.cakeSizeOptions ?? []).find(
+    (s) => !s.topDisplayName && s.displayName === name,
+  );
   if (!current) return { current: null, status: "new" };
   const total = (form.salePrice ?? 0) + current.price;
   return { current: total, status: total === option.price ? "same" : "changed" };
@@ -393,7 +466,7 @@ export function buildOptionSummary(form: ProductForm): string {
     .filter((s) => s.visible === EnableStatus.ENABLE)
     .map(
       (s) =>
-        `${s.displayName}${s.lengthCm ? `(${s.lengthCm}cm)` : ""} ${(base + s.price).toLocaleString()}원`,
+        `${sizeOptionLabel(s)}${s.lengthCm ? `(${s.lengthCm}cm)` : ""} ${(base + s.price).toLocaleString()}원`,
     );
   // 고르는 추가 옵션(맛 등)도 이름과 선택지를 함께 넘긴다
   const selects = (form.customOptions ?? [])

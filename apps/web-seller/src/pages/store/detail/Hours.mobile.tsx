@@ -1,5 +1,6 @@
 /**
- * 휴대폰 영업시간 (SC-81, 디자인 4-D): 쉬는 요일(여러 개) + 영업시간(30분 간격 창) + 네이버 영업시간으로 채우기.
+ * 휴대폰 영업시간 (SC-81, 디자인 4-D): 쉬는 요일(여러 개) + 영업시간(30분 간격 창) + 다른 시간인 요일(주말만 일찍 닫는 가게,
+ * 2027-01-02) + 네이버 영업시간으로 채우기.
  * 지금 PC "기본 운영 관리"(정기 휴무·표준 영업 시간)와 같은 값을 쉬운 말로. 저장할 때 진행 중인 예약과 겹치면
  * 서버가 막고 겹친 예약을 알려 준다(지금 PC와 같음).
  */
@@ -9,12 +10,11 @@ import { ROUTES } from "@/apps/web-seller/common/constants/route-paths.constant"
 import { canGoBackInApp } from "@/apps/web-seller/common/hooks/useLeaveAfterSave";
 import { useNavigate, useParams } from "react-router-dom";
 import { AppScreen, BackHeader, BottomActionBar } from "@/apps/web-seller/common/ui/Screen";
-import { Button } from "@/apps/web-seller/common/ui/Button";
+import { Button, CircleIconButton } from "@/apps/web-seller/common/ui/Button";
 import { ChoiceGrid } from "@/apps/web-seller/common/ui/Choice";
 import { GroupTitle } from "@/apps/web-seller/common/ui/List";
 import { BottomSheet } from "@/apps/web-seller/common/ui/Sheet";
 import { Checkbox } from "@/apps/web-seller/common/ui/Toggle";
-import { TimeBox, TimeSlotSheet } from "@/apps/web-seller/common/ui/TimeSlotSheet";
 import { weekdayLabel } from "@/apps/web-seller/common/utils/kst-date.util";
 import { useAlertStore } from "@/apps/web-seller/common/store/alert.store";
 import {
@@ -27,21 +27,30 @@ import {
 } from "@/apps/web-seller/features/store/hooks/mutations/useStoreMutation";
 import {
   calendarOrDefault,
-  formatHoursRange,
+  hoursRangeError,
 } from "@/apps/web-seller/features/store/utils/business-day.util";
+import {
+  ALL_WEEKDAYS,
+  groupWeekdayHours,
+  newWeekdayHoursGroup,
+  toggleGroupDay,
+  toWeekdayHours,
+  weeklyHoursText,
+  withoutClosedDays,
+  type HoursRange,
+  type WeekdayHoursGroup,
+} from "@/apps/web-seller/features/store/utils/weekday-hours.util";
+import { HoursRangeFields } from "@/apps/web-seller/features/store/components/mobile/HoursRangeFields";
 import { formatNaverBusinessDay } from "@/apps/web-seller/features/store/utils/naver-place.util";
 import type { NaverPlacePreviewResponseDto } from "@/apps/web-seller/features/store/types/store.dto";
 
-interface HoursDraft {
+interface HoursDraft extends HoursRange {
   closed: number[];
-  start: string;
-  end: string;
+  /** 다른 시간인 요일 */
+  groups: WeekdayHoursGroup[];
 }
 
-const WEEKDAYS = Array.from({ length: 7 }, (_, i) => ({
-  value: String(i),
-  label: weekdayLabel(i),
-}));
+const WEEKDAYS = ALL_WEEKDAYS.map((day) => ({ value: String(day), label: weekdayLabel(day) }));
 
 function formatWeekdays(days: number[]) {
   return days.length
@@ -87,7 +96,11 @@ function NaverHoursSheet({
   const naverClosed = s?.weeklyClosedWeekdays ?? null;
   const naverHours =
     s?.standardOpenTime && s?.standardCloseTime
-      ? { start: s.standardOpenTime, end: s.standardCloseTime }
+      ? {
+          start: s.standardOpenTime,
+          end: s.standardCloseTime,
+          groups: groupWeekdayHours(s.weekdayHours),
+        }
       : null;
   const rows = data
     ? [
@@ -100,8 +113,11 @@ function NaverHoursSheet({
         {
           key: "hours" as const,
           label: "영업시간 (손님이 고르는 픽업 가능 시간)",
-          now: formatHoursRange(current.start, current.end),
-          naver: naverHours ? formatHoursRange(naverHours.start, naverHours.end) : null,
+          now:
+            current.start && current.end
+              ? weeklyHoursText(current, current.groups)
+              : "아직 고르지 않음",
+          naver: naverHours ? weeklyHoursText(naverHours, naverHours.groups) : null,
         },
       ].filter((r) => r.naver && r.naver !== r.now)
     : [];
@@ -121,10 +137,7 @@ function NaverHoursSheet({
             onClick={() => {
               const patch: Partial<HoursDraft> = {};
               if (picked.includes("closed") && naverClosed) patch.closed = [...naverClosed];
-              if (picked.includes("hours") && naverHours) {
-                patch.start = naverHours.start;
-                patch.end = naverHours.end;
-              }
+              if (picked.includes("hours") && naverHours) Object.assign(patch, naverHours);
               onApply(patch);
               onClose();
             }}
@@ -165,7 +178,6 @@ function NaverHoursSheet({
           {s.warnings.map((w) => (
             <li key={w}>{w}</li>
           ))}
-          <li>요일마다 다른 시간은 캘린더에서 날짜별로 정해 주세요.</li>
         </ul>
       ) : null}
       {data ? (
@@ -198,7 +210,6 @@ export const StoreDetailHoursMobilePage: React.FC = () => {
   const navigate = useNavigate();
   const addAlert = useAlertStore((s) => s.addAlert);
   const [draft, setDraft] = useState<HoursDraft | null>(null);
-  const [picking, setPicking] = useState<"start" | "end" | null>(null);
   const [naverOpen, setNaverOpen] = useState(false);
 
   useEffect(() => {
@@ -208,6 +219,7 @@ export const StoreDetailHoursMobilePage: React.FC = () => {
         closed: cal.weeklyClosedWeekdays,
         start: cal.standardOpenTime,
         end: cal.standardCloseTime,
+        groups: withoutClosedDays(groupWeekdayHours(cal.weekdayHours), cal.weeklyClosedWeekdays),
       });
     }
   }, [store, draft]);
@@ -238,6 +250,7 @@ export const StoreDetailHoursMobilePage: React.FC = () => {
           weeklyClosedWeekdays: [...draft.closed].sort((a, b) => a - b),
           standardOpenTime: draft.start,
           standardCloseTime: draft.end,
+          weekdayHours: toWeekdayHours(draft.groups),
         },
       },
       {
@@ -251,9 +264,24 @@ export const StoreDetailHoursMobilePage: React.FC = () => {
   };
 
   const placeId = store?.naverPlace?.placeId;
-  // 00:00 ~ 00:00은 하루 종일. 그 밖엔 끝이 시작보다 늦어야 서버가 받는다(저장 전에 바로 알림)
-  const allDay = draft ? draft.start === "00:00" && draft.end === "00:00" : false;
-  const endTooEarly = draft ? !allDay && draft.end <= draft.start : false;
+  /** 바꾸고, 쉬는 요일은 "다른 시간인 요일"에서 뺀다 */
+  const change = (patch: Partial<HoursDraft>) => {
+    if (!draft) return;
+    const next = { ...draft, ...patch };
+    setDraft({ ...next, groups: withoutClosedDays(next.groups, next.closed) });
+  };
+  const changeGroup = (index: number, range: HoursRange) =>
+    change({
+      groups: draft?.groups.map((group, i) => (i === index ? { ...group, ...range } : group)),
+    });
+  /** 쉬지도 않고 아직 따로 나누지도 않은 요일 */
+  const freeDays = ALL_WEEKDAYS.filter(
+    (day) => !draft?.closed.includes(day) && !draft?.groups.some(({ days }) => days.includes(day)),
+  );
+  const wrong = draft
+    ? [draft, ...draft.groups].some(({ start, end }) => hoursRangeError(start, end)) ||
+      draft.groups.some(({ days }) => days.length === 0)
+    : false;
 
   return (
     <AppScreen
@@ -265,7 +293,7 @@ export const StoreDetailHoursMobilePage: React.FC = () => {
             block
             onClick={() => void submit()}
             loading={save.isPending || checking}
-            disabled={!draft || endTooEarly}
+            disabled={!draft || wrong}
           >
             저장하기
           </Button>
@@ -286,8 +314,7 @@ export const StoreDetailHoursMobilePage: React.FC = () => {
               selected={draft.closed.map(String)}
               onToggle={(v) => {
                 const d = Number(v);
-                setDraft({
-                  ...draft,
+                change({
                   closed: draft.closed.includes(d)
                     ? draft.closed.filter((x) => x !== d)
                     : [...draft.closed, d],
@@ -300,43 +327,62 @@ export const StoreDetailHoursMobilePage: React.FC = () => {
               <GroupTitle>영업시간</GroupTitle>
               <p className="-mt-1 text-sub text-ink-600">손님이 고르는 픽업 시간이에요</p>
             </div>
-            <div className="flex items-center gap-3">
-              <TimeBox label="시작" value={draft.start} onClick={() => setPicking("start")} />
-              <span className="text-ink-900">~</span>
-              <TimeBox
-                label="끝"
-                value={draft.end}
-                invalid={endTooEarly}
-                onClick={() => setPicking("end")}
+            <HoursRangeFields value={draft} onChange={change} />
+          </div>
+          {draft.groups.map((group, index) => (
+            <div key={index} className="flex flex-col gap-3">
+              <GroupTitle
+                action={
+                  <CircleIconButton
+                    icon="close"
+                    label="다른 시간인 요일 빼기"
+                    className="-mr-1"
+                    onClick={() => change({ groups: draft.groups.filter((_, i) => i !== index) })}
+                  />
+                }
+              >
+                다른 시간인 요일
+              </GroupTitle>
+              <ChoiceGrid
+                label="다른 시간인 요일"
+                large
+                options={WEEKDAYS.map((day) => ({
+                  ...day,
+                  disabled: draft.closed.includes(Number(day.value)),
+                }))}
+                selected={group.days.map(String)}
+                onToggle={(v) => change({ groups: toggleGroupDay(draft.groups, index, Number(v)) })}
+              />
+              {group.days.length === 0 ? (
+                <p role="alert" className="-mt-1 text-caption font-semibold text-brand-ink">
+                  요일을 골라 주세요
+                </p>
+              ) : null}
+              <HoursRangeFields
+                name="다른 시간"
+                value={group}
+                onChange={(range) => changeGroup(index, range)}
               />
             </div>
-            {endTooEarly ? (
-              <p role="alert" className="-mt-1 text-caption font-semibold text-brand-ink">
-                끝나는 시각을 시작 시각보다 늦게 골라 주세요
-              </p>
-            ) : allDay ? (
-              <p className="-mt-1 text-caption text-ink-600">00:00 ~ 00:00은 하루 종일이에요</p>
-            ) : null}
-            {placeId ? (
+          ))}
+          <div className="-mt-2 flex flex-wrap gap-2">
+            {freeDays.length > 0 ? (
               <Button
                 variant="secondary"
                 size="md"
-                className="self-start"
-                onClick={() => setNaverOpen(true)}
+                onClick={() =>
+                  change({ groups: [...draft.groups, newWeekdayHoursGroup(draft, freeDays)] })
+                }
               >
+                다른 시간인 요일 추가
+              </Button>
+            ) : null}
+            {placeId ? (
+              <Button variant="secondary" size="md" onClick={() => setNaverOpen(true)}>
                 네이버 영업시간으로 채우기
               </Button>
             ) : null}
           </div>
-          <TimeSlotSheet
-            open={picking !== null}
-            title={picking === "end" ? "끝나는 시각" : "시작 시각"}
-            value={picking === "end" ? draft.end : draft.start}
-            onPick={(t) =>
-              setDraft(picking === "end" ? { ...draft, end: t } : { ...draft, start: t })
-            }
-            onClose={() => setPicking(null)}
-          />
           {placeId ? (
             <NaverHoursSheet
               open={naverOpen}
@@ -344,7 +390,7 @@ export const StoreDetailHoursMobilePage: React.FC = () => {
               current={draft}
               onClose={() => setNaverOpen(false)}
               onApply={(patch) => {
-                setDraft({ ...draft, ...patch });
+                change(patch);
                 addAlert({
                   severity: "success",
                   message:

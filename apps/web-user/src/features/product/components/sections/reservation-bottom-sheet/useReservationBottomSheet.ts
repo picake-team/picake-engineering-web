@@ -13,6 +13,7 @@ import {
   type OptionSelection,
   type OptionSelections,
 } from "@/apps/web-user/features/product/utils/custom-option.util";
+import { sizeOptionLabel } from "@/apps/web-user/features/product/utils/cake-size.util";
 import { useMypageProfile } from "@/apps/web-user/features/mypage/hooks/queries/useMypageProfile";
 import { trackEvent } from "@/apps/web-user/common/utils/analytics.util";
 import type { ReservationDraft } from "@/apps/web-user/features/product/utils/reservation-draft.util";
@@ -326,10 +327,10 @@ export function useReservationBottomSheet({
 
     const newItem: OrderItem = {
       sizeId: selectedSizeOption?.id ?? "",
-      sizeName: selectedSizeOption?.displayName ?? "",
+      sizeName: selectedSizeOption ? sizeOptionLabel(selectedSizeOption) : "",
       sizePrice: selectedSizeOption?.price ?? 0,
       selections,
-      optionsPrice: calculateOptionsPrice(visibleCustomOptions, selections),
+      optionsPrice: calculateOptionsPrice(visibleCustomOptions, selections, selectedSizeOption?.id),
       requestMessage,
       quantity: 1,
     };
@@ -432,7 +433,7 @@ export function useReservationBottomSheet({
   const currentOptionPrice = calculateItemPrice({
     basePrice: price,
     sizePrice: selectedSizeOption?.price,
-    optionsPrice: calculateOptionsPrice(visibleCustomOptions, selections),
+    optionsPrice: calculateOptionsPrice(visibleCustomOptions, selections, selectedSizeOption?.id),
   });
 
   const isCalendarValid = tempSelectedDate && tempSelectedTime;

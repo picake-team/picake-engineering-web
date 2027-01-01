@@ -1,14 +1,4 @@
-import type {
-  StoreBusinessCalendarDto,
-  StoreBusinessDayOverrideDto,
-} from "@/apps/web-seller/features/store/types/store.dto";
-
-/** 로컬 상태용 일별 오버라이드 (API openTime/closeTime ↔ start/end) */
-export type DayOverride = {
-  isOpen: boolean;
-  start: string;
-  end: string;
-};
+import type { StoreBusinessCalendarDto } from "@/apps/web-seller/features/store/types/store.dto";
 
 export function defaultBusinessCalendarDto(): StoreBusinessCalendarDto {
   return {
@@ -17,43 +7,6 @@ export function defaultBusinessCalendarDto(): StoreBusinessCalendarDto {
     standardCloseTime: "00:00",
     dayOverrides: [],
   };
-}
-
-export function toStoreBusinessCalendarDto(
-  weeklyOff: Set<number>,
-  standardOpen: string,
-  standardClose: string,
-  overrides: Record<string, DayOverride>,
-): StoreBusinessCalendarDto {
-  const dayOverrides: StoreBusinessDayOverrideDto[] = Object.entries(overrides)
-    .sort(([a], [b]) => a.localeCompare(b))
-    .map(([date, o]) => ({
-      date,
-      isOpen: o.isOpen,
-      ...(o.isOpen ? { openTime: o.start, closeTime: o.end } : {}),
-    }));
-  return {
-    weeklyClosedWeekdays: [...weeklyOff].sort((a, b) => a - b),
-    standardOpenTime: standardOpen,
-    standardCloseTime: standardClose,
-    dayOverrides,
-  };
-}
-
-export function overridesRecordFromApi(
-  dayOverrides: StoreBusinessDayOverrideDto[],
-  standardOpen: string,
-  standardClose: string,
-): Record<string, DayOverride> {
-  const rec: Record<string, DayOverride> = {};
-  for (const d of dayOverrides) {
-    if (d.isOpen && d.openTime && d.closeTime) {
-      rec[d.date] = { isOpen: true, start: d.openTime, end: d.closeTime };
-    } else {
-      rec[d.date] = { isOpen: false, start: standardOpen, end: standardClose };
-    }
-  }
-  return rec;
 }
 
 /** 픽업 시각(UTC 저장) → 서울 기준 YYYY-MM-DD */

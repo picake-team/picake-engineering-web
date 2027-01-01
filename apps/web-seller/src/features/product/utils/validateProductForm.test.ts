@@ -60,6 +60,21 @@ describe("validateProductForm", () => {
     expect(errors.cakeSizeOptions).toContain("도시락 사이즈의 지름");
   });
 
+  it("2단은 아래·위가 다르면 같은 호수를 여러 번 쓸 수 있고, 지름을 묻지 않는다", () => {
+    const tier = (bottom: CakeSizeDisplayName, top: CakeSizeDisplayName) => ({
+      ...size(bottom),
+      topDisplayName: top,
+      lengthCm: 0,
+    });
+    const { SIZE_1, SIZE_2 } = CakeSizeDisplayName;
+    const sizes = [size(SIZE_2), tier(SIZE_2, SIZE_1), tier(SIZE_2, SIZE_2)];
+    expect(validateProductForm(validForm({ cakeSizeOptions: sizes }))).toEqual({});
+    const twice = validateProductForm(
+      validForm({ cakeSizeOptions: [tier(SIZE_2, SIZE_1), tier(SIZE_2, SIZE_1)] }),
+    );
+    expect(twice.cakeSizeOptions).toContain("같은 사이즈(2단 (아래 2호 + 위 1호))");
+  });
+
   it("고시는 원산지만 채워도 등록할 수 있다 (법 검토로 원산지만 필수)", () => {
     const onlyOrigin = validForm({
       ...Object.fromEntries(PRODUCT_NOTICE_FIELDS.map(({ key }) => [key, ""])),

@@ -14,6 +14,7 @@ import {
   type OptionSelection,
   type OptionSelections,
 } from "@/apps/web-user/features/product/utils/custom-option.util";
+import { sizeNote, sizeOptionLabel } from "@/apps/web-user/features/product/utils/cake-size.util";
 import { CustomOptionField } from "./CustomOptionField";
 import type { OptionsFieldKey } from "./types";
 
@@ -97,7 +98,8 @@ export function ReservationOptionsView({
   }, [dateSelectionSignal, selectedSizeId]);
 
   useEffect(() => {
-    if (selectedSizeId && !prevSelectedSizeRef.current) {
+    // 예약한 옵션을 바꾸는 창은 고른 사이즈가 조금 뒤에 채워질 뿐이라 옮기지 않는다(글 칸으로 가면 키보드가 뜬다)
+    if (selectedSizeId && !prevSelectedSizeRef.current && !hideDatePicker) {
       scrollToOption(customOptions.find((option) => !selections[option.id]));
     }
     prevSelectedSizeRef.current = selectedSizeId;
@@ -159,7 +161,8 @@ export function ReservationOptionsView({
               { value: "", label: "사이즈를 선택해주세요" },
               ...sizeOptions.map((size) => ({
                 value: size.id,
-                label: [size.displayName, size.description].filter(Boolean).join(" "),
+                label: sizeOptionLabel(size),
+                note: sizeNote(size),
                 subLabel: size.price > 0 ? `+${size.price.toLocaleString()}원` : undefined,
               })),
             ]}
@@ -175,6 +178,8 @@ export function ReservationOptionsView({
         >
           <CustomOptionField
             option={option}
+            sizes={sizeOptions}
+            selectedSizeId={selectedSizeId}
             selection={selections[option.id]}
             onChange={(selection) => onOptionChange(option.id, selection)}
             error={optionError(option)}

@@ -4,6 +4,7 @@ import {
   getMapBox,
   getStoresInMapBounds,
   isInMapBox,
+  isLabelOverlapping,
   pickNearestInBox,
 } from "@/apps/web-user/features/store/utils/map.util";
 
@@ -80,5 +81,21 @@ describe("pickNearestInBox", () => {
   it("isInMapBox는 경계를 포함한다", () => {
     expect(isInMapBox(box, 37, 127)).toBe(true);
     expect(isInMapBox(box, 38.0001, 127.5)).toBe(false);
+  });
+});
+
+describe("isLabelOverlapping", () => {
+  const store = { x: 200, y: 400, name: "마음샘플케이크" };
+
+  it("바로 옆 가게 이름은 겹친다", () => {
+    expect(isLabelOverlapping(store, { x: 190, y: 396, name: "볼란케이크" })).toBe(true);
+  });
+
+  it("이름 두 개의 글자 폭만큼 떨어지면 안 겹친다", () => {
+    expect(isLabelOverlapping(store, { x: 292, y: 400, name: "볼란케이크" })).toBe(false);
+  });
+
+  it("위아래로 두 줄 넘게 떨어지면 안 겹친다", () => {
+    expect(isLabelOverlapping(store, { x: 200, y: 440, name: "볼란케이크" })).toBe(false);
   });
 });

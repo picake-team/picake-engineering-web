@@ -1,4 +1,4 @@
-import { splitMergedSido } from "@/apps/web-user/common/constants/sido.constant";
+import { sidoOfAddress, splitMergedSido } from "@/apps/web-user/common/constants/sido.constant";
 
 const upTo = (parts: string[], index: number) => parts.slice(0, index + 1).join(" ");
 
@@ -78,4 +78,23 @@ export function formatAddress(address: string): string {
   }
 
   return address;
+}
+
+/** 시·군·구 이름만으로 어디인지 알아보는 도(특별시·광역시는 시 이름을 앞에 붙인다) */
+const PROVINCES = new Set(["경기", "강원", "충북", "충남", "전북", "전남", "경북", "경남", "제주"]);
+
+/**
+ * 사람들이 부르는 동네 이름: 도 안의 시는 도를 빼고("수원 장안구"), 특별시·광역시는 짧게("서울 강남구").
+ * 가게 카드와 검색에 나오는 제목에 쓴다("수원 장안구 떡케이크").
+ * @example "경기 수원시 장안구 정자로 1" → "수원 장안구"
+ * @example "경기도 가평군 청평면 1" → "가평", "부산 기장군 …" → "부산 기장", "세종특별자치시 …" → "세종"
+ */
+export function formatStoreArea(address: string): string {
+  const [first = "", ...rest] = address.trim().split(/\s+/);
+  const sido = sidoOfAddress(address).replace(/시$/, "");
+  const city = rest.find((t) => /^.{2,}시$/.test(t))?.slice(0, -1);
+  const gun = rest.find((t) => /^.{2,}군$/.test(t))?.slice(0, -1);
+  const gu = rest.find((t) => /^.+구$/.test(t));
+  const head = city ?? (PROVINCES.has(sido) ? undefined : sido);
+  return [head, gun ?? gu].filter(Boolean).join(" ") || sido || first;
 }

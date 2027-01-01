@@ -108,6 +108,8 @@ export interface StoreResponseDto extends StoreAddressDto {
   isLiked?: boolean | null;
   /** 연결한 네이버 플레이스 (판매자 상세 조회에서만, 연결 안 했으면 null) */
   naverPlace?: StoreNaverPlaceDto | null;
+  /** 모든 상품에 같은 안내(손님 상품 화면의 "주문 안내"). 안 적었으면 null. 옛 서버 응답에는 없다 */
+  productGuide?: string | null;
   averageRating: number;
   totalReviewCount: number;
   /** 해당 스토어의 모든 상품 대표이미지 (상품당 1장) */
@@ -131,10 +133,19 @@ export interface StoreBusinessDayOverrideDto {
 }
 
 /** 영업 캘린더 (백엔드 StoreBusinessCalendarDto) */
+/** 표준 영업시간과 다른 요일 하나 (0=일 … 6=토) */
+export interface StoreWeekdayHoursDto {
+  weekday: number;
+  openTime: string;
+  closeTime: string;
+}
+
 export interface StoreBusinessCalendarDto {
   weeklyClosedWeekdays: number[];
   standardOpenTime: string;
   standardCloseTime: string;
+  /** 표준과 다른 요일(요일마다 하나) */
+  weekdayHours?: StoreWeekdayHoursDto[];
   dayOverrides: StoreBusinessDayOverrideDto[];
 }
 
@@ -248,6 +259,8 @@ export interface NaverPlaceCalendarSuggestionDto {
   weeklyClosedWeekdays: number[] | null;
   standardOpenTime: string | null;
   standardCloseTime: string | null;
+  /** 표준과 다른 시간에 여는 요일 */
+  weekdayHours?: StoreWeekdayHoursDto[];
   /** 그대로 옮길 수 없어 직접 설정해야 하는 항목 */
   warnings: string[];
 }

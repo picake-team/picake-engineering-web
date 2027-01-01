@@ -3,6 +3,7 @@ import { BaseInput as Input } from "@/apps/web-seller/common/components/inputs/B
 import { BaseButton as Button } from "@/apps/web-seller/common/components/buttons/BaseButton";
 import { X } from "lucide-react";
 import { useInMobileFrame } from "@/apps/web-seller/common/components/layouts/mobile-frame.context";
+import { addSearchTags } from "@/apps/web-seller/features/product/utils/search-tag.util";
 
 export interface ProductCreationSearchTagSectionProps {
   value: string[];
@@ -21,22 +22,10 @@ export const ProductCreationSearchTagSection: React.FC<ProductCreationSearchTagS
   const pendingAddRef = useRef(false);
 
   const handleAddTag = (valueOverride?: string) => {
-    const valueToAdd = (valueOverride ?? inputValue).trim();
-    if (!valueToAdd || disabled) return;
-
-    // 입력값에서 # 제거 (자동으로 추가할 예정이므로)
-    const tagText = valueToAdd.replace(/^#+/, "");
-    if (!tagText) return;
-
-    // 이미 존재하는 태그인지 확인
-    const tagWithHash = `#${tagText}`;
-    if (value.includes(tagWithHash)) {
-      setInputValue("");
-      return;
-    }
-
-    // 새 태그 추가
-    onChange([...value, tagWithHash]);
+    const text = valueOverride ?? inputValue;
+    if (!text.trim() || disabled) return;
+    const next = addSearchTags(value, text);
+    if (next.length > value.length) onChange(next);
     setInputValue("");
   };
 
@@ -69,7 +58,7 @@ export const ProductCreationSearchTagSection: React.FC<ProductCreationSearchTagS
     <div>
       <div className="flex flex-col gap-4">
         <p className={inFrame ? "text-caption text-ink-600" : "text-sm text-muted-foreground"}>
-          손님이 검색할 때 쓰는 말 (예: 생일케이크, 레터링)
+          손님이 검색할 때 쓰는 말
         </p>
 
         {/* 기존 태그 표시 */}
@@ -115,11 +104,13 @@ export const ProductCreationSearchTagSection: React.FC<ProductCreationSearchTagS
         <div className="flex gap-2">
           <Input
             type="text"
-            placeholder="태그를 쓰고 추가를 눌러 주세요"
+            placeholder="예: 수원떡케이크, 환갑케이크"
             value={inputValue}
             onChange={(e) => setInputValue(e.target.value)}
             onKeyDown={handleKeyDown}
             onCompositionEnd={handleCompositionEnd}
+            // "추가"를 누르지 않고 다른 칸으로 가거나 저장해도 적은 태그가 사라지지 않게
+            onBlur={() => handleAddTag()}
             disabled={disabled}
             className="flex-1"
           />

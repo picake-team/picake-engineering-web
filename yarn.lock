@@ -3268,11 +3268,13 @@ __metadata:
     clsx: "npm:^2.1.1"
     dompurify: "npm:3.5.0"
     eslint-plugin-storybook: "npm:^10.4.6"
+    fflate: "npm:^0.8.2"
     he: "npm:^1.2.0"
     lucide-react: "npm:^0.555.0"
     playwright: "npm:^1.62.1"
     postcss: "npm:^8.5.10"
     posthog-js: "npm:^1.396.6"
+    qrcode.react: "npm:^4.2.0"
     react: "npm:^18.2.0"
     react-dom: "npm:^18.2.0"
     react-error-boundary: "npm:^6.0.0"
@@ -7728,6 +7730,13 @@ __metadata:
   version: 0.4.9
   resolution: "fflate@npm:0.4.9"
   checksum: 10c0/a74e599dc8592766d810e1af5c476627480132d1ded41bad3a8bff5ccebdaec048c0a3504f2578792b1fa26db5c2603473fb76e4983e76d0635f5cfc188f8613
+  languageName: node
+  linkType: hard
+
+"fflate@npm:^0.8.2":
+  version: 0.8.4
+  resolution: "fflate@npm:0.8.4"
+  checksum: 10c0/3153e13bf21afc3456eead0e895d12d964bfd89e36e67e2be1fb4197835b0618ef4f606049b4b712cc88aaada1175806d9821d7853adfc9cc8e7bc5e6a24e815
   languageName: node
   linkType: hard
 

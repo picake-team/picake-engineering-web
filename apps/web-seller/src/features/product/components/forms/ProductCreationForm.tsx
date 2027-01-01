@@ -25,13 +25,22 @@ import { ROUTES } from "@/apps/web-seller/common/constants/paths.constant";
 import { ImageMultiUpload } from "@/apps/web-seller/features/upload/components/ImageMultiUpload";
 import { useStoreDetail } from "@/apps/web-seller/features/store/hooks/queries/useStoreQuery";
 import {
-  CakeSizeDisplayName,
   EnableStatus,
   ProductType,
-  type ProductOrderMethod,
+  type ProductResponseDto,
 } from "@/apps/web-seller/features/product/types/product.dto";
 import type { ProductForm } from "@/apps/web-seller/features/product/types/product.ui";
 import { FormSection } from "@/apps/web-seller/common/components/sections/FormSection";
+import {
+  ORDER_METHODS,
+  PRODUCT_TYPES,
+  ProductChoiceCards,
+} from "@/apps/web-seller/features/product/components/sections/ProductChoiceCards";
+import { ProductCopySheet } from "@/apps/web-seller/features/product/components/ProductCopySheet";
+import { ProductGuideRow } from "@/apps/web-seller/features/product/components/ProductGuideRow";
+import { useProductDetail } from "@/apps/web-seller/features/product/hooks/queries/useProductQuery";
+import { ListRowButton, ListRowLink } from "@/apps/web-seller/common/ui/List";
+import { useAlertStore } from "@/apps/web-seller/common/store/alert.store";
 import { ProductPriceSizeSection } from "@/apps/web-seller/features/product/components/sections/ProductPriceSizeSection";
 import { ProductCreationCustomOptionsSection } from "@/apps/web-seller/features/product/components/sections/ProductCreationCustomOptionsSection";
 import { ProductCreationProductNoticeSection } from "@/apps/web-seller/features/product/components/sections/ProductCreationProductNoticeSection";
@@ -42,7 +51,12 @@ import {
   PRODUCT_NOTICE_MODE,
   type ProductNoticeValues,
 } from "@/apps/web-seller/features/product/utils/product-notice.util";
-import { PRODUCT_FIELD_GROUPS } from "@/apps/web-seller/features/product/utils/product-form.util";
+import {
+  copyProductIntoForm,
+  defaultProductForm,
+  PRODUCT_FIELD_GROUPS,
+} from "@/apps/web-seller/features/product/utils/product-form.util";
+import { linkSizePrices } from "@/apps/web-seller/features/product/utils/size-price.util";
 import { validateProductForm } from "@/apps/web-seller/features/product/utils/validateProductForm";
 import {
   SELLER_CHECK_MARK,
@@ -66,136 +80,15 @@ interface Props {
   storeId?: string;
   /** 수정 중인 상품 (고시 복사 목록에서 뺀다) */
   productId?: string;
+  /** 등록: 이 상품 내용을 채운 채 시작한다(상품 수정 화면의 "복사해서 새로 등록") */
+  copyFromId?: string;
+  /** 수정: "복사해서 새로 등록" */
+  onDuplicate?: () => void;
   /** 수정 중인 상품의 네이버 연결 정보 (다시 불러오기용) */
   naverLink?: { naverBizItemId?: string | null; naverLinkedAt?: string | Date | null };
 }
 
 type Errors = Partial<Record<keyof ProductForm, string>>;
-
-export const defaultForm: ProductForm = {
-  images: [],
-  name: "",
-  originalPrice: undefined,
-  salePrice: undefined,
-  salesStatus: EnableStatus.ENABLE,
-  visibilityStatus: EnableStatus.ENABLE,
-  cakeSizeOptions: [
-    {
-      visible: EnableStatus.ENABLE,
-      displayName: CakeSizeDisplayName.DOSIRAK,
-      // 지름·설명은 비워 두고 사장님이 넣게 한다(손님 화면에 "도시락 0cm"로 보이지 않게)
-      lengthCm: 0,
-      price: 0,
-      description: "",
-    },
-  ],
-  // 상품 유형은 판매자가 반드시 고르도록 비워 둔다
-  productType: undefined,
-  orderMethod: "RESERVATION",
-  customOptions: [],
-  productCategoryTypes: [],
-  searchTags: [],
-  detailDescription: "",
-  productNoticeFoodType: "",
-  productNoticeProducer: "",
-  productNoticeOrigin: "",
-  productNoticeAddress: "",
-  productNoticeManufactureDate: "",
-  productNoticeExpirationDate: "",
-  productNoticePackageCapacity: "",
-  productNoticePackageQuantity: "",
-  productNoticeIngredients: "",
-  productNoticeCalories: "",
-  productNoticeSafetyNotice: "",
-  productNoticeGmoNotice: "",
-  productNoticeImportNotice: "",
-  productNoticeCustomerService: "",
-};
-
-const PRODUCT_TYPES = [
-  { value: ProductType.BASIC_CAKE, label: "기본 케이크", desc: "정해진 디자인으로 만들어요" },
-  { value: ProductType.CUSTOM_CAKE, label: "커스텀 케이크", desc: "손님 요청대로 디자인해요" },
-];
-
-/** 커스텀 케이크의 주문 받는 방법(기획 I-01). 견적 받기면 손님 화면에 예약신청 대신 "이 디자인으로 견적 받기" */
-const ORDER_METHODS: { value: ProductOrderMethod; label: string; desc: string }[] = [
-  { value: "RESERVATION", label: "예약 받기", desc: "판매가로 바로 예약해요" },
-  { value: "QUOTE", label: "견적 받기", desc: "디자인을 보고 가격을 정해요" },
-];
-
-/** 종류·주문 받는 방법처럼 둘 중 하나를 고르는 카드(휴대폰: 얇은 주황 테두리 + 주황 점, PC: 테두리) */
-function ProductChoiceCards<T extends string>({
-  ariaLabel,
-  items,
-  value,
-  inFrame,
-  disabled,
-  onPick,
-}: {
-  ariaLabel: string;
-  items: { value: T; label: string; desc: string }[];
-  value: T | undefined;
-  inFrame: boolean;
-  disabled?: boolean;
-  onPick: (value: T) => void;
-}) {
-  return (
-    <div
-      className={inFrame ? "grid grid-cols-2 gap-2" : "grid gap-2 sm:grid-cols-2"}
-      role="radiogroup"
-      aria-label={ariaLabel}
-    >
-      {items.map((t) => {
-        const on = value === t.value;
-        return (
-          <button
-            key={t.value}
-            type="button"
-            role="radio"
-            aria-checked={on}
-            disabled={disabled}
-            onClick={() => onPick(t.value)}
-            className={
-              inFrame
-                ? // 고른 카드: 얇은 주황 테두리 + 주황 점만(바탕은 흰색)
-                  cn(
-                    "relative flex flex-col gap-1 rounded-control bg-white p-4 text-left font-app",
-                    on ? "border-[1.5px] border-brand p-[15.5px]" : "border border-ink-200",
-                  )
-                : `rounded-lg border px-3 py-2.5 text-left transition-colors ${
-                    on ? "border-primary bg-primary/5 ring-1 ring-primary" : "hover:bg-muted/50"
-                  }`
-            }
-          >
-            <span
-              className={
-                inFrame ? "pr-6 text-body font-bold text-ink-900" : "block text-sm font-medium"
-              }
-            >
-              {t.label}
-            </span>
-            <span
-              className={
-                inFrame ? "text-caption text-ink-600" : "block text-xs text-muted-foreground"
-              }
-            >
-              {t.desc}
-            </span>
-            {inFrame ? (
-              <span
-                aria-hidden="true"
-                className={cn(
-                  "absolute right-3 top-3 inline-block size-5 rounded-full bg-white",
-                  on ? "border-[6px] border-brand" : "border-[1.5px] border-ink-200",
-                )}
-              />
-            ) : null}
-          </button>
-        );
-      })}
-    </div>
-  );
-}
 
 /** 에러가 난 칸 → 화면의 섹션 (위에서부터 이 순서로 찾아 이동한다) */
 const SECTION_ORDER: { id: string; keys: (k: string) => boolean }[] = [
@@ -229,6 +122,8 @@ export const ProductCreationForm: React.FC<Props> = ({
   isDeleting = false,
   storeId,
   productId,
+  copyFromId,
+  onDuplicate,
   naverLink,
 }) => {
   const isEdit = !!initialValue;
@@ -243,7 +138,9 @@ export const ProductCreationForm: React.FC<Props> = ({
   const visibilityLocked = isActAsMode();
   const [form, setForm] = useState<ProductForm>(
     initialValue ||
-      (actAsCreate ? { ...defaultForm, visibilityStatus: EnableStatus.DISABLE } : defaultForm),
+      (actAsCreate
+        ? { ...defaultProductForm, visibilityStatus: EnableStatus.DISABLE }
+        : defaultProductForm),
   );
   const [errors, setErrors] = useState<Errors>({});
   const [submitted, setSubmitted] = useState(false);
@@ -254,6 +151,8 @@ export const ProductCreationForm: React.FC<Props> = ({
   const [noticeCopyError, setNoticeCopyError] = useState(false);
   const [noticeOpen, setNoticeOpen] = useState(!isEdit);
   const [naverOpen, setNaverOpen] = useState(false);
+  const [copyOpen, setCopyOpen] = useState(false);
+  const addAlert = useAlertStore((s) => s.addAlert);
   const [aiOpen, setAiOpen] = useState(false);
   const [aiSource, setAiSource] = useState("");
 
@@ -282,7 +181,9 @@ export const ProductCreationForm: React.FC<Props> = ({
     setNoticeCopyError(false);
   }, [initialValue]);
 
-  const commit = (next: ProductForm) => {
+  const commit = (draft: ProductForm) => {
+    // 사이즈를 더하거나 지우면 사이즈마다 다른 추가금도 같이 맞춘다
+    const next = linkSizePrices(draft);
     formRef.current = next;
     setForm(next);
     onChange?.(next);
@@ -293,6 +194,23 @@ export const ProductCreationForm: React.FC<Props> = ({
     if (disabled) return;
     commit({ ...formRef.current, ...p });
   };
+
+  // ---------- 만든 상품에서 복사 ----------
+  const applyCopy = (product: ProductResponseDto) => {
+    commit(copyProductIntoForm(formRef.current, product));
+    addAlert({
+      severity: "success",
+      message: `'${product.name}' 내용을 채웠어요. 사진과 이름을 넣어 주세요`,
+    });
+  };
+  const copySource = useProductDetail(copyFromId ?? "").data;
+  const copiedId = useRef<string | null>(null);
+  useEffect(() => {
+    if (!copySource || isEdit || copiedId.current === copySource.id) return;
+    copiedId.current = copySource.id;
+    applyCopy(copySource);
+    // 상품을 받은 그때 한 번만 채운다
+  }, [copySource, isEdit]);
 
   const handleNaverApply = (
     next: ProductForm,
@@ -364,7 +282,36 @@ export const ProductCreationForm: React.FC<Props> = ({
 
   // ---------- 네이버 안내 줄 ----------
   const linkedAt = naverLink?.naverLinkedAt ? formatKstMonthDay(naverLink.naverLinkedAt) : null;
-  const naverBar = tools && (
+  const fillRows = tools && inFrame && !isEdit && (
+    // 새 상품: 처음부터 적지 않고 채우는 길 둘(2027-01-02, 같은 사이즈·안내를 상품마다 다시 적지 않게)
+    <div className="mb-6 rounded-card border border-ink-100 px-4">
+      {storeConnected ? (
+        <ListRowButton
+          tall
+          chevron
+          title="네이버에서 가져오기"
+          description="예약·스마트스토어에 올린 사진·이름·가격"
+          onClick={() => setNaverOpen(true)}
+        />
+      ) : (
+        <ListRowLink
+          tall
+          to={ROUTES.STORE_DETAIL_PRODUCTS_IMPORT(storeId!)}
+          title="네이버에서 가져오기"
+          description="스마트스토어 엑셀을 올리거나 네이버 매장을 연결해요"
+        />
+      )}
+      <ListRowButton
+        tall
+        chevron
+        divider={false}
+        title="만든 상품에서 복사하기"
+        description="사이즈·옵션·설명·원산지를 그대로"
+        onClick={() => setCopyOpen(true)}
+      />
+    </div>
+  );
+  const naverBar = tools && !fillRows && (
     <div
       className={
         inFrame
@@ -380,9 +327,9 @@ export const ProductCreationForm: React.FC<Props> = ({
         }
       >
         {!storeConnected
-          ? "스토어에 네이버 매장을 연결하면 네이버 예약에 올린 상품을 불러올 수 있어요."
+          ? "스토어에 네이버 매장을 연결하면 네이버에 올린 상품을 불러올 수 있어요."
           : !isEdit
-            ? "네이버 예약에 올린 상품이면 불러와서 사진·가격·설명을 한 번에 채울 수 있어요."
+            ? "네이버 예약·스마트스토어에 올린 상품이면 불러와서 한 번에 채울 수 있어요."
             : naverLink?.naverBizItemId
               ? `네이버 상품과 연결돼 있어요${linkedAt ? ` (${linkedAt})` : ""}. 네이버에서 바뀐 가격·설명을 불러올 수 있어요.`
               : "네이버 상품과 연결하면 네이버에서 바뀐 가격·설명을 불러올 수 있어요."}
@@ -412,6 +359,7 @@ export const ProductCreationForm: React.FC<Props> = ({
 
   return (
     <form onSubmit={handleSubmit} noValidate>
+      {fillRows}
       {naverBar}
 
       <div
@@ -532,7 +480,7 @@ export const ProductCreationForm: React.FC<Props> = ({
             <ProductCreationCustomOptionsSection
               form={form}
               errors={errors}
-              onCustomOptionsChange={(customOptions) => patch({ customOptions })}
+              onChange={patch}
               disabled={disabled}
             />
 
@@ -579,6 +527,11 @@ export const ProductCreationForm: React.FC<Props> = ({
                   AI가 남긴 {SELLER_CHECK_MARK} 표시가 있어요. 그 부분을 사실대로 고쳐야 저장돼요.
                 </p>
               )}
+              {tools && store ? (
+                <div className="mt-4">
+                  <ProductGuideRow storeId={storeId!} guide={store.productGuide} />
+                </div>
+              ) : null}
             </FormSection>
 
             {PRODUCT_NOTICE_MODE === "ORIGIN_ONLY" ? (
@@ -765,7 +718,13 @@ export const ProductCreationForm: React.FC<Props> = ({
             </FormSection>
           </aside>
         </div>
-        {withPreview ? <ProductCustomerPreview form={form} storeName={store?.name ?? ""} /> : null}
+        {withPreview ? (
+          <ProductCustomerPreview
+            form={form}
+            storeName={store?.name ?? ""}
+            guide={store?.productGuide}
+          />
+        ) : null}
       </div>
 
       {/* 저장 버튼은 항상 화면 아래에 */}
@@ -774,10 +733,19 @@ export const ProductCreationForm: React.FC<Props> = ({
         <FrameSubmitBar
           below={
             // 삭제는 약한 행동: 저장하기 바로 아래 회색 글자(누르면 한 번 더 묻는다)
-            isEdit && onDelete ? (
-              <AppButton variant="quiet" onClick={onDelete} disabled={isDeleting || saving}>
-                상품 삭제
-              </AppButton>
+            isEdit && (onDelete || onDuplicate) ? (
+              <span className="flex gap-4">
+                {onDuplicate ? (
+                  <AppButton variant="quiet" onClick={onDuplicate} disabled={isDeleting || saving}>
+                    복사해서 새로 등록
+                  </AppButton>
+                ) : null}
+                {onDelete ? (
+                  <AppButton variant="quiet" onClick={onDelete} disabled={isDeleting || saving}>
+                    상품 삭제
+                  </AppButton>
+                ) : null}
+              </span>
             ) : undefined
           }
         >
@@ -852,6 +820,14 @@ export const ProductCreationForm: React.FC<Props> = ({
           }
           form={form}
           onApply={handleNaverApply}
+        />
+      )}
+      {tools && !isEdit && (
+        <ProductCopySheet
+          open={copyOpen}
+          storeId={storeId!}
+          onPick={applyCopy}
+          onClose={() => setCopyOpen(false)}
         />
       )}
       {tools && (

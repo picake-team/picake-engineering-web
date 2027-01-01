@@ -15,6 +15,7 @@ function toSettings(row: SellerNotificationSettings): SellerNotificationSettings
       ? { chatNotificationsEnabled: row.chatNotificationsEnabled }
       : {}),
     ...(typeof row.chatQuietNight === "boolean" ? { chatQuietNight: row.chatQuietNight } : {}),
+    ...(typeof row.appDeviceCount === "number" ? { appDeviceCount: row.appDeviceCount } : {}),
   };
 }
 

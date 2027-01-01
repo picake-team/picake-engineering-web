@@ -5,6 +5,7 @@ import {
 } from "@/apps/web-seller/features/product/utils/product-notice.util";
 import type { ProductForm } from "@/apps/web-seller/features/product/types/product.ui";
 import { getCustomOptionsError } from "@/apps/web-seller/features/product/utils/validateCustomOptions";
+import { sizeOptionLabel } from "@/apps/web-seller/features/product/utils/cake-size.util";
 
 /** 고시 항목이 비었을 때 문구 */
 const PRODUCT_NOTICE_REQUIRED_MESSAGES: Record<ProductNoticeKey, string> = {
@@ -72,22 +73,23 @@ export const validateProductForm = (
     newErrors.cakeSizeOptions = "사이즈를 하나 이상 '판매'로 켜 주세요.";
   }
 
-  // 같은 사이즈를 두 번 넣으면 손님 화면에 같은 이름이 두 개 보인다
-  const sizeNames = (form.cakeSizeOptions ?? []).map((option) => option.displayName);
+  // 같은 사이즈를 두 번 넣으면 손님 화면에 같은 이름이 두 개 보인다(2단은 아래·위가 모두 같을 때만 같은 사이즈)
+  const sizeNames = (form.cakeSizeOptions ?? []).map(sizeOptionLabel);
   const duplicateSize = sizeNames.find((name, i) => sizeNames.indexOf(name) !== i);
   if (!newErrors.cakeSizeOptions && duplicateSize) {
     newErrors.cakeSizeOptions = `같은 사이즈(${duplicateSize})가 두 번 있어요. 하나만 남겨 주세요.`;
   }
 
-  // 손님 화면에 "도시락 0cm"처럼 보이지 않게, 파는 사이즈는 지름을 꼭 넣는다
+  // 손님 화면에 "도시락 0cm"처럼 보이지 않게, 파는 사이즈는 지름을 꼭 넣는다(2단은 지름 칸이 없다)
   const noLength = (form.cakeSizeOptions ?? []).find(
-    (option) => option.visible === EnableStatus.ENABLE && !(option.lengthCm > 0),
+    (option) =>
+      option.visible === EnableStatus.ENABLE && !option.topDisplayName && !(option.lengthCm > 0),
   );
   if (!newErrors.cakeSizeOptions && noLength) {
     newErrors.cakeSizeOptions = `${noLength.displayName} 사이즈의 지름(cm)을 넣어 주세요.`;
   }
 
-  const customOptionsError = getCustomOptionsError(form.customOptions ?? []);
+  const customOptionsError = getCustomOptionsError(form.customOptions ?? [], form.cakeSizeOptions);
   if (customOptionsError) {
     newErrors.customOptions = customOptionsError;
   }

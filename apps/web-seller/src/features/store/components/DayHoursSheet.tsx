@@ -127,9 +127,9 @@ export function DayHoursSheet({
               setDraft({
                 ...draft,
                 mode: v,
-                // "영업"을 처음 고르면 평소 시각으로 시작(쉬는 요일이면 매주 영업시간)
+                // "영업"을 처음 고르면 그 요일의 평소 시각으로 시작(쉬는 요일이면 매주 영업시간)
                 ...(v === "open" && draft.mode !== "open"
-                  ? { start: calendar.standardOpenTime, end: calendar.standardCloseTime }
+                  ? { start: base.start, end: base.end }
                   : {}),
               });
             }}
@@ -169,6 +169,8 @@ export function DayHoursSheet({
         open={open && picking !== null}
         title={picking === "end" ? "끝나는 시각" : "시작 시각"}
         value={picking === "end" ? draft.end : draft.start}
+        // 영업시간 화면과 같게: 끝나는 시각은 시작보다 늦은 것만
+        after={picking === "end" && draft.start !== "00:00" ? draft.start : undefined}
         onPick={(t) => {
           setConflict(null);
           setDraft(picking === "end" ? { ...draft, end: t } : { ...draft, start: t });

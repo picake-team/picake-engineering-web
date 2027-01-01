@@ -8,22 +8,26 @@ import { TextArea } from "@/apps/web-user/common/components/textareas/TextArea";
 import { Checkbox } from "@/apps/web-user/common/components/inputs/Checkbox";
 import {
   CustomOptionType,
+  type CakeSizeOption,
   type CustomOption,
+  type CustomOptionChoice,
 } from "@/apps/web-user/features/product/types/product.type";
 import {
+  choicePriceLabel,
   getImageCount,
   type OptionSelection,
 } from "@/apps/web-user/features/product/utils/custom-option.util";
 
 interface CustomOptionFieldProps {
   option: CustomOption;
+  /** 고를 수 있는 사이즈와 지금 고른 사이즈 — 추가금이 사이즈마다 다른 옵션이 있다 */
+  sizes: CakeSizeOption[];
+  selectedSizeId: string;
   selection: OptionSelection | undefined;
   onChange: (selection: OptionSelection) => void;
   /** 필수 옵션을 비워 둔 채 '선택완료'를 눌렀을 때 표시 */
   error?: string;
 }
-
-const formatPrice = (price: number) => (price > 0 ? `+${price.toLocaleString()}원` : undefined);
 
 const OptionalMark = () => <span className="font-normal text-gray-300">(선택)</span>;
 
@@ -31,7 +35,16 @@ const OptionalMark = () => <span className="font-normal text-gray-300">(선택)<
  * 판매자가 등록한 추가 옵션 1개를 형식에 맞게 그립니다.
  * (선택형: 드롭다운, 다중선택형: 체크박스, 직접입력형: 글자 입력, 사진첨부형: 사진 업로드)
  */
-export function CustomOptionField({ option, selection, onChange, error }: CustomOptionFieldProps) {
+export function CustomOptionField({
+  option,
+  sizes,
+  selectedSizeId,
+  selection,
+  onChange,
+  error,
+}: CustomOptionFieldProps) {
+  const priceLabel = (choice: CustomOptionChoice) =>
+    choicePriceLabel(choice, selectedSizeId, sizes);
   const label = (
     <>
       {option.name} {!option.required && <OptionalMark />}
@@ -56,7 +69,7 @@ export function CustomOptionField({ option, selection, onChange, error }: Custom
           ...choices.map((choice) => ({
             value: choice.id,
             label: choice.label,
-            subLabel: formatPrice(choice.price),
+            subLabel: priceLabel(choice),
           })),
         ]}
       />
@@ -95,8 +108,8 @@ export function CustomOptionField({ option, selection, onChange, error }: Custom
                 label={
                   <span className="flex w-full justify-between text-sm text-gray-900">
                     <span>{choice.label}</span>
-                    {formatPrice(choice.price) && (
-                      <span className="text-gray-500">{formatPrice(choice.price)}</span>
+                    {priceLabel(choice) && (
+                      <span className="text-gray-500">{priceLabel(choice)}</span>
                     )}
                   </span>
                 }
@@ -133,7 +146,12 @@ export function CustomOptionField({ option, selection, onChange, error }: Custom
 }
 
 /** 사진첨부형: 이미 올린 사진(URL)과 새로 고른 사진(File)을 함께 관리 */
-function ImageOptionField({ option, selection, onChange, error }: CustomOptionFieldProps) {
+function ImageOptionField({
+  option,
+  selection,
+  onChange,
+  error,
+}: Omit<CustomOptionFieldProps, "sizes" | "selectedSizeId">) {
   const fileInputRef = useRef<HTMLInputElement | null>(null);
   const maxCount = option.maxCount ?? 3;
   const existingUrls = selection?.imageUrls ?? [];

@@ -39,6 +39,18 @@ export const productNaverApi = {
     );
     return response.data.data;
   },
+  // 스마트스토어 파일에 적힌 사진을 Picake에 올리기 (주소로, 네이버 매장을 연결하지 않아도 됨)
+  importSmartstoreFileImages: async (
+    storeId: string,
+    imageUrls: string[],
+  ): Promise<ImportNaverImagesResponseDto> => {
+    const response = await sellerClient.post(
+      `/store/${storeId}/smartstore-file/images`,
+      { imageUrls },
+      { timeout: 60_000 },
+    );
+    return response.data.data;
+  },
   // 상품을 네이버 예약 상품과 연결
   linkNaverItem: async (
     productId: string,

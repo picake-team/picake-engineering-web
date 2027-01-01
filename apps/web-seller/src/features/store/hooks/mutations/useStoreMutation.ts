@@ -8,6 +8,7 @@ import getApiMessage from "@/apps/web-seller/common/utils/getApiMessage";
 import {
   CreateStoreRequestDto,
   StoreBusinessCalendarDto,
+  StoreResponseDto,
   UpdateStoreRequestDto,
 } from "@/apps/web-seller/features/store/types/store.dto";
 import { ROUTES } from "@/apps/web-seller/common/constants/paths.constant";
@@ -101,6 +102,28 @@ export function useUpdateStore() {
         severity: "error",
         message: getApiMessage.error(error),
       });
+    },
+  });
+}
+
+/** 모든 상품에 같은 안내 저장(PUT /store/:id/product-guide). 저장한 글을 바로 화면에 보인다 */
+export function useUpdateProductGuide(storeId: string) {
+  const { addAlert } = useAlertStore();
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: (productGuide: string) => storeApi.updateProductGuide(storeId, productGuide),
+    onSuccess: (productGuide) => {
+      queryClient.setQueryData<StoreResponseDto>(storeQueryKeys.detail(storeId), (store) =>
+        store ? { ...store, productGuide } : store,
+      );
+      addAlert({
+        severity: "success",
+        message: productGuide ? "모든 상품에 안내를 넣었어요" : "안내를 지웠어요",
+      });
+    },
+    onError: (error) => {
+      addAlert({ severity: "error", message: getApiMessage.error(error) });
     },
   });
 }

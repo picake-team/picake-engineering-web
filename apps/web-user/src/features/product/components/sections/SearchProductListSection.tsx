@@ -32,6 +32,8 @@ interface SearchProductListSectionProps {
   entryPoint?: Extract<ProductEntryPoint, "search" | "category">;
   /** 결과가 없을 때 견적 요청서에 옮겨 줄 말. 손님이 친 그대로("2호 저당 케이크" — `search`는 조건을 뺀 말) */
   emptySearchTerm?: string;
+  /** 결과가 없을 때 문구 아래에 이어 보일 것(바로 예약할 수 있는 케이크, 2027-01-02). 있으면 문구가 화면을 채우지 않는다 */
+  belowEmpty?: React.ReactNode;
   /**
    * 검색 결과 개수를 상위(검색 화면)로 보고 — 애널리틱스 이벤트용.
    * 첫 쪽 상품 이름도 같이 준다(요즘 뜨는 검색어로 왔을 때 상품 이름이 맞는지 보고 탭을 고른다, 12-14)
@@ -57,6 +59,7 @@ export function SearchProductListSection({
   sortBy = "distance",
   entryPoint = "search",
   emptySearchTerm,
+  belowEmpty,
   onResultCountChange,
 }: SearchProductListSectionProps) {
   const loadMoreRef = useRef<HTMLDivElement>(null);
@@ -120,13 +123,16 @@ export function SearchProductListSection({
       !productCategoryTypes?.length &&
       !sizes?.length;
     return (
-      <RegionEmptyState
-        filtered={regionOnly}
-        fill
-        entryPoint="search"
-        emptyMessage="검색 결과가 없어요."
-        searchTerm={emptySearchTerm}
-      />
+      <>
+        <RegionEmptyState
+          filtered={regionOnly}
+          fill={!belowEmpty}
+          entryPoint="search"
+          emptyMessage="검색 결과가 없어요."
+          searchTerm={emptySearchTerm}
+        />
+        {belowEmpty}
+      </>
     );
   }
 

@@ -147,6 +147,10 @@ const StoreDetailProductListMobilePage = lazyPage(
   () => import("@/apps/web-seller/pages/store/detail/products/List.mobile"),
   "StoreDetailProductListMobilePage",
 );
+const StoreDetailProductImportPage = lazyPage(
+  () => import("@/apps/web-seller/pages/store/detail/products/Import"),
+  "StoreDetailProductImportPage",
+);
 const framed = () => import("@/apps/web-seller/pages/store/detail/Framed.mobile");
 const StoreDetailProductCreateMobilePage = lazyPage(framed, "StoreDetailProductCreateMobilePage");
 const StoreDetailProductDetailMobilePage = lazyPage(framed, "StoreDetailProductDetailMobilePage");
@@ -242,6 +246,12 @@ export const ADMIN_ROUTE_CONFIG: AppRouteConfig[] = [
   {
     path: ROUTES.STORE_DETAIL_PRODUCTS_CREATE(":storeId"),
     mobile: StoreDetailProductCreateMobilePage,
+    desktop: SAME_SCREEN,
+  },
+  // 네이버 상품 한꺼번에 가져오기. 상품 상세(:productId)보다 앞에 둔다
+  {
+    path: ROUTES.STORE_DETAIL_PRODUCTS_IMPORT(":storeId"),
+    mobile: StoreDetailProductImportPage,
     desktop: SAME_SCREEN,
   },
   {

@@ -3,6 +3,7 @@ import { Suspense } from "react";
 import { JsonLd } from "@/apps/web-user/common/components/seo/JsonLd";
 import { fetchProductForMetadata } from "@/apps/web-user/common/apis/metadata.api";
 import { buildProductJsonLd } from "@/apps/web-user/common/utils/json-ld.util";
+import { formatStoreArea } from "@/apps/web-user/common/utils/address.util";
 import { showsFromPrice } from "@/apps/web-user/features/product/utils/product-price.util";
 import {
   buildNotFoundMetadata,
@@ -37,7 +38,8 @@ export async function generateMetadata({ params }: ProductDetailLayoutProps): Pr
   );
 
   return buildShareMetadata({
-    title: product.name,
+    // 어느 동네 어느 가게 케이크인지까지("… 떡케이크 1단 - 수원 장안구 마음샘플케이크", 2027-01-02)
+    title: `${product.name} - ${formatStoreArea(pickupLocation)} ${product.storeName}`,
     description,
     path: `/product/${productId}`,
     imageUrl: product.images[0] ?? product.storeLogoImageUrl,

@@ -6,7 +6,7 @@ import React from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
 import { useQueryClient } from "@tanstack/react-query";
 import { AppScreen, TabHeader } from "@/apps/web-seller/common/ui/Screen";
-import { Button, FieldIconButton, HeaderIconButton } from "@/apps/web-seller/common/ui/Button";
+import { FieldIconButton, HeaderIconButton } from "@/apps/web-seller/common/ui/Button";
 import { ChipGroup } from "@/apps/web-seller/common/ui/Choice";
 import { SearchInput } from "@/apps/web-seller/common/ui/Field";
 import { EmptyState, LoadErrorState } from "@/apps/web-seller/common/ui/Surface";
@@ -23,6 +23,7 @@ import { ProductFilterSheet } from "@/apps/web-seller/features/product/component
 import { LoadMoreSentinel } from "@/apps/web-seller/common/ui/LoadMoreSentinel";
 import { formatWon } from "@/apps/web-seller/common/utils/won.util";
 import { FilterSummaryBar } from "@/apps/web-seller/common/ui/FilterSummaryBar";
+import { FirstProductActions } from "@/apps/web-seller/features/product/components/FirstProductActions";
 import { useProductListState } from "@/apps/web-seller/features/product/hooks/useProductListState";
 import { smallPhotoUrl } from "@/apps/web-seller/common/utils/photo-url.util";
 
@@ -138,14 +139,7 @@ export const StoreDetailProductListMobilePage: React.FC = () => {
             big
             title="등록된 상품이 없어요"
             description="첫 상품을 등록하면 손님 앱에 보여요"
-            action={
-              <Button
-                className="px-8"
-                onClick={() => navigate(ROUTES.STORE_DETAIL_PRODUCTS_CREATE(storeId))}
-              >
-                상품 등록
-              </Button>
-            }
+            action={<FirstProductActions storeId={storeId} />}
           />
         ) : (
           <>

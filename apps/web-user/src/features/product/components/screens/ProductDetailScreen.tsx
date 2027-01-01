@@ -222,7 +222,12 @@ export default function ProductDetailScreen({
           {
             id: "detail",
             label: "상세정보",
-            content: <ProductDetailDescriptionSection detailDescription={data.detailDescription} />,
+            content: (
+              <ProductDetailDescriptionSection
+                detailDescription={data.detailDescription}
+                storeProductGuide={data.storeProductGuide}
+              />
+            ),
           },
           {
             id: "size-flavor",

@@ -1,6 +1,8 @@
 /**
  * 30분 간격 시각 고르기 창 (영업시간 SC-81, 캘린더 영업 바꾸기 SC-79, 주문 적기 SC-99). 휴대폰 기본 시간 고르기는 30분 단위를 지키지 못해 쓰지 않는다(C 점검).
  * emptyLabel을 주면 맨 위에 "시간 미정" 줄(고르면 "")이 생기고, 비어 있을 때는 낮(11:00) 근처를 보여 준다(주문 적기, I-42).
+ * after를 주면 그보다 늦은 시각만(끝나는 시각), openAt을 주면 고른 줄 대신 그 시각을 가운데에 보여 준다(영업시간: 처음 값 00:00에서
+ * 18:30까지 내려가는 데 37초 걸린 것을 보고, 2027-01-01).
  */
 import { useEffect } from "react";
 import { BottomSheet } from "@/apps/web-seller/common/ui/Sheet";
@@ -19,6 +21,8 @@ export function TimeSlotSheet({
   onPick,
   onClose,
   emptyLabel,
+  after,
+  openAt,
 }: {
   open: boolean;
   title: string;
@@ -27,18 +31,24 @@ export function TimeSlotSheet({
   onClose: () => void;
   /** 고르지 않음 줄(예: "시간 미정") */
   emptyLabel?: string;
+  /** 이 시각보다 늦은 시각만 보인다 */
+  after?: string;
+  /** 창을 열 때 가운데에 보일 시각(고른 줄 대신) */
+  openAt?: string;
 }) {
   const listRef = useScrollSelectedIntoView(open, value);
   // 비어 있으면 "시간 미정"이 골라진 맨 위 대신 낮 시각을 가운데에
+  const scrollTo = openAt ?? (emptyLabel && !value ? EMPTY_SCROLL_TO : undefined);
   useEffect(() => {
-    if (!open || !emptyLabel || value) return;
+    if (!open || !scrollTo) return;
     const id = window.setTimeout(() => {
       Array.from(listRef.current?.querySelectorAll<HTMLElement>('[role="radio"]') ?? [])
-        .find((row) => row.textContent?.trim() === EMPTY_SCROLL_TO)
+        .find((row) => row.textContent?.trim() === scrollTo)
         ?.scrollIntoView({ block: "center" });
     }, 60);
     return () => window.clearTimeout(id);
-  }, [open, emptyLabel, value, listRef]);
+  }, [open, scrollTo, listRef]);
+  const slots = after ? SLOTS.filter((t) => t > after) : SLOTS;
   return (
     <BottomSheet open={open} onClose={onClose} showClose title={title}>
       <div ref={listRef} role="radiogroup" aria-label={title} className="-mt-2 flex flex-col">
@@ -53,7 +63,7 @@ export function TimeSlotSheet({
             {emptyLabel}
           </OptionRow>
         ) : null}
-        {SLOTS.map((t) => (
+        {slots.map((t) => (
           <OptionRow
             key={t}
             selected={t === value}
@@ -86,7 +96,7 @@ export function TimeBox({
   return (
     <button
       type="button"
-      aria-label={`${label} ${value}`}
+      aria-label={`${label} ${value || "고르기"}`}
       aria-invalid={invalid || undefined}
       onClick={onClick}
       className={cx(
@@ -95,7 +105,7 @@ export function TimeBox({
         invalid ? "border-[1.5px] border-brand" : "border border-ink-200",
       )}
     >
-      {value}
+      {value || <span className="text-ink-500">고르기</span>}
       <span className="text-ink-600">
         <Icon name="chevronDown" size={18} strokeWidth={2} />
       </span>

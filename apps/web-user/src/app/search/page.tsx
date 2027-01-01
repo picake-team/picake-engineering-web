@@ -4,6 +4,8 @@ import { DesignSearchSection } from "@/apps/web-user/features/design/components/
 import { searchDesigns, visibleDesigns } from "@/apps/web-user/features/design/utils/design.util";
 import { useState, useEffect, useRef, useCallback, useMemo } from "react";
 import { useSearchParams, useRouter } from "next/navigation";
+import { ReserveCakeSection } from "@/apps/web-user/features/home/components/HomeParts";
+import { NamedStoreRows } from "@/apps/web-user/features/search/components/NamedStoreRows";
 import { SearchProductListSection } from "@/apps/web-user/features/product/components/sections/SearchProductListSection";
 import { SearchStoreListSection } from "@/apps/web-user/features/store/components/sections/SearchStoreListSection";
 import { Icon } from "@/apps/web-user/common/components/icons";
@@ -11,7 +13,9 @@ import {
   SearchFilterSheet,
   type SearchSortBy,
 } from "@/apps/web-user/features/search/components/SearchFilterSheet";
-import type { StoreListFilter } from "@/apps/web-user/features/store/types/store.type";
+import type { StoreInfo, StoreListFilter } from "@/apps/web-user/features/store/types/store.type";
+import { PATHS } from "@/apps/web-user/common/constants/paths.constant";
+import { useStoreSuggestions } from "@/apps/web-user/features/search/hooks/useStoreSuggestions";
 import { hasActiveFilter } from "@/apps/web-user/features/store/components/map/MapStoreListFilter";
 import { releaseSoftKeyboard } from "@/apps/web-user/common/utils/soft-keyboard.util";
 import { trackEvent } from "@/apps/web-user/common/utils/analytics.util";
@@ -294,6 +298,17 @@ export default function SearchPage() {
     handleSearch(term, source === "trend" ? SEARCH_FROM_TREND : undefined);
   };
 
+  const handlePickStore = (store: StoreInfo) => {
+    inputRef.current?.blur();
+    trackEvent("engage_search_store", {
+      store_id: store.id,
+      keyword: searchTerm.trim(),
+      source: "suggestion",
+      page: "search",
+    });
+    router.push(PATHS.STORE.DETAIL(store.id));
+  };
+
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     handleSearch(searchTerm);
@@ -313,12 +328,12 @@ export default function SearchPage() {
     () => suggestSearchKeywords(searchTerm, recentSearches.items),
     [searchTerm, recentSearches.items],
   );
-  const showSuggestions =
-    !isSearching ||
-    (editing &&
-      searchTerm.trim() !== submittedTerm.trim() &&
-      (!searchTerm.trim() || typingSuggestions.length > 0));
-  const suggestionListOpen = showSuggestions && !!searchTerm.trim() && typingSuggestions.length > 0;
+  const isTyping = !isSearching || (editing && searchTerm.trim() !== submittedTerm.trim());
+  // 결과를 그냥 보는 중에는 가게를 묻지 않는다(결과 맨 위 가게 줄이 따로 찾는다)
+  const storeSuggestions = useStoreSuggestions(isTyping ? searchTerm : "", typingSuggestions);
+  const hasSuggestions = typingSuggestions.length > 0 || storeSuggestions.length > 0;
+  const showSuggestions = !isSearching || (isTyping && (!searchTerm.trim() || hasSuggestions));
+  const suggestionListOpen = showSuggestions && !!searchTerm.trim() && hasSuggestions;
   // 입력 전 "요즘 뜨는 검색어"(12-13). 못 받으면 추천 검색어가 그대로 나온다
   const trendQuery = useSearchTrends();
   const trendItems = useMemo(() => visibleTrendItems(trendQuery.data), [trendQuery.data]);
@@ -371,6 +386,8 @@ export default function SearchPage() {
         <SearchSuggestions
           query={searchTerm}
           suggestions={typingSuggestions}
+          stores={storeSuggestions}
+          onPickStore={handlePickStore}
           recent={recentSearches.items}
           onPick={handlePick}
           onRemoveRecent={(term) => {
@@ -444,17 +461,22 @@ export default function SearchPage() {
                 search={searchKeyword}
               />
             ) : activeTab === "product" ? (
-              <SearchProductListSection
-                search={searchKeyword}
-                minPrice={effectiveFilter.minPrice}
-                maxPrice={effectiveFilter.maxPrice}
-                productCategoryTypes={effectiveFilter.productCategoryTypes}
-                sizes={effectiveFilter.sizes}
-                sortBy={sortBy}
-                entryPoint={isBrowsingCategory ? "category" : "search"}
-                emptySearchTerm={submittedTerm.trim()}
-                onResultCountChange={handleResultCount}
-              />
+              <>
+                {/* 가게 이름으로 찾았으면 그 가게를 맨 위에(2027-01-02) */}
+                <NamedStoreRows term={submittedTerm.trim()} />
+                <SearchProductListSection
+                  search={searchKeyword}
+                  minPrice={effectiveFilter.minPrice}
+                  maxPrice={effectiveFilter.maxPrice}
+                  productCategoryTypes={effectiveFilter.productCategoryTypes}
+                  sizes={effectiveFilter.sizes}
+                  sortBy={sortBy}
+                  entryPoint={isBrowsingCategory ? "category" : "search"}
+                  emptySearchTerm={submittedTerm.trim()}
+                  belowEmpty={<ReserveCakeSection className="-mx-5 pt-[8px]" />}
+                  onResultCountChange={handleResultCount}
+                />
+              </>
             ) : (
               <SearchStoreListSection
                 search={searchKeyword}

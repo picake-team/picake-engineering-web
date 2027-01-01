@@ -66,10 +66,17 @@ export enum SortBy {
 export interface CakeSizeOptionDto {
   id?: string;
   visible: EnableStatus;
+  /** 사이즈. 2단이면 아래 케이크 */
   displayName: CakeSizeDisplayName;
+  /** 2단이면 위 케이크. 없으면 1단 */
+  topDisplayName?: CakeSizeDisplayName | null;
+  /** 지름. 2단은 아래·위 사이즈로 알 수 있어 0 */
   lengthCm: number;
   price: number;
   description?: string;
+  /** 몇 명이 먹는지(선택). 한 칸만 적으면 서버가 그 수로 맞춘다 */
+  minPeople?: number | null;
+  maxPeople?: number | null;
 }
 
 /** 추가 옵션 형식 (선택형·다중선택형·직접입력형·사진첨부형) */
@@ -80,11 +87,20 @@ export enum CustomOptionType {
   IMAGE = "IMAGE",
 }
 
+/** 사이즈 하나의 추가금. sizeId는 그 상품 사이즈의 id */
+export interface CustomOptionSizePriceDto {
+  sizeId: string;
+  price: number;
+}
+
 /** 추가 옵션의 옵션값 (선택형·다중선택형) */
 export interface CustomOptionChoiceDto {
   id?: string;
   label: string;
+  /** 추가금. 사이즈마다 다르면 서버가 그중 가장 낮은 금액으로 맞춘다 */
   price: number;
+  /** 사이즈마다 다른 추가금. 없으면 모든 사이즈가 price */
+  sizePrices?: CustomOptionSizePriceDto[];
   visible: EnableStatus;
 }
 

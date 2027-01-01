@@ -8,7 +8,7 @@ import type { Meta, StoryObj } from "@storybook/react-vite";
 import { MemoryRouter } from "react-router-dom";
 import { Button, ButtonPair, CircleIconButton, FieldIconButton, HeaderIconButton } from "./Button";
 import { CountBubble, StatusPill } from "./Badge";
-import { ChipGroup, ChoiceGrid, SegmentedTabs } from "./Choice";
+import { ChipGroup, ChoiceCards, ChoiceGrid, SegmentedTabs } from "./Choice";
 import { Checkbox, Radio, Switch } from "./Toggle";
 import { Field, PickerButton, SearchInput, TextArea, TextInput } from "./Field";
 import { SheetSelect } from "./OptionSheet";
@@ -121,6 +121,7 @@ export const 배지와_고르기: Story = {
     const [tab, setTab] = useState<"todo" | "doing" | "past">("todo");
     const [chip, setChip] = useState<"all" | "on" | "off" | "hidden">("all");
     const [days, setDays] = useState<string[]>(["0"]);
+    const [card, setCard] = useState("week");
     return (
       <>
         <Section title="상태 배지 · 사장님 차례(주황 테두리) / 기다림(회색) / 끝(회색 테두리)">
@@ -164,6 +165,26 @@ export const 배지와_고르기: Story = {
               value: String(i),
               label: l,
             }))}
+          />
+        </Section>
+        <Section title="설명이 필요한 것 중 하나 · 고른 카드는 얇은 주황 테두리와 주황 점">
+          <ChoiceCards
+            label="환불·취소 규정"
+            columns={1}
+            value={card}
+            onPick={setCard}
+            items={[
+              {
+                value: "week",
+                label: "7일 전까지 전액 환불",
+                desc: ["4일 전까지 50% 환불", "3일 전부터는 재료를 준비해 환불이 어려워요"],
+              },
+              {
+                value: "custom",
+                label: "직접 정하기",
+                desc: "날짜와 환불 내용을 직접 적어요",
+              },
+            ]}
           />
         </Section>
       </>
