@@ -38,6 +38,8 @@ export interface StoreBusinessCalendar {
   weeklyClosedWeekdays: number[];
   standardOpenTime: string;
   standardCloseTime: string;
+  /** 표준과 다른 시간에 여는 요일(0=일 … 6=토) */
+  weekdayHours?: { weekday: number; openTime: string; closeTime: string }[];
   dayOverrides: StoreBusinessDayOverride[];
 }
 

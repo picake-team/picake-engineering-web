@@ -60,21 +60,23 @@ function parseHalfHourTimeToMinutes(hhmm: string): number {
 }
 
 /**
- * 픽업 시각이 영업 창 안이면 true.
- * - open/close가 모두 00:00 → 하루 전체(0≤분<24*60)
- * - 그 외 → [open, close) (종료 시각 미포함)
+ * 서울 달력 날짜(dateKey·요일)의 영업 구간(분). 그날만 바꾼 것 → 쉬는 요일 → 요일마다 다른 시간 → 표준 영업시간 순서로 본다.
+ * 쉬면 null, 00:00~00:00은 하루 전체. 끝나는 시각은 들어가지 않는다([시작, 끝)).
+ * 서버(store-business-calendar.util)·사장님 웹(business-day.util)과 같은 규칙이라 고치면 같이 고친다.
  */
-function isMinuteWithinHalfHourWindow(
-  minuteOfDay: number,
-  openHhmm: string,
-  closeHhmm: string,
-): boolean {
-  if (isStoreBusinessFullDayWindow(openHhmm, closeHhmm)) {
-    return minuteOfDay >= 0 && minuteOfDay < 24 * 60;
-  }
-  const openM = parseHalfHourTimeToMinutes(openHhmm);
-  const closeM = parseHalfHourTimeToMinutes(closeHhmm);
-  return minuteOfDay >= openM && minuteOfDay < closeM;
+function seoulDayOpenRange(
+  calendar: StoreBusinessCalendar,
+  dateKey: string,
+  weekday: number,
+): { openMin: number; closeMin: number } | null {
+  const override = calendar.dayOverrides.find((o) => o.date === dateKey);
+  if (override ? !override.isOpen : calendar.weeklyClosedWeekdays.includes(weekday)) return null;
+  const own = override ?? calendar.weekdayHours?.find((hours) => hours.weekday === weekday);
+  const open = own ? own.openTime : calendar.standardOpenTime;
+  const close = own ? own.closeTime : calendar.standardCloseTime;
+  if (!open || !close) return null;
+  if (isStoreBusinessFullDayWindow(open, close)) return { openMin: 0, closeMin: 24 * 60 };
+  return { openMin: parseHalfHourTimeToMinutes(open), closeMin: parseHalfHourTimeToMinutes(close) };
 }
 
 /**
@@ -106,31 +108,7 @@ export function getEffectiveSeoulDayOpenMinuteRange(
 ): { openMin: number; closeMin: number } | null {
   const anchor = anchorCalendarDateToSeoulNoonInstant(selectedCalendarDate);
   const { dateKey, weekday } = getSeoulWallClockForPickup(anchor);
-
-  const override = calendar.dayOverrides.find((o) => o.date === dateKey);
-  if (override) {
-    if (!override.isOpen) return null;
-    if (!override.openTime || !override.closeTime) return null;
-    if (isStoreBusinessFullDayWindow(override.openTime, override.closeTime)) {
-      return { openMin: 0, closeMin: 24 * 60 };
-    }
-    return {
-      openMin: parseHalfHourTimeToMinutes(override.openTime),
-      closeMin: parseHalfHourTimeToMinutes(override.closeTime),
-    };
-  }
-
-  if (calendar.weeklyClosedWeekdays.includes(weekday)) {
-    return null;
-  }
-
-  if (isStoreBusinessFullDayWindow(calendar.standardOpenTime, calendar.standardCloseTime)) {
-    return { openMin: 0, closeMin: 24 * 60 };
-  }
-  return {
-    openMin: parseHalfHourTimeToMinutes(calendar.standardOpenTime),
-    closeMin: parseHalfHourTimeToMinutes(calendar.standardCloseTime),
-  };
+  return seoulDayOpenRange(calendar, dateKey, weekday);
 }
 
 /**
@@ -168,23 +146,8 @@ export function isStoreOpenForPickupNow(
   at: Date = new Date(),
 ): boolean {
   const { dateKey, minuteOfDay, weekday } = getSeoulWallClockForPickup(at);
-
-  const override = calendar.dayOverrides.find((o) => o.date === dateKey);
-  if (override) {
-    if (!override.isOpen) return false;
-    if (!override.openTime || !override.closeTime) return false;
-    return isMinuteWithinHalfHourWindow(minuteOfDay, override.openTime, override.closeTime);
-  }
-
-  if (calendar.weeklyClosedWeekdays.includes(weekday)) {
-    return false;
-  }
-
-  return isMinuteWithinHalfHourWindow(
-    minuteOfDay,
-    calendar.standardOpenTime,
-    calendar.standardCloseTime,
-  );
+  const range = seoulDayOpenRange(calendar, dateKey, weekday);
+  return range !== null && minuteOfDay >= range.openMin && minuteOfDay < range.closeMin;
 }
 
 /**
@@ -195,38 +158,10 @@ export function isStoreOpenOnSeoulCalendarDay(
   calendar: StoreBusinessCalendar,
   selectedCalendarDate: Date,
 ): boolean {
-  const anchor = anchorCalendarDateToSeoulNoonInstant(selectedCalendarDate);
-  const { dateKey, weekday } = getSeoulWallClockForPickup(anchor);
-
-  const override = calendar.dayOverrides.find((o) => o.date === dateKey);
-  if (override) {
-    if (!override.isOpen) return false;
-    return Boolean(override.openTime && override.closeTime);
-  }
-
-  if (calendar.weeklyClosedWeekdays.includes(weekday)) {
-    return false;
-  }
-
-  return Boolean(calendar.standardOpenTime && calendar.standardCloseTime);
+  return getEffectiveSeoulDayOpenMinuteRange(calendar, selectedCalendarDate) !== null;
 }
 
 const KOREAN_WEEKDAYS = ["일", "월", "화", "수", "목", "금", "토"] as const;
-
-/** 서울 달력 날짜(dateKey·요일)의 영업 구간(분). 휴무면 null */
-function seoulDayOpenRange(
-  calendar: StoreBusinessCalendar,
-  dateKey: string,
-  weekday: number,
-): { openMin: number; closeMin: number } | null {
-  const override = calendar.dayOverrides.find((o) => o.date === dateKey);
-  const open = override ? override.openTime : calendar.standardOpenTime;
-  const close = override ? override.closeTime : calendar.standardCloseTime;
-  if (override ? !override.isOpen : calendar.weeklyClosedWeekdays.includes(weekday)) return null;
-  if (!open || !close) return null;
-  if (isStoreBusinessFullDayWindow(open, close)) return { openMin: 0, closeMin: 24 * 60 };
-  return { openMin: parseHalfHourTimeToMinutes(open), closeMin: parseHalfHourTimeToMinutes(close) };
-}
 
 function koreanClockLabel(minuteOfDay: number): string {
   const h = Math.floor(minuteOfDay / 60);
