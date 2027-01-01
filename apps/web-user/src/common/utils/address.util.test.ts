@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import {
   formatAddress,
   formatAddressToDistrict,
+  formatStoreArea,
   shortenAddress,
 } from "@/apps/web-user/common/utils/address.util";
 
@@ -55,5 +56,26 @@ describe("합쳐진 전남광주통합특별시 주소(12-23)", () => {
     expect(formatAddressToDistrict("서울특별시 강남구 역삼동 1")).toBe("서울시 강남구 역삼동");
     expect(formatAddressToDistrict("강원특별자치도 강릉시 경강로 1")).toBe("강원도 강릉시");
     expect(formatAddressToDistrict("세종특별자치시 한누리대로 1")).toBe("세종시");
+  });
+});
+
+describe("formatStoreArea — 사람들이 부르는 동네 이름", () => {
+  it("도 안의 시는 도를 빼고 시와 구를 보인다", () => {
+    expect(formatStoreArea("경기 수원시 장안구 정자로 1")).toBe("수원 장안구");
+    expect(formatStoreArea("경기도 성남시 분당구 1")).toBe("성남 분당구");
+    expect(formatStoreArea("전북특별자치도 전주시 완산구 홍산로 2")).toBe("전주 완산구");
+    expect(formatStoreArea("전북 김제시 요촌동 1")).toBe("김제");
+    expect(formatStoreArea("경기도 가평군 청평면 1")).toBe("가평");
+    expect(formatStoreArea("제주특별자치도 제주시 연동 1")).toBe("제주");
+  });
+
+  it("특별시·광역시는 시 이름을 앞에 붙인다", () => {
+    expect(formatStoreArea("서울특별시 강남구 테헤란로 1")).toBe("서울 강남구");
+    expect(formatStoreArea("서울시 마포구 연남동 1")).toBe("서울 마포구");
+    expect(formatStoreArea("대구 수성구 달구벌대로 1")).toBe("대구 수성구");
+    expect(formatStoreArea("부산 기장군 기장읍 1")).toBe("부산 기장");
+    expect(formatStoreArea("세종특별자치시 나성동 1")).toBe("세종");
+    expect(formatStoreArea("전남광주통합특별시 서구 치평동 1")).toBe("광주 서구");
+    expect(formatStoreArea("전남광주통합특별시 순천시 중앙로 1")).toBe("순천");
   });
 });

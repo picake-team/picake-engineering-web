@@ -39,6 +39,7 @@ import { StoreSwitchSheet } from "@/apps/web-seller/features/store/components/mo
 import { useSellerNotifications } from "@/apps/web-seller/features/notification/components/providers/SellerNotificationProvider";
 import { useFollowToday, useKstTodayKey } from "@/apps/web-seller/common/hooks/useKstTodayKey";
 import { PushOffBanner } from "@/apps/web-seller/features/notification/components/mobile/PushOffBanner";
+import { NoAppDeviceCard } from "@/apps/web-seller/features/notification/components/NoAppDeviceCard";
 import { useNotificationPreferences } from "@/apps/web-seller/features/notification/hooks/queries/useNotificationQuery";
 import { useWelcomeRedirect } from "@/apps/web-seller/features/notification/hooks/useWelcomeRedirect";
 import { useTodoTaskCounts } from "@/apps/web-seller/features/order/hooks/queries/useTodoTaskCounts";
@@ -145,6 +146,7 @@ export const StoreDetailHomeMobilePage: React.FC = () => {
           orderNotificationsEnabled={prefs.data?.orderNotificationsEnabled}
         />
         {noProducts ? <FirstProductCard storeId={storeId} /> : null}
+        <NoAppDeviceCard storeId={storeId} />
 
         {/* 캘린더는 아래 탭에서 빠져(채팅 탭) 여기서 들어간다 */}
         <GroupTitle

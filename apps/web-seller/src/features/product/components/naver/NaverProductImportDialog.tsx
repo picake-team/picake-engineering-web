@@ -2,6 +2,8 @@ import { euRo } from "@/apps/web-seller/common/utils/josa.util";
 import { formatKstMonthDayTime } from "@/apps/web-seller/common/utils/kst-date.util";
 import React, { useEffect, useMemo, useState } from "react";
 import { ChevronDown, ChevronRight } from "lucide-react";
+import { Link } from "react-router-dom";
+import { ROUTES } from "@/apps/web-seller/common/constants/route-paths.constant";
 import { BaseButton as Button } from "@/apps/web-seller/common/components/buttons/BaseButton";
 import { Checkbox } from "@/apps/web-seller/common/components/inputs/Checkbox";
 import { NumberInput } from "@/apps/web-seller/common/components/inputs/NumberInput";
@@ -14,8 +16,10 @@ import {
 import type { ProductForm } from "@/apps/web-seller/features/product/types/product.ui";
 import type {
   NaverProductDetailResponseDto,
+  NaverProductListItemDto,
   NaverProductListResponseDto,
   NaverProductOptionDto,
+  NaverProductSource,
 } from "@/apps/web-seller/features/product/types/product-naver.dto";
 import {
   getErrorStatus,
@@ -33,6 +37,8 @@ import {
   getSelectionProblems,
   hasNaverOnlyGuide,
   NAVER_IMAGE_IMPORT_MAX,
+  NAVER_SOURCE_LABEL,
+  plainPriceOf,
   type ImportMode,
   type NaverImportSelection,
   type OptionChoice,
@@ -46,6 +52,7 @@ import { Button as AppButton } from "@/apps/web-seller/common/ui/Button";
 import { Icon } from "@/apps/web-seller/common/ui/icons";
 import { SheetSelect, type SheetOption } from "@/apps/web-seller/common/ui/OptionSheet";
 import { AffixNumberInput } from "@/apps/web-seller/common/components/inputs/AffixNumberInput";
+import { canBulkImport } from "@/apps/web-seller/features/product/utils/naver-bulk-import.util";
 
 /** 네이버에서 가져온 설명 (AI 초안 참고 자료로 넘긴다) */
 export type NaverSourceText = { description: string | null; precautions: string | null };
@@ -74,6 +81,8 @@ const USE_OPTIONS: SheetOption[] = [
 const won = (n: number | null | undefined) => (n == null ? "-" : `${n.toLocaleString()}원`);
 const plus = (n: number) => (n > 0 ? `+${n.toLocaleString()}` : "+0");
 const selectClass = "h-8 rounded-md border bg-background px-2 text-sm";
+/** 목록에 보이는 순서 */
+const SOURCES: NaverProductSource[] = ["BOOKING", "SMARTSTORE", "MENU"];
 
 /** 옵션 묶음: 사장님은 옵션 하나하나가 아니라 이 단위로 고른다 */
 const GROUPS: { key: string; title: string; uses: Use[] }[] = [
@@ -157,8 +166,12 @@ export function NaverProductImportDialog({
     [detail, form],
   );
   const problems = detail && selection ? getSelectionProblems(detail, selection) : [];
+  const plainPrice = detail ? plainPriceOf(detail) : null;
   const selectedCount = selection
-    ? selection.textKeys.length + selection.imageIndexes.length + selection.optionIds.length
+    ? selection.textKeys.length +
+      selection.imageIndexes.length +
+      selection.optionIds.length +
+      (selection.usePlainPrice ? 1 : 0)
     : 0;
   const preview = useMemo(
     () => (detail && selection ? applyNaverImport(form, detail, selection, mode, []) : null),
@@ -240,7 +253,8 @@ export function NaverProductImportDialog({
       }
     }
     onApply(applyNaverImport(form, detail, selection, mode, uploaded), {
-      naverBizItemId: mode === "create" && detail.source === "BOOKING" ? detail.itemKey : undefined,
+      // 메뉴는 순번뿐이라 나중에 같은 상품인지 알 수 없어 남기지 않는다
+      naverBizItemId: mode === "create" && detail.source !== "MENU" ? detail.itemKey : undefined,
       source: { description: detail.description, precautions: detail.precautions },
     });
     addAlert({
@@ -298,74 +312,110 @@ export function NaverProductImportDialog({
 
   if (view === "list") {
     const linkOnly = mode === "refresh";
+    // 나중에 연결하는 것은 네이버 예약 상품만 된다(스마트스토어·메뉴는 못 누르는 줄만 늘어섰다)
+    const items = (list?.items ?? []).filter((i) => !linkOnly || i.source === "BOOKING");
+    const bulkCount = linkOnly ? 0 : items.filter(canBulkImport).length;
+    const renderRow = (item: NaverProductListItemDto) => {
+      const disabled = !!item.linkedProduct && item.linkedProduct.id !== product?.id;
+      const picked = pickKey === item.itemKey;
+      return (
+        <li key={item.itemKey}>
+          <button
+            type="button"
+            disabled={disabled || busy}
+            onClick={() =>
+              linkOnly ? setPickKey(item.itemKey) : loadDetail(item.itemKey, "create")
+            }
+            className={`flex w-full items-center gap-3 p-3 text-left hover:bg-muted/50 disabled:cursor-not-allowed disabled:opacity-50 ${
+              picked
+                ? // 휴대폰 틀 안: 고른 줄은 회색 바탕 + 오른쪽 주황 체크
+                  inFrame
+                  ? "bg-ink-50"
+                  : "bg-primary/5 ring-1 ring-inset ring-primary"
+                : ""
+            }`}
+          >
+            {item.imageUrl ? (
+              <img
+                src={item.imageUrl}
+                alt=""
+                loading="lazy"
+                referrerPolicy="no-referrer"
+                className="h-12 w-12 shrink-0 rounded object-cover"
+              />
+            ) : (
+              <div className="h-12 w-12 shrink-0 rounded bg-muted" />
+            )}
+            <div className="min-w-0 flex-1">
+              <p className="truncate text-sm font-medium">{item.name}</p>
+              <p className="truncate text-xs text-muted-foreground">
+                {disabled
+                  ? `이미 '${item.linkedProduct!.name}'${euRo(item.linkedProduct!.name)} 가져왔어요`
+                  : [item.priceText, item.summary].filter(Boolean).join(" · ")}
+              </p>
+            </div>
+            {picked && inFrame ? (
+              <span className="shrink-0 text-brand">
+                <Icon name="check" size={18} strokeWidth={2.4} />
+              </span>
+            ) : null}
+            {!linkOnly && !disabled && <ChevronRight className="h-4 w-4 text-muted-foreground" />}
+          </button>
+        </li>
+      );
+    };
     body = !list ? (
       <p className="py-8 text-center text-sm text-muted-foreground">
         네이버에서 상품을 불러오는 중…
       </p>
-    ) : list.items.length === 0 ? (
-      <p className="py-8 text-center text-sm text-muted-foreground">
-        네이버에 가져올 상품이 없어요.
-      </p>
+    ) : items.length === 0 ? (
+      <div className="space-y-1 py-8 text-center">
+        <p className="text-sm font-medium">
+          {linkOnly ? "연결할 네이버 예약 상품이 없어요" : "네이버 매장에 올린 상품이 없어요"}
+        </p>
+        <p className="text-sm text-muted-foreground">
+          {linkOnly
+            ? "네이버 예약에 올린 상품만 연결할 수 있어요."
+            : "예약 상품, 스마트스토어 상품, 메뉴를 모두 찾아봤어요."}
+        </p>
+      </div>
     ) : (
-      <div className="space-y-2">
-        {list.warnings.map((w) => (
-          <p key={w} className="text-xs text-amber-800">
-            {w}
-          </p>
-        ))}
-        <ul className="divide-y rounded-lg border">
-          {list.items.map((item) => {
-            const taken = !!item.linkedProduct && item.linkedProduct.id !== product?.id;
-            const disabled = taken || (linkOnly && item.source !== "BOOKING");
-            const picked = pickKey === item.itemKey;
-            return (
-              <li key={item.itemKey}>
-                <button
-                  type="button"
-                  disabled={disabled || busy}
-                  onClick={() =>
-                    linkOnly ? setPickKey(item.itemKey) : loadDetail(item.itemKey, "create")
-                  }
-                  className={`flex w-full items-center gap-3 p-3 text-left hover:bg-muted/50 disabled:cursor-not-allowed disabled:opacity-50 ${
-                    picked
-                      ? // 휴대폰 틀 안: 고른 줄은 회색 바탕 + 오른쪽 주황 체크
-                        inFrame
-                        ? "bg-ink-50"
-                        : "bg-primary/5 ring-1 ring-inset ring-primary"
-                      : ""
-                  }`}
-                >
-                  {item.imageUrl ? (
-                    <img
-                      src={item.imageUrl}
-                      alt=""
-                      referrerPolicy="no-referrer"
-                      className="h-12 w-12 shrink-0 rounded object-cover"
-                    />
-                  ) : (
-                    <div className="h-12 w-12 shrink-0 rounded bg-muted" />
-                  )}
-                  <div className="min-w-0 flex-1">
-                    <p className="truncate text-sm font-medium">{item.name}</p>
-                    <p className="truncate text-xs text-muted-foreground">
-                      {taken
-                        ? `이미 '${item.linkedProduct!.name}'${euRo(item.linkedProduct!.name)} 가져왔어요`
-                        : [item.priceText, item.summary].filter(Boolean).join(" · ")}
-                    </p>
-                  </div>
-                  {picked && inFrame ? (
-                    <span className="shrink-0 text-brand">
-                      <Icon name="check" size={18} strokeWidth={2.4} />
-                    </span>
-                  ) : null}
-                  {!linkOnly && !disabled && (
-                    <ChevronRight className="h-4 w-4 text-muted-foreground" />
-                  )}
-                </button>
-              </li>
-            );
-          })}
-        </ul>
+      <div className="space-y-5">
+        {bulkCount > 1 && (
+          // 사진과 가격이 다 있는 상품이 여럿이면 하나씩 말고 한꺼번에
+          <Link
+            to={ROUTES.STORE_DETAIL_PRODUCTS_IMPORT(storeId)}
+            className="flex min-h-14 items-center gap-3 rounded-lg border px-3 py-2 font-app active:bg-ink-50"
+          >
+            <span className="min-w-0 flex-1">
+              <span className="block text-body font-semibold text-ink-900">
+                {bulkCount}개 한꺼번에 가져오기
+              </span>
+              <span className="block text-caption text-ink-600">
+                똑같은 내용은 한 번만 적고 모두 만들어요
+              </span>
+            </span>
+            <ChevronRight className="h-4 w-4 text-muted-foreground" />
+          </Link>
+        )}
+        {SOURCES.map((source) => {
+          const rows = items.filter((i) => i.source === source);
+          if (rows.length === 0) return null;
+          return (
+            <section key={source} className="space-y-2">
+              <h3 className="text-sm font-medium">
+                {NAVER_SOURCE_LABEL[source]} {rows.length}
+              </h3>
+              <ul className="divide-y rounded-lg border">{rows.map(renderRow)}</ul>
+            </section>
+          );
+        })}
+        {!linkOnly &&
+          list.warnings.map((w) => (
+            <p key={w} className="text-xs text-muted-foreground">
+              {w}
+            </p>
+          ))}
       </div>
     );
     footer = linkOnly ? (
@@ -468,8 +518,7 @@ export function NaverProductImportDialog({
           <div className="min-w-0">
             <p className="truncate font-medium">{detail.name}</p>
             <p className="text-xs text-muted-foreground">
-              네이버 {detail.source === "BOOKING" ? "예약" : "메뉴"} ·{" "}
-              {formatKstMonthDayTime(detail.fetchedAt)} 기준
+              {NAVER_SOURCE_LABEL[detail.source]} · {formatKstMonthDayTime(detail.fetchedAt)} 기준
             </p>
           </div>
         </div>
@@ -616,6 +665,35 @@ export function NaverProductImportDialog({
                 </div>
               )}
 
+              {plainPrice !== null && (mode === "create" || plainPrice !== form.salePrice) && (
+                <div className="flex gap-3 p-3">
+                  <Checkbox
+                    checked={selection.usePlainPrice}
+                    onChange={(usePlainPrice) =>
+                      setSelection((s) => (s ? { ...s, usePlainPrice } : s))
+                    }
+                    className="items-start pt-0.5"
+                  />
+                  <div className="min-w-0 flex-1">
+                    <p className="text-sm font-medium">
+                      {mode === "create" && detail.sizeHint ? "가격·사이즈" : "가격"}
+                    </p>
+                    <p className="text-sm text-muted-foreground">
+                      {mode === "create"
+                        ? `판매가 ${won(plainPrice)}`
+                        : `지금 ${won(form.salePrice)} → ${won(plainPrice)}`}
+                    </p>
+                    {mode === "create" && detail.sizeHint && (
+                      <p className="text-sm text-muted-foreground">
+                        {[detail.sizeHint.displayName, detail.sizeHint.description]
+                          .filter(Boolean)
+                          .join(" · ")}
+                      </p>
+                    )}
+                  </div>
+                </div>
+              )}
+
               {GROUPS.map((g) => {
                 const lines = groupLines(g.uses).filter(Boolean);
                 if (groupOptions(g.uses).length === 0 || lines.length === 0) return null;
@@ -642,6 +720,7 @@ export function NaverProductImportDialog({
 
             {mode === "refresh" &&
               textRows.length === 0 &&
+              (plainPrice === null || plainPrice === form.salePrice) &&
               GROUPS.every((g) => groupLines(g.uses).filter(Boolean).length === 0) && (
                 <p className="text-sm text-muted-foreground">
                   지금 상품과 네이버 내용이 같아요. 바꿀 게 없어요.
@@ -950,7 +1029,7 @@ export function NaverProductImportDialog({
       title={title}
       description={
         mode === "create"
-          ? "네이버 예약에 올린 상품의 이름·설명·사진·가격을 채워요. 채운 뒤 고칠 수 있고, 등록해야 저장돼요."
+          ? "네이버에 올린 상품의 이름·사진·가격을 채워요. 채운 뒤 고칠 수 있고, 등록해야 저장돼요."
           : "네이버에서 바뀐 것만 보여 줘요. 고른 것만 바뀌고, 저장해야 반영돼요."
       }
       footer={footer}

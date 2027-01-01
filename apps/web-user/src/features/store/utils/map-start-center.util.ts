@@ -1,6 +1,9 @@
 import { REGION_COORDINATES } from "@/apps/web-user/common/constants/region-coordinates.constant";
 import type { RegionMatchResult } from "@/apps/web-user/common/utils/region-match.util";
+import { calculateDistance } from "@/apps/web-user/common/utils/distance.util";
 import type { RegionData } from "@/apps/web-user/features/store/types/region.type";
+import type { StoreInfo } from "@/apps/web-user/features/store/types/store.type";
+import { isInMapBox, type MapBox } from "@/apps/web-user/features/store/utils/map.util";
 
 type LatLng = { lat: number; lng: number };
 
@@ -47,4 +50,36 @@ export function pickMapStartCenter(
     }
   }
   return regions ? mostStoresCenter(regions) : null;
+}
+
+/** 처음 자리에서 가장 가까운 가게가 이보다 멀면 지도를 그대로 둔다 */
+const REACH_KM = 30;
+
+/**
+ * 지도를 처음 연 자리에 입점 가게가 하나도 안 보일 때 같이 보여 줄 가장 가까운 가게(2027-01-02).
+ * 동네 가운데(시청)에서 열려 3km 떨어진 가게가 안 보이던 것. 이미 보이거나 30km보다 멀면 null
+ */
+export function pickStoreToReach(
+  stores: readonly StoreInfo[],
+  center: LatLng,
+  box: MapBox,
+): StoreInfo | null {
+  let nearest: { store: StoreInfo; km: number } | null = null;
+  for (const store of stores) {
+    if (store.latitude == null || store.longitude == null) continue;
+    if (isInMapBox(box, store.latitude, store.longitude)) return null;
+    const km = calculateDistance(center.lat, center.lng, store.latitude, store.longitude);
+    if (!nearest || km < nearest.km) nearest = { store, km };
+  }
+  return nearest && nearest.km <= REACH_KM ? nearest.store : null;
+}
+
+/** 가운데를 그대로 둔 채 그 자리가 화면 안쪽(가장자리 4분의 1은 비움)에 들어오려면 지도를 몇 칸 넓혀야 하는지 */
+export function levelsToShow(box: MapBox, center: LatLng, target: LatLng): number {
+  const inner = 0.75 / 2;
+  const ratio = Math.max(
+    Math.abs(target.lat - center.lat) / ((box.maxLat - box.minLat) * inner),
+    Math.abs(target.lng - center.lng) / ((box.maxLng - box.minLng) * inner),
+  );
+  return ratio > 1 ? Math.ceil(Math.log2(ratio)) : 0;
 }

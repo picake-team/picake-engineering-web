@@ -4,7 +4,8 @@ import { EmptyState, LoadErrorState } from "@/apps/web-seller/common/ui/Surface"
 import { StatusPill } from "@/apps/web-seller/common/ui/Badge";
 import { PageTitle } from "@/apps/web-seller/common/components/layouts/MobileFrame";
 import { useFrameConfirm } from "@/apps/web-seller/common/components/layouts/useFrameConfirm";
-import { useParams } from "react-router-dom";
+import { useNavigate, useParams } from "react-router-dom";
+import { ROUTES } from "@/apps/web-seller/common/constants/route-paths.constant";
 import { ProductCreationForm } from "@/apps/web-seller/features/product/components/forms/ProductCreationForm";
 import type { ProductForm } from "@/apps/web-seller/features/product/types/product.ui";
 import {
@@ -20,6 +21,7 @@ import { ContentLoading } from "@/apps/web-seller/common/components/loading/Cont
 
 export const StoreDetailProductDetailPage: React.FC = () => {
   const { storeId, productId } = useParams<{ storeId: string; productId: string }>();
+  const navigate = useNavigate();
 
   const { data: product, isLoading, isError, refetch } = useProductDetail(productId || "");
   const inFrame = useInMobileFrame();
@@ -105,6 +107,12 @@ export const StoreDetailProductDetailPage: React.FC = () => {
         initialValue={productForm}
         disabled={false}
         onDelete={handleDelete}
+        onDuplicate={() =>
+          // 바꿔 연다: 새 상품을 저장하면 원래 상품이 아니라 목록으로 돌아가게
+          navigate(`${ROUTES.STORE_DETAIL_PRODUCTS_CREATE(storeId)}?copy=${productId}`, {
+            replace: true,
+          })
+        }
         isDeleting={deleteProductMutation.isPending || updateProductMutation.isPending}
         storeId={storeId}
         productId={productId}

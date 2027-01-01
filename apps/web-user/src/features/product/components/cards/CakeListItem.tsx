@@ -37,7 +37,8 @@ export function CakeListItem({ product, href }: CakeListItemProps) {
         // 카드 안 하트·가게 버튼에서 누른 Enter는 그 버튼 몫이다
         if (e.key === "Enter" && e.target === e.currentTarget) router.push(href);
       }}
-      className="press min-w-[164px] bg-white cursor-pointer"
+      // 최소 폭 164를 두지 않는다 — 폭 320에서 두 줄 격자 한 칸이 136이라 옆 카드와 겹쳤다(2027-01-02)
+      className="press min-w-0 bg-white cursor-pointer"
     >
       <div className="w-full aspect-square relative overflow-hidden rounded-xl bg-gray-50">
         {product.images && product.images.length > 0 ? (

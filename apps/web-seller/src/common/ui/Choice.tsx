@@ -5,6 +5,7 @@
  * - Chip: 거르기·정렬·분류처럼 여러 개(36, 둥근 끝). 고른 칩은 주황 채움 + 흰 글씨. 줄이 넘치면 다음 줄로,
  *   화면 맨 위 기간처럼 한 줄이어야 하면 ChipGroup scroll(한 줄, 넘치면 옆으로 밀기, 화면 끝까지)
  * - ChoiceGrid: 선택지가 2~7개로 정해진 것(40 네모 버튼, 쉬는 요일). 고른 것은 주황 채움
+ * - ChoiceCards: 설명이 필요한 것 중 하나(상품 종류·환불 규정). 흰 카드, 고른 카드는 얇은 주황 테두리 + 주황 점
  */
 import React, { useEffect, useRef } from "react";
 import { cx } from "@/apps/web-seller/common/ui/cx";
@@ -229,6 +230,75 @@ export function ChoiceGrid<T extends string>({
             )}
           >
             {o.label}
+          </button>
+        );
+      })}
+    </div>
+  );
+}
+
+export interface ChoiceCardItem<T extends string> {
+  value: T;
+  label: string;
+  /** 이름 아래 설명. 여러 줄이면 배열 */
+  desc: string | readonly string[];
+}
+
+export function ChoiceCards<T extends string>({
+  label,
+  items,
+  value,
+  onPick,
+  columns = 2,
+  disabled,
+  describedBy,
+}: {
+  /** 화면 읽기 프로그램용 이름(예: "상품 종류") */
+  label: string;
+  items: readonly ChoiceCardItem<T>[];
+  value: T | undefined;
+  onPick: (value: T) => void;
+  /** 설명이 두 줄 넘으면 1(한 줄에 한 장) */
+  columns?: 1 | 2;
+  disabled?: boolean;
+  describedBy?: string;
+}) {
+  return (
+    <div
+      role="radiogroup"
+      aria-label={label}
+      aria-describedby={describedBy}
+      className={cx("grid gap-2", columns === 2 && "grid-cols-2")}
+    >
+      {items.map((item) => {
+        const on = value === item.value;
+        const lines = typeof item.desc === "string" ? [item.desc] : item.desc;
+        return (
+          <button
+            key={item.value}
+            type="button"
+            role="radio"
+            aria-checked={on}
+            disabled={disabled}
+            onClick={() => onPick(item.value)}
+            className={cx(
+              "relative flex flex-col gap-1 rounded-control bg-white text-left font-app",
+              on ? "border-[1.5px] border-brand p-[15.5px]" : "border border-ink-200 p-4",
+            )}
+          >
+            <span className="pr-6 text-body font-bold text-ink-900">{item.label}</span>
+            {lines.map((line) => (
+              <span key={line} className="text-caption text-ink-600">
+                {line}
+              </span>
+            ))}
+            <span
+              aria-hidden="true"
+              className={cx(
+                "absolute right-3 top-3 inline-block size-5 rounded-full bg-white",
+                on ? "border-[6px] border-brand" : "border-[1.5px] border-ink-200",
+              )}
+            />
           </button>
         );
       })}

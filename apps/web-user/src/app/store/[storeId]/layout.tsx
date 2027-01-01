@@ -4,6 +4,10 @@ import { JsonLd } from "@/apps/web-user/common/components/seo/JsonLd";
 import { fetchStoreForMetadata } from "@/apps/web-user/common/apis/metadata.api";
 import { buildStoreJsonLd } from "@/apps/web-user/common/utils/json-ld.util";
 import {
+  buildStoreTitle,
+  storeShareImage,
+} from "@/apps/web-user/features/store/utils/store-share.util";
+import {
   buildNotFoundMetadata,
   buildShareMetadata,
   formatKrwPrice,
@@ -37,13 +41,11 @@ export async function generateMetadata({ params }: StoreDetailLayoutProps): Prom
     `${location}${priceHint} · 픽케이크에서 케이크 예약`,
   );
 
-  const imageUrl = store.logoImageUrl ?? store.productRepresentativeImages[0]?.imageUrl ?? null;
-
   return buildShareMetadata({
-    title: store.name,
+    title: buildStoreTitle(store),
     description,
     path: `/store/${storeId}`,
-    imageUrl,
+    imageUrl: storeShareImage(store),
   });
 }
 

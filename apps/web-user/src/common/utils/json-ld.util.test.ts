@@ -106,7 +106,7 @@ describe("buildStoreJsonLd", () => {
       "@type": "Bakery",
       name: "달콤스토어",
       url: "https://picakes.com/store/s1",
-      image: "https://static.example.com/uploads/logo.jpg",
+      image: ["https://static.example.com/uploads/logo.jpg"],
       description: "수제 케이크",
       address: { streetAddress: "서울 서초구 서초대로 1", addressCountry: "KR" },
       geo: { latitude: 37.48, longitude: 127.03 },
@@ -125,17 +125,22 @@ describe("buildStoreJsonLd", () => {
     expect(JSON.stringify(buildStoreJsonLd(store))).not.toContain("aggregateRating");
   });
 
-  it("로고가 없으면 상품 대표 사진을 쓰고, 둘 다 없으면 image를 뺀다", () => {
+  it("그림은 케이크 사진 세 장까지와 로고, 둘 다 없으면 image를 뺀다", () => {
     const withProductImage = buildStoreJsonLd({
       ...store,
-      logoImageUrl: undefined,
-      productRepresentativeImages: [
-        { productId: "p1", imageUrl: "https://static.example.com/p.jpg" },
-      ],
+      productRepresentativeImages: [1, 2, 3, 4].map((n) => ({
+        productId: `p${n}`,
+        imageUrl: `https://static.example.com/p${n}.jpg`,
+      })),
     });
     const withoutImage = buildStoreJsonLd({ ...store, logoImageUrl: undefined });
 
-    expect(withProductImage.image).toBe("https://static.example.com/p.jpg");
+    expect(withProductImage.image).toEqual([
+      "https://static.example.com/p1.jpg",
+      "https://static.example.com/p2.jpg",
+      "https://static.example.com/p3.jpg",
+      "https://static.example.com/uploads/logo.jpg",
+    ]);
     expect(JSON.stringify(withoutImage)).not.toContain('"image"');
   });
 });

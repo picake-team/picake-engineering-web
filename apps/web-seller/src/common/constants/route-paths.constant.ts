@@ -13,7 +13,10 @@ export const ROUTES = {
   STORE_DETAIL_HOME: (storeId: string) => `/stores/${storeId}`,
   STORE_DETAIL_PRODUCTS: (storeId: string) => `/stores/${storeId}/products`,
   STORE_DETAIL_PRODUCTS_LIST: (storeId: string) => `/stores/${storeId}/products/list`,
+  /** ?copy=<상품 id>면 그 상품 내용을 채운 채 연다(사진·이름만 새로) */
   STORE_DETAIL_PRODUCTS_CREATE: (storeId: string) => `/stores/${storeId}/products/create`,
+  /** 네이버에 올린 상품 여러 개를 한꺼번에 만들기 */
+  STORE_DETAIL_PRODUCTS_IMPORT: (storeId: string) => `/stores/${storeId}/products/import`,
   STORE_DETAIL_PRODUCTS_DETAIL: (storeId: string, productId: string) =>
     `/stores/${storeId}/products/${productId}`,
   STORE_DETAIL_FEED_LIST: (storeId: string) => `/stores/${storeId}/feed`,

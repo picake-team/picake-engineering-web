@@ -1,6 +1,6 @@
 import React from "react";
 import { PageTitle } from "@/apps/web-seller/common/components/layouts/MobileFrame";
-import { useParams } from "react-router-dom";
+import { useParams, useSearchParams } from "react-router-dom";
 import { ProductCreationForm } from "@/apps/web-seller/features/product/components/forms/ProductCreationForm";
 import type { CreateProductRequestDto } from "@/apps/web-seller/features/product/types/product.dto";
 import type { ProductForm } from "@/apps/web-seller/features/product/types/product.ui";
@@ -8,6 +8,7 @@ import { useCreateProduct } from "@/apps/web-seller/features/product/hooks/mutat
 
 export const StoreDetailProductCreatePage: React.FC = () => {
   const { storeId } = useParams();
+  const [searchParams] = useSearchParams();
   const createProductMutation = useCreateProduct();
 
   if (!storeId) {
@@ -34,7 +35,11 @@ export const StoreDetailProductCreatePage: React.FC = () => {
   return (
     <div className="space-y-6">
       <PageTitle className="text-2xl font-bold">상품 등록</PageTitle>
-      <ProductCreationForm onSubmit={handleSubmit} storeId={storeId} />
+      <ProductCreationForm
+        onSubmit={handleSubmit}
+        storeId={storeId}
+        copyFromId={searchParams.get("copy") ?? undefined}
+      />
     </div>
   );
 };
