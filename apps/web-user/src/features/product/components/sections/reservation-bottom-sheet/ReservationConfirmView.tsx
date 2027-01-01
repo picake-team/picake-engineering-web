@@ -105,16 +105,18 @@ export function ReservationConfirmView({
                         </div>
                         {/* 손님이 쓴 레터링·요청 사항이 들어 있어 화면 녹화에서 가린다 */}
                         <ul className={`${NO_REPLAY} text-xs text-gray-700 pl-[18px] list-disc`}>
-                          <li>사이즈 : {item.sizeName}</li>
-                          {toSelectedOptionPreviews(customOptions, item.selections).map(
-                            (option) => (
-                              <li key={option.optionId}>
-                                {option.name} :{" "}
-                                {formatPreviewOptionValue(option, item.selections[option.optionId])}
-                                {option.price > 0 && ` (+${option.price.toLocaleString()}원)`}
-                              </li>
-                            ),
-                          )}
+                          {item.sizeName && <li>사이즈 : {item.sizeName}</li>}
+                          {toSelectedOptionPreviews(
+                            customOptions,
+                            item.selections,
+                            item.sizeId,
+                          ).map((option) => (
+                            <li key={option.optionId}>
+                              {option.name} :{" "}
+                              {formatPreviewOptionValue(option, item.selections[option.optionId])}
+                              {option.price > 0 && ` (+${option.price.toLocaleString()}원)`}
+                            </li>
+                          ))}
                           {item.requestMessage && <li>요청사항 : {item.requestMessage}</li>}
                         </ul>
                       </div>

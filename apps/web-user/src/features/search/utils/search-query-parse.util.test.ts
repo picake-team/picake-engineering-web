@@ -15,7 +15,7 @@ describe("parseSearchQuery", () => {
     });
     expect(parseSearchQuery("엄마 생신 꽃 케이크")).toEqual({
       keyword: "",
-      filter: { productCategoryTypes: [C.THANKS, C.BIRTHDAY, C.FLOWER] },
+      filter: { productCategoryTypes: [C.THANKS, C.FLOWER] },
     });
     expect(parseSearchQuery("초코 도시락케이크")).toEqual({
       keyword: "초코",

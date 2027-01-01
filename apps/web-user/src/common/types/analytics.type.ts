@@ -308,7 +308,13 @@ export interface AnalyticsEventMap {
     page: "search" | "map";
   };
   /** 검색한 말이 가게 이름일 때 상품 결과 위에 보이는 가게를 누름(2027-01-02) */
-  engage_search_store: { store_id: string; keyword: string };
+  engage_search_store: {
+    store_id: string;
+    keyword: string;
+    /** result: 검색 결과 맨 위, suggestion: 치는 중 자동완성 */
+    source: "result" | "suggestion";
+    page: "search" | "map";
+  };
   /** 홈 "새로 들어온 가게"를 누름(2027-01-02). 사진을 눌러 상품으로 가면 product_id도 */
   engage_home_new_store: { store_id: string; product_id?: string };
   /** 홈 검색창 아래 "요즘 뜨는" 띠를 눌러 검색 화면 순위로(2026-12-13). 누를 때 보이던 말·순위 */

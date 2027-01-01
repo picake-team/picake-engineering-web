@@ -22,6 +22,7 @@ import {
   toOrderItemOptionInputs,
   type OptionSelections,
 } from "@/apps/web-user/features/product/utils/custom-option.util";
+import { sizeOptionLabel } from "@/apps/web-user/features/product/utils/cake-size.util";
 import { useUploadFile } from "@/apps/web-user/features/upload/hooks/mutations/useUploadFile";
 import { OrderItemResponse, OrderResponse } from "@/apps/web-user/features/order/types/order.type";
 import { useUpdateReservationOrderItem } from "@/apps/web-user/features/order/hooks/mutations/useUpdateReservationOrderItem";
@@ -100,7 +101,7 @@ export function OptionChangeBottomSheet({
       calculateItemPrice({
         basePrice: product.salePrice,
         sizePrice: selectedSize?.price,
-        optionsPrice: calculateOptionsPrice(customOptions, selections),
+        optionsPrice: calculateOptionsPrice(customOptions, selections, selectedSize?.id),
       }) *
         item.quantity
     : order.totalPrice;
@@ -136,7 +137,7 @@ export function OptionChangeBottomSheet({
           body: {
             ...(selectedSize && {
               sizeId: selectedSize.id,
-              sizeDisplayName: selectedSize.displayName,
+              sizeDisplayName: sizeOptionLabel(selectedSize),
               sizeLengthCm: selectedSize.lengthCm,
               sizeDescription: selectedSize.description,
               sizePrice: selectedSize.price,

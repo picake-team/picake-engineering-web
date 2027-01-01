@@ -7,6 +7,10 @@ import {
   recommendedSearchKeywords,
   type SearchSuggestion,
 } from "@/apps/web-user/features/search/utils/search-suggest.util";
+import type { StoreSuggestion } from "@/apps/web-user/features/search/utils/store-suggest.util";
+import { formatStoreArea } from "@/apps/web-user/common/utils/address.util";
+import { StoreLogo } from "@/apps/web-user/features/store/components/cards/StoreRowCard";
+import type { StoreInfo } from "@/apps/web-user/features/store/types/store.type";
 import { TrendRankList } from "@/apps/web-user/features/search-trend/components/TrendRankList";
 import type { SearchTrendItem } from "@/apps/web-user/features/search-trend/types/search-trend.type";
 
@@ -20,6 +24,9 @@ interface SearchSuggestionsProps {
   query: string;
   /** 치는 중 자동완성 줄(화면이 `suggestSearchKeywords`로 한 번만 계산해 넘긴다) */
   suggestions: SearchSuggestion[];
+  /** 치는 중인 말이 이름인 가게(useStoreSuggestions). 맨 위에 보이고 누르면 바로 가게 화면으로 */
+  stores: StoreSuggestion[];
+  onPickStore: (store: StoreInfo) => void;
   recent: string[];
   onPick: (term: string, source: SearchPickSource) => void;
   onRemoveRecent: (term: string) => void;
@@ -44,6 +51,8 @@ const SECTION_TITLE = "flex h-[45px] items-center text-sm font-bold text-gray-90
 export function SearchSuggestions({
   query,
   suggestions,
+  stores,
+  onPickStore,
   recent,
   onPick,
   onRemoveRecent,
@@ -54,7 +63,7 @@ export function SearchSuggestions({
   const keepFocus = (e: React.MouseEvent) => e.preventDefault();
 
   if (query.trim()) {
-    if (!suggestions.length) return null;
+    if (!suggestions.length && !stores.length) return null;
     return (
       <ul
         id={SEARCH_SUGGESTIONS_ID}
@@ -62,6 +71,21 @@ export function SearchSuggestions({
         aria-label="검색어 자동완성"
         onMouseDown={keepFocus}
       >
+        {stores.map(({ store, highlight }) => (
+          <li key={store.id}>
+            <button
+              type="button"
+              onClick={() => onPickStore(store)}
+              className="press-bg flex h-[48px] w-full items-center gap-3 px-5 text-left"
+            >
+              <StoreLogo store={store} size={20} />
+              <HighlightedText text={store.name} highlight={highlight} />
+              <span className="ml-auto shrink-0 text-2sm text-gray-500">
+                {formatStoreArea(store.roadAddress || store.address)}
+              </span>
+            </button>
+          </li>
+        ))}
         {suggestions.map((s) => (
           <li key={`${s.kind}:${s.text}`}>
             <button
@@ -75,7 +99,7 @@ export function SearchSuggestions({
                 height={20}
                 className="shrink-0 text-gray-400"
               />
-              <HighlightedText suggestion={s} />
+              <HighlightedText text={s.text} highlight={s.highlight} />
             </button>
           </li>
         ))}
@@ -148,8 +172,7 @@ export function SearchSuggestions({
   );
 }
 
-function HighlightedText({ suggestion }: { suggestion: SearchSuggestion }) {
-  const { text, highlight } = suggestion;
+function HighlightedText({ text, highlight }: Pick<SearchSuggestion, "text" | "highlight">) {
   const [start, end] = highlight;
   return (
     <span className="min-w-0 truncate text-base text-gray-700">

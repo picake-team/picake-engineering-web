@@ -100,7 +100,8 @@ export const Checkbox = ({
         className="sr-only"
       />
       <CheckboxMark checked={checked} />
-      {label && <span className="text-sm text-gray-900">{label}</span>}
+      {/* 남은 폭을 다 쓴다 — 추가 옵션의 금액이 오른쪽 끝에 서게(이름에 붙어 "숫자 초+2,000원"으로 보였다, 2027-01-02) */}
+      {label && <span className="grow text-sm text-gray-900">{label}</span>}
     </label>
   );
 };

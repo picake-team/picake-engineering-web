@@ -115,9 +115,18 @@ export function suggestSearchKeywords(
  * 모두 카테고리와 같은 뜻으로 이어지는 말만 둔다(누르면 결과가 나오게). 순위가 아니라 날짜로 정한다.
  */
 /** 늘 보이는 말: 상용에서 많이 찾은 말(PostHog 검색어 9-17~11-16) */
-export const EVERGREEN_KEYWORDS = ["생일", "레터링", "연인", "도시락", "100일", "결혼기념일"];
-// 철 말(최대 3개)이 붙어도 늘 보이는 말 6개가 잘리지 않게 9개(11월엔 8개로 잘라 '결혼기념일'이 안 보였다, 11-17 운영자)
-const MAX_RECOMMENDED = 9;
+export const EVERGREEN_KEYWORDS = [
+  "생일",
+  "레터링",
+  "연인",
+  "도시락",
+  "100일",
+  "결혼기념일",
+  // 떡케이크·2단을 찾는 가장 큰 까닭(2027-01-02, 첫 가게 상품이 모두 떡케이크)
+  "환갑",
+];
+// 철 말(최대 3개)이 붙어도 늘 보이는 말 7개가 잘리지 않게 10개(11월엔 8개로 잘라 '결혼기념일'이 안 보였다, 11-17 운영자)
+const MAX_RECOMMENDED = 10;
 
 export function recommendedSearchKeywords(now = new Date()): string[] {
   const seasonal = seasonsOn(now).flatMap((key) => SEASONS[key].searchWords ?? []);

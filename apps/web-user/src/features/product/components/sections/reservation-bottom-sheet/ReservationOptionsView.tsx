@@ -14,6 +14,7 @@ import {
   type OptionSelection,
   type OptionSelections,
 } from "@/apps/web-user/features/product/utils/custom-option.util";
+import { sizeNote, sizeOptionLabel } from "@/apps/web-user/features/product/utils/cake-size.util";
 import { CustomOptionField } from "./CustomOptionField";
 import type { OptionsFieldKey } from "./types";
 
@@ -159,7 +160,8 @@ export function ReservationOptionsView({
               { value: "", label: "사이즈를 선택해주세요" },
               ...sizeOptions.map((size) => ({
                 value: size.id,
-                label: [size.displayName, size.description].filter(Boolean).join(" "),
+                label: sizeOptionLabel(size),
+                note: sizeNote(size),
                 subLabel: size.price > 0 ? `+${size.price.toLocaleString()}원` : undefined,
               })),
             ]}
@@ -175,6 +177,8 @@ export function ReservationOptionsView({
         >
           <CustomOptionField
             option={option}
+            sizes={sizeOptions}
+            selectedSizeId={selectedSizeId}
             selection={selections[option.id]}
             onChange={(selection) => onOptionChange(option.id, selection)}
             error={optionError(option)}

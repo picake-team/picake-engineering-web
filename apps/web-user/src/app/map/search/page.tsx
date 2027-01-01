@@ -22,6 +22,8 @@ import {
   type SearchPickSource,
 } from "@/apps/web-user/features/search/components/SearchSuggestions";
 import { suggestSearchKeywords } from "@/apps/web-user/features/search/utils/search-suggest.util";
+import { useStoreSuggestions } from "@/apps/web-user/features/search/hooks/useStoreSuggestions";
+import type { StoreInfo } from "@/apps/web-user/features/store/types/store.type";
 
 export default function MapSearchPage() {
   const searchParams = useSearchParams();
@@ -33,6 +35,9 @@ export default function MapSearchPage() {
     () => suggestSearchKeywords(searchTerm, recentSearches.items),
     [searchTerm, recentSearches.items],
   );
+  const storeSuggestions = useStoreSuggestions(searchTerm, suggestions);
+  const suggestionListOpen =
+    !!searchTerm.trim() && (suggestions.length > 0 || storeSuggestions.length > 0);
   const [pickupFilter, setPickupFilter] = useState<MapPickupFilter | null>(null);
   const [pickupCalendarOpen, setPickupCalendarOpen] = useState(false);
 
@@ -95,6 +100,16 @@ export default function MapSearchPage() {
   const handlePick = (term: string, source: SearchPickSource) => {
     trackEvent("engage_search_suggestion", { keyword: term, source, page: "map" });
     handleSearch(term);
+  };
+
+  const handlePickStore = (store: StoreInfo) => {
+    trackEvent("engage_search_store", {
+      store_id: store.id,
+      keyword: searchTerm.trim(),
+      source: "suggestion",
+      page: "map",
+    });
+    router.push(PATHS.STORE.DETAIL(store.id));
   };
 
   const handleSubmit = (e: React.FormEvent) => {
@@ -168,8 +183,8 @@ export default function MapSearchPage() {
             type="search"
             role="combobox"
             aria-autocomplete="list"
-            aria-expanded={suggestions.length > 0}
-            aria-controls={suggestions.length > 0 ? SEARCH_SUGGESTIONS_ID : undefined}
+            aria-expanded={suggestionListOpen}
+            aria-controls={suggestionListOpen ? SEARCH_SUGGESTIONS_ID : undefined}
             autoFocus
             autoComplete="off"
             value={searchTerm}
@@ -230,6 +245,8 @@ export default function MapSearchPage() {
       <SearchSuggestions
         query={searchTerm}
         suggestions={suggestions}
+        stores={storeSuggestions}
+        onPickStore={handlePickStore}
         recent={recentSearches.items}
         onPick={handlePick}
         onRemoveRecent={(term) => {
