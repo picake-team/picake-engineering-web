@@ -5,6 +5,7 @@ import { Toast } from "@/apps/web-user/common/components/toast/Toast";
 import { useRouter } from "next/navigation";
 import { Icon } from "@/apps/web-user/common/components/icons";
 import { PATHS } from "@/apps/web-user/common/constants/paths.constant";
+import { productHrefFrom } from "@/apps/web-user/features/product/utils/product-entry-point.util";
 import { useEscapeKey } from "@/apps/web-user/common/hooks/useEscapeKey";
 import { navigateBack } from "@/apps/web-user/common/utils/navigate-back.util";
 import { cn } from "@/apps/web-user/common/lib/utils";
@@ -383,7 +384,7 @@ export function ChatRoomScreen({
   const openCard = (card: ChatCard) => {
     if (card.type === "ORDER") router.push(PATHS.ORDER.DETAIL(card.refId));
     else if (QUOTE_CARD_TYPES.includes(card.type)) router.push(PATHS.QUOTE.DETAIL(card.refId));
-    else router.push(PATHS.PRODUCT.DETAIL(card.refId));
+    else router.push(productHrefFrom(card.refId, "chat"));
   };
 
   const otherReadAt = thread?.otherReadAt ?? null;

@@ -11,7 +11,6 @@
  *   이 맵에서 뺐습니다(2026-12-22 확인, 필요하면 주문 기록으로 셉니다).
  */
 
-/** 상품 상세로 진입한 화면 */
 /** 홈 위 탭 이름(기록용) */
 export type HomeTabName = "home" | "basic" | "custom" | "same_day_pickup" | "design";
 /** 카테고리를 들고 검색에 들어온 곳(기록용) */
@@ -20,7 +19,22 @@ export type CategoryEntryPoint = "home_icon" | "home_occasion" | "other";
 /** 동네를 바꾼 곳: home(홈 검색창 안 동네 버튼·홈 목록 "전체 지역 보기")·search(검색 머리줄·검색 목록)·home_region(홈 "어느 동네" 칸, 2026-11-30) */
 export type RegionEntryPoint = "home" | "search" | "home_region";
 
-export type ProductEntryPoint = "home" | "search" | "category" | "map";
+/**
+ * 상품 상세로 온 곳. 목록·카드는 주소에 `?entry_point=`를 붙여 보내고(product-entry-point.util), 사장님이 보낸 링크
+ * (`?from=link`)는 link, 표시가 없으면 direct(주소로 바로·검색 사이트). 2027-01-02 전에는 표시가 없는 것을 모두 home으로
+ * 세서, 그 전 home에는 가게 화면·찜·최근 본 상품·채팅·링크로 온 것이 섞여 있다
+ */
+export type ProductEntryPoint =
+  | "home"
+  | "search"
+  | "category"
+  | "map"
+  | "store"
+  | "saved"
+  | "recent"
+  | "chat"
+  | "link"
+  | "direct";
 
 /** 상품 상세 탭 메뉴 */
 export type ProductTabName = "detail" | "size_taste" | "review" | "info";
@@ -120,6 +134,21 @@ export type QuoteStepName = "when" | "where" | "stores" | "cake" | "size_budget"
 /** 견적 요청을 보내지 못한 이유 */
 export type QuoteRequestFailReason = "pickup_time" | "api_error";
 
+/**
+ * 어느 가게·상품에 묻는 견적인지(2027-01-02). store_ids는 입점 가게 번호만 쉼표로(입점 전 가게는 빼고),
+ * product_id는 상품 화면에서 "이 가게에만" 물을 때. 가게 이름·동네·적은 글은 보내지 않는다
+ */
+export interface QuoteTargetProps {
+  store_ids?: string;
+  product_id?: string;
+}
+
+/**
+ * 예약을 보내지 못한 이유 — option_changed: 고르는 사이 사장님이 옵션을 바꿈(409), photo_upload: 사진을 올리지 못함,
+ * api_error: 그 밖에 서버가 받지 않음·응답 없음
+ */
+export type ReservationFailReason = "option_changed" | "photo_upload" | "api_error";
+
 /** 견적을 보낸 가게: picake = 입점 가게, unentered = 입점 전 가게(견적 링크·운영자 대신 적기) */
 export type QuoteStoreType = "picake" | "unentered";
 
@@ -136,11 +165,11 @@ export type QuoteLinkState =
 export interface AnalyticsEventMap {
   // ── 주문과정 ──
   /** 상품 상세 페이지 노출 (일반/주문제작 분기) */
-  view_product_detail: { product_id: string; entry_point: ProductEntryPoint };
+  view_product_detail: { product_id: string; store_id: string; entry_point: ProductEntryPoint };
   /** 탭 클릭 → 해당 섹션으로 전환 */
   engage_product_tab_menu: { tab_name: ProductTabName };
   /** 상품 '예약하기' 버튼 클릭 */
-  engage_reservation: never;
+  engage_reservation: { product_id: string; store_id: string };
   /** 상품옵션선택 화면에서 머무른 시간, 상품옵션선택 > '선택완료' 버튼 클릭 시 */
   request_option_complete: { duration_ms: number; product_id: string };
   /** 주문 확인 화면 view 이벤트 */
@@ -150,9 +179,11 @@ export interface AnalyticsEventMap {
   /** 상품추가 버튼 클릭 시 */
   engage_add_product: never;
   /** 예약 요청에 포함된 상품 개수, 예약하기 버튼 클릭 시 */
-  request_reservation: { product_count: number; product_id: string };
+  request_reservation: { product_count: number; product_id: string; store_id?: string };
   /** 생성된 예약 건의 고유 식별자, 예약완료(서버) */
-  success_reservation: { reservation_id: string };
+  success_reservation: { reservation_id: string; product_id: string; store_id?: string };
+  /** 예약하기를 눌렀지만 예약이 만들어지지 않음(2027-01-02) */
+  fail_reservation: { product_id: string; store_id?: string; fail_reason: ReservationFailReason };
   /** 예약완료 후 결과화면 */
   view_reservation_confirm: { reservation_id: string };
   /** 스토어 상세화면 */
@@ -375,7 +406,7 @@ export interface AnalyticsEventMap {
   /** 홈 "이어 쓰기"(이 기기에 쓰던 견적 요청서가 있을 때만 보이는 칸)를 누름 */
   engage_quote_resume: never;
   /** 견적 요청서의 한 단계가 보임(단계별 이탈: step_number 1 → total_steps → success_quote_request) */
-  view_quote_step: {
+  view_quote_step: QuoteTargetProps & {
     step_name: QuoteStepName;
     step_number: number;
     total_steps: number;
@@ -383,7 +414,7 @@ export interface AnalyticsEventMap {
     only_store: boolean;
   };
   /** 확인 단계에서 '견적 요청 보내기'를 누름(로그인한 상태, 사진 올리기 전) */
-  request_quote_request: {
+  request_quote_request: QuoteTargetProps & {
     entry_point: QuoteEntryPoint;
     only_store: boolean;
     photo_count: number;
@@ -394,9 +425,21 @@ export interface AnalyticsEventMap {
     auto_filled_count: number;
   };
   /** 견적 요청이 만들어짐(서버 응답) */
-  success_quote_request: { quote_request_id: string; entry_point: QuoteEntryPoint };
+  success_quote_request: QuoteTargetProps & {
+    quote_request_id: string;
+    entry_point: QuoteEntryPoint;
+  };
   /** 견적 요청을 보내지 못함(pickup_time = 그새 3시간 안이 됨, api_error = 사진 올리기·서버 오류) */
-  fail_quote_request: { entry_point: QuoteEntryPoint; fail_reason: QuoteRequestFailReason };
+  fail_quote_request: QuoteTargetProps & {
+    entry_point: QuoteEntryPoint;
+    fail_reason: QuoteRequestFailReason;
+  };
+
+  // ── 저장(♥) ──
+  /** 상품 ♥를 누름(로그인한 상태, 2027-01-02). liked = 누른 뒤 상태. 가게는 view_product_detail로 안다 */
+  engage_product_like: { product_id: string; liked: boolean };
+  /** 가게 ♥를 누름(로그인한 상태, 2027-01-02) */
+  engage_store_like: { store_id: string; liked: boolean };
 
   // ── 케이크 디자인 모음(I-112) ──
   /** 홈 매거진 칸이 화면에 보임(한 번) */

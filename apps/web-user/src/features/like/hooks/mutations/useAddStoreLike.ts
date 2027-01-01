@@ -4,6 +4,7 @@ import { storeQueryKeys } from "@/apps/web-user/features/store/constants/storeQu
 import { likeQueryKeys } from "@/apps/web-user/features/like/constants/likeQueryKeys.constant";
 import { useAlertStore } from "@/apps/web-user/common/store/alert.store";
 import getApiMessage from "@/apps/web-user/common/utils/getApiMessage";
+import { trackEvent } from "@/apps/web-user/common/utils/analytics.util";
 
 export function useAddStoreLike() {
   const queryClient = useQueryClient();
@@ -11,6 +12,9 @@ export function useAddStoreLike() {
 
   return useMutation({
     mutationFn: (storeId: string) => likeApi.addStoreLike(storeId),
+    onMutate: (storeId) => {
+      trackEvent("engage_store_like", { store_id: storeId, liked: true });
+    },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: storeQueryKeys.all });
       queryClient.invalidateQueries({ queryKey: likeQueryKeys.likedStores() });

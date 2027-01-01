@@ -35,12 +35,8 @@ import {
   takeReservationDraft,
   type ReservationDraft,
 } from "@/apps/web-user/features/product/utils/reservation-draft.util";
-import type {
-  ProductEntryPoint,
-  ProductTabName,
-} from "@/apps/web-user/common/types/analytics.type";
-
-const PRODUCT_ENTRY_POINTS: ProductEntryPoint[] = ["home", "search", "category", "map"];
+import { readProductEntryPoint } from "@/apps/web-user/features/product/utils/product-entry-point.util";
+import type { ProductTabName } from "@/apps/web-user/common/types/analytics.type";
 
 /** 탭 id → 텍소노미 tab_name 매핑 */
 const TAB_NAME_MAP: Record<string, ProductTabName> = {
@@ -61,14 +57,8 @@ export default function ProductDetailScreen({
   productId,
   initialProduct,
 }: ProductDetailScreenProps) {
-  const searchParams = useSearchParams();
-  // 상품 상세 진입 경로. 목록에서 진입 시 쿼리로 전달되며, 그 외(최근본/찜 등)는 home으로 집계
-  const entryPointParam = searchParams.get("entry_point");
-  const entryPoint: ProductEntryPoint = PRODUCT_ENTRY_POINTS.includes(
-    entryPointParam as ProductEntryPoint,
-  )
-    ? (entryPointParam as ProductEntryPoint)
-    : "home";
+  // 상품 상세로 온 곳(목록이 주소에 붙여 준다)
+  const entryPoint = readProductEntryPoint(useSearchParams().toString());
   const { data, isLoading, isPlaceholderData } = useProductDetail(productId, initialProduct);
   const { data: reviewData } = useProductReviews({ productId, silentError: true });
   const { mutate: addLike, isPending: isAddingLike } = useAddProductLike();
@@ -112,8 +102,8 @@ export default function ProductDetailScreen({
   };
 
   const handleReservationClick = () => {
-    if (isSalesStopped) return;
-    trackEvent("engage_reservation");
+    if (!data || isSalesStopped) return;
+    trackEvent("engage_reservation", { product_id: productId, store_id: data.storeId });
     setIsBottomSheetOpen(true);
   };
 
@@ -160,11 +150,15 @@ export default function ProductDetailScreen({
   }, []);
 
   // 상품 상세 페이지 노출
-  const isDataLoaded = !!data;
+  const storeId = data?.storeId;
   useEffect(() => {
-    if (!isDataLoaded) return;
-    trackEvent("view_product_detail", { product_id: productId, entry_point: entryPoint });
-  }, [isDataLoaded, productId, entryPoint]);
+    if (!storeId) return;
+    trackEvent("view_product_detail", {
+      product_id: productId,
+      store_id: storeId,
+      entry_point: entryPoint,
+    });
+  }, [storeId, productId, entryPoint]);
 
   // 서버에서 isLiked 값이 변경되면 로컬 상태 동기화
   useEffect(() => {

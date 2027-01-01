@@ -7,7 +7,7 @@ import { Product } from "@/apps/web-user/features/product/types/product.type";
 import { CakeListItem } from "@/apps/web-user/features/product/components/cards/CakeListItem";
 import { useInfiniteScroll } from "@/apps/web-user/common/hooks/useInfiniteScroll";
 import { flattenAndDeduplicateInfiniteData } from "@/apps/web-user/common/utils/pagination.util";
-import { PATHS } from "@/apps/web-user/common/constants/paths.constant";
+import { productHrefFrom } from "@/apps/web-user/features/product/utils/product-entry-point.util";
 import { EmptyState } from "@/apps/web-user/common/components/fallbacks/EmptyState";
 import { LoadErrorState } from "@/apps/web-user/common/components/fallbacks/LoadErrorState";
 
@@ -50,7 +50,7 @@ export function LikedProductListSection() {
           <CakeListItem
             key={product.id}
             product={product}
-            href={PATHS.PRODUCT.DETAIL(product.id)}
+            href={productHrefFrom(product.id, "saved")}
           />
         ))}
       </div>
