@@ -73,7 +73,11 @@ export function buildProductJsonLd(product: Product): JsonLd | null {
  * 공개 화면에 이미 보이는 정보(이름·주소·사진·평점)만 쓰고 연락처·사업자 정보는 넣지 않는다.
  */
 export function buildStoreJsonLd(store: StoreInfo): JsonLd {
-  const image = store.logoImageUrl ?? store.productRepresentativeImages[0]?.imageUrl;
+  // 케이크 사진 세 장 → 로고(구글이 가게 그림으로 고른다)
+  const images = [
+    ...store.productRepresentativeImages.slice(0, 3).map((p) => p.imageUrl),
+    ...(store.logoImageUrl ? [store.logoImageUrl] : []),
+  ].map(toAbsoluteUrl);
   const hasLocation = Number.isFinite(store.latitude) && Number.isFinite(store.longitude);
   const description = store.description ? toMetaDescription(store.description, "") : "";
 
@@ -82,7 +86,7 @@ export function buildStoreJsonLd(store: StoreInfo): JsonLd {
     "@type": "Bakery",
     name: store.name,
     url: toAbsoluteUrl(PATHS.STORE.DETAIL(store.id)),
-    image: image ? toAbsoluteUrl(image) : undefined,
+    image: images.length > 0 ? images : undefined,
     description: description || undefined,
     address: {
       "@type": "PostalAddress",

@@ -18,6 +18,8 @@ import {
   getSelectionProblems,
   hasNaverOnlyGuide,
   htmlToText,
+  plainPriceOf,
+  sizeFromHint,
   textToHtml,
   type NaverImportSelection,
 } from "@/apps/web-seller/features/product/utils/naver-product.util";
@@ -475,5 +477,41 @@ describe("compareOption / buildTextRows / buildOptionSummary", () => {
     expect(buildOptionSummary(form)).toBe(
       "사이즈: 미니(12cm) 38,000원 / 1호(15cm) 48,000원\n맛: 초콜릿",
     );
+  });
+});
+
+describe("옵션이 없는 상품(스마트스토어·메뉴)", () => {
+  const shop = detail([], {
+    itemKey: "shop-1",
+    source: "SMARTSTORE",
+    name: "환갑 떡케이크 2단 3호+1호",
+    suggestedSalePrice: 180000,
+    sizeHint: { displayName: CakeSizeDisplayName.SIZE_3, description: "3호+1호 2단" },
+  });
+
+  it("처음부터 가격을 넣는 것으로 골라 두고, 새 상품이면 이름에 적힌 사이즈도 채운다", () => {
+    const selection = defaultSelection(shop, emptyForm(), "create");
+    expect(selection.usePlainPrice).toBe(true);
+    const next = applyNaverImport(emptyForm(), shop, selection, "create", []);
+    expect(next.salePrice).toBe(180000);
+    expect(next.cakeSizeOptions?.[0]).toMatchObject({
+      displayName: CakeSizeDisplayName.SIZE_3,
+      lengthCm: 21,
+      description: "3호+1호 2단",
+    });
+  });
+
+  it("옵션이 있는 네이버 예약 상품에는 이 줄이 없다", () => {
+    expect(plainPriceOf(detail(SIZES, { suggestedSalePrice: 48000 }))).toBeNull();
+    expect(plainPriceOf(shop)).toBe(180000);
+  });
+
+  it("이름에 호수 없이 2단만 있으면 지금 사이즈에 설명만 붙인다", () => {
+    const current = emptyForm().cakeSizeOptions![0];
+    expect(sizeFromHint({ displayName: null, description: "2단" }, current)).toEqual({
+      ...current,
+      description: "2단",
+    });
+    expect(sizeFromHint(null, current)).toBe(current);
   });
 });

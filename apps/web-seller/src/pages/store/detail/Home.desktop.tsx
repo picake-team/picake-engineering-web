@@ -39,6 +39,7 @@ import { printOrdersPath } from "@/apps/web-seller/features/order/utils/order-pr
 import { canExportOrPrint } from "@/apps/web-seller/common/utils/pc-extras.util";
 import { useTodoTaskCounts } from "@/apps/web-seller/features/order/hooks/queries/useTodoTaskCounts";
 import { TodoTaskRows } from "@/apps/web-seller/features/home/components/TodoTaskRows";
+import { NoAppDeviceCard } from "@/apps/web-seller/features/notification/components/NoAppDeviceCard";
 import { useWelcomeRedirect } from "@/apps/web-seller/features/notification/hooks/useWelcomeRedirect";
 
 function StatTile({
@@ -162,6 +163,8 @@ export const StoreDetailHomeDesktopPage: React.FC = () => {
           </Button>
         </div>
       ) : null}
+
+      <NoAppDeviceCard storeId={storeId} />
 
       <div className="grid grid-cols-3 gap-4">
         <StatTile

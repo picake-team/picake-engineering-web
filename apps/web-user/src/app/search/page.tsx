@@ -4,6 +4,8 @@ import { DesignSearchSection } from "@/apps/web-user/features/design/components/
 import { searchDesigns, visibleDesigns } from "@/apps/web-user/features/design/utils/design.util";
 import { useState, useEffect, useRef, useCallback, useMemo } from "react";
 import { useSearchParams, useRouter } from "next/navigation";
+import { ReserveCakeSection } from "@/apps/web-user/features/home/components/HomeParts";
+import { NamedStoreRows } from "@/apps/web-user/features/search/components/NamedStoreRows";
 import { SearchProductListSection } from "@/apps/web-user/features/product/components/sections/SearchProductListSection";
 import { SearchStoreListSection } from "@/apps/web-user/features/store/components/sections/SearchStoreListSection";
 import { Icon } from "@/apps/web-user/common/components/icons";
@@ -444,17 +446,22 @@ export default function SearchPage() {
                 search={searchKeyword}
               />
             ) : activeTab === "product" ? (
-              <SearchProductListSection
-                search={searchKeyword}
-                minPrice={effectiveFilter.minPrice}
-                maxPrice={effectiveFilter.maxPrice}
-                productCategoryTypes={effectiveFilter.productCategoryTypes}
-                sizes={effectiveFilter.sizes}
-                sortBy={sortBy}
-                entryPoint={isBrowsingCategory ? "category" : "search"}
-                emptySearchTerm={submittedTerm.trim()}
-                onResultCountChange={handleResultCount}
-              />
+              <>
+                {/* 가게 이름으로 찾았으면 그 가게를 맨 위에(2027-01-02) */}
+                <NamedStoreRows term={submittedTerm.trim()} />
+                <SearchProductListSection
+                  search={searchKeyword}
+                  minPrice={effectiveFilter.minPrice}
+                  maxPrice={effectiveFilter.maxPrice}
+                  productCategoryTypes={effectiveFilter.productCategoryTypes}
+                  sizes={effectiveFilter.sizes}
+                  sortBy={sortBy}
+                  entryPoint={isBrowsingCategory ? "category" : "search"}
+                  emptySearchTerm={submittedTerm.trim()}
+                  belowEmpty={<ReserveCakeSection className="-mx-5 pt-[8px]" />}
+                  onResultCountChange={handleResultCount}
+                />
+              </>
             ) : (
               <SearchStoreListSection
                 search={searchKeyword}

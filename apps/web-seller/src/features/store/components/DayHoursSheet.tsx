@@ -169,6 +169,8 @@ export function DayHoursSheet({
         open={open && picking !== null}
         title={picking === "end" ? "끝나는 시각" : "시작 시각"}
         value={picking === "end" ? draft.end : draft.start}
+        // 영업시간 화면과 같게: 끝나는 시각은 시작보다 늦은 것만
+        after={picking === "end" && draft.start !== "00:00" ? draft.start : undefined}
         onPick={(t) => {
           setConflict(null);
           setDraft(picking === "end" ? { ...draft, end: t } : { ...draft, start: t });

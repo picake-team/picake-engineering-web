@@ -189,6 +189,13 @@ const CATEGORY_TILES: Tile[] = [
   categoryTile(C.SIMPLE, "category-simple.svg"),
   sizeTile("도시락", "category-lunchbox.svg"),
   sizeTile("미니", "category-mini.svg"),
+  // 떡케이크는 카테고리 값이 없어 말로 찾는다(상품 이름에 "떡케이크"가 들어 있음, 2027-01-02)
+  {
+    key: "rice-cake",
+    label: "떡케이크",
+    icon: `${ICONS}/category-rice-cake.svg`,
+    href: `${PATHS.SEARCH}?q=${encodeURIComponent("떡케이크")}`,
+  },
 ];
 
 /** 회색 둥근 칸(48px, 앱 회색 gray-50) 안의 그림 28px */
@@ -211,7 +218,8 @@ export function CategoryTiles({ seasons }: { seasons: SeasonKey[] }) {
     const { label, categoryIcon } = SEASONS[key];
     return categoryIcon ? [{ ...categoryTile(C.SEASON, categoryIcon, label), isNew: true }] : [];
   });
-  const tiles = [...seasonal.slice(0, 1), ...CATEGORY_TILES];
+  // 늘 15칸까지: 철 칸이 앞에 붙는 동안은 마지막 칸(떡케이크)을 쉰다
+  const tiles = [...seasonal.slice(0, 1), ...CATEGORY_TILES].slice(0, 15);
   return (
     <nav aria-label="카테고리">
       <div className="grid grid-cols-5 gap-y-[14px]">

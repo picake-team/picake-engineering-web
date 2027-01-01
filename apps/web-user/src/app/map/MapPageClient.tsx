@@ -9,7 +9,11 @@
  * - 픽업 날짜·구간(하루종일/오전/오후) 필터: 영업 캘린더 기준으로 마커·목록·라벨 반영
  */
 import { useStoreRegions } from "@/apps/web-user/features/store/hooks/queries/useStoreRegions";
-import { pickMapStartCenter } from "@/apps/web-user/features/store/utils/map-start-center.util";
+import {
+  levelsToShow,
+  pickMapStartCenter,
+  pickStoreToReach,
+} from "@/apps/web-user/features/store/utils/map-start-center.util";
 import { NO_REPLAY } from "@/apps/web-user/common/constants/replay.constant";
 import { readStoredRegion } from "@/apps/web-user/common/utils/region-storage.util";
 import { useCallback, useEffect, useRef, useState } from "react";
@@ -50,6 +54,8 @@ import { useMapPlatformStores } from "@/apps/web-user/features/store/hooks/queri
 import {
   DEFAULT_MAP_CENTER,
   MAP_BOUNDS_PADDING,
+  MAP_STORE_Z_INDEX,
+  MAP_UNENTERED_NAME_HIDE_LEVEL,
   KAKAO_PLACES_KEYWORD,
   MAP_MARKER_LABEL_TEXT_SHADOW,
   MAP_SELECTED_STORE_CARD_BOTTOM,
@@ -69,8 +75,10 @@ import {
   getStoresInMapBounds,
   getStoresInBox,
   getMapBox,
+  isLabelOverlapping,
   pickNearestInBox,
   type MapBox,
+  type MapLabel,
   filterStoresWithCoordinates,
   mapPickupFilterToOverlayInstant,
   mapPickupFilterToStoreListQuery,
@@ -202,6 +210,7 @@ export default function MapPageClient() {
   const idleDebounceTimerRef = useRef<number | null>(null); // idle 마커 갱신 디바운스 타이머
   const isCenteringFromClickRef = useRef(false); // 마커 클릭으로 panTo 한 직후 idle에서 재처리 방지
   const usedUserLocationForCenterRef = useRef(false); // 이미 현재위치로 중심 잡았는지
+  const startViewDoneRef = useRef(false); // 처음 자리에서 가게가 보이게 맞췄는지(손으로 옮겨도 참)
   const userLocationMarkerRef = useRef<any | null>(null); // 현재위치(파란 점) 마커
   // 현재위치 마커 그림(방향 5° 단위로 한 번씩 만들어 다시 씀, 방향 없음은 "none")
   const userLocationMarkerImagesRef = useRef<Map<number | "none", any>>(new Map());
@@ -415,12 +424,14 @@ export default function MapPageClient() {
         map,
         position,
         image: defaultMarkerImage,
+        zIndex: MAP_STORE_Z_INDEX,
       });
       const overlay = new window.kakao.maps.CustomOverlay({
         map,
         position,
         yAnchor: 0,
         content: overlayHtml,
+        zIndex: MAP_STORE_Z_INDEX,
       });
       const entry = { marker, overlay, dim: useDim, overlayHtml, store };
       entries.set(store.id, entry);
@@ -515,7 +526,7 @@ export default function MapPageClient() {
           position,
           image,
           clickable: false,
-          zIndex: 1, // 스토어 마커 위에 항상 보이도록
+          zIndex: MAP_STORE_Z_INDEX + 1, // 스토어 마커 위에 항상 보이도록
         });
       }
     },
@@ -565,6 +576,22 @@ export default function MapPageClient() {
       );
     }
     const entries = kakaoMarkerEntriesRef.current;
+    // 넓게 보면(7칸부터) 미입점 이름이 서로 겹치고, 가까이 봐도 바로 옆 입점 가게 이름을 덮는다 → 그런 곳은 점만 남긴다(2027-01-02)
+    const toLabel = (lat: number, lng: number, name: string): MapLabel => {
+      const point = map
+        .getProjection()
+        .containerPointFromCoords(new window.kakao.maps.LatLng(lat, lng));
+      return { x: point.x, y: point.y, name };
+    };
+    const storeLabels = [...platformMarkerEntriesRef.current.values()].map(({ store }) =>
+      toLabel(store.latitude, store.longitude, store.name),
+    );
+    const isWide = map.getLevel() >= MAP_UNENTERED_NAME_HIDE_LEVEL;
+    const getNameMap = (place: any) => {
+      if (isWide) return null;
+      const label = toLabel(Number(place.y), Number(place.x), place.place_name ?? "");
+      return storeLabels.some((store) => isLabelOverlapping(store, label)) ? null : map;
+    };
 
     const candidates = [...kakaoPlacesCacheRef.current.values()].filter(
       (place) =>
@@ -591,7 +618,13 @@ export default function MapPageClient() {
 
     places.forEach((place) => {
       const id = getPlaceKey(place);
-      if (entries.has(id)) return; // 이미 그려진 마커 재사용
+      const nameMap = getNameMap(place);
+      const drawn = entries.get(id);
+      if (drawn) {
+        // 이미 그려진 마커 재사용(이름은 지금 지도에 맞춰 보이거나 숨김)
+        if (drawn.overlay.getMap() !== nameMap) drawn.overlay.setMap(nameMap);
+        return;
+      }
       const lat = Number(place.y);
       const lng = Number(place.x);
       const position = new window.kakao.maps.LatLng(lat, lng);
@@ -629,7 +662,7 @@ export default function MapPageClient() {
       });
       const safeName = escapeHtmlForOverlay(place.place_name ?? "");
       const overlay = new window.kakao.maps.CustomOverlay({
-        map,
+        ...(nameMap ? { map: nameMap } : {}),
         position,
         yAnchor: 0,
         content: `<div class="flex flex-col items-center pointer-events-none" style="margin-top:-4px;"><p class="text-center text-[14px] leading-[1.4] font-bold text-gray-900" style="text-shadow:${MAP_MARKER_LABEL_TEXT_SHADOW}">${safeName}</p><p class="text-center text-[11px] leading-[1.4] font-bold text-gray-500" style="text-shadow:${MAP_MARKER_LABEL_TEXT_SHADOW}">미입점</p></div>`,
@@ -783,6 +816,7 @@ export default function MapPageClient() {
         window.kakao.maps.event.addListener(map, "dragstart", () => {
           lastMapGestureRef.current = "drag";
           isUserInteractingRef.current = true;
+          startViewDoneRef.current = true;
           // 손으로 옮기면 내 위치를 보고 있지 않음(버튼 회색). 받는 중인 새 위치로 다시 끌고 가지 않는다
           setFollowingUser(false);
           usedUserLocationForCenterRef.current = true;
@@ -939,14 +973,44 @@ export default function MapPageClient() {
     [searchPlaces, getStoresForList],
   );
 
+  /**
+   * 처음 자리에 입점 가게가 하나도 안 보이면 한 번만 맞춘다(2027-01-02): 내 위치에서 열었으면 내 위치를 가운데 둔 채
+   * 가게가 보일 만큼 넓히고, 동네 가운데에서 열었으면 그 가게로 옮긴다. 30km 안에 없으면 그대로
+   */
+  const showNearestStoreOnce = useCallback(
+    (userCenter: { lat: number; lng: number } | null) => {
+      const map = mapInstanceRef.current;
+      const stores = platformStoresRef.current;
+      if (!map || stores.length === 0 || startViewDoneRef.current) return;
+      if (searchQueryRef.current || searchStoresRef.current !== null) return;
+      if (userCenter) map.setCenter(new window.kakao.maps.LatLng(userCenter.lat, userCenter.lng));
+      const box = getVisibleMapBox(map);
+      if (!box) return;
+      startViewDoneRef.current = true;
+      const mid = map.getCenter();
+      const center = userCenter ?? { lat: mid.getLat(), lng: mid.getLng() };
+      const store = pickStoreToReach(stores, center, box);
+      if (!store) return;
+      const target = { lat: store.latitude, lng: store.longitude };
+      if (userCenter) map.setLevel(map.getLevel() + levelsToShow(box, center, target));
+      else map.setCenter(new window.kakao.maps.LatLng(target.lat, target.lng));
+    },
+    [getVisibleMapBox],
+  );
+
   // 현재위치를 새로 받으면 지도 중심을 옮긴다: 처음 들어올 때(검색 모드가 아닐 때만 — 검색 후 덮어쓰기 방지),
   // "내 위치" 버튼으로 새 위치를 받았을 때(손으로 지도를 옮기지 않았으면)
   useEffect(() => {
     if (!userLocation || !mapInstanceRef.current || usedUserLocationForCenterRef.current) return;
-    if (searchQuery && lastMapGestureRef.current !== "current_location") return;
+    const byButton = lastMapGestureRef.current === "current_location";
+    if (searchQuery && !byButton) return;
     centerMapOnUser(userLocation);
     usedUserLocationForCenterRef.current = true;
-  }, [userLocation, searchQuery, pickupFilter, centerMapOnUser]);
+    if (byButton) return;
+    // 동네 가운데에서 먼저 맞췄더라도 내 위치로 옮겼으니 다시 본다
+    startViewDoneRef.current = false;
+    showNearestStoreOnce({ lat: userLocation.latitude, lng: userLocation.longitude });
+  }, [userLocation, searchQuery, pickupFilter, centerMapOnUser, showNearestStoreOnce]);
 
   // 현재위치 변경 또는 지도 준비 완료 시 현재위치 마커(점) 갱신
   useEffect(() => {
@@ -983,6 +1047,8 @@ export default function MapPageClient() {
     platformStoresRef.current = platformStores;
     const map = mapInstanceRef.current;
     if (map) {
+      const me = usedUserLocationForCenterRef.current ? userLocationRef.current : null;
+      showNearestStoreOnce(me ? { lat: me.latitude, lng: me.longitude } : null);
       drawPlatformStoreMarkers();
       if (isUnenteredAllowed()) drawKakaoMarkersRef.current(); // 입점 가게와 겹치는 미입점 빼기
       if (searchStoresRef.current === null) searchPlaces(map.getCenter());
@@ -1004,6 +1070,8 @@ export default function MapPageClient() {
     }
   }, [
     platformStores,
+    mapReady,
+    showNearestStoreOnce,
     drawPlatformStoreMarkers,
     isUnenteredAllowed,
     searchPlaces,

@@ -1,9 +1,45 @@
-import type {
-  ProductResponseDto,
-  UpdateProductRequestDto,
+import {
+  CakeSizeDisplayName,
+  EnableStatus,
+  type ProductResponseDto,
+  type UpdateProductRequestDto,
 } from "@/apps/web-seller/features/product/types/product.dto";
 import type { FieldGroups } from "@/apps/web-seller/common/utils/form-rebase.util";
 import type { ProductForm } from "@/apps/web-seller/features/product/types/product.ui";
+import { newCakeSize } from "@/apps/web-seller/features/product/utils/cake-size.util";
+
+/** 새 상품의 처음 값 */
+export const defaultProductForm: ProductForm = {
+  images: [],
+  name: "",
+  originalPrice: undefined,
+  salePrice: undefined,
+  salesStatus: EnableStatus.ENABLE,
+  visibilityStatus: EnableStatus.ENABLE,
+  // 1호부터: 전에는 "도시락"으로 시작해 상품마다 바꿔야 했다(2027-01-02)
+  cakeSizeOptions: [newCakeSize(CakeSizeDisplayName.SIZE_1)],
+  // 상품 유형은 판매자가 반드시 고르도록 비워 둔다
+  productType: undefined,
+  orderMethod: "RESERVATION",
+  customOptions: [],
+  productCategoryTypes: [],
+  searchTags: [],
+  detailDescription: "",
+  productNoticeFoodType: "",
+  productNoticeProducer: "",
+  productNoticeOrigin: "",
+  productNoticeAddress: "",
+  productNoticeManufactureDate: "",
+  productNoticeExpirationDate: "",
+  productNoticePackageCapacity: "",
+  productNoticePackageQuantity: "",
+  productNoticeIngredients: "",
+  productNoticeCalories: "",
+  productNoticeSafetyNotice: "",
+  productNoticeGmoNotice: "",
+  productNoticeImportNotice: "",
+  productNoticeCustomerService: "",
+};
 
 /** 서버 상품을 수정 폼 값으로 */
 export function toProductForm(product: ProductResponseDto): ProductForm {
@@ -35,6 +71,32 @@ export function toProductForm(product: ProductResponseDto): ProductForm {
     productNoticeGmoNotice: product.productNoticeGmoNotice,
     productNoticeImportNotice: product.productNoticeImportNotice,
     productNoticeCustomerService: product.productNoticeCustomerService,
+  };
+}
+
+function withoutId<T extends { id?: string }>(row: T): T {
+  const copy = { ...row };
+  delete copy.id;
+  return copy;
+}
+
+/**
+ * 만든 상품에서 복사: 사진과 이름만 빼고 모두(가격·사이즈·추가 옵션·설명·원산지·분류·태그). 사진·이름은 지금 적어 둔 것을 그대로 둔다.
+ * 사이즈·옵션의 번호(id)는 그 상품 것이라 뺀다. 판매·노출 상태는 새 상품 값 그대로.
+ */
+export function copyProductIntoForm(form: ProductForm, product: ProductResponseDto): ProductForm {
+  const source = toProductForm(product);
+  return {
+    ...source,
+    images: form.images,
+    name: form.name,
+    salesStatus: form.salesStatus,
+    visibilityStatus: form.visibilityStatus,
+    cakeSizeOptions: source.cakeSizeOptions.map(withoutId),
+    customOptions: source.customOptions.map((option) => ({
+      ...withoutId(option),
+      ...(option.choices ? { choices: option.choices.map(withoutId) } : {}),
+    })),
   };
 }
 

@@ -370,3 +370,16 @@ export function filterStoresWithCoordinates(
       s.latitude != null && s.longitude != null,
   );
 }
+
+/** 지도 위 가게 이름표: 마커 자리(지도 칸 안 px)와 이름 */
+export type MapLabel = { x: number; y: number; name: string };
+
+/** 이름표 한 글자 폭의 절반(14px 글씨)·이름표 높이(이름 + 상태 두 줄) */
+const LABEL_HALF_CHAR_PX = 7;
+const LABEL_HEIGHT_PX = 36;
+
+/** 두 이름표의 글자가 겹치는지 */
+export function isLabelOverlapping(a: MapLabel, b: MapLabel): boolean {
+  const reach = (a.name.length + b.name.length) * LABEL_HALF_CHAR_PX;
+  return Math.abs(a.x - b.x) < reach && Math.abs(a.y - b.y) < LABEL_HEIGHT_PX;
+}

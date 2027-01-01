@@ -15,6 +15,11 @@ import {
 } from "@/apps/web-seller/features/product/types/product.dto";
 import type { ProductForm } from "@/apps/web-seller/features/product/types/product.ui";
 import { FormSection } from "@/apps/web-seller/common/components/sections/FormSection";
+import {
+  newCakeSize,
+  nextCakeSizeName,
+  renameCakeSize,
+} from "@/apps/web-seller/features/product/utils/cake-size.util";
 
 type Errors = Partial<Record<keyof ProductForm, string>>;
 
@@ -28,6 +33,7 @@ interface Props {
 const SIZE_NAMES = Object.values(CakeSizeDisplayName);
 const won = (n: number) => `${n.toLocaleString()}원`;
 const SIZE_OPTIONS = SIZE_NAMES.map((name) => ({ value: name, label: name }));
+const SIZE_DESCRIPTION_EXAMPLE = "설명 (선택, 예: 2~3인용, 1호+3호 2단)";
 
 const selectClass =
   "h-9 rounded-md border border-input bg-background px-2 text-sm focus:outline-none focus:ring-1 focus:ring-ring";
@@ -73,16 +79,12 @@ export function ProductPriceSizeSection({ form, errors, onChange, disabled }: Pr
   const updateSize = (index: number, patch: Partial<CakeSizeOptionDto>) =>
     onChange({ cakeSizeOptions: sizes.map((s, i) => (i === index ? { ...s, ...patch } : s)) });
 
-  const addSize = () => {
-    const used = new Set(sizes.map((s) => s.displayName));
-    const next = SIZE_NAMES.find((name) => !used.has(name)) ?? CakeSizeDisplayName.SIZE_1;
-    onChange({
-      cakeSizeOptions: [
-        ...sizes,
-        { visible: EnableStatus.ENABLE, displayName: next, lengthCm: 0, price: 0, description: "" },
-      ],
-    });
-  };
+  /** 이름을 바꾸면 지름도 그 사이즈의 흔한 값으로(직접 적은 지름은 그대로) */
+  const renameSize = (index: number, name: string) =>
+    updateSize(index, renameCakeSize(sizes[index], name as CakeSizeDisplayName));
+
+  const addSize = () =>
+    onChange({ cakeSizeOptions: [...sizes, newCakeSize(nextCakeSizeName(sizes))] });
 
   const priceError = errors.salePrice || errors.originalPrice;
 
@@ -209,7 +211,7 @@ export function ProductPriceSizeSection({ form, errors, onChange, disabled }: Pr
                       options={SIZE_OPTIONS}
                       disabled={disabled}
                       className="min-w-0 flex-1"
-                      onChange={(v) => updateSize(index, { displayName: v as CakeSizeDisplayName })}
+                      onChange={(v) => renameSize(index, v)}
                     />
                     <Button
                       type="button"
@@ -251,7 +253,7 @@ export function ProductPriceSizeSection({ form, errors, onChange, disabled }: Pr
                     aria-label="사이즈 설명"
                     value={size.description ?? ""}
                     onChange={(e) => updateSize(index, { description: e.target.value })}
-                    placeholder="설명 (선택, 예: 1~2인용)"
+                    placeholder={SIZE_DESCRIPTION_EXAMPLE}
                     disabled={disabled}
                   />
                   <div className="flex items-center justify-between gap-2">
@@ -287,9 +289,7 @@ export function ProductPriceSizeSection({ form, errors, onChange, disabled }: Pr
                     className={selectClass}
                     value={size.displayName}
                     disabled={disabled}
-                    onChange={(e) =>
-                      updateSize(index, { displayName: e.target.value as CakeSizeDisplayName })
-                    }
+                    onChange={(e) => renameSize(index, e.target.value)}
                   >
                     {SIZE_NAMES.map((name) => (
                       <option key={name} value={name}>
@@ -358,7 +358,7 @@ export function ProductPriceSizeSection({ form, errors, onChange, disabled }: Pr
                   className="mt-2 h-8 text-sm"
                   value={size.description ?? ""}
                   onChange={(e) => updateSize(index, { description: e.target.value })}
-                  placeholder="설명 (선택, 예: 1~2인용)"
+                  placeholder={SIZE_DESCRIPTION_EXAMPLE}
                   disabled={disabled}
                 />
               </li>

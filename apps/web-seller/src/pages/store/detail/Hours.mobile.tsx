@@ -100,7 +100,10 @@ function NaverHoursSheet({
         {
           key: "hours" as const,
           label: "영업시간 (손님이 고르는 픽업 가능 시간)",
-          now: formatHoursRange(current.start, current.end),
+          now:
+            current.start && current.end
+              ? formatHoursRange(current.start, current.end)
+              : "아직 고르지 않음",
           naver: naverHours ? formatHoursRange(naverHours.start, naverHours.end) : null,
         },
       ].filter((r) => r.naver && r.naver !== r.now)
@@ -250,10 +253,20 @@ export const StoreDetailHoursMobilePage: React.FC = () => {
     );
   };
 
+  /** 시작을 고르면 끝나는 시각이 비었거나(하루 종일) 더 이를 때 끝 창까지 이어서 연다 */
+  const pickStart = (start: string) => {
+    if (!draft) return;
+    const endLeft = draft.end <= start;
+    setDraft({ ...draft, start, end: endLeft && start !== "00:00" ? "" : draft.end });
+    // 시작 창이 닫힌 다음에 연다
+    if (endLeft && start !== "00:00") window.setTimeout(() => setPicking("end"), 0);
+  };
+
   const placeId = store?.naverPlace?.placeId;
   // 00:00 ~ 00:00은 하루 종일. 그 밖엔 끝이 시작보다 늦어야 서버가 받는다(저장 전에 바로 알림)
   const allDay = draft ? draft.start === "00:00" && draft.end === "00:00" : false;
   const endTooEarly = draft ? !allDay && draft.end <= draft.start : false;
+  const endEmpty = draft?.end === "";
 
   return (
     <AppScreen
@@ -312,7 +325,9 @@ export const StoreDetailHoursMobilePage: React.FC = () => {
             </div>
             {endTooEarly ? (
               <p role="alert" className="-mt-1 text-caption font-semibold text-brand-ink">
-                끝나는 시각을 시작 시각보다 늦게 골라 주세요
+                {endEmpty
+                  ? "끝나는 시각을 골라 주세요"
+                  : "끝나는 시각을 시작 시각보다 늦게 골라 주세요"}
               </p>
             ) : allDay ? (
               <p className="-mt-1 text-caption text-ink-600">00:00 ~ 00:00은 하루 종일이에요</p>
@@ -332,9 +347,16 @@ export const StoreDetailHoursMobilePage: React.FC = () => {
             open={picking !== null}
             title={picking === "end" ? "끝나는 시각" : "시작 시각"}
             value={picking === "end" ? draft.end : draft.start}
-            onPick={(t) =>
-              setDraft(picking === "end" ? { ...draft, end: t } : { ...draft, start: t })
+            // 처음 값(하루 종일)에서는 00:00이 아니라 흔한 여는·닫는 시각 근처부터
+            after={picking === "end" && draft.start !== "00:00" ? draft.start : undefined}
+            openAt={
+              picking === "start" && allDay
+                ? "10:00"
+                : picking === "end" && endTooEarly && draft.start < "16:00"
+                  ? "18:30"
+                  : undefined
             }
+            onPick={(t) => (picking === "end" ? setDraft({ ...draft, end: t }) : pickStart(t))}
             onClose={() => setPicking(null)}
           />
           {placeId ? (
