@@ -66,7 +66,13 @@ export function defineSendTool<Input extends z.ZodObject>(spec: SendToolSpec<Inp
     description,
     input: input as z.ZodObject,
     // 다른 사람(가게)에게 보낸다. 표시는 backend의 다른 로그인 도구(AI_EFFECT.SEND·loginMeta)와 같게
-    annotations: { readOnlyHint: false, destructiveHint: false, openWorldHint: true },
+    annotations: {
+      title,
+      readOnlyHint: false,
+      destructiveHint: false,
+      idempotentHint: false,
+      openWorldHint: true,
+    },
     _meta: { securitySchemes: [{ type: "oauth2", scopes: ["consumer"] }] },
     prepare: (args: unknown) => prepare(args as z.output<Input>),
   };

@@ -223,8 +223,10 @@ describe("연결", () => {
       expect(tool.description).toContain("Picake(픽케이크)");
       expect(tool.description.length).toBeLessThanOrEqual(1024);
       expect(tool.annotations).toMatchObject({
+        title: tool.title,
         readOnlyHint: isPublic,
         destructiveHint: false,
+        idempotentHint: isPublic,
         openWorldHint: !isPublic,
       });
       expect(tool._meta.securitySchemes).toEqual([

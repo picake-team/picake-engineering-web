@@ -3,8 +3,9 @@ export interface AiConnectRequest {
   clientId: string;
   redirectUri: string;
   responseType: string;
-  codeChallenge: string;
-  codeChallengeMethod: string;
+  /** PKCE. 비밀값을 미리 정해 둔 AI(카카오 PlayMCP)는 빼고 올 수 있다(서버가 본다) */
+  codeChallenge?: string;
+  codeChallengeMethod?: string;
   state?: string;
   resource?: string;
 }
@@ -13,6 +14,8 @@ export interface AiConnectPreview {
   appName: string;
   /** 만든 회사(나라, 개인정보 연락처). 이 컴퓨터의 프로그램이면 null */
   company: string | null;
+  /** 허락 화면의 목적을 따로 정한 AI(카카오 PlayMCP)만 */
+  purpose?: string;
   /** 허락하면 돌아갈 곳 */
   host: string;
   isLocal: boolean;

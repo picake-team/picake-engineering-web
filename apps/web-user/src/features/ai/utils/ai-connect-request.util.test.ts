@@ -27,7 +27,18 @@ describe("readAiConnectRequest", () => {
     });
   });
 
-  it.each(Object.keys(QUERY))("%s가 빠졌으면 null", (key) => {
+  it("PKCE가 없어도 읽는다(미리 정해 둔 AI인지는 서버가 본다)", () => {
+    const params = new URLSearchParams({ ...QUERY, client_id: "picake-playmcp" });
+    params.delete("code_challenge");
+    params.delete("code_challenge_method");
+    expect(readAiConnectRequest(params)).toMatchObject({
+      clientId: "picake-playmcp",
+      codeChallenge: undefined,
+      codeChallengeMethod: undefined,
+    });
+  });
+
+  it.each(["client_id", "redirect_uri", "response_type"])("%s가 빠졌으면 null", (key) => {
     const params = new URLSearchParams(QUERY);
     params.delete(key);
     expect(readAiConnectRequest(params)).toBeNull();

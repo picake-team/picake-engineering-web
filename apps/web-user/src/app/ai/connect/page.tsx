@@ -8,6 +8,7 @@ import { EmptyState } from "@/apps/web-user/common/components/fallbacks/EmptySta
 import { LoadErrorState } from "@/apps/web-user/common/components/fallbacks/LoadErrorState";
 import { Icon } from "@/apps/web-user/common/components/icons";
 import { InfoNotice } from "@/apps/web-user/common/components/notice/InfoNotice";
+import { cn } from "@/apps/web-user/common/lib/utils";
 import getApiMessage from "@/apps/web-user/common/utils/getApiMessage";
 import { LoginGate } from "@/apps/web-user/features/auth/components/LoginGate";
 import {
@@ -47,14 +48,16 @@ function AiConnectContent() {
   if (!app) return null;
 
   const { appName } = app;
-  const consent: [string, string][] = [
-    ["받는 곳", app.company ?? `${appName}(${app.host})`],
-    ["내용", "내 예약·견적 요청·채팅(이름·휴대폰 번호·계좌번호는 빼요)"],
-    ["목적", `내가 ${appName}에 부탁한 일`],
-    ["언제", "부탁할 때마다 인터넷으로"],
+  // 받는 곳·목적·기간은 눈에 띄게(개인정보 처리 방법에 관한 고시 제4조, 카카오 PlayMCP 동의 기준)
+  const consent: [label: string, value: string, isKey: boolean][] = [
+    ["받는 곳", app.company ?? `${appName}(${app.host})`, true],
+    ["내용", "내 예약·견적 요청·채팅(이름·휴대폰 번호·계좌번호는 빼요)", false],
+    ["목적", app.purpose ?? `내가 ${appName}에 부탁한 일`, true],
+    ["언제", "부탁할 때마다 인터넷으로", false],
     [
       "기간",
       "연결을 끊을 때까지(마이페이지 > 설정 > AI 연결). 이미 전달된 내용은 그 회사의 처리방침을 따라요",
+      true,
     ],
   ];
 
@@ -83,10 +86,15 @@ function AiConnectContent() {
 
       <h2 className="mt-6 text-sm font-bold text-gray-900">{appName}에 전달되는 정보</h2>
       <dl className="mt-2 flex flex-col gap-1 text-sm">
-        {consent.map(([label, value]) => (
+        {consent.map(([label, value, isKey]) => (
           <div key={label} className="flex gap-3">
             <dt className="w-[52px] shrink-0 text-gray-500">{label}</dt>
-            <dd className="min-w-0 flex-1 break-keep text-gray-700 [overflow-wrap:anywhere]">
+            <dd
+              className={cn(
+                "min-w-0 flex-1 break-keep [overflow-wrap:anywhere]",
+                isKey ? "font-bold text-gray-900" : "text-gray-700",
+              )}
+            >
               {value}
             </dd>
           </div>
