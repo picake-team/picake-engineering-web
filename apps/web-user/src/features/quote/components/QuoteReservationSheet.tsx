@@ -10,6 +10,7 @@ import getApiMessage from "@/apps/web-user/common/utils/getApiMessage";
 import { trackEvent } from "@/apps/web-user/common/utils/analytics.util";
 import { useMypageProfile } from "@/apps/web-user/features/mypage/hooks/queries/useMypageProfile";
 import { useStoreDetail } from "@/apps/web-user/features/store/hooks/queries/useStoreDetail";
+import { recordStoreVisit } from "@/apps/web-user/features/store/utils/store-visit.util";
 import { ReservationCalendarView } from "@/apps/web-user/features/product/components/sections/reservation-bottom-sheet/ReservationCalendarView";
 import { ReservationContactAgreements } from "@/apps/web-user/features/product/components/sections/reservation-bottom-sheet/ReservationContactAgreements";
 import { firstMissingContactField } from "@/apps/web-user/features/product/utils/reservation-contact.util";
@@ -146,6 +147,7 @@ export function QuoteReservationSheet({
             quote_request_id: requestId,
             reservation_id: orderId,
           });
+          if (quote.storeId) recordStoreVisit(quote.storeId, { kind: "REQUEST_SENT" });
           // 상품 예약과 같은 완료 화면
           router.push(`/reservation/complete?orderId=${orderId}`);
         },

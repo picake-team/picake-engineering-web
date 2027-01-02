@@ -20,10 +20,10 @@ export interface SellerNotificationItem {
   body: string;
   read: boolean;
   storeId: string;
-  /** 주문 알림만. 스토어 안내(STORE)는 null */
+  /** 주문 알림만. 나머지는 null */
   orderId: string | null;
-  /** ORDER 주문 알림 / STORE 스토어 안내(정산 계좌가 바뀜 등). 옛 서버는 보내지 않음 */
-  category?: "ORDER" | "STORE";
+  /** ORDER 주문 알림 / STORE 스토어 안내(정산 계좌가 바뀜 등) / STATISTICS 주간 통계(I-119). 옛 서버는 보내지 않음 */
+  category?: "ORDER" | "STORE" | "STATISTICS";
 }
 
 export interface SellerNotificationSettings {
@@ -40,6 +40,8 @@ export interface SellerNotificationSettings {
   chatNotificationsEnabled?: boolean;
   /** 밤 9시~아침 8시에는 채팅 알림 끄기 */
   chatQuietNight?: boolean;
+  /** 주간 통계 알림(월요일 10시, 기획 I-119). 서버가 아직 주지 않으면 undefined라 그 줄을 숨긴다 */
+  weeklySummaryEnabled?: boolean;
   /** 앱에서 알림을 받는 기기 수(계정 기준). 0이면 앱 받기를 안내한다. 옛 서버는 주지 않음 */
   appDeviceCount?: number;
 }

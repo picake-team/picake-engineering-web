@@ -14,6 +14,7 @@ import { useAlertStore } from "@/apps/web-user/common/store/alert.store";
 import { useLoginSheetStore } from "@/apps/web-user/common/store/login-sheet.store";
 import getApiMessage from "@/apps/web-user/common/utils/getApiMessage";
 import { trackEvent } from "@/apps/web-user/common/utils/analytics.util";
+import { recordStoreVisit } from "@/apps/web-user/features/store/utils/store-visit.util";
 import type { QuoteEntryPoint, QuoteStepName } from "@/apps/web-user/common/types/analytics.type";
 import { QUOTE_LIMITS } from "@/apps/web-user/features/quote/constants/quote.constant";
 import {
@@ -462,6 +463,9 @@ function QuoteNewContent() {
             entry_point: entry,
             ...target,
           });
+          for (const { storeId } of draft.stores) {
+            if (storeId) recordStoreVisit(storeId, { kind: "REQUEST_SENT" });
+          }
           sentRef.current = true;
           stepHistory.leave(() => {
             reset();

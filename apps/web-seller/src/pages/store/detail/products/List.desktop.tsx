@@ -24,6 +24,7 @@ import { LoadMoreSentinel } from "@/apps/web-seller/common/ui/LoadMoreSentinel";
 import { formatWon } from "@/apps/web-seller/common/utils/won.util";
 import { FilterSummaryBar } from "@/apps/web-seller/common/ui/FilterSummaryBar";
 import { FirstProductActions } from "@/apps/web-seller/features/product/components/FirstProductActions";
+import { ProductInterestLine } from "@/apps/web-seller/features/product/components/ProductInterestLine";
 import { useProductListState } from "@/apps/web-seller/features/product/hooks/useProductListState";
 import { smallPhotoUrl } from "@/apps/web-seller/common/utils/photo-url.util";
 
@@ -114,6 +115,7 @@ function ProductTableRow({
             <Thumb product={product} />
             <span className="flex min-w-0 flex-col gap-0.5">
               <span className="truncate text-body font-semibold text-ink-900">{product.name}</span>
+              <ProductInterestLine product={product} />
               <Badges product={product} />
             </span>
           </span>
@@ -129,6 +131,7 @@ function ProductTableRow({
           <span className="flex min-w-0 flex-1 flex-col gap-1">
             <span className="truncate text-body font-semibold text-ink-900">{product.name}</span>
             <Price product={product} />
+            <ProductInterestLine product={product} />
             <Badges product={product} />
           </span>
           <SaleSwitch product={product} onToggle={onToggle} />
