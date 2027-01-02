@@ -16,6 +16,7 @@ import {
 import { formatAddressToDistrict } from "@/apps/web-user/common/utils/address.util";
 import { OrderDateHeader } from "./OrderDateHeader";
 import { OrderStatusBadge } from "@/apps/web-user/features/order/components/OrderStatusBadge";
+import { ExtraPriceLine } from "@/apps/web-user/features/order/components/ExtraPriceNote";
 import { OrderStatusNotice } from "./OrderStatusNotice";
 import { OrderActionButtons } from "./OrderActionButtons";
 import { Icon } from "@/apps/web-user/common/components/icons";
@@ -149,6 +150,7 @@ function PastOrderItem({ order, isLast }: { order: OrderResponse; isLast: boolea
               </div>
             );
           })}
+          <ExtraPriceLine order={order} className={isCancelled ? "opacity-40" : ""} />
           {hasMore && (
             <button
               type="button"

@@ -343,7 +343,13 @@ function CancelSection({ order }: { order: OrderResponseDto }) {
   );
 }
 
+/** 주문을 바꾸면(PC 목록, 알림 띠) 처음부터 새로 연다 — 앞 주문에서 열어 둔 처리 창·적던 금액·사진 보기가 따라오지 않게 */
 export const StoreDetailOrderDetailMobilePage: React.FC = () => {
+  const { orderId } = useParams<{ orderId: string }>();
+  return <OrderDetail key={orderId} />;
+};
+
+function OrderDetail() {
   const { storeId = "", orderId = "" } = useParams<{ storeId: string; orderId: string }>();
   const navigate = useNavigate();
   const location = useLocation();
@@ -532,6 +538,19 @@ export const StoreDetailOrderDetailMobilePage: React.FC = () => {
       />
       <InfoRow label="주문일시" value={formatKstMonthDayWeekTime(order.createdAt)} />
       <InfoRow label="총 수량" value={`${order.totalQuantity}개`} />
+      {order.extraPrice ? (
+        <InfoRow
+          label="추가 금액"
+          value={
+            <>
+              <span>{formatWon(order.extraPrice)}</span>
+              <span className="text-caption font-normal text-ink-600">
+                {order.extraPriceReason}
+              </span>
+            </>
+          }
+        />
+      ) : null}
       <InfoRow
         label="총 금액"
         value={<span className="text-group font-bold">{formatWon(order.totalPrice)}</span>}
@@ -564,4 +583,4 @@ export const StoreDetailOrderDetailMobilePage: React.FC = () => {
       ) : null}
     </AppScreen>
   );
-};
+}

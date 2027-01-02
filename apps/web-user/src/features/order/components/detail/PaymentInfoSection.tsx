@@ -34,6 +34,24 @@ export function PaymentInfoSection({ order }: PaymentInfoSectionProps) {
           <dt className="w-[70px] text-sm text-gray-500 shrink-0">결제방식</dt>
           <dd className="text-sm text-gray-900">계좌이체</dd>
         </div>
+        {/* 가게가 예약을 확인하며 금액을 더했으면 무엇이 얼마나 늘었는지 — 입금하면 이 금액에 동의한 것이라 계좌보다 위에 */}
+        {order.extraPrice ? (
+          <>
+            <div className="flex items-center gap-10">
+              <dt className="w-[70px] text-sm text-gray-500 shrink-0">예약 금액</dt>
+              <dd className="text-sm text-gray-900">
+                {(order.totalPrice - order.extraPrice).toLocaleString()}원
+              </dd>
+            </div>
+            <div className="flex items-start gap-10">
+              <dt className="w-[70px] text-sm text-gray-500 shrink-0">추가 금액</dt>
+              <dd className="min-w-0 text-sm text-gray-900">
+                {order.extraPrice.toLocaleString()}원
+                <span className="block break-words text-gray-500">{order.extraPriceReason}</span>
+              </dd>
+            </div>
+          </>
+        ) : null}
         <div className="flex items-center gap-10">
           <dt className="w-[70px] text-sm text-gray-500 shrink-0">총 결제금액</dt>
           <dd className="flex items-center gap-1.5 text-sm text-gray-900">

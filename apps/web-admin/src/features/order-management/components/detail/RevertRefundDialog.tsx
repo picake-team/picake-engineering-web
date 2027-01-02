@@ -78,7 +78,15 @@ export function RevertRefundDialog({ order, isBusy, onClose, onConfirm }: Revert
                 {order.reservationContactName ?? "—"} · {order.reservationPhone ?? "—"}
               </dd>
               <dt className="text-muted-foreground">결제 금액</dt>
-              <dd className="tabular-nums">{order.totalPrice.toLocaleString()}원</dd>
+              <dd className="tabular-nums">
+                {order.totalPrice.toLocaleString()}원
+                {order.extraPrice ? (
+                  <span className="block break-words text-muted-foreground">
+                    추가 금액 {order.extraPrice.toLocaleString()}원 포함
+                    {order.extraPriceReason ? ` · ${order.extraPriceReason}` : ""}
+                  </span>
+                ) : null}
+              </dd>
             </dl>
           </div>
 
