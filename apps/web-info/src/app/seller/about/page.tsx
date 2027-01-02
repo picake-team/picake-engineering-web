@@ -29,7 +29,7 @@ import {
 } from "@/apps/web-info/common/components/landing/PhotoHero";
 import { StatBand } from "@/apps/web-info/common/components/landing/StatBand";
 import { SITE_STATS } from "@/apps/web-info/common/constants/site-stats.constants";
-import { KakaoLink, PrimaryLink } from "@/apps/web-info/common/components/landing/Buttons";
+import { KakaoLink } from "@/apps/web-info/common/components/landing/Buttons";
 import { ShotVideo } from "@/apps/web-info/common/components/landing/ShotVideo";
 import { PcShot } from "@/apps/web-info/common/components/landing/Shots";
 import {
@@ -63,7 +63,7 @@ import pcOrders from "@/apps/web-info/features/seller/assets/pc-orders.png";
  * 두 번째 화면부터는 시안 A(고민 → 해결, 케끄 파트너 페이지의 순서). 글은 한 벌이고 휴대폰은 쌓고 PC는 나란히 둔다.
  * 2026-11-25 운영자 "덜 복잡하게, 읽기 쉽게": 고민 칸과 겹치던 카톡 비교표·AI 칸(카드 3장)을 빼고 AI 문장은 해결 줄로 옮김,
  * 가게 컴퓨터는 그림 넷 → 상품 등록과 같은 글 | 화면 한 장, 이것도 돼요는 색 칸 → 줄 목록, 첫 화면 노랑 카카오톡 버튼 → 앱 받기,
- * 마무리 칸은 사진 없이 카카오톡 문의만(입점 신청은 첫 화면·위쪽 줄·휴대폰 아래 버튼). 사장님 앱 띠·자주 묻는 질문 "휴대폰 앱"을 더함.
+ * 마무리 칸은 사진 없이 카카오톡 문의만(입점 신청은 PC 위쪽 줄·휴대폰 아래 버튼). 사장님 앱 띠·자주 묻는 질문 "휴대폰 앱"을 더함.
  *
  * 내세우는 것과 근거(사장님이 실제로 한 말, 기획 R-03 설문·R-04 답장·방문). 없는 기능·숫자·후기는 쓰지 않는다
  *   견적         "디자인마다 가격이 달라 정가 앱은 쓰기 어렵다"(R-04) → 요청서·견적 보내기·견적 받기 상품(I-46·I-01, P-84·P-94)
@@ -135,7 +135,6 @@ const ANCHOR = {
   faq: "faq",
 } as const;
 
-const HERO_CTA_ID = "seller-hero-cta";
 const CLOSING_ID = "seller-closing";
 const FOOTER_ID = "seller-footer";
 
@@ -318,13 +317,9 @@ export default function SellerAboutPage() {
             주문 수수료도, 월 이용료도 <b className={`${HERO_STRONG} ${HERO_MARKER}`}>0원</b>
             이에요
           </HeroLead>
-          {/* 첫 화면 버튼은 PC만(운영자 2026-11-25: 휴대폰은 아래 고정 버튼 "입점 신청하기"·"앱 받기"만). 노랑 카카오톡 버튼은 뺌(위쪽 줄 "카카오톡 문의"·마무리 칸에 남음).
-              한 줄: 입점 신청하기(맨 왼쪽)·App Store·Google Play·QR(운영자 2027-01-02, 2026-11-29부터는 입점 신청하기만 윗줄이었다).
-              200씩 한 줄(686px)이면 1279 폭까지 사진 위로 넘어가서 그 폭에서는 버튼을 좁힌다(`Buttons` WIDTH) */}
-          <div className="mt-9 hidden md:flex md:w-auto md:items-center md:gap-2.5">
-            <PrimaryLink id={HERO_CTA_ID} href={SELLER_SIGNUP_URL} width="heroMain">
-              입점 신청하기
-            </PrimaryLink>
+          {/* 첫 화면 버튼은 PC의 앱 받기(App Store·Google Play·QR)만. 입점 신청하기는 운영자가 뺌(2027-01-02, 위쪽 줄에는 늘 있음).
+              휴대폰은 아래 고정 버튼 "입점 신청하기"·"앱 받기"만(운영자 2026-11-25). 노랑 카카오톡 버튼도 뺌(위쪽 줄 "카카오톡 문의"·마무리 칸에 남음) */}
+          <div className="mt-9 hidden md:block">
             <SellerAppButtons cardSide="right" />
           </div>
         </PhotoHero>
@@ -564,7 +559,7 @@ export default function SellerAboutPage() {
           <FaqList items={FAQS} />
         </SplitSection>
 
-        {/* 11. 마무리: 사진 없이 카카오톡 문의만(운영자 2026-11-25 — 입점 신청은 첫 화면·위쪽 줄·휴대폰 아래 버튼에 있음) */}
+        {/* 11. 마무리: 사진 없이 카카오톡 문의만(운영자 2026-11-25 — 입점 신청은 PC 위쪽 줄·휴대폰 아래 버튼에 있음) */}
         <section
           id={CLOSING_ID}
           aria-labelledby="closing-title"
@@ -599,7 +594,7 @@ export default function SellerAboutPage() {
         label="입점 신청하기"
         href={SELLER_SIGNUP_URL}
         secondary={{ label: "앱 받기", href: SELLER_APP_DOWNLOAD_PATH }}
-        watchIds={[HERO_CTA_ID, ANCHOR.app, CLOSING_ID, FOOTER_ID]}
+        watchIds={[ANCHOR.app, CLOSING_ID, FOOTER_ID]}
       />
     </>
   );
