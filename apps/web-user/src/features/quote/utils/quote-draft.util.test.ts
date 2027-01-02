@@ -29,6 +29,8 @@ describe("isDraftResumable — 홈에 이어 쓰기를 보일 요청서", () => 
     expect(isDraftResumable(state({ pickupDate: "2027-01-10" }), NOW)).toBe(true);
     const photos = [{ id: "d", dataUrl: "/images/designs/a-s.webp", designId: "a" }];
     expect(isDraftResumable(state({ photos }), NOW)).toBe(true);
+    expect(isDraftResumable(state({ productSizeId: "s1" }), NOW)).toBe(true);
+    expect(isDraftResumable(state({ budgetMax: 50_000 }), NOW)).toBe(true);
   });
 
   it("비었거나 보낸 뒤 비워졌으면 보이지 않는다", () => {

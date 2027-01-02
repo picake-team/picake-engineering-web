@@ -15,9 +15,17 @@ import { formatHour } from "@/apps/web-user/features/quote/utils/quote-time.util
  * 요청서 공통 모양(기획 I-46 "화면 모양"): 제목 20 굵게, 설명 14 회색,
  * 제목 아래 32, 항목 사이 24, 항목 이름과 칸 사이 10, 칸 아래 안내 6.
  */
-export function StepTitle({ title, description }: { title: string; description?: string }) {
+export function StepTitle({
+  title,
+  description,
+  className,
+}: {
+  title: string;
+  description?: string;
+  className?: string;
+}) {
   return (
-    <div className="mb-[32px]">
+    <div className={cn("mb-[32px]", className)}>
       <h1 className="text-xl font-bold leading-[27.5px] tracking-[-0.4px] text-gray-900">
         {title}
       </h1>

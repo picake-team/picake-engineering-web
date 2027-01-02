@@ -9,7 +9,7 @@ import { TextArea } from "@/apps/web-user/common/components/textareas/TextArea";
 import { Toggle } from "@/apps/web-user/common/components/inputs/Toggle";
 import { ImageModal } from "@/apps/web-user/common/components/sliders/ImageModal";
 import { QuoteWriteHelpSheet } from "@/apps/web-user/features/quote/components/form/QuoteWriteHelpSheet";
-import { DualThumbRangeSlider } from "@/apps/web-user/common/components/sliders/DualThumbRangeSlider";
+import { Skeleton } from "@/apps/web-user/common/components/skeleton";
 import { cn } from "@/apps/web-user/common/lib/utils";
 import {
   QUOTE_LIMITS,
@@ -65,7 +65,17 @@ import {
   todayKstYmd,
   toYmd,
 } from "@/apps/web-user/features/quote/utils/quote-time.util";
+import { budgetText } from "@/apps/web-user/features/quote/utils/quote-budget.util";
+import {
+  productSizePrice,
+  quoteSizeText,
+  type QuoteChoice,
+} from "@/apps/web-user/features/quote/utils/quote-choice.util";
 import { distanceKm, formatKm } from "@/apps/web-user/features/quote/utils/quote-geo.util";
+import type { Product } from "@/apps/web-user/features/product/types/product.type";
+import { sizeNote, sizeShortLabel } from "@/apps/web-user/features/product/utils/cake-size.util";
+import { formatProductPrice } from "@/apps/web-user/features/product/utils/product-price.util";
+import { smallPhotoUrl } from "@/apps/web-user/common/utils/photo-url.util";
 import { shrinkPhoto } from "@/apps/web-user/features/quote/utils/quote-photo.util";
 import { useUserLocation } from "@/apps/web-user/common/hooks/useUserLocation";
 import { requestCurrentPosition } from "@/apps/web-user/common/utils/current-position.util";
@@ -74,8 +84,6 @@ import { recordLocationUsage } from "@/apps/web-user/common/utils/location-usage
 import { isWebViewEnvironment } from "@/apps/web-user/common/utils/webview.bridge";
 import { useUserCurrentLocationStore } from "@/apps/web-user/common/store/user-current-location.store";
 import { useAlertStore } from "@/apps/web-user/common/store/alert.store";
-
-const won = (v: number) => `${v / 10_000}만원`;
 
 /** "견적은 23일(수) 밤 11시까지 받아요" */
 export function DeadlineNotice({ draft, now }: { draft: QuoteDraft; now: Date }) {
@@ -740,54 +748,215 @@ export function StepCake() {
 }
 
 /* ───────────── 5단계: 크기·예산·요청 사항 ───────────── */
-export function StepSizeBudget() {
-  const { draft, update } = useQuoteDraftStore();
-  const size = QUOTE_SIZE_OPTIONS.find((s) => s.value === draft.size);
-  const step = (v: number) => Math.round(v / QUOTE_LIMITS.BUDGET_STEP) * QUOTE_LIMITS.BUDGET_STEP;
-  const budgetText = (min: number, max: number) =>
-    max >= QUOTE_LIMITS.BUDGET_MAX
-      ? `${won(min)} 이상`
-      : min === max
-        ? won(min)
-        : `${won(min)} ~ ${won(max)}`;
 
+/** 어느 상품의 견적인지(상품 화면에서 연 요청서) */
+function ProductCard({ product }: { product: Product }) {
+  const photo = product.images[0];
+  return (
+    <div className="mb-[24px] flex items-center gap-[12px] rounded-xl border border-gray-100 p-[10px]">
+      {photo && (
+        <img
+          src={smallPhotoUrl(photo)}
+          alt=""
+          className="h-[56px] w-[56px] shrink-0 rounded-lg bg-gray-50 object-cover"
+        />
+      )}
+      <div className="min-w-0">
+        <p className="line-clamp-2 break-keep text-2sm text-gray-900">{product.name}</p>
+        <p className="mt-[2px] text-sm font-bold text-gray-900">{formatProductPrice(product)}</p>
+      </div>
+    </div>
+  );
+}
+
+/** 크기 칸: 이름 아래 작은 글(몇 명·값) */
+function SizePill({
+  label,
+  sub,
+  selected,
+  onClick,
+}: {
+  label: string;
+  sub: string;
+  selected: boolean;
+  onClick: () => void;
+}) {
+  return (
+    <Pill
+      selected={selected}
+      onClick={onClick}
+      className="h-auto min-h-[44px] min-w-0 flex-col gap-0 rounded-[12px] px-[4px] py-[5px] leading-tight"
+    >
+      <span className="line-clamp-2 break-keep">{label}</span>
+      <span className={cn("text-2xs font-normal", selected ? "text-gray-600" : "text-gray-500")}>
+        {sub}
+      </span>
+    </Pill>
+  );
+}
+
+/** 상품에 사장님이 적은 크기와 "다른 크기". 적은 크기가 그 가게가 만드는 전부는 아니라 늘 직접 적을 수 있게 한다 */
+function ProductSizeField({ product, choice }: { product: Product; choice: QuoteChoice }) {
+  const { draft, update } = useQuoteDraftStore();
+  const { productSizes, size } = choice;
+  const other = size?.kind === "other";
+  // 다른 크기를 눌렀을 때만 바로 적게 한다(돌아와서 다시 볼 때 키보드가 저절로 뜨지 않게). 적다가 다른 칸을 눌러도 글은 남긴다
+  const [typing, setTyping] = useState(false);
+  const typedRef = useRef(draft.sizeText ?? "");
+  return (
+    <Field
+      label="크기"
+      caption={size?.kind === "product" ? sizeNote(size.option) || undefined : undefined}
+    >
+      <div
+        className="grid gap-[8px]"
+        style={{
+          gridTemplateColumns: `repeat(${Math.min(productSizes.length + 1, 3)}, minmax(0, 1fr))`,
+        }}
+      >
+        {productSizes.map((s) => (
+          <SizePill
+            key={s.id}
+            label={sizeShortLabel(s)}
+            sub={productSizePrice(product, s)}
+            selected={size?.kind === "product" && size.option.id === s.id}
+            onClick={() => update({ size: null, productSizeId: s.id, sizeText: null })}
+          />
+        ))}
+        <SizePill
+          label="다른 크기"
+          sub="직접 적기"
+          selected={other}
+          onClick={() => {
+            setTyping(true);
+            update({ size: null, productSizeId: null, sizeText: typedRef.current });
+          }}
+        />
+      </div>
+      {other && (
+        <input
+          type="text"
+          value={size.text}
+          onChange={(e) => {
+            typedRef.current = e.target.value;
+            update({ sizeText: e.target.value });
+          }}
+          onKeyDown={(e) => {
+            if (e.key === "Enter" && !e.nativeEvent.isComposing) e.currentTarget.blur();
+          }}
+          autoFocus={typing}
+          enterKeyHint="done"
+          maxLength={QUOTE_LIMITS.SIZE_TEXT_MAX}
+          placeholder="3호, 15명쯤 먹어요"
+          aria-label="원하는 크기"
+          className="mt-[8px] h-[44px] w-full rounded-lg border border-gray-100 px-[12px] text-sm text-gray-900 outline-none transition-colors duration-base focus:border-gray-900"
+        />
+      )}
+    </Field>
+  );
+}
+
+/** 정해 둔 여섯 칸 */
+function PresetSizeField({ choice }: { choice: QuoteChoice }) {
+  const { update } = useQuoteDraftStore();
+  const picked = choice.size?.kind === "preset" ? choice.size.option : null;
+  return (
+    <Field
+      label="크기"
+      caption={picked ? `${picked.diameter} · 가게마다 조금씩 달라요` : undefined}
+    >
+      <div className="grid grid-cols-3 gap-[8px]">
+        {QUOTE_SIZE_OPTIONS.map((s) => (
+          <SizePill
+            key={s.value}
+            label={s.label}
+            sub={s.people}
+            selected={picked?.value === s.value}
+            onClick={() => update({ size: s.value, productSizeId: null, sizeText: null })}
+          />
+        ))}
+      </div>
+    </Field>
+  );
+}
+
+function BudgetField({ choice }: { choice: QuoteChoice }) {
+  const { update } = useQuoteDraftStore();
+  const { budgets, budget, budgetOptional } = choice;
+  // 백만 원대는 글이 길어("100만~150만원") 두 칸씩, 아주 좁은 휴대폰(320)도 두 칸씩
+  const long = budgets.some((b) => budgetText(b).length > 8);
+  return (
+    <Field label="예산" optional={budgetOptional ? "선택" : undefined}>
+      <div className={cn("grid grid-cols-2 gap-[8px]", !long && "min-[360px]:grid-cols-3")}>
+        {budgets.map((b) => {
+          const selected = b === budget;
+          return (
+            <Pill
+              key={budgetText(b)}
+              selected={selected}
+              // 안 골라도 되는 요청서에서는 다시 누르면 풀린다
+              onClick={() =>
+                update(
+                  selected && budgetOptional
+                    ? { budgetMin: null, budgetMax: null }
+                    : { budgetMin: b.min, budgetMax: b.max },
+                )
+              }
+              className="h-[44px] whitespace-nowrap rounded-[12px] px-[4px]"
+            >
+              {budgetText(b)}
+            </Pill>
+          );
+        })}
+      </div>
+    </Field>
+  );
+}
+
+/** 상품을 불러오는 동안(로그인하고 돌아왔을 때 등) 카드·칸 자리를 비워 둔다 */
+function ProductLoading() {
+  return (
+    <div aria-busy="true">
+      <Skeleton className="mb-[24px] h-[78px] rounded-xl" />
+      <Skeleton className="mb-[10px] h-[20px] w-[40px] rounded" />
+      <Skeleton className="mb-[24px] h-[44px] rounded-[12px]" />
+      <Skeleton className="mb-[10px] h-[20px] w-[40px] rounded" />
+      <Skeleton className="mb-[24px] h-[96px] rounded-[12px]" />
+    </div>
+  );
+}
+
+export function StepSizeBudget({
+  product,
+  loading,
+  choice,
+}: {
+  /** 상품 화면에서 연 요청서의 상품 */
+  product: Product | null;
+  loading: boolean;
+  choice: QuoteChoice;
+}) {
+  const { draft, update } = useQuoteDraftStore();
   return (
     <div>
-      <StepTitle title="크기와 예산을 알려 주세요" description="대략 골라도 괜찮아요" />
-      <Field label="크기" caption={size ? `${size.diameter} · 가게마다 조금씩 달라요` : undefined}>
-        <div className="grid grid-cols-3 gap-[8px]">
-          {QUOTE_SIZE_OPTIONS.map((s) => (
-            <Pill
-              key={s.value}
-              selected={draft.size === s.value}
-              onClick={() => update({ size: s.value })}
-              className="relative h-[44px] flex-col gap-0 rounded-[12px] px-[8px] leading-tight"
-            >
-              <span>{s.label}</span>
-              <span className="text-2xs font-normal text-gray-500">{s.people}</span>
-            </Pill>
-          ))}
-        </div>
-      </Field>
-      <Field
-        label="예산"
-        right={
-          <span className="text-sm font-bold text-gray-900">
-            {budgetText(draft.budgetMin, draft.budgetMax)}
-          </span>
-        }
-      >
-        <DualThumbRangeSlider
-          min={QUOTE_LIMITS.BUDGET_MIN}
-          max={QUOTE_LIMITS.BUDGET_MAX}
-          valueMin={draft.budgetMin}
-          valueMax={draft.budgetMax}
-          onMinChange={(v) => update({ budgetMin: Math.min(step(v), draft.budgetMax) })}
-          onMaxChange={(v) => update({ budgetMax: Math.max(step(v), draft.budgetMin) })}
-          formatLabel={(v) => (v >= QUOTE_LIMITS.BUDGET_MAX ? "10만원+" : won(step(v)))}
-          ariaLabel="예산"
-        />
-      </Field>
+      <StepTitle
+        title="크기와 예산을 알려 주세요"
+        description="대략 골라도 괜찮아요"
+        className={product || loading ? "mb-[20px]" : undefined}
+      />
+      {loading ? (
+        <ProductLoading />
+      ) : (
+        <>
+          {product && <ProductCard product={product} />}
+          {product && choice.productSizes.length > 0 ? (
+            <ProductSizeField product={product} choice={choice} />
+          ) : (
+            <PresetSizeField choice={choice} />
+          )}
+          <BudgetField choice={choice} />
+        </>
+      )}
       {/* 요청 사항은 크기·예산과 같은 "조건" 단계에(운영자 11-14 "다") */}
       <Field label="요청 사항" optional="선택">
         <TextArea
@@ -803,15 +972,24 @@ export function StepSizeBudget() {
 }
 
 /* ───────────── 6단계: 확인하고 보내기 ───────────── */
-export function StepConfirm({ now, onEdit }: { now: Date; onEdit: (step: number) => void }) {
+export function StepConfirm({
+  now,
+  product,
+  loading,
+  choice,
+  onEdit,
+}: {
+  now: Date;
+  product: Product | null;
+  loading: boolean;
+  choice: QuoteChoice;
+  onEdit: (step: number) => void;
+}) {
   const { draft } = useQuoteDraftStore();
-  const size = QUOTE_SIZE_OPTIONS.find((s) => s.value === draft.size);
-  const budget =
-    draft.budgetMax >= QUOTE_LIMITS.BUDGET_MAX
-      ? `${won(draft.budgetMin)} 이상`
-      : draft.budgetMin === draft.budgetMax
-        ? won(draft.budgetMin)
-        : `${draft.budgetMin / 10_000}만~${won(draft.budgetMax)}`;
+  const { size, sizeDone, budget, budgetOptional } = choice;
+  // 쓰는 사이 크기·값이 바뀌었으면 다시 골라야 한다. 상품을 불러오는 동안은 비워 둔다
+  const pickAgain = loading ? "" : "골라 주세요";
+  const budgetValue = budget || (budgetOptional && !loading) ? budgetText(budget) : pickAgain;
   const area = draft.onlyDesignatedStores
     ? `${draft.stores[0]?.name ?? ""}에만`
     : `${draft.area?.name ?? ""} ${draft.distance === "SIDO" ? `· ${draft.area?.sido} 전체` : `${draft.distance}km 안`}${
@@ -827,8 +1005,9 @@ export function StepConfirm({ now, onEdit }: { now: Date; onEdit: (step: number)
         ? `${formatHour(kstHour(w.start))} 이후`
         : "아무 때나";
 
-  // clamp = 손님이 직접 쓴 글(설명·요청 사항): 두 줄로 줄이고 화면 녹화에서 가린다
-  const rows: { label: string; value: string; step: number; clamp?: boolean }[] = [
+  // clamp = 손님이 직접 쓴 글(설명·요청 사항·직접 적은 크기): 두 줄로 줄이고 화면 녹화에서 가린다. step이 없으면 못 고치는 줄
+  const rows: { label: string; value: string; step?: number; clamp?: boolean }[] = [
+    ...(product ? [{ label: "상품", value: product.name }] : []),
     {
       label: "픽업",
       value: `${draft.pickupDate ? formatPickupDate(draft.pickupDate) : ""} ${time}`.trim(),
@@ -856,10 +1035,11 @@ export function StepConfirm({ now, onEdit }: { now: Date; onEdit: (step: number)
       : []),
     {
       label: "크기",
-      value: size?.label ?? "",
+      value: size && sizeDone ? quoteSizeText(size, product) : pickAgain,
       step: 5,
+      clamp: size?.kind === "other",
     },
-    { label: "예산", value: budget, step: 5 },
+    { label: "예산", value: budgetValue, step: 5 },
   ];
 
   return (
@@ -880,13 +1060,15 @@ export function StepConfirm({ now, onEdit }: { now: Date; onEdit: (step: number)
             >
               {r.value}
             </span>
-            <button
-              type="button"
-              className="shrink-0 text-xs text-gray-500 underline"
-              onClick={() => onEdit(r.step)}
-            >
-              고치기
-            </button>
+            {r.step && (
+              <button
+                type="button"
+                className="shrink-0 text-xs text-gray-500 underline"
+                onClick={() => onEdit(r.step!)}
+              >
+                고치기
+              </button>
+            )}
           </div>
         ))}
       </div>

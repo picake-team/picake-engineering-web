@@ -39,6 +39,8 @@ async function fillDraft(page: Page, step: number) {
         description: "하트 모양에 이름을 써 주세요",
         requestNote: "",
         size: "NO1",
+        productSizeId: null,
+        sizeText: null,
         budgetMin: 30_000,
         budgetMax: 50_000,
       };
@@ -46,7 +48,7 @@ async function fillDraft(page: Page, step: number) {
         key as string,
         JSON.stringify({
           state: { step: at, started: true, touchedAt: Date.now(), draft },
-          version: 1,
+          version: 2,
         }),
       );
     },

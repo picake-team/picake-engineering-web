@@ -38,12 +38,14 @@ test("견적 요청서: 사진 세 장을 올리면 모두 긴 변 1280으로 �
         description: "",
         requestNote: "",
         size: null,
-        budgetMin: 30_000,
-        budgetMax: 50_000,
+        productSizeId: null,
+        sizeText: null,
+        budgetMin: null,
+        budgetMax: null,
       };
       localStorage.setItem(
         key as string,
-        JSON.stringify({ state: { step, started: true, draft }, version: 1 }),
+        JSON.stringify({ state: { step, started: true, draft }, version: 2 }),
       );
     },
     [DRAFT_KEY, PHOTO_STEP, kstDate(7)] as const,
