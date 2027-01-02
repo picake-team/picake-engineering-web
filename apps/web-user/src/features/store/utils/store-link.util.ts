@@ -14,7 +14,8 @@ export const STORE_LINK_ENTRY_SOURCE = "STORE_LINK" as const;
 /** 링크로 온 가게를 기억하는 기간 — 판매자 앱이 보여 주는 기간(최근 30일)과 같다 */
 export const STORE_LINK_REMEMBER_MS = 30 * 24 * 60 * 60 * 1000;
 
-const VISITOR_KEY_STORAGE = "picake:link-visitor";
+const LINK_VISITOR_STORAGE = "picake:link-visitor";
+const STORE_VISITOR_STORAGE = "picake:store-visitor";
 const ENTRIES_STORAGE = "picake:store-link-entries";
 
 type Entries = Record<string, number>;
@@ -36,16 +37,28 @@ function newUuid(): string {
 }
 
 /** 이 기기의 임의 값(처음 한 번 만들어 둔다). 저장소를 못 쓰면 매번 새로 만든다 */
-export function getLinkVisitorKey(storage: Storage | null = safeLocalStorage()): string {
+function readVisitorKey(name: string, storage: Storage | null): string {
   try {
-    const saved = storage?.getItem(VISITOR_KEY_STORAGE);
+    const saved = storage?.getItem(name);
     if (saved) return saved;
     const key = newUuid();
-    storage?.setItem(VISITOR_KEY_STORAGE, key);
+    storage?.setItem(name, key);
     return key;
   } catch {
     return newUuid();
   }
+}
+
+export function getLinkVisitorKey(storage: Storage | null = safeLocalStorage()): string {
+  return readVisitorKey(LINK_VISITOR_STORAGE, storage);
+}
+
+/**
+ * 방문 기록(기획 I-119)에 쓰는 기기 값. 링크 기록은 받은 값을 그대로 저장하므로, 같은 값을 쓰면 서버가 스토어마다
+ * 바꿔 저장한 방문 기록도 이어 볼 수 있게 된다. 그래서 따로 만든다
+ */
+export function getStoreVisitorKey(storage: Storage | null = safeLocalStorage()): string {
+  return readVisitorKey(STORE_VISITOR_STORAGE, storage);
 }
 
 function readEntries(storage: Storage | null, now: number): Entries {

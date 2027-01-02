@@ -16,6 +16,7 @@ import { StoreInquiryFab } from "@/apps/web-user/features/store/components/Store
 import { InfoNotice } from "@/apps/web-user/common/components/notice/InfoNotice";
 import { useScrollRestoration } from "@/apps/web-user/common/hooks/useScrollRestoration";
 import { useStoreLinkVisit } from "@/apps/web-user/features/store/hooks/useStoreLinkVisit";
+import { useStoreVisit } from "@/apps/web-user/features/store/hooks/useStoreVisit";
 import type { StoreInfo } from "@/apps/web-user/features/store/types/store.type";
 import type { ProductListResponse } from "@/apps/web-user/features/product/types/product.type";
 
@@ -36,6 +37,8 @@ export default function StoreDetailScreen({
   const { data, isLoading, isPlaceholderData } = useStoreDetail(storeId, initialStore);
   // 사장님이 보낸 가게 링크(?from=link)로 왔으면 방문으로 남긴다(I-45). 없는 가게면 남기지 않는다
   useStoreLinkVisit(data ? storeId : undefined);
+  // 사장님 통계 "방문한 손님"(I-119)
+  useStoreVisit(data ? storeId : undefined);
   // 아래 상품 목록(StoreDetailProductListSection, "전체")과 같은 조건이라 같은 요청을 함께 쓴다(개수만 필요)
   const { data: productData } = useProductList({
     storeId,

@@ -15,15 +15,19 @@ export function ButtonLink({
   children,
   variant = "primary",
   size = "lg",
+  onClick,
 }: {
   href: string;
   children: ReactNode;
   variant?: ButtonVariant;
   size?: ButtonSize;
+  /** 옮겨 가는 것과 함께 할 일(세기 등) */
+  onClick?: () => void;
 }) {
   return (
     <Link
       href={href}
+      onClick={onClick}
       className={`${buttonClassName(variant, size)} flex items-center justify-center`}
     >
       {children}

@@ -4,6 +4,7 @@ import { RegionController } from "@/apps/web-user/common/components/region/Regio
 import { ReactNode, useEffect } from "react";
 import dynamic from "next/dynamic";
 import { useAppPathname } from "@/apps/web-user/common/hooks/useAppPathname";
+import { noteAppPath } from "@/apps/web-user/common/utils/app-path-trail.util";
 import Header from "@/apps/web-user/common/components/headers/Header";
 import { PATHS } from "@/apps/web-user/common/constants/paths.constant";
 import { Alert } from "@/apps/web-user/common/components/alerts/Alert";
@@ -49,6 +50,11 @@ export default function RootWrapperLayout({ children }: RootWrapperLayoutProps) 
   useEffect(() => {
     resetAppStatusBar();
   }, []);
+
+  // 스토어·상품으로 어디서 왔는지 볼 때 쓰는 앞 화면(사장님 통계, 기획 I-119)
+  useEffect(() => {
+    noteAppPath(pathname);
+  }, [pathname]);
 
   // pathname에 따라 헤더 설정 결정
   const getHeaderConfig = (): {
