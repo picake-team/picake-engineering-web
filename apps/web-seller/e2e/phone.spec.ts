@@ -69,8 +69,12 @@ test("휴대폰 캘린더에서도 그날만 영업 바꾸기", async () => {
   await page.getByRole("button", { name: "다음 달" }).click();
   await dayButton(page, day).click();
   await page.getByRole("button", { name: "영업 바꾸기" }).click();
-  const dialog = page.getByRole("dialog", { name: /영업$/ });
+  const dialog = page.getByRole("dialog", { name: "영업 바꾸기" });
   await expect(dialog).toBeVisible();
+  // 날짜 칸을 누르면 기간 고르기 창이 열리고, 닫으면 고르던 창으로 돌아온다
+  await dialog.getByRole("button", { name: /하루$/ }).click();
+  const dates = page.getByRole("dialog", { name: "날짜 고르기" });
+  await dates.getByRole("button", { name: "닫기" }).click();
   await dialog.getByRole("button", { name: "영업", exact: true }).click();
   await expect(dialog.getByRole("button", { name: /^시작 / })).toBeVisible();
   await dialog.getByRole("button", { name: "돌아가기" }).click();

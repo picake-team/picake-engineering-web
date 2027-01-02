@@ -417,7 +417,7 @@ test("캘린더: 그날만 휴무로 바꾸고 평소대로 되돌리기", async
   await page.getByRole("button", { name: "다음 달" }).click();
   await dayButton(page.getByRole("group", { name: /달력$/ }), day).click();
   await page.getByRole("button", { name: "영업 바꾸기" }).click();
-  let dialog = page.getByRole("dialog", { name: /영업$/ });
+  const dialog = page.getByRole("dialog", { name: "영업 바꾸기" });
   await expect(dialog).toBeVisible();
   await dialog.getByRole("button", { name: "휴무" }).click();
   await dialog.getByRole("button", { name: "저장하기" }).click();
@@ -428,10 +428,37 @@ test("캘린더: 그날만 휴무로 바꾸고 평소대로 되돌리기", async
   );
 
   await page.getByRole("button", { name: "영업 바꾸기" }).click();
-  dialog = page.getByRole("dialog", { name: /영업$/ });
   await dialog.getByRole("button", { name: "평소대로" }).click();
   await dialog.getByRole("button", { name: "저장하기" }).click();
   await expect(page.getByText("휴무 · 이날만 바꿈")).toHaveCount(0);
+});
+
+test("캘린더: 여러 날을 한 번에 휴무로 바꾸고 되돌리기", async () => {
+  await openMenu("홈");
+  await openMenu("캘린더");
+  const grid = page.getByRole("group", { name: /달력$/ });
+  const days = [20, 21, 22].map((day) => dayInMonthsFromToday(1, day));
+  await page.getByRole("button", { name: "다음 달" }).click();
+
+  const changeDays = async (mode: "휴무" | "평소대로") => {
+    await dayButton(grid, days[0]).click();
+    await page.getByRole("button", { name: "영업 바꾸기" }).click();
+    const dialog = page.getByRole("dialog", { name: "영업 바꾸기" });
+    // 고른 날 하루로 시작하고, 날짜 칸에서 끝나는 날만 누르면 기간이 된다
+    await dialog.getByRole("button", { name: /하루$/ }).click();
+    const dates = page.getByRole("dialog", { name: "날짜 고르기" });
+    await dayButton(dates, days[2]).click();
+    await dates.getByRole("button", { name: "이 기간으로" }).click();
+    await expect(dialog.getByRole("button", { name: / ~ / })).toBeVisible();
+    await dialog.getByRole("button", { name: mode }).click();
+    await dialog.getByRole("button", { name: "저장하기" }).click();
+    await expect(dialog).toHaveCount(0);
+  };
+
+  await changeDays("휴무");
+  for (const day of days) await expect(dayButton(grid, day)).toHaveAccessibleName(/휴무/);
+  await changeDays("평소대로");
+  for (const day of days) await expect(dayButton(grid, day)).not.toHaveAccessibleName(/휴무/);
 });
 
 test("채팅: 방을 누르면 오른쪽에 대화", async () => {
