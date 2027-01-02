@@ -1,11 +1,13 @@
 "use client";
 
+import { PICKED_CLASS } from "@/apps/web-user/common/constants/picked.constant";
 import { CheckboxMark } from "@/apps/web-user/common/components/inputs/Checkbox";
 import { CategoryFilterGroups } from "@/apps/web-user/features/search/components/CategoryFilterGroups";
 import { useState, useEffect } from "react";
 import { createPortal } from "react-dom";
 import type { StoreListFilter } from "@/apps/web-user/features/store/types/store.type";
 import { Icon } from "@/apps/web-user/common/components/icons";
+import { cn } from "@/apps/web-user/common/lib/utils";
 import { DualThumbRangeSlider } from "@/apps/web-user/common/components/sliders";
 import {
   MAP_LIST_SIZE_OPTIONS,
@@ -86,8 +88,7 @@ function getCategoriesTagLabel(types: ProductCategoryType[]): string {
 // 스타일 상수
 // ---------------------------------------------------------------------------
 
-const filterTagStyle =
-  "inline-flex h-9 items-center rounded-[26px] border border-primary-100 bg-primary-50 font-bold text-[14px] leading-[140%] text-primary";
+const filterTagStyle = `inline-flex h-9 items-center rounded-[26px] border text-[14px] leading-[140%] ${PICKED_CLASS}`;
 
 const styles = {
   filterButton:
@@ -212,15 +213,7 @@ export function MapStoreListFilter({
               trackEvent("engage_map_filter_open");
               setPanelOpen(true);
             }}
-            className={styles.filterButton}
-            style={{
-              width: 36,
-              height: 36,
-              ...(active && {
-                background: "#FFEFEB",
-                border: "1px solid #FFD2C7",
-              }),
-            }}
+            className={cn(styles.filterButton, "h-9 w-9", active && PICKED_CLASS)}
             aria-expanded={panelOpen}
             aria-label="필터"
           >
@@ -231,12 +224,6 @@ export function MapStoreListFilter({
               className="block"
             />
           </button>
-          {active && (
-            <span
-              className="absolute -top-0.5 -right-0.5 h-2 w-2 rounded-full bg-primary-500"
-              aria-hidden
-            />
-          )}
         </div>
 
         {active && (
@@ -372,7 +359,6 @@ export function MapStoreListFilter({
 
                 <section
                   className={`${styles.sectionContent} ${styles.sectionBlock}`}
-                  style={{ touchAction: "none" }}
                   onTouchStart={(e) => e.stopPropagation()}
                   onTouchMove={(e) => e.stopPropagation()}
                   onTouchEnd={(e) => e.stopPropagation()}

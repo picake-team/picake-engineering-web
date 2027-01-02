@@ -58,11 +58,17 @@ export interface CreateQuoteRequestBody {
   photoUrls?: string[];
   /** photoUrls와 같은 순서 */
   photoDetails?: QuotePhotoDetail[];
-  size: QuoteCakeSize;
+  /** 크기는 셋 중 꼭 하나: 정해 둔 칸 · 상품에 사장님이 적은 크기(cakeSizeOptions[].id) · 직접 적은 크기 */
+  size?: QuoteCakeSize;
+  productSizeId?: string;
+  sizeText?: string;
+  /** 크기·값을 볼 때의 상품 optionsVersion. 그 뒤 사장님이 고쳤으면 서버가 400으로 다시 확인하게 한다 */
+  productOptionsVersion?: number;
   quantity: number;
   creams?: QuoteCream[];
   flavorNote?: string;
-  budgetMin: number;
+  /** 예산: 최소만 "N만원 이상", 최대만 "N만원까지", 둘 다 없으면 안 정함 */
+  budgetMin?: number;
   budgetMax?: number;
   requestNote?: string;
   entry?: QuoteRequestEntry;
@@ -94,7 +100,8 @@ export interface QuoteRequestListItem {
   pickupHourTo: number | null;
   pickupStartAt: string;
   deadlineAt: string;
-  size: QuoteCakeSize;
+  /** 정해 둔 칸의 크기(사장님이 적은 크기·직접 적은 크기면 null). 보여 줄 글은 summary.cake */
+  size: QuoteCakeSize | null;
   quantity: number;
   thumbnailUrl: string | null;
   quoteCount: number;
@@ -122,7 +129,9 @@ export interface QuoteRequestDetail extends QuoteRequestListItem {
   photoDetails?: QuotePhotoDetail[];
   creams: QuoteCream[];
   flavorNote: string | null;
-  budgetMin: number;
+  /** "다른 크기"에 직접 적은 글(옛 서버는 없음) */
+  sizeText?: string | null;
+  budgetMin: number | null;
   budgetMax: number | null;
   requestNote: string | null;
   onlyDesignatedStores: boolean;
@@ -261,6 +270,8 @@ export interface QuoteLinkView {
   storeName: string;
   pickup: string;
   cake: string;
+  /** 요청서의 크기. text는 손님이 직접 적은 글(옛 서버는 없음) */
+  size?: { label: string; price: number | null; text: string | null };
   budget: string;
   area: string | null;
   deadline: string;

@@ -94,6 +94,7 @@ export const QuoteRequestDetailPage: React.FC = () => {
               )}
             </Row>
             <Row label="케이크">{data.summary.cake}</Row>
+            {data.sizeText && <Row label="적은 크기">{data.sizeText}</Row>}
             <Row label="예산">{data.summary.budget}</Row>
             <Row label="설명">{data.description ?? "-"}</Row>
             <Row label="요청 사항">{data.requestNote ?? "-"}</Row>

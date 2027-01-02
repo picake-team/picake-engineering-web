@@ -1,7 +1,9 @@
 "use client";
 
 import { useRouter } from "next/navigation";
+import { PICKED_CLASS } from "@/apps/web-user/common/constants/picked.constant";
 import { Icon } from "@/apps/web-user/common/components/icons";
+import { cn } from "@/apps/web-user/common/lib/utils";
 import {
   buildMapSearchUrl,
   buildMapSearchUrlWithOptionalQuery,
@@ -26,6 +28,29 @@ interface MapTopSearchBarProps {
   onSearchCloseClick?: () => void;
 }
 
+/** 지도 검색칸 안의 고른 픽업 날짜. 누르면 날짜를 다시 고른다 */
+export function MapPickupInlineChip({
+  filter,
+  onClick,
+}: {
+  filter: MapPickupFilter;
+  onClick: () => void;
+}) {
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      className={cn(
+        "max-w-[min(100%,200px)] shrink-0 truncate rounded border px-1 py-0.5 text-left text-2xs",
+        PICKED_CLASS,
+      )}
+      aria-label="픽업 날짜 변경"
+    >
+      {formatMapPickupFilterInline(filter)}
+    </button>
+  );
+}
+
 export function MapPickupFilterChip({
   filter,
   onCalendarClick,
@@ -41,15 +66,10 @@ export function MapPickupFilterChip({
 
   return (
     <div
-      className="box-border flex h-10 shrink-0 items-center"
-      style={{
-        borderRadius: 8,
-        padding: "5px 8px",
-        background: "#FFEFEB",
-        border: "1px solid #FFD2C7",
-        boxShadow: "0px 2px 10px 0px #0000000A",
-        gap: 8,
-      }}
+      className={cn(
+        "box-border flex h-10 shrink-0 items-center gap-2 rounded-lg border px-2 py-[5px] shadow-[0_2px_10px_0_#0000000A]",
+        PICKED_CLASS,
+      )}
     >
       <button
         type="button"
@@ -187,23 +207,7 @@ export function MapTopSearchBar({
             </button>
             <div className="h-3 w-px shrink-0 bg-gray-100" aria-hidden />
             {pickupFilter != null ? (
-              <button
-                type="button"
-                onClick={() => onCalendarClick?.()}
-                className="max-w-[min(100%,200px)] shrink-0 truncate border-0 p-0 text-left"
-                style={{
-                  borderRadius: 4,
-                  padding: "2px 4px",
-                  background: "#FFEFEB",
-                  fontWeight: 700,
-                  fontSize: 11,
-                  lineHeight: "140%",
-                  color: "#FF653E",
-                }}
-                aria-label="픽업 날짜 변경"
-              >
-                {formatMapPickupFilterInline(pickupFilter)}
-              </button>
+              <MapPickupInlineChip filter={pickupFilter} onClick={() => onCalendarClick?.()} />
             ) : (
               onCalendarClick != null && (
                 <button

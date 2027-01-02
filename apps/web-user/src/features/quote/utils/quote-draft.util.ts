@@ -4,7 +4,8 @@ import { formatPickupDate } from "@/apps/web-user/features/quote/utils/quote-tim
 
 /** 손님이 고르거나 적은 것이 하나라도 있는지 */
 export function hasDraftContent(d: QuoteDraft): boolean {
-  return Boolean(d.pickupDate || d.area || d.photos.length || d.description.trim() || d.size);
+  const picked = d.size || d.productSizeId || d.sizeText || d.budgetMin || d.budgetMax;
+  return Boolean(d.pickupDate || d.area || d.photos.length || d.description.trim() || picked);
 }
 
 /** 상품 화면에서 연 요청의 상품(기획 I-01). 서버는 "이 가게에만" 그 상품의 가게 하나일 때만 받는다 */

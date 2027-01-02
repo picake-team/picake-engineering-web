@@ -25,9 +25,31 @@ describe("migrateQuoteDraft — 기기에 남은 옛 요청서", () => {
     expect(next.step).toBe(4);
   });
 
+  it("예산 막대로 쓰던 요청서는 고른 값인지 몰라 예산만 비우고, 확인 화면이었으면 크기·예산부터(2027-01-02)", () => {
+    const { productSizeId, sizeText, ...before } = EMPTY_QUOTE_DRAFT;
+    const old = {
+      step: 6,
+      started: true,
+      draft: {
+        ...before,
+        pickupDate: "2027-01-10",
+        size: "NO1",
+        photos: [good],
+        budgetMin: 30_000,
+        budgetMax: 50_000,
+      },
+    };
+    expect(migrateQuoteDraft(old, 1)).toEqual({
+      step: 5,
+      started: true,
+      draft: { ...old.draft, productSizeId, sizeText, budgetMin: null, budgetMax: null },
+    });
+    expect(migrateQuoteDraft({ ...old, step: 2 }, 1)).toMatchObject({ step: 2 });
+  });
+
   it("이미 옮긴 요청서와 빈 값은 건드리지 않는다", () => {
     const now = { draft: { ...EMPTY_QUOTE_DRAFT, photos: [{ id: "x", dataUrl: "data:," }] } };
-    expect(migrateQuoteDraft(now, 1)).toBe(now);
+    expect(migrateQuoteDraft(now, 2)).toBe(now);
     expect(migrateQuoteDraft(null, 0)).toBeNull();
   });
 });

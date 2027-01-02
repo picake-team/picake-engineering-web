@@ -1,5 +1,6 @@
 "use client";
 
+import { PICKED_CLASS } from "@/apps/web-user/common/constants/picked.constant";
 import { trackEvent } from "@/apps/web-user/common/utils/analytics.util";
 import type { ReservationFilterName } from "@/apps/web-user/common/types/analytics.type";
 
@@ -36,9 +37,7 @@ export function PastOrderFilterBar({ activeFilter, onChange }: PastOrderFilterBa
         type="button"
         onClick={() => handleChange("ALL")}
         className={`flex-shrink-0 h-8 px-3 text-sm border rounded-full ${
-          activeFilter === "ALL"
-            ? "text-primary font-bold bg-primary-50 border-primary-100"
-            : "text-gray-900 bg-white border-gray-100"
+          activeFilter === "ALL" ? PICKED_CLASS : "text-gray-900 bg-white border-gray-100"
         }`}
       >
         전체
@@ -51,9 +50,7 @@ export function PastOrderFilterBar({ activeFilter, onChange }: PastOrderFilterBa
               type="button"
               onClick={() => handleChange(key)}
               className={`flex-shrink-0 h-8 px-3 text-sm border rounded-full ${
-                activeFilter === key
-                  ? "text-primary font-bold bg-primary-50 border-primary-100"
-                  : "text-gray-900 bg-white border-gray-100"
+                activeFilter === key ? PICKED_CLASS : "text-gray-900 bg-white border-gray-100"
               }`}
             >
               {label}

@@ -11,9 +11,7 @@ export const QUOTE_LIMITS = {
   DESCRIPTION_MAX: 500,
   REQUEST_NOTE_MAX: 200,
   MAX_STORES: 5,
-  BUDGET_MIN: 10_000,
-  BUDGET_MAX: 100_000,
-  BUDGET_STEP: 10_000,
+  SIZE_TEXT_MAX: 50,
 } as const;
 
 /** 크기 칸: 이름·인원·지름(대략, 가게마다 조금씩 다름) */

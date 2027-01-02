@@ -23,12 +23,35 @@ export interface Quote {
   edited: boolean;
 }
 
+/** 상품 화면에서 연 요청의 상품. 이름·값은 보낼 때 손님이 본 것 */
+export interface QuoteRequestProduct {
+  /** 그사이 지운 상품이면 null */
+  id: string | null;
+  name: string;
+  price: number | null;
+  imageUrl: string | null;
+}
+
+/** 요청서의 크기 */
+export interface QuoteRequestSize {
+  /** "1호", 직접 적었으면 "다른 크기" */
+  label: string;
+  /** 그 크기의 값. 상품 시작 값과 같으면 null */
+  price: number | null;
+  /** 손님이 직접 적은 크기(끝난 요청이면 null) */
+  text: string | null;
+}
+
 export interface QuoteRequestForShop {
   requestId: string;
   targetId: string;
   storeName: string;
   pickup: string;
   cake: string;
+  /** 상품 화면에서 연 요청이 아니면 null(옛 서버는 없음) */
+  product?: QuoteRequestProduct | null;
+  /** 옛 서버는 없음 */
+  size?: QuoteRequestSize;
   budget: string;
   area: string | null;
   deadline: string;

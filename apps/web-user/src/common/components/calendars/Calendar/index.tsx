@@ -274,14 +274,10 @@ export const Calendar: React.FC<CalendarProps> = ({
                 disabled && "cursor-not-allowed opacity-50",
                 // 활성화된 날짜 스타일 (선택되지 않은 경우)
                 isCurrentMonthDate && !disabled && !isSelectedDate && "text-gray-900",
-                isTodayDate && !isSelectedDate && "bg-primary-50 text-primary",
+                isTodayDate && !isSelectedDate && "font-bold text-primary",
                 // 선택된 날짜 스타일
                 isSelectedDate && "bg-primary text-white hover:bg-primary/90 focus:ring-0",
-                !isTodayDate &&
-                  !isSelectedDate &&
-                  isCurrentMonthDate &&
-                  !disabled &&
-                  "hover:bg-gray-100",
+                !isSelectedDate && isCurrentMonthDate && !disabled && "hover:bg-gray-100",
               )}
             >
               {date.getDate()}

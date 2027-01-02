@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useMemo } from "react";
+import { PICKED_CLASS } from "@/apps/web-user/common/constants/picked.constant";
 import { Calendar } from "@/apps/web-user/common/components/calendars/Calendar";
 import { TimePicker } from "@/apps/web-user/common/components/timepickers/TimePicker";
 import { cn } from "@/apps/web-user/common/lib/utils";
@@ -103,19 +104,9 @@ export function ReservationCalendarView({
                     type="button"
                     onClick={() => onPickupPeriodChange?.(key)}
                     className={cn(
-                      "box-border flex shrink-0 items-center justify-center text-center transition-colors",
-                      selected ? "bg-primary-50 text-primary" : "bg-white text-gray-900",
+                      "flex h-10 shrink-0 items-center justify-center rounded-md border px-3 text-sm transition-colors",
+                      selected ? PICKED_CLASS : "border-gray-100 bg-white text-gray-900",
                     )}
-                    style={{
-                      height: 40,
-                      boxSizing: "border-box",
-                      borderRadius: 6,
-                      border: selected ? "1px solid #FFD2C7" : "1px solid #EBEBEA",
-                      padding: "10px 12px",
-                      fontSize: 14,
-                      lineHeight: "18px",
-                      fontWeight: selected ? 700 : 400,
-                    }}
                   >
                     {PERIOD_LABELS[key]}
                   </button>

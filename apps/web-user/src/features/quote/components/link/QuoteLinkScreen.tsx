@@ -212,9 +212,16 @@ function RequestText({ view }: { view: QuoteLinkView }) {
     const over = (el: HTMLElement | null) => !!el && el.scrollHeight > el.clientHeight + 1;
     setLong(over(descRef.current) || over(noteRef.current));
   }, [view.description, view.requestNote, open]);
-  if (!view.description && !view.requestNote) return null;
+  const sizeText = view.size?.text;
+  if (!sizeText && !view.description && !view.requestNote) return null;
   return (
     <div className={cn("mt-[10px] rounded-xl bg-gray-50 px-[12px] py-[10px]", QUOTE_NO_REPLAY)}>
+      {sizeText && (
+        <p className="mb-[6px] text-sm text-gray-700 last:mb-0">
+          <span className="font-semibold text-gray-500">크기 </span>
+          {sizeText}
+        </p>
+      )}
       {view.description && (
         <p
           ref={descRef}

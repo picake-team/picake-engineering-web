@@ -58,15 +58,21 @@ export function QuoteOrderCard({
           )}
         </div>
       </div>
-      {q.description && (
-        <p
+      {(q.sizeText || q.description) && (
+        <div
           className={cn(
-            "mt-[10px] line-clamp-3 whitespace-pre-wrap rounded-lg bg-white px-[10px] py-[8px] text-xs text-gray-700",
+            "mt-[10px] rounded-lg bg-white px-[10px] py-[8px] text-xs text-gray-700",
             NO_REPLAY,
           )}
         >
-          {q.description}
-        </p>
+          {q.sizeText && (
+            <p>
+              <span className="font-bold text-gray-500">크기 </span>
+              {q.sizeText}
+            </p>
+          )}
+          {q.description && <p className="line-clamp-3 whitespace-pre-wrap">{q.description}</p>}
+        </div>
       )}
       <div className="flex items-center justify-between">
         <Link

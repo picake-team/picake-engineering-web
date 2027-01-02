@@ -13,7 +13,7 @@ import { cn } from "@/apps/web-user/common/lib/utils";
 import { QUOTE_NO_REPLAY } from "@/apps/web-user/features/quote/constants/quote.constant";
 
 /** 손님이 직접 쓴 글이라 화면 녹화에서 가리는 줄 */
-const FREE_TEXT_ROWS = ["설명", "요청 사항"];
+const FREE_TEXT_ROWS = ["크기", "설명", "요청 사항"];
 import {
   useChooseQuote,
   useCloseQuoteRequest,
@@ -179,6 +179,8 @@ function QuoteRequestDetailContent() {
     ["픽업", data.summary.pickup],
     ["받을 동네", data.summary.area],
     ["케이크", data.summary.cake],
+    // "다른 크기"에 직접 적은 글(케이크 줄에는 "다른 크기"로만 보인다)
+    ["크기", data.sizeText ?? null],
     ["예산", data.summary.budget],
     ["설명", data.description],
     ["요청 사항", data.requestNote],
