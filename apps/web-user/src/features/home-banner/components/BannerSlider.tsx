@@ -78,18 +78,18 @@ export default function BannerSlider({ initialBanners }: { initialBanners?: Home
 
   if (isLoading) {
     return (
-      <div className="h-[280px]">
+      <div className="h-[300px]">
         <Skeleton className="h-full w-full" />
       </div>
     );
   }
 
   if (banners.length === 0) {
-    return <div className="h-[280px]" aria-hidden />;
+    return <div className="h-[300px]" aria-hidden />;
   }
 
   return (
-    <div className="h-[280px] bg-gray-50">
+    <div className="h-[300px] bg-gray-50">
       <Swiper
         modules={[Pagination, Autoplay]}
         pagination={{
