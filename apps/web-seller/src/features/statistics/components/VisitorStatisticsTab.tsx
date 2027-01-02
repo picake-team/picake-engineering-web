@@ -8,6 +8,7 @@ import { SegmentedTabs } from "@/apps/web-seller/common/ui/Choice";
 import { FoldRow, GroupTitle } from "@/apps/web-seller/common/ui/List";
 import { LoadErrorState } from "@/apps/web-seller/common/ui/Surface";
 import { Icon } from "@/apps/web-seller/common/ui/icons";
+import { useKstTodayKey } from "@/apps/web-seller/common/hooks/useKstTodayKey";
 import { formatKstMonthDay, formatRemainingHm } from "@/apps/web-seller/common/utils/kst-date.util";
 import { ShareLinkSheet } from "@/apps/web-seller/features/store/components/mobile/ShareLinkSheet";
 import { useStoreDetail } from "@/apps/web-seller/features/store/hooks/queries/useStoreQuery";
@@ -175,6 +176,7 @@ export function VisitorStatisticsTab(period: StatisticsPeriodParams) {
   const { storeId, startDate, endDate } = period;
   const q = useVisitorOverviewQuery(period);
   const data = q.data;
+  const today = useKstTodayKey();
 
   const caption = (
     <p className="text-caption leading-normal text-ink-600">
@@ -216,7 +218,10 @@ export function VisitorStatisticsTab(period: StatisticsPeriodParams) {
       </div>
       {data ? (
         <>
-          {data.totals.visitors === 0 ? <SendLinkCard storeId={storeId} /> : null}
+          {/* 지난 기간은 지금 링크를 보내도 바뀌지 않으니 오늘이 들어간 기간에만 */}
+          {data.totals.visitors === 0 && endDate === today ? (
+            <SendLinkCard storeId={storeId} />
+          ) : null}
           {data.chart.points.length > 1 ? (
             <ColumnChart
               title={data.chart.unit === "WEEK" ? "주별 방문한 손님" : "날짜별 방문한 손님"}
