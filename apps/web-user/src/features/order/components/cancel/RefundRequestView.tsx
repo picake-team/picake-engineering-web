@@ -1,6 +1,6 @@
 "use client";
 
-import { RefundRulesTable } from "@/apps/web-user/features/order/components/RefundRulesTable";
+import { RefundPolicyBox } from "@/apps/web-user/features/store/components/RefundPolicyBox";
 import {
   getRefundBasis,
   refundNoticeMessage,
@@ -141,11 +141,11 @@ export function RefundRequestView({ order }: RefundRequestViewProps) {
       {/* 안내 박스 */}
       <div className="px-5 py-4">
         <InfoNotice message={refundNoticeMessage(order)} />
-        {/* 가게 규정 표는 손님이 취소·환불을 요청한 예약에만(가게가 취소했으면 결제한 금액을 돌려받음) */}
+        {/* 가게 규정은 손님이 취소·환불을 요청한 예약에만(가게가 취소했으면 결제한 금액을 돌려받음) */}
         {getRefundBasis(order) === "store-rules" && (
           <div className="mt-3">
             <p className="mb-2 text-2sm font-bold text-gray-900">가게 환불·취소 규정</p>
-            <RefundRulesTable policy={order.storeRefundCancellationPolicy} />
+            <RefundPolicyBox policy={order.storeRefundCancellationPolicy} />
           </div>
         )}
       </div>

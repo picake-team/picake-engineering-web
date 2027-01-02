@@ -93,14 +93,14 @@ export function useMonthCalendar(storeId: string) {
     openHours: () => setHoursOpen(true),
     /** <CalendarExportSheet {...exportSheet} /> */
     exportSheet: { storeId, open: exportOpen, onClose: () => setExportOpen(false) },
-    /** <DayHoursSheet {...hoursSheet} /> — 고른 날만 바꾼다 */
+    /** <DayHoursSheet {...hoursSheet} /> — 고른 날(이어지는 날이면 기간)만 바꾼다 */
     hoursSheet: {
       open: hoursOpen,
       onClose: () => setHoursOpen(false),
       storeId,
       dateKey: selectedKey,
       calendar: cal,
-      dayOrders: byDay[selectedKey] ?? [],
+      ordersByDay: byDay,
     },
   };
 }

@@ -13,9 +13,10 @@ import {
 
 let context: BrowserContext;
 let page: Page;
+let storeId = "";
 
 test.beforeAll(async ({ browser }, testInfo) => {
-  ({ context, page } = await openSeller(browser, testInfo));
+  ({ context, page, storeId } = await openSeller(browser, testInfo));
 });
 
 test.afterAll(async () => {
@@ -68,8 +69,12 @@ test("휴대폰 캘린더에서도 그날만 영업 바꾸기", async () => {
   await page.getByRole("button", { name: "다음 달" }).click();
   await dayButton(page, day).click();
   await page.getByRole("button", { name: "영업 바꾸기" }).click();
-  const dialog = page.getByRole("dialog", { name: /영업$/ });
+  const dialog = page.getByRole("dialog", { name: "영업 바꾸기" });
   await expect(dialog).toBeVisible();
+  // 날짜 칸을 누르면 기간 고르기 창이 열리고, 닫으면 고르던 창으로 돌아온다
+  await dialog.getByRole("button", { name: /하루$/ }).click();
+  const dates = page.getByRole("dialog", { name: "날짜 고르기" });
+  await dates.getByRole("button", { name: "닫기" }).click();
   await dialog.getByRole("button", { name: "영업", exact: true }).click();
   await expect(dialog.getByRole("button", { name: /^시작 / })).toBeVisible();
   await dialog.getByRole("button", { name: "돌아가기" }).click();
@@ -139,6 +144,35 @@ test("스토어 정보: 연락 채널 줄을 눌러 적고, 전화번호가 비�
   await expect(kakaoSheet).toBeHidden();
   await expect(kakaoRow).toContainText("_xeaCon");
   await expect(page.getByRole("button", { name: /고칠 곳/ })).toHaveCount(0);
+  await expectNoSideScroll(page);
+});
+
+// 환불·취소 규정(2027-01-02): 자주 쓰는 카드 두 장 또는 글 한 칸. 저장은 하지 않는다(심사용 가게 값을 바꾸지 않게)
+test("스토어 정보: 환불 규정 카드를 고른 뒤 '직접 적기'를 누르면 그 글이 채워져 고칠 수 있다", async () => {
+  await page.goto(`/stores/${storeId}/edit`);
+  const section = page.locator("#section-store-refund");
+  const card = (name: RegExp) => section.getByRole("radio", { name });
+  const text = section.getByRole("textbox", { name: "환불·취소 규정" });
+  await card(/^7일 전까지 전액 환불/).click();
+  await expect(text).toHaveCount(0);
+  await card(/^직접 적기/).click();
+  await expect(text).toHaveValue(
+    "픽업 7일 전까지 취소하면 전액 환불\n픽업 4일 전까지 취소하면 50% 환불\n픽업 3일 전부터는 재료를 준비해 환불이 어려워요",
+  );
+
+  // 다른 카드를 눌러 봤다가 돌아와도 적은 글은 그대로
+  await text.fill("픽업 10일 전까지 취소하면 전액 환불");
+  await card(/^3일 전까지 전액 환불/).click();
+  await expect(text).toHaveCount(0);
+  await card(/^직접 적기/).click();
+  await expect(text).toHaveValue("픽업 10일 전까지 취소하면 전액 환불");
+
+  // 비운 채 저장하면 무엇을 고칠지 알리고 그 칸으로 간다
+  await text.fill("");
+  await page.evaluate(() => (document.activeElement as HTMLElement | null)?.blur());
+  await page.getByRole("button", { name: "저장하기" }).click();
+  await expect(section.getByText("환불 규정을 적어 주세요")).toBeVisible();
+  await expect(text).toBeFocused();
   await expectNoSideScroll(page);
 });
 

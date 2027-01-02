@@ -7,7 +7,7 @@ import type { FieldGroups } from "@/apps/web-seller/common/utils/form-rebase.uti
 import type { StoreForm } from "@/apps/web-seller/features/store/types/store.ui";
 import {
   normalizeRefundPolicyFromApi,
-  trimRefundPolicyForSave,
+  refundPolicyForSave,
 } from "@/apps/web-seller/features/store/utils/refund-cancellation-policy.util";
 
 export function storeResponseToStoreForm(store: StoreResponseDto): StoreForm {
@@ -72,6 +72,6 @@ export function storeFormToUpdateRequest(data: StoreForm): UpdateStoreRequestDto
     zonecode: data.zonecode,
     latitude: data.latitude,
     longitude: data.longitude,
-    refundCancellationPolicy: trimRefundPolicyForSave(data.refundCancellationPolicy),
+    refundCancellationPolicy: refundPolicyForSave(data.refundCancellationPolicy),
   };
 }

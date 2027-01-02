@@ -6,11 +6,8 @@ import { BUSINESS_INFO } from "@/apps/web-user/common/constants/site.constants";
 import { LabeledInput } from "@/apps/web-user/common/components/inputs/LabeledInput";
 import { Checkbox } from "@/apps/web-user/common/components/inputs/Checkbox";
 import { fromAutofillPhone } from "@/apps/web-user/common/utils/phone-input.util";
-import {
-  formatRefundRulePeriodLabel,
-  visibleRefundRules,
-  type RefundCancellationPolicy,
-} from "@/apps/web-user/features/store/types/store.type";
+import { RefundPolicyBox } from "@/apps/web-user/features/store/components/RefundPolicyBox";
+import type { RefundCancellationPolicy } from "@/apps/web-user/features/store/types/store.type";
 import { firstMissingContactField } from "@/apps/web-user/features/product/utils/reservation-contact.util";
 
 interface ReservationContactAgreementsProps {
@@ -60,7 +57,6 @@ export function ReservationContactAgreements({
   variant = "product",
   missingFieldSignal = 0,
 }: ReservationContactAgreementsProps) {
-  const refundRules = visibleRefundRules(refundCancellationPolicy);
   const isQuote = variant === "quote";
   const nameRef = useRef<HTMLInputElement>(null);
   const phoneRef = useRef<HTMLInputElement>(null);
@@ -178,23 +174,7 @@ export function ReservationContactAgreements({
           </div>
           <div>
             <h3 className="text-2sm font-bold text-gray-900 mb-2.5">환불/취소 규정</h3>
-            {refundRules.length === 0 ? (
-              <p className="text-2sm text-gray-500">등록된 환불·취소 규정이 없어요.</p>
-            ) : (
-              <div className="rounded-lg border border-gray-100 bg-white overflow-hidden">
-                {refundRules.map(({ daysBeforePickup, refundDescription }, index) => (
-                  <div
-                    key={`${daysBeforePickup}-${index}`}
-                    className="flex items-center text-2sm text-gray-900 border-b border-gray-100 last:border-b-0"
-                  >
-                    <span className="w-[110px] px-4 py-3 text-gray-500 border-r border-gray-100 shrink-0">
-                      {formatRefundRulePeriodLabel(daysBeforePickup)}
-                    </span>
-                    <span className="px-4 py-3 text-gray-900">{refundDescription}</span>
-                  </div>
-                ))}
-              </div>
-            )}
+            <RefundPolicyBox policy={refundCancellationPolicy} />
           </div>
           <div>
             <h3 className="text-2sm font-bold text-gray-900 mb-1">노쇼 정책</h3>
