@@ -6,6 +6,7 @@ import { useEffect, useRef, useState } from "react";
 import { useSearchParams, useRouter } from "next/navigation";
 import { itemBasePrice } from "@/apps/web-user/features/order/utils/order-item-price.util";
 import { Button } from "@/apps/web-user/common/components/buttons/Button";
+import { ExtraPriceNote } from "@/apps/web-user/features/order/components/ExtraPriceNote";
 import { OrderStatus } from "@/apps/web-user/features/order/types/order.type";
 import { Icon } from "@/apps/web-user/common/components/icons";
 import { useOrderDetail } from "@/apps/web-user/features/order/hooks/queries/useOrderDetail";
@@ -207,9 +208,13 @@ export default function ReservationCompletePage() {
               <span className="text-gray-500">결제방식</span>
               <span className="text-gray-900">계좌이체</span>
             </div>
-            <div className="flex items-center justify-between px-[16px] text-sm">
-              <span className="text-gray-500">총 결제금액</span>
-              <span className="text-gray-900">{orderData.totalPrice.toLocaleString()}원</span>
+            <div className="flex items-start justify-between gap-4 px-[16px] text-sm">
+              <span className="shrink-0 text-gray-500">총 결제금액</span>
+              {/* 이 화면을 둔 채 가게가 금액을 더해 확인하면 돌아왔을 때 금액이 바뀌어 있다 */}
+              <span className="min-w-0 text-right text-gray-900">
+                {orderData.totalPrice.toLocaleString()}원
+                <ExtraPriceNote order={orderData} />
+              </span>
             </div>
           </div>
           <div className="flex flex-col gap-[20px] animate-rise motion-reduce:animate-none [animation-delay:240ms]">

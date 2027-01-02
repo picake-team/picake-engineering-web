@@ -2,6 +2,7 @@
 
 import { NO_REPLAY } from "@/apps/web-user/common/constants/replay.constant";
 import { useCallback, useState } from "react";
+import { ExtraPriceNote } from "@/apps/web-user/features/order/components/ExtraPriceNote";
 import { OrderResponse } from "@/apps/web-user/features/order/types/order.type";
 import { Icon } from "@/apps/web-user/common/components/icons";
 import { Modal } from "@/apps/web-user/common/components/modals/Modal";
@@ -54,10 +55,11 @@ export function PaymentPendingInfo({ order }: { order: OrderResponse }) {
         </p>
 
         {/* 총 금액 */}
-        <div className="flex items-center mb-3 gap-8">
-          <span className="w-[52px] text-sm/5 text-gray-500">총 금액</span>
-          <span className="text-sm font-bold text-gray-900">
+        <div className="flex items-start mb-3 gap-8">
+          <span className="w-[52px] shrink-0 text-sm/5 text-gray-500">총 금액</span>
+          <span className="min-w-0 text-sm font-bold text-gray-900">
             {order.totalPrice.toLocaleString()}원
+            <ExtraPriceNote order={order} />
           </span>
         </div>
 
