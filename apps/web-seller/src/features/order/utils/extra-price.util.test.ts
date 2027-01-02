@@ -16,7 +16,10 @@ describe("예약 확인: 더하는 금액", () => {
 
   it("한도를 넘긴 금액은 줄이지 않고 그대로 받아 알려 준다", () => {
     expect(parseExtraPrice("1,000,001")).toBe(1_000_001);
-    expect(parseExtraPrice("80,000,000")).toBeGreaterThan(EXTRA_PRICE_LIMITS.PRICE_MAX);
+    // 0을 하나 더 친 것(1,000만 원)이 100만 원으로 줄어 그대로 더해지지 않게
+    for (const typed of ["10,000,000", "80,000,000", "1,000,000,000"]) {
+      expect(parseExtraPrice(typed)).toBeGreaterThan(EXTRA_PRICE_LIMITS.PRICE_MAX);
+    }
   });
 
   it("금액과 내용은 함께 있어야 더한다", () => {

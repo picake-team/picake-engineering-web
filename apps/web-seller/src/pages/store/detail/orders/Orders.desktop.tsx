@@ -442,8 +442,7 @@ export const StoreDetailOrdersDesktopPage: React.FC = () => {
           detail={
             orderId ? (
               <PaneContext.Provider value={{ besideList: true }}>
-                {/* 주문을 바꾸면 상세의 열린 창·사진 보기를 처음부터 */}
-                <StoreDetailOrderDetailMobilePage key={orderId} />
+                <StoreDetailOrderDetailMobilePage />
               </PaneContext.Provider>
             ) : null
           }

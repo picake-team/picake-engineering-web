@@ -17,9 +17,9 @@ export interface ExtraPriceInput {
 
 export const NO_EXTRA_PRICE: ExtraPriceInput = { price: 0, reason: "" };
 
-/** 친 글자에서 숫자만. 한도를 넘긴 것은 알려 줄 수 있게 그대로 받고, 그보다 긴 것만 자른다 */
+/** 친 글자에서 숫자만. 한도를 넘긴 것은 알려 줄 수 있게 그대로 받고, 8자리보다 긴 것만 자른다(잘라도 한도를 넘는다) */
 export function parseExtraPrice(raw: string): number {
-  return Number(raw.replace(/[^0-9]/g, "").slice(0, 7)) || 0;
+  return Number(raw.replace(/[^0-9]/g, "").slice(0, 8)) || 0;
 }
 
 /** none: 더하지 않음, ready: 더할 수 있음, 나머지는 고쳐야 예약을 확인할 수 있음 */

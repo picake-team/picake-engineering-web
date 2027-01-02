@@ -71,7 +71,9 @@ test("주문: 줄을 누르면 오른쪽에 상세, 상세에서 금액을 더�
   await expect(dialog).toBeVisible();
   // 상담하며 정한 추가 금액: 금액만 적으면 아직 누를 수 없고, 내용까지 적으면 손님이 낼 금액에 더해진다
   const orderId = new URL(page.url()).pathname.split("/").pop();
-  const { totalPrice } = await api<{ totalPrice: number }>(`/orders/${orderId}`);
+  const { totalPrice, updatedAt } = await api<{ totalPrice: number; updatedAt: string }>(
+    `/orders/${orderId}`,
+  );
   const won = (price: number) => `${price.toLocaleString("ko-KR")}원`;
   const confirm = dialog.getByRole("button", { name: "예약 확인" });
   await expect(dialog.getByText(won(totalPrice), { exact: true })).toBeVisible();
@@ -80,7 +82,30 @@ test("주문: 줄을 누르면 오른쪽에 상세, 상세에서 금액을 더�
   await expect(confirm).toBeDisabled();
   await dialog.getByLabel("추가 내용 (필수)").fill("꽃 추가");
   await expect(dialog.getByText(won(totalPrice + 8000), { exact: true })).toBeVisible();
+
+  // 보는 사이 손님이 예약을 바꿔 막히면 창이 닫힌다. 다시 열면 적은 금액이 그대로 — 비어 있으면 금액 없이 확인하게 된다
+  const isStatusChange = (url: string) => url.endsWith(`/orders/${orderId}/status`);
+  await page.route(
+    (url) => isStatusChange(url.href),
+    (route) =>
+      route.fulfill({ status: 400, json: { data: { message: "손님이 방금 예약을 바꿨어요." } } }),
+    { times: 1 },
+  );
   await confirm.click();
+  await expect(page.getByText("손님이 방금 예약을 바꿨어요.")).toBeVisible();
+  await expect(dialog).toHaveCount(0);
+  await page.getByRole("button", { name: "예약 확인", exact: true }).last().click();
+  await expect(dialog.getByText(won(totalPrice + 8000), { exact: true })).toBeVisible();
+
+  // 창을 열 때 본 예약의 시각을 같이 보내야 서버가 그사이 바뀐 예약을 막을 수 있다
+  const sent = page.waitForRequest((r) => r.method() === "PATCH" && isStatusChange(r.url()));
+  await confirm.click();
+  expect((await sent).postDataJSON()).toEqual({
+    orderStatus: "PAYMENT_PENDING",
+    expectedUpdatedAt: updatedAt,
+    extraPrice: 8000,
+    extraPriceReason: "꽃 추가",
+  });
   await expect(page.getByText("예약을 확인했어요. 이제 손님 입금을 기다려요")).toBeVisible();
   // 상세에 더한 금액과 내용, 바뀐 총 금액이 남는다
   await expect(page.getByText("꽃 추가", { exact: true })).toBeVisible();
