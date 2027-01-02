@@ -13,7 +13,8 @@ export type QuoteRequestEntry =
   | "STORE"
   | "MYPAGE"
   | "DESIGN"
-  | "PRODUCT";
+  | "PRODUCT"
+  | "AI";
 
 export const QUOTE_REQUEST_STATUS_LABELS: Record<QuoteRequestStatus, string> = {
   OPEN: "견적 받는 중",
@@ -30,6 +31,8 @@ export const QUOTE_REQUEST_ENTRY_LABELS: Record<QuoteRequestEntry, string> = {
   DESIGN: "디자인 모음",
   // 상품 화면 "이 디자인으로 견적 받기"(견적 받기 상품, 기획 I-01)
   PRODUCT: "상품 상세",
+  // 챗GPT·클로드 같은 AI가 내용을 채워 준 주소(기획 I-110)
+  AI: "AI(챗GPT 등)",
 };
 
 export interface QuoteRequestSummaryDto {

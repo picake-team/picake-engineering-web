@@ -1,8 +1,8 @@
 "use client";
 
-import { useRouter } from "next/navigation";
 import { FadeInImage } from "@/apps/web-user/common/components/motion/FadeInImage";
 import { Icon } from "@/apps/web-user/common/components/icons";
+import { CardLink } from "@/apps/web-user/common/components/links/CardLink";
 import { LikePop } from "@/apps/web-user/common/components/motion/LikePop";
 import type { DesignEntryPoint } from "@/apps/web-user/common/types/analytics.type";
 import type { Design } from "@/apps/web-user/features/design/types/design.type";
@@ -28,18 +28,8 @@ export function DesignCard({
   onLike: () => void;
   from: DesignEntryPoint;
 }) {
-  const router = useRouter();
   return (
-    <div
-      role="link"
-      tabIndex={0}
-      aria-label={design.name}
-      onClick={() => router.push(designDetailHref(design.id, from))}
-      onKeyDown={(e) => {
-        if (e.key === "Enter") router.push(designDetailHref(design.id, from));
-      }}
-      className="press min-w-0 cursor-pointer bg-white"
-    >
+    <div className="press relative min-w-0 bg-white">
       <div className="relative aspect-square w-full overflow-hidden rounded-xl bg-gray-50">
         <FadeInImage
           src={designImageSrc(design.image.thumb)}
@@ -50,13 +40,10 @@ export function DesignCard({
         />
         <button
           type="button"
-          onClick={(e) => {
-            e.stopPropagation();
-            onLike();
-          }}
+          onClick={onLike}
           aria-label={liked ? "저장 취소" : "저장"}
           aria-pressed={liked}
-          className="absolute bottom-3 right-3 h-[28px] w-[28px]"
+          className="absolute bottom-3 right-3 z-[2] h-[28px] w-[28px]"
         >
           <LikePop liked={liked}>
             <Icon
@@ -69,7 +56,9 @@ export function DesignCard({
         </button>
       </div>
       <div className="pt-2">
-        <p className="text-sm text-gray-900">{design.name}</p>
+        <p className="text-sm text-gray-900">
+          <CardLink href={designDetailHref(design.id, from)}>{design.name}</CardLink>
+        </p>
         <p className="mt-[2px] text-xs text-gray-500">{designCaption(design)}</p>
       </div>
     </div>

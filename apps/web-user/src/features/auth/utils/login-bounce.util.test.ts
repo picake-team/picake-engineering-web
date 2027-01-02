@@ -7,6 +7,7 @@ import {
   loginBrowserUrl,
   markLoginStart,
   markOpenInBrowser,
+  setLoginResumePath,
   safariOpenUrl,
   takeLoginBounce,
   type OpenedPage,
@@ -70,6 +71,19 @@ describe("로그인 튕김 알아채기(ChatGPT 아이폰 앱 안 브라우저)"
     expect(storage.map.has(KEY)).toBe(false);
     // 한 번 누른 것은 한 번만
     expect(takeLoginBounce(opened("/"), T0 + 6_000)).toBeNull();
+  });
+
+  it("쓰던 내용이 있는 화면은 그 내용을 담은 주소로 이어 열게 한다(견적 요청서)", () => {
+    stubWindow();
+    setLoginResumePath(() => "/quote/new?entry=AI&date=2027-01-10");
+    markLoginStart("kakao", T0);
+    expect(takeLoginBounce(opened("/"), T0 + 5_000)?.from).toBe(
+      "/quote/new?entry=AI&date=2027-01-10",
+    );
+    // 화면을 떠나면 다시 지금 주소
+    setLoginResumePath(null);
+    markLoginStart("kakao", T0);
+    expect(takeLoginBounce(opened("/"), T0 + 5_000)?.from).toBe("/quote/new?entry=design");
   });
 
   it("로그인 처리 화면(/auth/…)이 열리면 튕김이 아니다 — 성공·취소·오류 모두 거치는 곳", () => {

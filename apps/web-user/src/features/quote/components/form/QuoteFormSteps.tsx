@@ -56,12 +56,10 @@ import { quoteLocalApi } from "@/apps/web-user/features/quote/apis/quote.api";
 import {
   firstSelectableHour,
   formatDeadline,
-  formatHour,
   formatHourRange,
-  formatPickupDate,
   fromYmd,
+  lastPickupYmd,
   pickupWindow,
-  kstHour,
   todayKstYmd,
   toYmd,
 } from "@/apps/web-user/features/quote/utils/quote-time.util";
@@ -76,6 +74,10 @@ import type { Product } from "@/apps/web-user/features/product/types/product.typ
 import { sizeNote, sizeShortLabel } from "@/apps/web-user/features/product/utils/cake-size.util";
 import { formatProductPrice } from "@/apps/web-user/features/product/utils/product-price.util";
 import { smallPhotoUrl } from "@/apps/web-user/common/utils/photo-url.util";
+import {
+  quoteAreaLabel,
+  quotePickupLabel,
+} from "@/apps/web-user/features/quote/utils/quote-label.util";
 import { shrinkPhoto } from "@/apps/web-user/features/quote/utils/quote-photo.util";
 import { useUserLocation } from "@/apps/web-user/common/hooks/useUserLocation";
 import { requestCurrentPosition } from "@/apps/web-user/common/utils/current-position.util";
@@ -103,11 +105,8 @@ export function StepWhen({ now }: { now: Date }) {
     if (firstSelectableHour(todayYmd, now) === null) d.setDate(d.getDate() + 1);
     return d;
   }, [todayYmd, now]);
-  const maxDate = useMemo(() => {
-    const d = fromYmd(todayYmd);
-    d.setDate(d.getDate() + 364);
-    return d;
-  }, [todayYmd]);
+  const lastYmd = lastPickupYmd(now);
+  const maxDate = useMemo(() => fromYmd(lastYmd), [lastYmd]);
   const firstHour = draft.pickupDate ? (firstSelectableHour(draft.pickupDate, now) ?? 0) : 0;
   const [tempFrom, setTempFrom] = useState(14);
   const [tempTo, setTempTo] = useState(17);
@@ -990,30 +989,16 @@ export function StepConfirm({
   // 쓰는 사이 크기·값이 바뀌었으면 다시 골라야 한다. 상품을 불러오는 동안은 비워 둔다
   const pickAgain = loading ? "" : "골라 주세요";
   const budgetValue = budget || (budgetOptional && !loading) ? budgetText(budget) : pickAgain;
-  const area = draft.onlyDesignatedStores
-    ? `${draft.stores[0]?.name ?? ""}에만`
-    : `${draft.area?.name ?? ""} ${draft.distance === "SIDO" ? `· ${draft.area?.sido} 전체` : `${draft.distance}km 안`}${
-        draft.stores.length
-          ? ` · ${draft.stores[0].name}${draft.stores.length > 1 ? ` 외 ${draft.stores.length - 1}곳` : ""} + 근처 가게`
-          : ""
-      }`;
-  const w = draft.pickupDate ? pickupWindow(draft.pickupDate, draft.hourFrom, now) : null;
-  const time =
-    draft.hourFrom !== null && draft.hourTo !== null
-      ? formatHourRange(draft.hourFrom, draft.hourTo)
-      : w?.shifted
-        ? `${formatHour(kstHour(w.start))} 이후`
-        : "아무 때나";
 
   // clamp = 손님이 직접 쓴 글(설명·요청 사항·직접 적은 크기): 두 줄로 줄이고 화면 녹화에서 가린다. step이 없으면 못 고치는 줄
   const rows: { label: string; value: string; step?: number; clamp?: boolean }[] = [
     ...(product ? [{ label: "상품", value: product.name }] : []),
     {
       label: "픽업",
-      value: `${draft.pickupDate ? formatPickupDate(draft.pickupDate) : ""} ${time}`.trim(),
+      value: quotePickupLabel(draft, now),
       step: 1,
     },
-    { label: "받을 동네", value: area, step: draft.onlyDesignatedStores ? 1 : 2 },
+    { label: "받을 동네", value: quoteAreaLabel(draft), step: draft.onlyDesignatedStores ? 1 : 2 },
     ...(draft.photos.length
       ? [
           {

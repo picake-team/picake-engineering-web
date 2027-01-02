@@ -29,7 +29,7 @@ import { CakeGridCard } from "@/apps/web-user/features/product/components/cards/
 import { useStoreRegions } from "@/apps/web-user/features/store/hooks/queries/useStoreRegions";
 import { useAlarmUnreadCount } from "@/apps/web-user/features/alarm/hooks/queries/useAlarmUnreadCount";
 import { designImageSrc, getDesign } from "@/apps/web-user/features/design/utils/design.util";
-import { buildQuoteNewHref } from "@/apps/web-user/features/quote/components/entry/QuoteEntry";
+import { buildQuoteNewHref } from "@/apps/web-user/features/quote/utils/quote-href.util";
 import { useProductList } from "@/apps/web-user/features/product/hooks/queries/useProductList";
 import {
   ProductCategoryType as C,

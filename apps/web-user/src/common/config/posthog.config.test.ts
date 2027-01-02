@@ -117,6 +117,45 @@ describe("sanitizeEvent·sanitizeReplayUrl — 다른 웹에서 온 주소·자�
     });
   });
 
+  it("채운 견적 요청서 주소에서 손님이 적은 글·받을 동네를 모두 지우고, 나머지 값은 남긴다", () => {
+    const query = new URLSearchParams({
+      entry: "AI",
+      date: "2027-01-10",
+      size: "NO1",
+      area: "서울 마포구 연남동",
+      areaLat: "37.56",
+      areaLng: "126.92",
+      q: '글씨는 "지수야 생일 축하해"',
+      note: "견과류 알레르기",
+      utm_source: "claude",
+    });
+    const event = sanitizeEvent({
+      event: "$pageview",
+      uuid: "u",
+      properties: {
+        $current_url: `https://picakes.com/quote/new?${query}`,
+        $pathname: "/quote/new",
+        $session_entry_url: `https://picakes.com/quote/new?q=${encodeURIComponent("지수야")}`,
+      },
+    } as never);
+    expect(event?.properties.$current_url).toBe(
+      "https://picakes.com/quote/new?entry=AI&date=2027-01-10&size=NO1&area=[글]&areaLat=[글]&areaLng=[글]&q=[글]&note=[글]&utm_source=claude",
+    );
+    expect(event?.properties.$session_entry_url).toBe("https://picakes.com/quote/new?q=[글]");
+  });
+
+  it("채운 예약 주소에서 고른 옵션·적은 글을 지우고, 어디서 왔는지는 남긴다", () => {
+    const query = new URLSearchParams({
+      entry_point: "ai",
+      pickup: "2027-01-09T14:00",
+      "opt.레터링 문구": "지수야 축하해",
+      note: "초 2개",
+    });
+    expect(send({ $current_url: `https://picakes.com/product/p1?${query}` }).$current_url).toMatch(
+      /^https:\/\/picakes\.com\/product\/p1\?entry_point=ai&pickup=2027-01-09T14%3A00&opt\.[^=]+=\[글\]&note=\[글\]$/,
+    );
+  });
+
   it("자동 수집의 요소 글은 열쇠만 지우고 나머지는 그대로", () => {
     const chain = (v: string) =>
       `a:href="/auth/login?code=${v}"nth-child="1";div.box:nth-child="2"`;

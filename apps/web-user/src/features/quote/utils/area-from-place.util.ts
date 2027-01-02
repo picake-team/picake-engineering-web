@@ -22,12 +22,17 @@ const MAX_AREAS = 5;
 
 const squeeze = (value: string) => value.replace(/\s+/g, "").toLowerCase();
 
-/** 시·도 이름만 적은 것인지("서울", "제주도") — 장소로 찾으면 경복궁·해수욕장 같은 엉뚱한 동네가 나온다 */
-export function isSidoName(query: string): boolean {
-  const q = squeeze(query).replace(/(특별자치시|특별자치도|통합특별시|특별시|광역시|시|도)$/, "");
-  if (q === "전남광주") return true;
-  return Object.entries(SIDO_SHORT).some(([long, short]) => short === q || long === squeeze(query));
+/** 시·도 이름만 적은 것이면 그 짧은 이름("제주도" → "제주", "충청북도" → "충북"). 아니면 null */
+export function sidoNameOf(query: string): string | null {
+  const name = squeeze(query);
+  const bare = name.replace(/(특별자치시|특별자치도|통합특별시|특별시|광역시|시|도)$/, "");
+  if (bare === "전남광주") return bare;
+  const found = Object.entries(SIDO_SHORT).find(([long, short]) => short === bare || long === name);
+  return found?.[1] ?? null;
 }
+
+/** 시·도 이름만 적은 것인지("서울", "제주도") — 장소로 찾으면 경복궁·해수욕장 같은 엉뚱한 동네가 나온다 */
+export const isSidoName = (query: string): boolean => sidoNameOf(query) !== null;
 
 /** 지번 주소에서 동까지만: "서울 마포구 서교동 348-40" → "서울 마포구 서교동", "… 용산동2가 산 1-3" → "… 용산동2가" */
 export function regionOfAddress(address: string): string | null {
@@ -45,6 +50,26 @@ function areaName(region: string): string {
   const last = tokens[tokens.length - 1];
   const before = tokens[tokens.length - 2] ?? "";
   return /리$/.test(last) && /[읍면]$/.test(before) ? `${before} ${last}` : last;
+}
+
+/** 동까지 적힌 주소("서울 마포구 연남동")와 위치로 만든 받을 동네 */
+export function areaOption(region: string, latitude: number, longitude: number): QuoteAreaOption {
+  return {
+    name: areaName(region),
+    fullName: withShortSido(region),
+    sido: sidoOfAddress(region),
+    latitude,
+    longitude,
+  };
+}
+
+/**
+ * 적은 이름이 찾은 동네 하나로 정해지면 그 동네. 같은 이름이 여럿이면 null(손님이 고른다).
+ * 시·도 이름만 적었을 때도 null — "광주"로 찾으면 경기 광주시 하나만 나와서 광주광역시 손님이 엉뚱한 곳에 물어보게 된다
+ */
+export function pickArea(query: string, areas: QuoteAreaOption[]): QuoteAreaOption | null {
+  if (isSidoName(query)) return null;
+  return areas.find((a) => a.fullName.startsWith(query)) ?? (areas.length === 1 ? areas[0] : null);
 }
 
 /**
@@ -67,11 +92,7 @@ export function areasFromPlaces(query: string, places: KakaoPlaceForArea[]): Quo
     const region = regionOfAddress(place.address_name);
     if (!region || areas.has(region)) continue;
     areas.set(region, {
-      name: areaName(region),
-      fullName: withShortSido(region),
-      sido: sidoOfAddress(region),
-      latitude: Number(place.y),
-      longitude: Number(place.x),
+      ...areaOption(region, Number(place.y), Number(place.x)),
       ...(rank(place) < LANDMARKS.length ? { near: place.place_name } : {}),
     });
     if (areas.size >= MAX_AREAS) break;

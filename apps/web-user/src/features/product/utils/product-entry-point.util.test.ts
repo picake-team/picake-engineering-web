@@ -18,6 +18,12 @@ describe("상품 화면에 온 곳(view_product_detail entry_point)", () => {
     expect(readProductEntryPoint("from=link&entry_point=home")).toBe("link");
   });
 
+  it("AI가 준 주소는 ai로 센다", () => {
+    expect(readProductEntryPoint("?entry_point=ai&utm_source=claude&pickup=2027-01-10T14:00")).toBe(
+      "ai",
+    );
+  });
+
   it("표시가 없거나 모르는 값이면 home이 아니라 direct로 센다", () => {
     expect(readProductEntryPoint("")).toBe("direct");
     expect(readProductEntryPoint("?entry_point=banner")).toBe("direct");

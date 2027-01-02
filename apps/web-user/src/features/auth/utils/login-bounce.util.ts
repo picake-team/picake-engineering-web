@@ -37,7 +37,7 @@ export type LoginPendingKind = "login" | "browser";
 export interface LoginPending {
   kind: LoginPendingKind;
   provider: OAuthProvider;
-  /** 누른 곳(경로+쿼리). 다른 브라우저로 열 때 이 화면으로 */
+  /** 누른 곳(경로+쿼리, 화면이 정했으면 그 주소). 다른 브라우저로 열 때 이 화면으로 */
   from: string;
   at: number;
 }
@@ -56,6 +56,16 @@ export interface OpenedPage {
 }
 
 const PROVIDERS: readonly OAuthProvider[] = ["kakao", "naver", "google", "apple"];
+
+/**
+ * 다른 브라우저에서 이어 열 주소를 지금 화면이 정한다(없으면 지금 주소). 기기에 남긴 것은 브라우저마다 따로라
+ * 견적 요청서처럼 쓰던 내용이 있는 화면은 그 내용을 주소에 담는다 — 그러지 않으면 Safari에서 빈 요청서가 열린다
+ */
+let loginResumePath: (() => string) | null = null;
+
+export function setLoginResumePath(path: (() => string) | null): void {
+  loginResumePath = path;
+}
 
 function write(pending: LoginPending): void {
   try {
@@ -86,7 +96,12 @@ export function markLoginStart(provider: OAuthProvider, now = Date.now()): void 
   if (window.PicakeApp != null) return;
   if (!isIosDevice(window.navigator.userAgent, window.navigator.maxTouchPoints)) return;
   const { pathname, search } = window.location;
-  write({ kind: "login", provider, from: `${pathname}${search}`, at: now });
+  write({
+    kind: "login",
+    provider,
+    from: loginResumePath?.() ?? `${pathname}${search}`,
+    at: now,
+  });
 }
 
 /** 튕긴 뒤 "Safari로 열기"를 누를 때 */

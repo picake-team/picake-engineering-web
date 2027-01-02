@@ -5,6 +5,66 @@
   },
   "rewrites": [
     {
+      "source": "/mcp",
+      "has": [
+        {
+          "type": "host",
+          "value": "seller.picakes.com"
+        }
+      ],
+      "destination": "https://api.picakes.com/v1/ai/seller/mcp"
+    },
+    {
+      "source": "/.well-known/oauth-protected-resource/:path(mcp)?",
+      "has": [
+        {
+          "type": "host",
+          "value": "seller.picakes.com"
+        }
+      ],
+      "destination": "https://api.picakes.com/v1/ai/seller/oauth/resource-metadata"
+    },
+    {
+      "source": "/.well-known/oauth-authorization-server",
+      "has": [
+        {
+          "type": "host",
+          "value": "seller.picakes.com"
+        }
+      ],
+      "destination": "https://api.picakes.com/v1/ai/seller/oauth/server-metadata"
+    },
+    {
+      "source": "/mcp",
+      "has": [
+        {
+          "type": "host",
+          "value": "seller-staging.picakes.com"
+        }
+      ],
+      "destination": "https://api-staging.picakes.com/v1/ai/seller/mcp"
+    },
+    {
+      "source": "/.well-known/oauth-protected-resource/:path(mcp)?",
+      "has": [
+        {
+          "type": "host",
+          "value": "seller-staging.picakes.com"
+        }
+      ],
+      "destination": "https://api-staging.picakes.com/v1/ai/seller/oauth/resource-metadata"
+    },
+    {
+      "source": "/.well-known/oauth-authorization-server",
+      "has": [
+        {
+          "type": "host",
+          "value": "seller-staging.picakes.com"
+        }
+      ],
+      "destination": "https://api-staging.picakes.com/v1/ai/seller/oauth/server-metadata"
+    },
+    {
       "source": "/(.*)",
       "destination": "/index.html"
     }

@@ -7,6 +7,7 @@ import { NO_REPLAY } from "@/apps/web-user/common/constants/replay.constant";
 /** 요청서 규칙(기획 I-46 요청서 표, backend와 같은 숫자) */
 export const QUOTE_LIMITS = {
   MIN_LEAD_HOURS: 3,
+  MAX_AHEAD_DAYS: 364,
   MAX_PHOTOS: 3,
   DESCRIPTION_MAX: 500,
   REQUEST_NOTE_MAX: 200,

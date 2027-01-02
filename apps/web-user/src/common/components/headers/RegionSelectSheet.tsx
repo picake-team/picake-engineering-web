@@ -19,7 +19,7 @@ import {
 import { Icon } from "@/apps/web-user/common/components/icons";
 import { useEscapeKey } from "@/apps/web-user/common/hooks/useEscapeKey";
 import { usePageScrollLock } from "@/apps/web-user/common/hooks/usePageScrollLock";
-import { buildQuoteNewHref } from "@/apps/web-user/features/quote/components/entry/QuoteEntry";
+import { buildQuoteNewHref } from "@/apps/web-user/features/quote/utils/quote-href.util";
 
 interface RegionSelectSheetProps {
   isOpen: boolean;

@@ -13,6 +13,8 @@ export interface ReservationDraft {
   /** 픽업 일시 ISO */
   selectedDate: string | null;
   orderItems: OrderItem[];
+  /** 아직 고르는 중인 상품(AI가 채워 준 주소에 빠진 것이 있을 때). 옵션 고르기 화면에 채워 연다 */
+  openItem?: OrderItem;
   reserverName: string;
   reserverPhone: string;
   agreements: { payment: boolean; refund: boolean; optionChange: boolean };

@@ -77,6 +77,7 @@ export const PATHS = {
   SETTING: "/mypage/setting",
   SETTING_ACCOUNT: "/mypage/setting/account",
   SETTING_NOTIFICATION: "/mypage/setting/notification",
+  SETTING_AI: "/mypage/setting/ai",
   TERMS: {
     TERMS_OF_SERVICE: "/mypage/terms/terms-of-service",
     PRIVACY_POLICY: "/mypage/terms/privacy-policy",
@@ -87,6 +88,9 @@ export const PATHS = {
 
   // 알람 페이지
   ALARM: "/alarm",
+
+  /** AI 앱이 여는 연결 화면(기획 I-110). 서버 `aiAddresses().connectPage`와 같아야 한다 */
+  AI_CONNECT: "/ai/connect",
 
   // QA/테스트 전용 페이지
   QA: "/qa",

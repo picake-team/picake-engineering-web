@@ -102,6 +102,7 @@ export function ReservationCalendarView({
                   {index === 1 ? <PickupPeriodDivider /> : null}
                   <button
                     type="button"
+                    aria-pressed={selected}
                     onClick={() => onPickupPeriodChange?.(key)}
                     className={cn(
                       "flex h-10 shrink-0 items-center justify-center rounded-md border px-3 text-sm transition-colors",

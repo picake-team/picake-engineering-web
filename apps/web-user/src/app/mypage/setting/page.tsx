@@ -60,6 +60,7 @@ function getLoginInfo(user: {
 const SETTING_MENU = [
   { label: "내 계정 정보", href: PATHS.SETTING_ACCOUNT },
   { label: "알림 설정", href: PATHS.SETTING_NOTIFICATION },
+  { label: "AI 연결", href: PATHS.SETTING_AI },
 ] as const;
 
 export default function SettingPage() {

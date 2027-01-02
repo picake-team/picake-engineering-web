@@ -1,9 +1,10 @@
 import { NextRequest, NextResponse } from "next/server";
 import { sidoOfAddress, withShortSido } from "@/apps/web-user/common/constants/sido.constant";
 import {
-  areasFromPlaces,
-  isSidoName,
-} from "@/apps/web-user/features/quote/utils/area-from-place.util";
+  kakaoLocal,
+  searchKakaoAreas,
+  type KakaoPlaceDoc,
+} from "@/apps/web-user/features/quote/apis/kakao-local.api";
 
 /**
  * 견적 요청서(기획 I-46)의 동네·가게 찾기용 카카오 로컬 검색.
@@ -14,35 +15,7 @@ import {
  * - type=place&query=&latitude=&longitude= → 가게(카카오 장소) 목록, 좌표가 있으면 가까운 순
  * - type=count&latitude=&longitude=&radius= → 반경 안 "주문제작 케이크" 가게 수(대략)
  */
-const KAKAO_REST_API_KEY = process.env.NEXT_PUBLIC_KAKAO_REST_API_KEY || "";
-const KAKAO_LOCAL = "https://dapi.kakao.com/v2/local";
 const PLACE_KEYWORD = "주문제작 케이크";
-const KAKAO_TIMEOUT_MS = 5000;
-
-async function kakao(path: string, params: Record<string, string>) {
-  const url = `${KAKAO_LOCAL}${path}?${new URLSearchParams(params)}`;
-  const res = await fetch(url, {
-    headers: { Authorization: `KakaoAK ${KAKAO_REST_API_KEY}` },
-    cache: "no-store",
-    // 카카오가 멈추면 함수가 끝날 때까지 붙잡히지 않게 5초에 끊고 "검색하지 못했어요."로 답한다(12-23 검토)
-    signal: AbortSignal.timeout(KAKAO_TIMEOUT_MS),
-  });
-  if (!res.ok) throw new Error(`kakao ${path} ${res.status}`);
-  return res.json();
-}
-
-type KakaoAddressDoc = {
-  address_name: string;
-  address_type: string;
-  x: string;
-  y: string;
-  address?: {
-    region_1depth_name: string;
-    region_2depth_name: string;
-    region_3depth_name: string;
-    region_3depth_h_name: string;
-  } | null;
-};
 
 type KakaoRegionDoc = {
   region_type: string;
@@ -52,18 +25,6 @@ type KakaoRegionDoc = {
   region_3depth_name: string;
   x: number;
   y: number;
-};
-
-type KakaoPlaceDoc = {
-  id: string;
-  place_name: string;
-  road_address_name: string;
-  address_name: string;
-  x: string;
-  y: string;
-  phone: string;
-  place_url: string;
-  category_group_code?: string;
 };
 
 /** 검색어는 50자까지, 좌표는 한국 근처 숫자만 받는다(키를 다른 용도로 쓰지 못하게) */
@@ -82,34 +43,14 @@ export async function GET(request: NextRequest) {
     if (type === "area") {
       const query = cleanQuery(p.get("query"));
       if (!query) return NextResponse.json({ items: [] });
-      const data = await kakao("/search/address.json", { query, size: "10" });
-      const items = (data.documents as KakaoAddressDoc[])
-        .filter((d) => d.address_type === "REGION" && d.address)
-        .map((d) => {
-          const a = d.address!;
-          const name = a.region_3depth_name || a.region_3depth_h_name || a.region_2depth_name;
-          return {
-            name,
-            fullName: withShortSido(d.address_name),
-            sido: sidoOfAddress(d.address_name),
-            latitude: Number(d.y),
-            longitude: Number(d.x),
-          };
-        })
-        .filter((item) => item.name);
-      if (items.length > 0 || isSidoName(query)) return NextResponse.json({ items });
-      // 동 이름이 아니다(성수·홍대·강남역·신도시) → 그 이름의 장소로 한 번 더
-      const places = await kakao("/search/keyword.json", { query, size: "15" });
-      return NextResponse.json({
-        items: areasFromPlaces(query, places.documents as KakaoPlaceDoc[]),
-      });
+      return NextResponse.json({ items: await searchKakaoAreas(query) });
     }
 
     if (type === "coord") {
       const latitude = p.get("latitude");
       const longitude = p.get("longitude");
       if (!isCoord(latitude, longitude)) return NextResponse.json({ items: [] }, { status: 400 });
-      const data = await kakao("/geo/coord2regioncode.json", { x: longitude!, y: latitude! });
+      const data = await kakaoLocal("/geo/coord2regioncode.json", { x: longitude!, y: latitude! });
       const doc = (data.documents as KakaoRegionDoc[]).find((d) => d.region_type === "B");
       const items = doc
         ? [
@@ -136,7 +77,7 @@ export async function GET(request: NextRequest) {
         params.y = latitude!;
         params.sort = "distance";
       }
-      const data = await kakao("/search/keyword.json", params);
+      const data = await kakaoLocal("/search/keyword.json", params);
       const items = (data.documents as KakaoPlaceDoc[]).map((d) => ({
         kakaoPlaceId: d.id,
         name: d.place_name,
@@ -154,7 +95,7 @@ export async function GET(request: NextRequest) {
       const longitude = p.get("longitude");
       const radius = Math.min(Math.max(Number(p.get("radius")) || 3000, 100), 20000);
       if (!isCoord(latitude, longitude)) return NextResponse.json({ count: null }, { status: 400 });
-      const data = await kakao("/search/keyword.json", {
+      const data = await kakaoLocal("/search/keyword.json", {
         query: PLACE_KEYWORD,
         x: longitude!,
         y: latitude!,

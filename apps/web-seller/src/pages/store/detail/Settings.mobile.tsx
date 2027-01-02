@@ -1,6 +1,7 @@
 /**
  * 휴대폰 설정 (SC-98): 스토어 탭 위쪽 오른쪽 톱니로 연다. 스토어와 관계없는 설정을 모은다(운영자 결정).
  * 알림 설정(이 스토어의 주문 알림·아침 요약·테스트 알림), 마이페이지(프로필·휴대폰 번호·약관·로그아웃·탈퇴, 앱 버전),
+ * AI 연결(쓰는 AI 앱에 내 스토어 연결하기·끊기, 기획 I-110),
  * 문의하기(카카오톡 채널 "픽케이크" 채팅으로 바로, 앱이면 카카오톡 앱으로).
  */
 import React from "react";
@@ -27,6 +28,12 @@ export const StoreSettingsMobilePage: React.FC = () => {
           to={ROUTES.MYPAGE}
           title="마이페이지"
           description="프로필·휴대폰 번호·약관·로그아웃"
+          divider={false}
+        />
+        <ListRowLink
+          to={ROUTES.MYPAGE_AI}
+          title="AI 연결"
+          description="상품·주문·매출을 AI에게 맡기기"
           divider={false}
         />
         <a
