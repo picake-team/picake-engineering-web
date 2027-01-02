@@ -13,6 +13,7 @@ import { useOrderDetail } from "@/apps/web-user/features/order/hooks/queries/use
 import { OrderResponse, OrderStatus } from "@/apps/web-user/features/order/types/order.type";
 import { ReservationItemCard } from "@/apps/web-user/features/order/components/detail/ReservationItemCard";
 import { OrderStatusBadge } from "@/apps/web-user/features/order/components/OrderStatusBadge";
+import { ExtraPriceNote } from "@/apps/web-user/features/order/components/ExtraPriceNote";
 import { NO_REPLAY } from "@/apps/web-user/common/constants/replay.constant";
 import { toKstWall } from "@/apps/web-user/common/utils/kst-wall.util";
 
@@ -119,7 +120,10 @@ function CancelDetailView({ order }: { order: OrderResponse }) {
           <dl className="text-sm space-y-2">
             <div className="flex gap-10">
               <dt className="w-[70px] text-gray-500 shrink-0">총 결제금액</dt>
-              <dd className="text-gray-900">{order.totalPrice.toLocaleString()}원</dd>
+              <dd className="min-w-0 text-gray-900">
+                {order.totalPrice.toLocaleString()}원
+                <ExtraPriceNote order={order} />
+              </dd>
             </div>
             {claimOnly ? (
               <div className="flex gap-10">

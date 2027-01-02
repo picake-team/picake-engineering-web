@@ -7,6 +7,7 @@ import { useRouter } from "next/navigation";
 import { NO_REPLAY } from "@/apps/web-user/common/constants/replay.constant";
 import { Icon } from "@/apps/web-user/common/components/icons";
 import { PATHS } from "@/apps/web-user/common/constants/paths.constant";
+import { ExtraPriceNote } from "@/apps/web-user/features/order/components/ExtraPriceNote";
 import { OrderResponse } from "@/apps/web-user/features/order/types/order.type";
 import { usePaymentComplete } from "@/apps/web-user/features/order/hooks/mutations/usePaymentComplete";
 import { usePaymentCountdown } from "@/apps/web-user/features/order/hooks/usePaymentCountdown";
@@ -72,10 +73,11 @@ export function PaymentPendingCard({ order }: { order: OrderResponse }) {
           {/* 금액 + 계좌 정보 */}
           <div className="pt-[18px] flex flex-col">
             {/* 총 금액 */}
-            <div className="flex items-center gap-8 border-b border-gray-50 mb-[9px] pb-2.5">
+            <div className="flex items-start gap-8 border-b border-gray-50 mb-[9px] pb-2.5">
               <span className="text-sm text-gray-500 w-[52px] shrink-0">총 금액</span>
-              <span className="text-sm font-bold text-gray-900">
+              <span className="min-w-0 text-sm font-bold text-gray-900">
                 {order.totalPrice.toLocaleString()}원
+                <ExtraPriceNote order={order} />
               </span>
             </div>
 

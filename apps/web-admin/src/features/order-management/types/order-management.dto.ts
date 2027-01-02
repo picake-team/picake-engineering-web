@@ -22,7 +22,11 @@ export interface AdminOrderResponseDto {
   storeName: string;
   storePhoneNumber?: string | null;
   productName: string;
+  /** 구매자가 낼 금액(추가 금액을 더한 값) */
   totalPrice: number;
+  /** 판매자가 예약을 확인하며 더한 금액과 내용(없으면 0·null, 옛 서버는 없음) */
+  extraPrice?: number | null;
+  extraPriceReason?: string | null;
   orderStatus: OrderStatus;
   pickupDate: string;
   createdAt: string;

@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 import { useRouter } from "next/navigation";
 import {
   BOTTOM_SHEET_EXIT_MS,
@@ -11,6 +11,7 @@ import { Button } from "@/apps/web-user/common/components/buttons/Button";
 import { Icon } from "@/apps/web-user/common/components/icons";
 import { PaymentConfirmBottomSheet } from "@/apps/web-user/common/components/bottom-sheets/PaymentConfirmBottomSheet";
 import { Toast } from "@/apps/web-user/common/components/toast/Toast";
+import { ExtraPriceNote } from "@/apps/web-user/features/order/components/ExtraPriceNote";
 import { OrderResponse, OrderStatus } from "@/apps/web-user/features/order/types/order.type";
 import { useMyOrders } from "@/apps/web-user/features/order/hooks/queries/useMyOrders";
 import { usePaymentComplete } from "@/apps/web-user/features/order/hooks/mutations/usePaymentComplete";
@@ -67,13 +68,15 @@ function LaunchInfoRow({
   valueBold,
 }: {
   label: string;
-  value: string;
+  value: ReactNode;
   valueBold?: boolean;
 }) {
   return (
     <div className="flex items-start gap-10 text-sm">
       <span className="w-[52px] shrink-0 text-gray-500">{label}</span>
-      <span className={`flex-1 text-gray-900 ${valueBold ? "font-bold" : ""}`}>{value}</span>
+      <span className={`min-w-0 flex-1 text-gray-900 ${valueBold ? "font-bold" : ""}`}>
+        {value}
+      </span>
     </div>
   );
 }
@@ -171,7 +174,12 @@ function LaunchSheetView({
             <LaunchInfoRow label="예약상품" value={productLabel} />
             <LaunchInfoRow
               label="총 금액"
-              value={`${order.totalPrice.toLocaleString()}원`}
+              value={
+                <>
+                  {order.totalPrice.toLocaleString()}원
+                  <ExtraPriceNote order={order} />
+                </>
+              }
               valueBold
             />
           </div>

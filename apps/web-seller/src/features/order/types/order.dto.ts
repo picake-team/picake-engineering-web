@@ -108,7 +108,11 @@ export interface OrderResponseDto {
   storeAccountHolderName?: string | null;
   orderNumber: string;
   totalQuantity: number;
+  /** 손님이 낼 금액(추가 금액을 더한 값) */
   totalPrice: number;
+  /** 예약을 확인할 때 사장님이 더한 금액과 내용(없으면 0·null, 옛 서버는 없음) */
+  extraPrice?: number | null;
+  extraPriceReason?: string | null;
   pickupAddress: string;
   pickupRoadAddress: string;
   pickupDetailAddress?: string;
@@ -177,6 +181,11 @@ export interface UpdateOrderStatusRequestDto {
   sellerCancelReason?: string;
   sellerNoShowReason?: string;
   sellerCancelRefundPendingReason?: string;
+  /** 예약을 확인할 때(입금대기로)만: 더하는 금액과 내용. 둘은 늘 함께 */
+  extraPrice?: number;
+  extraPriceReason?: string;
+  /** 예약을 확인할 때만: 화면에서 본 예약의 updatedAt. 그 뒤 손님이 바꿨으면 서버가 막는다 */
+  expectedUpdatedAt?: string;
 }
 
 export interface UpdateOrderStatusResponseDto {

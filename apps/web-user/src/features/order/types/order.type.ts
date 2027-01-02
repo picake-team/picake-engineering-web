@@ -168,7 +168,11 @@ export interface OrderResponse {
   storeInstagramId?: string | null;
   orderNumber: string;
   totalQuantity: number;
+  /** 낼 금액(추가 금액을 더한 값) */
   totalPrice: number;
+  /** 가게가 예약을 확인할 때 더한 금액과 내용(없으면 0·null, 옛 서버는 없음) */
+  extraPrice?: number | null;
+  extraPriceReason?: string | null;
   // 픽업장소
   pickupAddress: string;
   pickupRoadAddress: string;
