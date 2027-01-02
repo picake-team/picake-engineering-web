@@ -1,6 +1,6 @@
 import { OrderDetailSectionTitle } from "./OrderDetailSectionTitle";
 import type { RefundCancellationPolicy } from "@/apps/web-user/features/store/types/store.type";
-import { RefundRulesTable } from "@/apps/web-user/features/order/components/RefundRulesTable";
+import { RefundPolicyBox } from "@/apps/web-user/features/store/components/RefundPolicyBox";
 
 interface NoticeSectionProps {
   /** 판매자 환불·취소 규정. 없으면 안내 박스만 비워서 노출 */
@@ -16,7 +16,7 @@ export function NoticeSection({ refundCancellationPolicy, isQuote = false }: Not
       <div className="flex flex-col gap-5 mb-16 p-4 bg-gray-50 rounded-lg">
         <div>
           <h3 className="text-2sm font-bold text-gray-900 mb-2.5">환불/취소 규정</h3>
-          <RefundRulesTable policy={refundCancellationPolicy} />
+          <RefundPolicyBox policy={refundCancellationPolicy} />
         </div>
         <div>
           <h3 className="text-2sm font-bold text-gray-900 mb-1">노쇼 정책</h3>
