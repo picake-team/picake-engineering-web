@@ -71,7 +71,7 @@ describe("어디서 왔는지 (I-119)", () => {
 
 describe("사장님 화면을 쓰는 브라우저", () => {
   it("쿠키에 적힌 스토어만 내 스토어다", () => {
-    const cookie = "ph=1; picake_own_stores=store-1%2Cstore-2; a=b";
+    const cookie = "ph=1; picake_own_stores=store-1.store-2; a=b";
     expect(isOwnStoreBrowser("store-2", cookie)).toBe(true);
     expect(isOwnStoreBrowser("store", cookie)).toBe(false);
     expect(isOwnStoreBrowser("store-1", "")).toBe(false);

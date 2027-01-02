@@ -19,7 +19,7 @@ import {
 const VISIT_SLOT_MS = 30 * 60 * 1000;
 
 /**
- * 이 브라우저에서 사장님 화면으로 관리하는 스토어 id 목록(쉼표). 사장님 웹이 picakes.com에 함께 쓰는 쿠키로 남긴다.
+ * 이 브라우저에서 사장님 화면으로 관리하는 스토어 id 목록(점으로 이음). 사장님 웹이 picakes.com에 함께 쓰는 쿠키로 남긴다.
  * 사장님이 로그인하지 않고 자기 스토어를 봐도 손님으로 세지 않으려고 본다. 사장님 웹 own-stores-cookie.util과 같은 이름
  */
 const OWN_STORES_COOKIE = "picake_own_stores";
@@ -30,8 +30,9 @@ export function isOwnStoreBrowser(storeId: string, cookie: string): boolean {
     .map((pair) => pair.trim())
     .find((pair) => pair.startsWith(`${OWN_STORES_COOKIE}=`));
   if (!saved) return false;
-  return decodeURIComponent(saved.slice(OWN_STORES_COOKIE.length + 1))
-    .split(",")
+  return saved
+    .slice(OWN_STORES_COOKIE.length + 1)
+    .split(".")
     .includes(storeId);
 }
 

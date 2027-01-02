@@ -4,6 +4,8 @@
  * picakes.com 쿠키에 스토어 id만 남긴다. 손님 웹 store-visit.util이 같은 이름으로 읽는다.
  */
 const OWN_STORES_COOKIE = "picake_own_stores";
+/** 쿠키에 그대로 쓸 수 있는 글자(스토어 id는 영문·숫자) */
+const SEPARATOR = ".";
 const SITE_DOMAIN = "picakes.com";
 const MAX_STORES = 10;
 const KEEP_SECONDS = 180 * 24 * 60 * 60;
@@ -14,8 +16,9 @@ function readStoreIds(cookie: string): string[] {
     .map((pair) => pair.trim())
     .find((pair) => pair.startsWith(`${OWN_STORES_COOKIE}=`));
   if (!saved) return [];
-  return decodeURIComponent(saved.slice(OWN_STORES_COOKIE.length + 1))
-    .split(",")
+  return saved
+    .slice(OWN_STORES_COOKIE.length + 1)
+    .split(SEPARATOR)
     .filter(Boolean);
 }
 
@@ -28,7 +31,7 @@ export function buildOwnStoresCookie(
   const ids = [...new Set([...storeIds, ...readStoreIds(currentCookie)])].slice(0, MAX_STORES);
   const onSite = hostname === SITE_DOMAIN || hostname.endsWith(`.${SITE_DOMAIN}`);
   return [
-    `${OWN_STORES_COOKIE}=${encodeURIComponent(ids.join(","))}`,
+    `${OWN_STORES_COOKIE}=${ids.join(SEPARATOR)}`,
     "Path=/",
     `Max-Age=${KEEP_SECONDS}`,
     "SameSite=Lax",

@@ -5,7 +5,7 @@ describe("이 브라우저에서 관리하는 스토어 쿠키 (I-119)", () => {
   it("상용·staging에서는 손님 웹과 함께 읽는 picakes.com 쿠키로 적는다", () => {
     for (const host of ["seller.picakes.com", "seller-staging.picakes.com"]) {
       expect(buildOwnStoresCookie(["a", "b"], "", host)).toBe(
-        "picake_own_stores=a%2Cb; Path=/; Max-Age=15552000; SameSite=Lax; Domain=picakes.com; Secure",
+        "picake_own_stores=a.b; Path=/; Max-Age=15552000; SameSite=Lax; Domain=picakes.com; Secure",
       );
     }
   });
@@ -17,10 +17,10 @@ describe("이 브라우저에서 관리하는 스토어 쿠키 (I-119)", () => {
   });
 
   it("이미 적힌 스토어는 남기고 겹치지 않게, 열 개까지만 적는다", () => {
-    const value = (cookie: string) => decodeURIComponent(cookie.split(";")[0].split("=")[1]);
-    const current = "ph=1; picake_own_stores=old%2Ca";
-    expect(value(buildOwnStoresCookie(["a", "b"], current, "localhost"))).toBe("a,b,old");
+    const value = (cookie: string) => cookie.split(";")[0].split("=")[1];
+    const current = "ph=1; picake_own_stores=old.a";
+    expect(value(buildOwnStoresCookie(["a", "b"], current, "localhost"))).toBe("a.b.old");
     const many = Array.from({ length: 12 }, (_, i) => `s${i}`);
-    expect(value(buildOwnStoresCookie(many, current, "localhost")).split(",")).toHaveLength(10);
+    expect(value(buildOwnStoresCookie(many, current, "localhost")).split(".")).toHaveLength(10);
   });
 });
