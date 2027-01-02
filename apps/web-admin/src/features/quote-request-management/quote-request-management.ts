@@ -77,6 +77,8 @@ export interface AdminQuoteRequestDetailDto extends AdminQuoteRequestListItemDto
   photoDetails?: QuotePhotoDetail[];
   /** 요청서에 쓴 디자인 모음 번호 */
   designIds?: string[];
+  /** "다른 크기"에 손님이 직접 적은 글(옛 서버는 없음) */
+  sizeText?: string | null;
   requestNote: string | null;
   onlyDesignatedStores: boolean;
   areaName: string | null;
