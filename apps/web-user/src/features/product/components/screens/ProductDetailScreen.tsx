@@ -30,6 +30,8 @@ import {
 import { ProductDetailSkeleton } from "@/apps/web-user/common/components/skeleton/ProductDetailSkeleton";
 import { useStoreDetail } from "@/apps/web-user/features/store/hooks/queries/useStoreDetail";
 import { useStoreLinkVisit } from "@/apps/web-user/features/store/hooks/useStoreLinkVisit";
+import { useStoreVisit } from "@/apps/web-user/features/store/hooks/useStoreVisit";
+import { recordStoreVisit } from "@/apps/web-user/features/store/utils/store-visit.util";
 import { StoreInquiryFab } from "@/apps/web-user/features/store/components/StoreInquiryFab";
 import { buildQuoteNewHref } from "@/apps/web-user/features/quote/utils/quote-href.util";
 import { useAuthStore } from "@/apps/web-user/common/store/auth.store";
@@ -86,6 +88,8 @@ export default function ProductDetailScreen({
   );
   // 사장님이 보낸 상품 링크(?from=link)로 왔으면 그 가게 방문으로 남긴다(I-45)
   useStoreLinkVisit(data?.storeId);
+  // 사장님 통계 "상품 조회"(I-119)
+  useStoreVisit(data?.storeId, { id: productId, entryPoint });
 
   const [isLiked, setIsLiked] = useState(false);
   const isLikeLoading = isAddingLike || isRemovingLike;
@@ -106,6 +110,7 @@ export default function ProductDetailScreen({
   const handleReservationClick = () => {
     if (!data || isSalesStopped) return;
     trackEvent("engage_reservation", { product_id: productId, store_id: data.storeId });
+    recordStoreVisit(data.storeId, { kind: "REQUEST_START" });
     setIsBottomSheetOpen(true);
   };
 
@@ -158,6 +163,7 @@ export default function ProductDetailScreen({
       });
       return;
     }
+    recordStoreVisit(data.storeId, { kind: "REQUEST_START" });
     setResumeDraft(
       bookingToDraft(resolveBooking(bookingLink, data, storeDetail?.businessCalendar), data),
     );
@@ -338,6 +344,7 @@ export default function ProductDetailScreen({
                   productName: data.name,
                   photo: data.images[0],
                 })}
+                onClick={() => recordStoreVisit(data.storeId, { kind: "REQUEST_START" })}
               >
                 이 디자인으로 견적 받기
               </ButtonLink>

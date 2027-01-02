@@ -9,6 +9,7 @@ import type {
   CreateStoreEntryRequest,
   StoreEntryRequestExistsResponse,
 } from "@/apps/web-user/features/store/types/store-entry-request.type";
+import type { RecordStoreVisitRequest } from "@/apps/web-user/features/store/types/store-visit.type";
 import { MessageResponse } from "@/apps/web-user/common/types/api.type";
 
 export const storeApi = {
@@ -25,6 +26,10 @@ export const storeApi = {
   // 사장님이 보낸 링크로 들어온 방문 남기기(기획 I-45). 기기 임의 값만 보낸다
   recordLinkVisit: async (storeId: string, visitorKey: string): Promise<void> => {
     await consumerClient.post(`/store/${storeId}/link-visits`, { visitorKey });
+  },
+  // 스토어·상품 화면에서 한 일 남기기(사장님 통계, 기획 I-119)
+  recordVisit: async (storeId: string, visit: RecordStoreVisitRequest): Promise<void> => {
+    await consumerClient.post(`/store/${storeId}/visits`, visit);
   },
   // 서비스 가능 지역 조회
   getRegions: async (): Promise<StoreRegionsResponse> => {

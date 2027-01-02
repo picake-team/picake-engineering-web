@@ -24,6 +24,7 @@ import { LoadMoreSentinel } from "@/apps/web-seller/common/ui/LoadMoreSentinel";
 import { formatWon } from "@/apps/web-seller/common/utils/won.util";
 import { FilterSummaryBar } from "@/apps/web-seller/common/ui/FilterSummaryBar";
 import { FirstProductActions } from "@/apps/web-seller/features/product/components/FirstProductActions";
+import { ProductInterestLine } from "@/apps/web-seller/features/product/components/ProductInterestLine";
 import { useProductListState } from "@/apps/web-seller/features/product/hooks/useProductListState";
 import { smallPhotoUrl } from "@/apps/web-seller/common/utils/photo-url.util";
 
@@ -63,6 +64,7 @@ function ProductRow({
             ) : null}
             <b>{formatWon(product.salePrice)}</b>
           </span>
+          <ProductInterestLine product={product} />
           {product.visibilityStatus === EnableStatus.DISABLE ||
           product.enteredByOperator ||
           product.orderMethod === "QUOTE" ? (

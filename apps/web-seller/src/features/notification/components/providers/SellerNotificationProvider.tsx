@@ -199,8 +199,8 @@ export const SellerNotificationProvider: React.FC<{
         if (item.storeId !== storeId) {
           return;
         }
-        // 스토어 안내(정산 계좌가 바뀜 등)는 주문 알림 설정과 관계없이 띄운다 — 본인이 안 바꿨으면 바로 알아야 해서
-        const storeNotice = item.category === "STORE" || !item.orderId;
+        // 스토어 안내(정산 계좌가 바뀜 등 — 본인이 안 바꿨으면 바로 알아야 해서)와 주간 통계는 주문 알림 설정과 관계없이 띄운다
+        const aboutOrder = Boolean(item.orderId);
         // 이 화면에서 방금 바꾼 주문이면 "주문 상태가 변경되었습니다." 하나만 보이게
         if (item.orderId && wasOrderChangedHere(item.orderId)) {
           return;
@@ -210,11 +210,11 @@ export const SellerNotificationProvider: React.FC<{
           queryClient.getQueryData<SellerNotificationSettings>(
             notificationQueryKeys.prefs(storeId),
           ) ?? DEFAULT_SELLER_NOTIFICATION_SETTINGS;
-        if (!storeNotice && !prefs.orderNotificationsEnabled) {
+        if (aboutOrder && !prefs.orderNotificationsEnabled) {
           return;
         }
         useAlertStore.getState().addAlert({
-          severity: storeNotice ? "warning" : "info",
+          severity: item.category === "STORE" ? "warning" : "info",
           title: item.title,
           message: item.body,
           // 휴대폰 화면: 안내를 누르면 그 주문 상세로 바로 간다(알림 목록에서 누른 것과 같이 읽음 처리)
@@ -225,7 +225,7 @@ export const SellerNotificationProvider: React.FC<{
         });
         // 화면 안 알림 소리는 PC 화면에서만. 휴대폰 앱·휴대폰 화면은 휴대폰 알림 소리에 맡긴다
         // (앱 웹뷰는 누르는 순간이 아니면 소리를 막아 거의 울리지 않았다, 운영자 17차)
-        if (!storeNotice && prefs.orderNotificationSoundEnabled && !isPhoneOrApp()) {
+        if (aboutOrder && prefs.orderNotificationSoundEnabled && !isPhoneOrApp()) {
           playNotificationChime();
         }
         // PC 브라우저 알림(기획 I-54): 탭이 뒤에 있거나 다른 창을 보고 있으면 운영체제 알림으로도(앱만 뺀다)

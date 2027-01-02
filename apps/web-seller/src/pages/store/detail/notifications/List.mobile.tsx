@@ -1,6 +1,6 @@
 /**
- * 휴대폰 알림 목록 (SC-71, 홈 위쪽 종). 지금 스토어의 주문 알림을 최신순으로, 날짜로 묶어 계속 불러온다.
- * 안 읽은 알림은 굵게 + 주황 점. 누르면 읽음이 되고 그 주문 상세로.
+ * 휴대폰 알림 목록 (SC-71, 홈 위쪽 종). 지금 스토어의 알림(주문·스토어 안내·주간 통계)을 최신순으로, 날짜로 묶어 계속
+ * 불러온다. 안 읽은 알림은 굵게 + 주황 점. 누르면 읽음이 되고 그 알림이 가리키는 화면으로(sellerNotificationPath).
  */
 import React, { useMemo } from "react";
 import { useNavigate, useParams, useSearchParams } from "react-router-dom";

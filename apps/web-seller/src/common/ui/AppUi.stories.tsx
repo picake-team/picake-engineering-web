@@ -17,6 +17,7 @@ import { DateSheet } from "./DateSheet";
 import { DayMarks } from "@/apps/web-seller/common/ui/DayMarks";
 import { addDaysToKey, kstDateKey } from "../utils/kst-date.util";
 import {
+  FoldRow,
   GrayBand,
   GroupTitle,
   InfoRow,
@@ -365,6 +366,9 @@ export const 목록과_칸: Story = {
             trailing={<span className="text-sub text-ink-600">1.0.0</span>}
             divider={false}
           />
+          <FoldRow title="다시 온 손님" description="손님 15명 중 6명이 다시 주문했어요">
+            <InfoRow label="다시 주문한 손님" value="6명" />
+          </FoldRow>
         </div>
         <GrayBand />
         <GroupTitle action={<span className="text-sub text-ink-600">11월 6일(금)</span>}>

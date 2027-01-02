@@ -7,6 +7,7 @@ import {
   QuoteStickyBar,
 } from "@/apps/web-user/features/quote/components/entry/QuoteEntry";
 import { buildQuoteNewHref } from "@/apps/web-user/features/quote/utils/quote-href.util";
+import { recordStoreVisit } from "@/apps/web-user/features/store/utils/store-visit.util";
 
 /** 가게 상세 아래 칸(SC-13 3): 누르면 "이 가게에만 / 다른 가게에도"를 묻고 요청서를 연다 */
 export function StoreQuoteEntry({
@@ -35,7 +36,8 @@ export function StoreQuoteEntry({
         onClose={() => setOpen(false)}
         storeName={store.name}
         isUnlisted={false}
-        onSelect={(only) =>
+        onSelect={(only) => {
+          recordStoreVisit(store.id, { kind: "REQUEST_START" });
           router.push(
             buildQuoteNewHref("STORE", {
               storeId: store.id,
@@ -45,8 +47,8 @@ export function StoreQuoteEntry({
               lng: store.longitude,
               only: only ? 1 : undefined,
             }),
-          )
-        }
+          );
+        }}
       />
     </>
   );
