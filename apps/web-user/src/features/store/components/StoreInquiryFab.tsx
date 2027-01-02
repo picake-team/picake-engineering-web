@@ -17,7 +17,7 @@ export function hasVisibleStoreInquiry(store: StoreInfo): boolean {
 
 /**
  * 상품·가게 화면 오른쪽 아래에 떠 있는 문의 버튼(기획 I-01, 운영자 2026-11-19 "다-1").
- * 지름 48, 흰 바탕·옅은 테두리·그림자, 말풍선 아이콘 18·"문의" 11 굵게(아래 탭 글자와 같은 크기), 검정.
+ * 지름 48, 흰 바탕·옅은 테두리·그림자, 말풍선 아이콘 20(그림 원래 크기 — 18이면 오른쪽이 잘린다)·"문의" 11 굵게(아래 탭 글자와 같은 크기), 검정.
  * 누르면 지금의 "스토어 문의" 창. 사장님이 문의 방법을 모두 숨긴 가게는 버튼을 그리지 않는다.
  * `bottom`은 화면 아래에 붙은 버튼 줄·견적 칸 위로 띄울 거리(그 위 12px).
  */
@@ -50,7 +50,7 @@ export function StoreInquiryFab({
             onClick={() => setOpen(true)}
             className="pointer-events-auto flex h-[48px] w-[48px] flex-col items-center justify-center rounded-full border border-gray-100 bg-white text-gray-900 shadow-[0_2px_8px_rgba(0,0,0,0.12)] active:scale-95"
           >
-            <Icon name="chat" width={18} height={18} />
+            <Icon name="chat" width={20} height={20} />
             <span className="text-2xs font-bold leading-[13px]">문의</span>
           </button>
         </div>

@@ -13,7 +13,10 @@ import { ProductDetailDescriptionSection } from "@/apps/web-user/features/produc
 import { ProductDetailInformationNoticeSection } from "@/apps/web-user/features/product/components/sections/ProductDetailInformationNoticeSection";
 import { ProductDetailReviewSection } from "@/apps/web-user/features/product/components/sections/ProductDetailReviewSection";
 import { Tabs } from "@/apps/web-user/common/components/tabs/Tabs";
-import { ProductDetailSizeOptionSection } from "@/apps/web-user/features/product/components/sections/ProductDetailSizeOptionSection";
+import {
+  ProductDetailSizeOptionSection,
+  hasSizeOrOptionInfo,
+} from "@/apps/web-user/features/product/components/sections/ProductDetailSizeOptionSection";
 import { Icon } from "@/apps/web-user/common/components/icons";
 import { LikePop } from "@/apps/web-user/common/components/motion/LikePop";
 import { usePresence } from "@/apps/web-user/common/hooks/usePresence";
@@ -235,16 +238,23 @@ export default function ProductDetailScreen({
               />
             ),
           },
-          {
-            id: "size-flavor",
-            label: "사이즈·옵션",
-            content: (
-              <ProductDetailSizeOptionSection
-                cakeSizeOptions={data.cakeSizeOptions}
-                customOptions={data.customOptions}
-              />
-            ),
-          },
+          // 사이즈도 고르는 옵션도 없는 상품은 누르면 빈 화면이라 탭을 그리지 않는다
+          ...(hasSizeOrOptionInfo(data.cakeSizeOptions, data.customOptions)
+            ? [
+                {
+                  id: "size-flavor",
+                  label: "사이즈·옵션",
+                  content: (
+                    <ProductDetailSizeOptionSection
+                      salePrice={data.salePrice}
+                      isQuote={isQuote}
+                      cakeSizeOptions={data.cakeSizeOptions}
+                      customOptions={data.customOptions}
+                    />
+                  ),
+                },
+              ]
+            : []),
           {
             id: "review",
             label: `후기 ${reviewData?.meta.totalItems ?? 0}`,

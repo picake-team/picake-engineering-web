@@ -1,12 +1,6 @@
 "use client";
 
-import { useRef } from "react";
-import {
-  Accordion,
-  AccordionItem,
-  AccordionTrigger,
-  AccordionContent,
-} from "@/apps/web-user/common/components/accordions/Accordion";
+import { ProductDetailSubTitle } from "../common/ProductDetailSubTitle";
 import { Product } from "@/apps/web-user/features/product/types/product.type";
 import { RefundPolicyBox } from "@/apps/web-user/features/store/components/RefundPolicyBox";
 
@@ -14,29 +8,15 @@ interface ProductDetailInformationNoticeSectionProps {
   product: Product;
 }
 
-interface NoticeItem {
-  label: string;
-  value: string;
-}
-
+/**
+ * 상품 상세의 '이용안내' 탭: 사장님이 적은 상품 정보(원산지 등)와 환불 규정을 접지 않고 바로 보인다.
+ * 상품 번호와 제품명은 뺐다 — 번호는 우리끼리 쓰는 값이고, 이름은 화면 맨 위 제목과 같다(운영자 2027-01-02)
+ */
 export function ProductDetailInformationNoticeSection({
   product,
 }: ProductDetailInformationNoticeSectionProps) {
-  const noticeInfoRef = useRef<HTMLDivElement>(null);
-  const cancellationRef = useRef<HTMLDivElement>(null);
-
-  const handleValueChange = (value: string) => {
-    if (!value) return;
-
-    setTimeout(() => {
-      const targetRef = value === "notice-info" ? noticeInfoRef : cancellationRef;
-      targetRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
-    }, 100);
-  };
-
-  const noticeItems: NoticeItem[] = [
-    { label: "상품번호", value: product.id },
-    { label: "제품명", value: product.name },
+  // 판매자가 적은 항목만 보여 준다 (고시는 원산지만 필수, 나머지는 선택)
+  const noticeItems = [
     { label: "식품의 유형", value: product.productNoticeFoodType },
     { label: "제조사", value: product.productNoticeProducer },
     { label: "원산지", value: product.productNoticeOrigin },
@@ -51,40 +31,35 @@ export function ProductDetailInformationNoticeSection({
     { label: "유전자변형식품에 해당하는 경우", value: product.productNoticeGmoNotice },
     { label: "수입식품의 경우", value: product.productNoticeImportNotice },
     { label: "고객센터", value: product.productNoticeCustomerService },
-    // 판매자가 적은 항목만 보여 준다 (고시는 원산지만 필수, 나머지는 선택)
   ].filter((item) => item.value?.trim());
 
   return (
-    <div>
-      <Accordion type="single" collapsible onValueChange={handleValueChange}>
-        <AccordionItem
-          ref={noticeInfoRef}
-          value="notice-info"
-          style={{ border: "none", scrollMarginTop: "52px" }}
-        >
-          <AccordionTrigger className="py-[16px]">상품 정보</AccordionTrigger>
-          <AccordionContent>
-            <div className="flex flex-col gap-[12px] py-[12px] px-[16px] text-[13px] bg-gray-50 rounded-lg">
-              {noticeItems.map((item, index) => (
-                <div key={index} className="flex flex-col gap-[2px]">
-                  <p className="text-gray-500">{item.label}</p>
-                  <p className="text-gray-900">{item.value}</p>
-                </div>
-              ))}
-            </div>
-          </AccordionContent>
-        </AccordionItem>
-        <AccordionItem
-          ref={cancellationRef}
-          value="cancellation-refund"
-          style={{ border: "none", scrollMarginTop: "52px" }}
-        >
-          <AccordionTrigger className="py-[16px]">취소 및 환불</AccordionTrigger>
-          <AccordionContent>
-            <RefundPolicyBox policy={product.storeRefundCancellationPolicy} />
-          </AccordionContent>
-        </AccordionItem>
-      </Accordion>
+    <div className="flex flex-col gap-[24px]">
+      {noticeItems.length > 0 && (
+        <div>
+          <ProductDetailSubTitle>상품 정보</ProductDetailSubTitle>
+          {/* 아래 환불 규정 표(RefundPolicyBox)와 같은 모양 */}
+          <dl className="overflow-hidden rounded-lg border border-gray-100 bg-white">
+            {noticeItems.map(({ label, value }) => (
+              <div
+                key={label}
+                className="flex border-b border-gray-100 text-2sm text-gray-900 last:border-b-0"
+              >
+                <dt className="flex w-[110px] shrink-0 items-center break-keep border-r border-gray-100 px-4 py-3 text-gray-500">
+                  {label}
+                </dt>
+                <dd className="min-w-0 whitespace-pre-line px-4 py-3 [overflow-wrap:anywhere] [word-break:keep-all]">
+                  {value}
+                </dd>
+              </div>
+            ))}
+          </dl>
+        </div>
+      )}
+      <div>
+        <ProductDetailSubTitle>취소 및 환불</ProductDetailSubTitle>
+        <RefundPolicyBox policy={product.storeRefundCancellationPolicy} />
+      </div>
     </div>
   );
 }

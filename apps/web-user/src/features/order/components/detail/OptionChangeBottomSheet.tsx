@@ -214,6 +214,7 @@ export function OptionChangeBottomSheet({
         <ReservationOptionsView
           hideDatePicker
           selectedDate={null}
+          salePrice={product.salePrice}
           sizeOptions={sizeOptions}
           customOptions={customOptions}
           selectedSizeId={selectedSizeId}
