@@ -5,9 +5,9 @@ import { useSearchParams, useRouter } from "next/navigation";
 import { Icon } from "@/apps/web-user/common/components/icons";
 import { PATHS } from "@/apps/web-user/common/constants/paths.constant";
 import { MapPickupDateBottomSheet } from "@/apps/web-user/features/store/components/map/MapPickupDateBottomSheet";
+import { MapPickupInlineChip } from "@/apps/web-user/features/store/components/map/MapTopSearchBar";
 import {
   buildMapPageUrl,
-  formatMapPickupFilterInline,
   mapPickupFilterToStoreListQuery,
   parseMapPickupFilterFromUrlSearchParams,
   MAP_PICKUP_URL_DATE_KEY,
@@ -206,23 +206,10 @@ export default function MapSearchPage() {
             )}
             <div className="h-3 w-px shrink-0 bg-gray-100" aria-hidden />
             {pickupFilter != null ? (
-              <button
-                type="button"
+              <MapPickupInlineChip
+                filter={pickupFilter}
                 onClick={() => setPickupCalendarOpen(true)}
-                className="max-w-[min(100%,200px)] shrink-0 truncate border-0 p-0 text-left"
-                style={{
-                  borderRadius: 4,
-                  padding: "2px 4px",
-                  background: "#FFEFEB",
-                  fontWeight: 700,
-                  fontSize: 11,
-                  lineHeight: "140%",
-                  color: "#FF653E",
-                }}
-                aria-label="픽업 날짜 변경"
-              >
-                {formatMapPickupFilterInline(pickupFilter)}
-              </button>
+              />
             ) : (
               <button
                 type="button"

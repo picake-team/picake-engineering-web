@@ -8,6 +8,7 @@ import { ReserveCakeSection } from "@/apps/web-user/features/home/components/Hom
 import { NamedStoreRows } from "@/apps/web-user/features/search/components/NamedStoreRows";
 import { SearchProductListSection } from "@/apps/web-user/features/product/components/sections/SearchProductListSection";
 import { SearchStoreListSection } from "@/apps/web-user/features/store/components/sections/SearchStoreListSection";
+import { PICKED_CLASS } from "@/apps/web-user/common/constants/picked.constant";
 import { Icon } from "@/apps/web-user/common/components/icons";
 import {
   SearchFilterSheet,
@@ -420,7 +421,7 @@ export default function SearchPage() {
               aria-label="필터"
               aria-pressed={isFilterActive}
               className={`flex items-center justify-center w-[36px] h-[36px] shrink-0 border rounded-full ${
-                isFilterActive ? "bg-primary-50 border-primary-100" : "bg-white border-gray-100"
+                isFilterActive ? PICKED_CLASS : "bg-white border-gray-100"
               }`}
             >
               <Icon
@@ -443,9 +444,7 @@ export default function SearchPage() {
                     setActiveTab(key as "product" | "store" | "design");
                   }}
                   className={`flex-1 h-[36px] text-sm border rounded-full ${
-                    activeTab === key
-                      ? "text-primary bg-primary-50 border-primary-100"
-                      : "text-gray-400 bg-white border-gray-100"
+                    activeTab === key ? PICKED_CLASS : "text-gray-400 bg-white border-gray-100"
                   }`}
                 >
                   {label}

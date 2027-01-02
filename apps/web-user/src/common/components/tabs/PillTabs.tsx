@@ -1,5 +1,7 @@
 "use client";
 
+import { PICKED_CLASS } from "@/apps/web-user/common/constants/picked.constant";
+
 export interface PillTab {
   id: string;
   label: string;
@@ -23,10 +25,10 @@ export function PillTabs({ tabs, activeTab, onChange }: PillTabsProps) {
           <button
             type="button"
             onClick={() => onChange(tab.id)}
-            className={`px-[12px] py-[6px] rounded-full text-sm font-medium transition-colors ${
+            className={`px-[12px] py-[6px] border rounded-full text-sm transition-colors ${
               activeTab === tab.id
-                ? "bg-primary-50 border border-primary-100 text-primary"
-                : "bg-white border border-gray-100 text-gray-900"
+                ? PICKED_CLASS
+                : "bg-white border-gray-100 font-medium text-gray-900"
             }`}
           >
             {tab.label}

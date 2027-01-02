@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { PICKED_CLASS } from "@/apps/web-user/common/constants/picked.constant";
 import { cutText } from "@/apps/web-user/common/utils/cut-text.util";
 import { BottomSheet } from "@/apps/web-user/common/components/bottom-sheets/BottomSheet";
 import { Button } from "@/apps/web-user/common/components/buttons/Button";
@@ -146,9 +147,7 @@ export function ChatReportSheet({
             onClick={() => setReason(r.value)}
             className={cn(
               "flex h-[44px] items-center rounded-full border px-[16px] text-sm",
-              reason === r.value
-                ? "border-primary-100 bg-primary-50 font-bold text-primary"
-                : "border-gray-100 bg-white text-gray-700",
+              reason === r.value ? PICKED_CLASS : "border-gray-100 bg-white text-gray-700",
             )}
           >
             {r.label}

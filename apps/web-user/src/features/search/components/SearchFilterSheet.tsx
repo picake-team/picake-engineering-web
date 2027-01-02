@@ -1,5 +1,6 @@
 "use client";
 
+import { PICKED_CLASS } from "@/apps/web-user/common/constants/picked.constant";
 import { CheckboxMark } from "@/apps/web-user/common/components/inputs/Checkbox";
 import { useState, useEffect } from "react";
 import { BottomSheet } from "@/apps/web-user/common/components/bottom-sheets/BottomSheet";
@@ -195,9 +196,7 @@ export function SearchFilterSheet({
                 type="button"
                 onClick={() => setDraftSortBy(key)}
                 className={`flex-1 h-[36px] text-sm border rounded-full ${
-                  draftSortBy === key
-                    ? "text-primary bg-primary-50 border-primary-100 font-bold"
-                    : "text-gray-900 bg-white border-gray-100"
+                  draftSortBy === key ? PICKED_CLASS : "text-gray-900 bg-white border-gray-100"
                 }`}
               >
                 {label}

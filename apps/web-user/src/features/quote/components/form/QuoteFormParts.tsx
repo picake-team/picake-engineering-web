@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, type ReactNode } from "react";
+import { PICKED_CLASS } from "@/apps/web-user/common/constants/picked.constant";
 import { Icon } from "@/apps/web-user/common/components/icons";
 import { BottomSheet } from "@/apps/web-user/common/components/bottom-sheets/BottomSheet";
 import { Button } from "@/apps/web-user/common/components/buttons/Button";
@@ -95,7 +96,7 @@ export function NoticeBox({
   );
 }
 
-/** 고르는 둥근 칸(검색 "정렬 및 필터"의 칸, 고르면 연한 주황) */
+/** 고르는 둥근 칸(검색 "정렬 및 필터"의 칸과 같은 모양) */
 export function Pill({
   selected,
   onClick,
@@ -114,9 +115,7 @@ export function Pill({
       onClick={onClick}
       className={cn(
         "flex h-[36px] items-center justify-center rounded-full border px-[14px] text-sm",
-        selected
-          ? "border-primary-100 bg-primary-50 font-bold text-primary"
-          : "border-gray-100 bg-white text-gray-700",
+        selected ? PICKED_CLASS : "border-gray-100 bg-white text-gray-700",
         className,
       )}
     >
