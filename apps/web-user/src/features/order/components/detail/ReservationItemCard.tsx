@@ -140,7 +140,7 @@ export function ReservationItemCard({
               <p className="text-xs text-gray-500">사이즈</p>
               <div className="flex items-center justify-between text-2sm text-gray-900">
                 <span>{item.sizeDisplayName}</span>
-                <span>+{item.sizePrice?.toLocaleString()}원</span>
+                {(item.sizePrice ?? 0) > 0 && <span>+{item.sizePrice?.toLocaleString()}원</span>}
               </div>
             </div>
           )}
