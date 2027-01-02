@@ -17,27 +17,38 @@ export const CRAWL_DISALLOWED_PATHS = [
 export const SITEMAP_PAGE_SIZE = 100;
 export const SITEMAP_MAX_PAGES = 50;
 
-interface BuildRobotsInput {
+interface BuildRobotsTxtInput {
   isProduction: boolean;
   baseUrl: string;
+  /** 사이트 주인을 확인하는 줄(다음 웹마스터도구). 맨 아래에 그대로 넣는다 */
+  ownerLine?: string;
 }
 
 /**
- * robots.txt 규칙
+ * robots.txt 글
  * - 상용: 모든 크롤러(AI 크롤러 포함) 허용, 비공개 경로만 차단하고 sitemap 안내
  * - 그 외(검증·개발): 열어 두고 sitemap은 알리지 않는다. 검색에서 빼는 일은 next.config.ts의
  *   X-Robots-Tag: noindex 헤더가 한다. robots.txt로 막으면 구글이 그 헤더를 읽지 못해
  *   예전에 모은 테스트 가게가 검색에 계속 남는다(2026-11-17 staging 테스트 가게 노출)
+ *
+ * 글로 직접 만드는 까닭: Next의 robots.ts는 `#`로 시작하는 줄을 쓰지 못하는데,
+ * 다음 웹마스터도구는 맨 아래의 그 줄로 사이트 주인을 확인한다.
  */
-export function buildRobots({ isProduction, baseUrl }: BuildRobotsInput): MetadataRoute.Robots {
+export function buildRobotsTxt({ isProduction, baseUrl, ownerLine }: BuildRobotsTxtInput): string {
   if (!isProduction) {
-    return { rules: { userAgent: "*", allow: "/" } };
+    return "User-Agent: *\nAllow: /\n";
   }
 
-  return {
-    rules: { userAgent: "*", allow: "/", disallow: CRAWL_DISALLOWED_PATHS },
-    sitemap: `${baseUrl}/sitemap.xml`,
-  };
+  const lines = [
+    "User-Agent: *",
+    "Allow: /",
+    ...CRAWL_DISALLOWED_PATHS.map((path) => `Disallow: ${path}`),
+    "",
+    `Sitemap: ${baseUrl}/sitemap.xml`,
+  ];
+  if (ownerLine) lines.push("", ownerLine);
+
+  return `${lines.join("\n")}\n`;
 }
 
 export interface SitemapSourceItem {

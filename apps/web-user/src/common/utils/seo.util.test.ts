@@ -2,30 +2,41 @@ import { describe, expect, it, vi } from "vitest";
 
 import {
   CRAWL_DISALLOWED_PATHS,
-  buildRobots,
+  buildRobotsTxt,
   buildSitemapEntries,
   collectAllPages,
 } from "./seo.util";
 
 const BASE_URL = "https://picakes.com";
 
-describe("buildRobots", () => {
-  it("상용에서는 모든 크롤러를 허용하고 비공개 경로만 차단한다", () => {
-    const robots = buildRobots({ isProduction: true, baseUrl: BASE_URL });
+describe("buildRobotsTxt", () => {
+  it("상용에서는 모든 크롤러를 허용하고 비공개 경로만 차단하고 sitemap을 알린다", () => {
+    const lines = buildRobotsTxt({ isProduction: true, baseUrl: BASE_URL }).split("\n");
 
-    expect(robots.rules).toEqual({
-      userAgent: "*",
-      allow: "/",
-      disallow: CRAWL_DISALLOWED_PATHS,
-    });
-    expect(robots.sitemap).toBe("https://picakes.com/sitemap.xml");
+    expect(lines.slice(0, 2)).toEqual(["User-Agent: *", "Allow: /"]);
+    expect(lines.filter((line) => line.startsWith("Disallow: "))).toEqual(
+      CRAWL_DISALLOWED_PATHS.map((path) => `Disallow: ${path}`),
+    );
+    expect(lines).toContain("Sitemap: https://picakes.com/sitemap.xml");
+    expect(lines.some((line) => line.startsWith("#"))).toBe(false);
   });
 
-  it("상용이 아니면 열어 두되(noindex 헤더를 읽게) sitemap을 알리지 않는다", () => {
-    const robots = buildRobots({ isProduction: false, baseUrl: BASE_URL });
+  it("사이트 주인을 확인하는 줄은 맨 아래에 그대로 넣는다", () => {
+    const ownerLine = "#DaumWebMasterTool:0123abcd:AbCd+/==";
+    const text = buildRobotsTxt({ isProduction: true, baseUrl: BASE_URL, ownerLine });
 
-    expect(robots.rules).toEqual({ userAgent: "*", allow: "/" });
-    expect(robots.sitemap).toBeUndefined();
+    expect(text.endsWith(`\n${ownerLine}\n`)).toBe(true);
+    expect(text).toContain("Sitemap: https://picakes.com/sitemap.xml\n");
+  });
+
+  it("상용이 아니면 열어 두되(noindex 헤더를 읽게) sitemap과 확인 줄을 넣지 않는다", () => {
+    const text = buildRobotsTxt({
+      isProduction: false,
+      baseUrl: BASE_URL,
+      ownerLine: "#DaumWebMasterTool:0123abcd:AbCd+/==",
+    });
+
+    expect(text).toBe("User-Agent: *\nAllow: /\n");
   });
 
   it("공개 페이지(홈·상품·스토어)는 차단 목록에 없다", () => {
