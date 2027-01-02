@@ -2,11 +2,13 @@ import { storeApi } from "@/apps/web-user/features/store/apis/store.api";
 import { productApi } from "@/apps/web-user/features/product/apis/product.api";
 import { SalesStatus } from "@/apps/web-user/features/product/types/product.type";
 import { quoteLocalApi } from "@/apps/web-user/features/quote/apis/quote.api";
+import type { QuoteDraftStore } from "@/apps/web-user/features/quote/store/quote-draft.store";
 import type { QuoteAreaOption } from "@/apps/web-user/features/quote/types/quote.type";
 import { pickArea } from "@/apps/web-user/features/quote/utils/area-from-place.util";
 import {
   fillProduct,
   fillStore,
+  toDraftStore,
   type QuoteLink,
 } from "@/apps/web-user/features/quote/utils/quote-link.util";
 
@@ -35,6 +37,16 @@ async function lookUpTarget(link: QuoteLink): Promise<QuoteLink> {
   if (!store) return { ...link, issue: "targetFailed" };
   if (store.acceptsReservations === false) return { ...link, issue: "targetClosed" };
   return fillStore(link, store);
+}
+
+/**
+ * 주소에 적힌 이름 그대로 연 가게를 번호로 다시 찾는다(이미 번호로 찾은 가게면 null). 주소는 누구나 꾸밀 수 있어,
+ * 다른 가게 이름을 적어 두면 손님은 그 가게에 보내는 줄 안다
+ */
+export async function lookUpWrittenStore(link: QuoteLink): Promise<QuoteDraftStore | null> {
+  const storeId = link.init.stores?.[0]?.storeId;
+  if (!storeId || link.storeId || link.productId) return null;
+  return orNull(storeApi.getDetail(storeId).then(toDraftStore), TARGET_LIMIT_MS);
 }
 
 /**

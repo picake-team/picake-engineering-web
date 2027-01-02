@@ -94,6 +94,7 @@ function AiConnectContent() {
       </dl>
 
       <p className="mt-6 break-keep text-2sm text-gray-500">
+        {!app.isLocal && `${appName}에서 직접 연결을 누른 게 아니면 취소해 주세요. `}
         견적 요청이나 예약을 보내면 이름과 휴대폰 번호가 그 가게에 전달돼요. 연결하지 않아도
         픽케이크는 그대로 쓸 수 있어요.
       </p>

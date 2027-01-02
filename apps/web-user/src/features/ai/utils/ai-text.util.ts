@@ -2,7 +2,12 @@ import { formatStoreArea } from "@/apps/web-user/common/utils/address.util";
 import { calculateDistance, formatDistance } from "@/apps/web-user/common/utils/distance.util";
 import { toAbsoluteUrl, toMetaDescription } from "@/apps/web-user/common/utils/metadata.util";
 import type { AiLinks } from "@/apps/web-user/features/ai/utils/ai-link.util";
-import { bullets, joinText, sections } from "@/apps/web-user/features/ai/utils/markdown.util";
+import {
+  bullets,
+  joinText,
+  sections,
+  shopText,
+} from "@/apps/web-user/features/ai/utils/markdown.util";
 import type { Design } from "@/apps/web-user/features/design/types/design.type";
 import { designCaption, designImageSrc } from "@/apps/web-user/features/design/utils/design.util";
 import {
@@ -34,7 +39,7 @@ import { getEffectiveSeoulDayOpenMinuteRange } from "@/apps/web-user/features/st
 /**
  * AI에게 주는 상품·가게·디자인 글(짧은 마크다운). 값은 화면에 보이는 것만 쓴다 —
  * 전화·카톡·인스타와 상품 고시의 사업장 주소·고객센터 번호는 넣지 않고 "가게 화면의 문의 버튼"으로 안내한다.
- * 가게가 쓴 글(소개·설명)은 가게 말임을 밝힌다. 답 하나는 24,000자를 넘지 않는다(카카오 PlayMCP 기준)
+ * 가게가 쓴 글(소개·설명·규정)은 표시로 싼다(shopText). 답 하나는 24,000자를 넘지 않는다(카카오 PlayMCP 기준)
  */
 
 const LIST_DESCRIPTION_MAX = 80;
@@ -142,9 +147,10 @@ function optionText(option: CustomOption, sizes: Product["cakeSizeOptions"]): st
 /** 사장님이 직접 적은 글이 있으면 그 글이 규정이고, 없으면 날짜마다 정한 줄 */
 export function refundRulesText(policy: RefundCancellationPolicy | undefined): string {
   const rules = visibleRefundRules(policy).map(
-    (r) => `${formatRefundRulePeriodLabel(r.daysBeforePickup)}: ${r.refundDescription.trim()}`,
+    (r) =>
+      `${formatRefundRulePeriodLabel(r.daysBeforePickup)}: ${shopText(r.refundDescription.trim())}`,
   );
-  return bullets(refundPolicyText(policy)) || bullets(...rules);
+  return bullets(shopText(refundPolicyText(policy))) || bullets(...rules);
 }
 
 function refundText(policy: RefundCancellationPolicy | undefined): string {
@@ -179,8 +185,8 @@ export function cakeDetailText(cake: Product, links: AiLinks): string {
     )}`,
     sizes.length && `## 크기\n${bullets(...sizeTexts)}`,
     options.length && `## 옵션\n${bullets(...options.map((o) => optionText(o, sizes)))}`,
-    description && `## 가게가 쓴 설명\n${description}`,
-    guide && `## 가게의 주문 안내\n${guide}`,
+    description && `## 가게가 쓴 설명\n${shopText(description)}`,
+    guide && `## 가게의 주문 안내\n${shopText(guide)}`,
     refundText(cake.storeRefundCancellationPolicy),
     cake.images.length && `## 사진\n${bullets(...cake.images.slice(0, DETAIL_PHOTOS))}`,
     isQuote
@@ -198,7 +204,7 @@ export function shopItemText(shop: StoreInfo, links: AiLinks, near?: Partial<Coo
       shop.minProductPrice !== null && `${shop.minProductPrice.toLocaleString()}원부터`,
       reviewText(shop),
     ),
-    intro && `가게 소개: ${intro}`,
+    intro && `가게 소개: ${shopText(intro)}`,
     `shop_id: ${shop.id}`,
     links.shop(shop.id),
   )}`;
@@ -286,7 +292,7 @@ export function shopDetailText(
       `shop_id: ${shop.id}`,
       `가게 화면: ${links.shop(shop.id)} (가게에 문의하려면 이 화면의 "문의" 버튼)`,
     )}`,
-    intro && `## 가게가 쓴 소개\n${intro}`,
+    intro && `## 가게가 쓴 소개\n${shopText(intro)}`,
     shop.businessCalendar && `## 픽업할 수 있는 때\n${openHoursText(shop.businessCalendar, today)}`,
     refundText(shop.refundCancellationPolicy),
     cakes.length && sections("## 케이크", ...cakes.map((c) => cakeItemText(c, links))),

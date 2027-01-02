@@ -112,6 +112,7 @@ function AiConnectContent() {
       </dl>
 
       <p className="mt-5 text-caption text-ink-600">
+        {!app.isLocal && `${appName}에서 직접 연결을 누른 게 아니면 취소해 주세요. `}
         손님이 쓴 글은 주문을 처리하는 데만 써 주세요. 연결하지 않아도 픽케이크는 그대로 쓸 수
         있어요.
       </p>
