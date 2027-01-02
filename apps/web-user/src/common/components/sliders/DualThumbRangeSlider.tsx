@@ -1,8 +1,10 @@
 "use client";
 
-import { useState, useEffect, useRef, useCallback } from "react";
+import { useState, useEffect, useRef } from "react";
 
 const THUMB_WIDTH_PX = 24;
+/** 손가락이 이만큼 움직이기 전에 떼면 누른 것, 그 뒤에는 옆으로 더 많이 갔을 때만 끄는 것으로 본다 */
+const DRAG_START_PX = 6;
 
 const THUMB_CSS = `
   .dual-thumb-range-slider-thumb::-webkit-slider-thumb {
@@ -59,7 +61,13 @@ export function DualThumbRangeSlider({
 }: DualThumbRangeSliderProps) {
   const trackRef = useRef<HTMLDivElement>(null);
   const [trackWidth, setTrackWidth] = useState(0);
-  const activeThumbRef = useRef<"min" | "max" | null>(null);
+  const dragRef = useRef<{
+    pointerId: number;
+    thumb: "min" | "max";
+    startX: number;
+    startY: number;
+    dragging: boolean;
+  } | null>(null);
 
   useEffect(() => {
     const el = trackRef.current;
@@ -70,151 +78,84 @@ export function DualThumbRangeSlider({
     return () => ro.disconnect();
   }, []);
 
-  const thumbLeftPercent = useCallback(
-    (value: number): number => {
-      if (trackWidth <= 0) {
-        return ((value - min) / (max - min)) * 100;
-      }
-      const range = max - min;
-      const fraction = (value - min) / range;
-      const centerPx = THUMB_WIDTH_PX / 2 + fraction * (trackWidth - THUMB_WIDTH_PX);
-      return (centerPx / trackWidth) * 100;
-    },
-    [trackWidth, min, max],
-  );
+  const thumbLeftPercent = (value: number): number => {
+    const fraction = (value - min) / (max - min);
+    if (trackWidth <= 0) return fraction * 100;
+    const centerPx = THUMB_WIDTH_PX / 2 + fraction * (trackWidth - THUMB_WIDTH_PX);
+    return (centerPx / trackWidth) * 100;
+  };
 
-  const clientXToValue = useCallback(
-    (clientX: number): number => {
-      const el = trackRef.current;
-      if (!el) return min;
-      const rect = el.getBoundingClientRect();
-      const x = clientX - rect.left;
-      const fraction = Math.max(0, Math.min(1, x / rect.width));
-      const value = Math.round(min + fraction * (max - min));
-      return Math.max(min, Math.min(max, value));
-    },
-    [min, max],
-  );
+  const clientXToValue = (clientX: number): number => {
+    const rect = trackRef.current?.getBoundingClientRect();
+    if (!rect) return min;
+    const fraction = Math.max(0, Math.min(1, (clientX - rect.left) / rect.width));
+    return Math.round(min + fraction * (max - min));
+  };
 
-  const getThumbAt = useCallback(
-    (clientX: number): "min" | "max" => {
-      const el = trackRef.current;
-      if (!el) return "min";
-      const rect = el.getBoundingClientRect();
-      const x = clientX - rect.left;
-      const minCenterPx = (thumbLeftPercent(valueMin) / 100) * rect.width;
-      const maxCenterPx = (thumbLeftPercent(valueMax) / 100) * rect.width;
-      return x < (minCenterPx + maxCenterPx) / 2 ? "min" : "max";
-    },
-    [valueMin, valueMax, thumbLeftPercent],
-  );
+  const thumbAt = (clientX: number): "min" | "max" => {
+    const rect = trackRef.current?.getBoundingClientRect();
+    if (!rect) return "min";
+    const middle = (thumbLeftPercent(valueMin) + thumbLeftPercent(valueMax)) / 2;
+    return clientX - rect.left < (middle / 100) * rect.width ? "min" : "max";
+  };
 
-  const applyValueAt = useCallback(
-    (clientX: number) => {
-      if (activeThumbRef.current === null) return;
-      const value = clientXToValue(clientX);
-      if (activeThumbRef.current === "min") {
-        onMinChange(Math.max(min, Math.min(value, valueMax)));
-      } else {
-        onMaxChange(Math.max(valueMin, Math.min(value, max)));
-      }
-    },
-    [min, max, valueMin, valueMax, clientXToValue, onMinChange, onMaxChange],
-  );
+  const moveTo = (thumb: "min" | "max", clientX: number) => {
+    const value = clientXToValue(clientX);
+    if (thumb === "min") onMinChange(Math.min(value, valueMax));
+    else onMaxChange(Math.max(value, valueMin));
+  };
 
-  const handlePointerDown = useCallback(
-    (e: React.PointerEvent) => {
-      e.preventDefault();
-      const thumb = getThumbAt(e.clientX);
-      activeThumbRef.current = thumb;
-      const value = clientXToValue(e.clientX);
-      if (thumb === "min") {
-        onMinChange(Math.min(value, valueMax));
-      } else {
-        onMaxChange(Math.max(value, valueMin));
-      }
-      (e.target as HTMLElement).setPointerCapture?.(e.pointerId);
-    },
-    [valueMin, valueMax, getThumbAt, clientXToValue, onMinChange, onMaxChange],
-  );
-
-  const handlePointerMove = useCallback(
-    (e: React.PointerEvent) => {
-      if (activeThumbRef.current === null) return;
-      applyValueAt(e.clientX);
-    },
-    [applyValueAt],
-  );
-
-  const handlePointerUp = useCallback((e: React.PointerEvent) => {
-    activeThumbRef.current = null;
-    (e.target as HTMLElement).releasePointerCapture?.(e.pointerId);
-  }, []);
-
-  const overlayRef = useRef<HTMLDivElement>(null);
-  const applyValueAtRef = useRef(applyValueAt);
-  const getThumbAtRef = useRef(getThumbAt);
-  const clientXToValueRef = useRef(clientXToValue);
-  const onMinChangeRef = useRef(onMinChange);
-  const onMaxChangeRef = useRef(onMaxChange);
-  const valueMinRef = useRef(valueMin);
-  const valueMaxRef = useRef(valueMax);
-  const minRef = useRef(min);
-  const maxRef = useRef(max);
-
-  applyValueAtRef.current = applyValueAt;
-  getThumbAtRef.current = getThumbAt;
-  clientXToValueRef.current = clientXToValue;
-  onMinChangeRef.current = onMinChange;
-  onMaxChangeRef.current = onMaxChange;
-  valueMinRef.current = valueMin;
-  valueMaxRef.current = valueMax;
-  minRef.current = min;
-  maxRef.current = max;
-
-  /** React touch 핸들러는 passive라 preventDefault 불가 → 네이티브 리스너로 스크롤·시트 드래그 전파 차단 */
-  useEffect(() => {
-    const el = overlayRef.current;
-    if (!el) return;
-
-    const onTouchStart = (e: TouchEvent) => {
-      if (e.touches.length !== 1) return;
-      e.stopPropagation();
-      const clientX = e.touches[0]!.clientX;
-      const thumb = getThumbAtRef.current(clientX);
-      activeThumbRef.current = thumb;
-      const value = clientXToValueRef.current(clientX);
-      if (thumb === "min") {
-        onMinChangeRef.current(Math.min(value, valueMaxRef.current));
-      } else {
-        onMaxChangeRef.current(Math.max(value, valueMinRef.current));
-      }
+  /**
+   * 마우스는 누르자마자, 손가락은 옆으로 끌거나 제자리에서 뗄 때만 값을 바꾼다. 위아래로 밀면 화면이 움직이고
+   * (touch-action: pan-y) 값은 그대로다 — 손을 대기만 해도 값이 바뀌어, 창을 밀다가 가격이 바뀌었다(2027-01-02)
+   */
+  const onPointerDown = (e: React.PointerEvent) => {
+    e.stopPropagation();
+    if (e.button !== 0) return;
+    const thumb = thumbAt(e.clientX);
+    const dragging = e.pointerType === "mouse";
+    dragRef.current = {
+      pointerId: e.pointerId,
+      thumb,
+      startX: e.clientX,
+      startY: e.clientY,
+      dragging,
     };
+    if (!dragging) return;
+    e.preventDefault();
+    e.currentTarget.setPointerCapture(e.pointerId);
+    moveTo(thumb, e.clientX);
+  };
 
-    const onTouchMove = (e: TouchEvent) => {
-      if (e.touches.length !== 1 || activeThumbRef.current === null) return;
-      e.preventDefault();
-      e.stopPropagation();
-      applyValueAtRef.current(e.touches[0]!.clientX);
-    };
+  const onPointerMove = (e: React.PointerEvent) => {
+    e.stopPropagation();
+    const drag = dragRef.current;
+    if (drag?.pointerId !== e.pointerId) return;
+    if (!drag.dragging) {
+      const dx = Math.abs(e.clientX - drag.startX);
+      const dy = Math.abs(e.clientY - drag.startY);
+      if (Math.max(dx, dy) < DRAG_START_PX) return;
+      if (dy >= dx) {
+        dragRef.current = null;
+        return;
+      }
+      drag.dragging = true;
+    }
+    moveTo(drag.thumb, e.clientX);
+  };
 
-    const onTouchEnd = (e: TouchEvent) => {
-      e.stopPropagation();
-      activeThumbRef.current = null;
-    };
+  const onPointerUp = (e: React.PointerEvent) => {
+    e.stopPropagation();
+    const drag = dragRef.current;
+    if (drag?.pointerId !== e.pointerId) return;
+    dragRef.current = null;
+    if (!drag.dragging) moveTo(drag.thumb, e.clientX);
+  };
 
-    el.addEventListener("touchstart", onTouchStart, { passive: true });
-    el.addEventListener("touchmove", onTouchMove, { passive: false });
-    el.addEventListener("touchend", onTouchEnd, { passive: true });
-    el.addEventListener("touchcancel", onTouchEnd, { passive: true });
-
-    return () => {
-      el.removeEventListener("touchstart", onTouchStart);
-      el.removeEventListener("touchmove", onTouchMove);
-      el.removeEventListener("touchend", onTouchEnd);
-      el.removeEventListener("touchcancel", onTouchEnd);
-    };
-  }, []);
+  const onPointerCancel = (e: React.PointerEvent) => {
+    e.stopPropagation();
+    if (dragRef.current?.pointerId === e.pointerId) dragRef.current = null;
+  };
 
   const fillLeft = ((valueMin - min) / (max - min)) * 100;
   const fillWidth = ((valueMax - valueMin) / (max - min)) * 100;
@@ -266,31 +207,15 @@ export function DualThumbRangeSlider({
             aria-label={ariaLabelMax}
             tabIndex={-1}
           />
+          {/* data-no-sheet-drag: 옆으로 끄는 손가락이 조금 내려가도 아래 창이 끌려 닫히지 않게 */}
           <div
-            ref={overlayRef}
-            className="absolute inset-0 z-[3] cursor-pointer touch-none"
-            style={{ touchAction: "none" }}
+            className="absolute inset-0 z-[3] cursor-pointer touch-pan-y"
             aria-hidden
-            onPointerDown={(e) => {
-              e.stopPropagation();
-              handlePointerDown(e);
-            }}
-            onPointerMove={(e) => {
-              e.stopPropagation();
-              handlePointerMove(e);
-            }}
-            onPointerUp={(e) => {
-              e.stopPropagation();
-              handlePointerUp(e);
-            }}
-            onPointerLeave={(e) => {
-              e.stopPropagation();
-              handlePointerUp(e);
-            }}
-            onPointerCancel={(e) => {
-              e.stopPropagation();
-              handlePointerUp(e);
-            }}
+            data-no-sheet-drag
+            onPointerDown={onPointerDown}
+            onPointerMove={onPointerMove}
+            onPointerUp={onPointerUp}
+            onPointerCancel={onPointerCancel}
           />
         </div>
       </div>

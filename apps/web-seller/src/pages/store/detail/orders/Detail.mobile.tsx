@@ -194,6 +194,11 @@ function QuoteOrderBlock({
   const q = order.quote;
   if (!q) return null;
   const images = q.requestPhotoUrls;
+  const texts = [
+    ["손님이 적은 크기", q.sizeText?.trim()],
+    ["손님 요청서", q.description?.trim()],
+    ["요청 사항", q.requestNote?.trim()],
+  ].filter((t): t is [string, string] => Boolean(t[1]));
   return (
     <div className="flex flex-col gap-3">
       <div className="flex gap-3">
@@ -205,26 +210,15 @@ function QuoteOrderBlock({
           </span>
         </div>
       </div>
-      {q.description?.trim() ? (
+      {texts.map(([label, text]) => (
         <div
+          key={label}
           className={`${NO_REPLAY} flex flex-col gap-1 rounded-control border border-ink-100 px-4 py-3`}
         >
-          <span className="text-sub font-bold text-ink-700">손님 요청서</span>
-          <span className="whitespace-pre-wrap break-words text-body text-ink-900">
-            {q.description.trim()}
-          </span>
+          <span className="text-sub font-bold text-ink-700">{label}</span>
+          <span className="whitespace-pre-wrap break-words text-body text-ink-900">{text}</span>
         </div>
-      ) : null}
-      {q.requestNote?.trim() ? (
-        <div
-          className={`${NO_REPLAY} flex flex-col gap-1 rounded-control border border-ink-100 px-4 py-3`}
-        >
-          <span className="text-sub font-bold text-ink-700">요청 사항</span>
-          <span className="whitespace-pre-wrap break-words text-body text-ink-900">
-            {q.requestNote.trim()}
-          </span>
-        </div>
-      ) : null}
+      ))}
       {images.length > 0 ? (
         <div className="flex flex-col gap-2">
           <span className="text-sub font-bold text-ink-700">참고 사진 {images.length}장</span>

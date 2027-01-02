@@ -8,6 +8,7 @@ import {
   motionEasing,
   motionStaggerMs,
 } from "@picake/design-tokens";
+import { PICKED_CLASS } from "@/apps/web-user/common/constants/picked.constant";
 
 /**
  * 손님 화면 디자인 값 모음 (packages/design-tokens).
@@ -25,6 +26,7 @@ const meta: Meta = {
 
 - 새 화면은 글자 크기 숫자(15px)나 색 코드(#FF653E)를 클래스 대괄호 안에 직접 쓰지 않고 여기 있는 이름을 씁니다.
 - 판매자 휴대폰 화면은 손님 화면보다 한 단계 작은 자기 값을 씁니다(web-seller Storybook "판매자 앱/부품").
+- 고르는 칸(칩·탭·크기·예산)의 고른 모양은 \`PICKED_CLASS\` 하나입니다.
 - 움직임 시간·곡선은 두 앱이 같이 씁니다(\`duration-base\`, \`ease-enter\`, \`animate-sheet-in\` …).
         `,
       },
@@ -38,6 +40,7 @@ type Story = StoryObj;
 const ink = colors.gray[900];
 const sub = colors.gray[600];
 const line = colors.gray[100];
+const choice = { padding: "6px 12px", borderRadius: 9999, fontSize: 14 };
 
 function Title({ children }: { children: React.ReactNode }) {
   return (
@@ -125,6 +128,18 @@ export const 모서리: Story = {
           <div style={{ fontSize: 12, color: sub }}>{value}</div>
         </div>
       ))}
+    </div>
+  ),
+};
+
+export const 고르는_칸: Story = {
+  name: "고르는 칸",
+  render: () => (
+    <div style={{ display: "flex", gap: 8 }}>
+      <span className={PICKED_CLASS} style={{ ...choice, borderWidth: 1 }}>
+        고른 칸
+      </span>
+      <span style={{ ...choice, border: `1px solid ${line}`, color: ink }}>안 고른 칸</span>
     </div>
   ),
 };

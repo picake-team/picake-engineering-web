@@ -7,6 +7,7 @@ import { Icon } from "@/apps/web-user/common/components/icons";
 import { Button } from "@/apps/web-user/common/components/buttons/Button";
 import { BottomSheet } from "@/apps/web-user/common/components/bottom-sheets/BottomSheet";
 import { PATHS } from "@/apps/web-user/common/constants/paths.constant";
+import { isGoneError } from "@/apps/web-user/common/utils/keep-placeholder.util";
 import { navigateBack } from "@/apps/web-user/common/utils/navigate-back.util";
 import { useAuthStore } from "@/apps/web-user/common/store/auth.store";
 import { useAlertStore } from "@/apps/web-user/common/store/alert.store";
@@ -37,8 +38,13 @@ import {
   StepWhere,
 } from "@/apps/web-user/features/quote/components/form/QuoteFormSteps";
 import { useCreateQuoteRequest } from "@/apps/web-user/features/quote/hooks/useQuoteRequests";
+import { useQuoteProduct } from "@/apps/web-user/features/quote/hooks/useQuoteProduct";
 import { useQuoteStepHistory } from "@/apps/web-user/features/quote/hooks/useQuoteStepHistory";
 import { quoteLocalApi } from "@/apps/web-user/features/quote/apis/quote.api";
+import {
+  quoteChoice,
+  quoteChoiceBody,
+} from "@/apps/web-user/features/quote/utils/quote-choice.util";
 import { pickupWindow } from "@/apps/web-user/features/quote/utils/quote-time.util";
 import {
   draftHeadline,
@@ -134,18 +140,27 @@ function readInit(params: URLSearchParams): Partial<QuoteDraft> | null {
     if (photo && PRODUCT_PHOTO_URL.test(photo)) {
       init.photos = [
         {
-          id: `product-${productId}-${Date.now()}`,
+          id: `${productPhotoIdPrefix(productId)}${Date.now()}`,
           dataUrl: photo,
           remoteUrl: photo,
           parts: ["ALL"],
         },
       ];
     }
-    const productName = cutText(params.get("productName")?.trim() ?? "", 50) || undefined;
-    if (productName) init.description = `${productName} 디자인으로 부탁드려요.`;
+    const description = productDescription(params.get("productName") ?? "");
+    if (description) init.description = description;
   }
   return init;
 }
+
+/** 상품 화면에서 열면 채워 두는 설명 */
+const productDescription = (productName: string) => {
+  const name = cutText(productName.trim(), 50);
+  return name && `${name} 디자인으로 부탁드려요.`;
+};
+
+/** 상품 화면에서 온 사진의 번호 앞부분(그 상품이 사라지면 이 사진만 골라 뺀다) */
+const productPhotoIdPrefix = (productId: string) => `product-${productId}-`;
 
 /** 상품 사진이 올라가는 주소(next.config images와 같은 곳) */
 const PRODUCT_PHOTO_URL = /^https:\/\/static(-staging|-production)?\.picakes\.com\//;
@@ -251,18 +266,45 @@ function QuoteNewContent() {
         name: pendingProductName || "이 상품",
       }
     : null;
+  // 상품 화면에서 연 요청서면 그 상품의 크기·값으로 묻는다
+  const productId = quoteProductId(draft);
+  const {
+    product,
+    isLoading: productLoading,
+    isGone: productGone,
+    refetch: refetchProduct,
+  } = useQuoteProduct(productId);
+  const choice = useMemo(() => quoteChoice(draft, product), [draft, product]);
+
+  // 쓰는 사이 사장님이 상품을 내렸으면 그대로는 보낼 수 없다(서버가 막음). 상품과 그 사진만 빼고 그 가게에 이어 묻게 한다
+  useEffect(() => {
+    if (!initDone || pendingInit || !productId || !productGone) return;
+    const rest = draft.photos.filter((p) => !p.id.startsWith(productPhotoIdPrefix(productId)));
+    const removed = rest.length < draft.photos.length;
+    update({ productId: null });
+    if (removed) setPhotos(rest);
+    showAlert({
+      type: "warning",
+      title: "지금은 볼 수 없는 상품이에요",
+      message: `${removed ? "상품 사진은 뺐어요. " : ""}그 가게에 이어서 물어볼 수 있어요.`,
+    });
+  }, [initDone, pendingInit, productId, productGone]);
+
+  // 누른 때부터 요청서를 비울 때까지(거절되면 알릴 때까지). 그 사이 또 눌러도 요청이 두 개 생기지 않게
+  const [sending, setSending] = useState(false);
   const only = draft.onlyDesignatedStores;
   const order = useMemo(() => (only ? [1, 4, 5, 6] : [1, 2, 3, 4, 5, 6]), [only]);
   const position = Math.max(0, order.indexOf(step));
   const current = order[position] ?? 1;
 
+  const hasCake = draft.photos.length > 0 || draft.description.trim().length > 0;
   const canNext = (() => {
     if (current === 1)
       return !!draft.pickupDate && !!pickupWindow(draft.pickupDate, draft.hourFrom, now);
     if (current === 2) return !!draft.area;
-    if (current === 4) return draft.photos.length > 0 || draft.description.trim().length > 0;
-    if (current === 5) return !!draft.size;
-    if (current === 6) return !create.isPending;
+    if (current === 4) return hasCake;
+    if (current === 5) return !productLoading && choice.ready;
+    if (current === 6) return !productLoading && !sending;
     return true;
   })();
 
@@ -306,16 +348,13 @@ function QuoteNewContent() {
     });
   };
 
-  // 보내기를 빠르게 두 번 눌러도 요청이 두 개 생기지 않게
-  const sendingRef = useRef(false);
-
   const send = () => {
-    if (sendingRef.current) return;
+    if (sending) return;
     if (!isAuthenticated) {
       openLoginSheet("quote_request");
       return;
     }
-    if (!draft.pickupDate || !draft.size) return;
+    if (!draft.pickupDate) return;
     if (!pickupWindow(draft.pickupDate, draft.hourFrom, new Date())) {
       showAlert({
         type: "warning",
@@ -330,7 +369,27 @@ function QuoteNewContent() {
       stepHistory.backTo(1);
       return;
     }
-    sendingRef.current = true;
+    // 쓰는 사이 상품이 내려가 그 상품 사진만 넣은 요청서가 비었을 때
+    if (!hasCake) {
+      showAlert({
+        type: "warning",
+        title: "사진이나 설명을 넣어 주세요",
+        message: "넣은 뒤 다시 보내 주세요.",
+      });
+      stepHistory.backTo(4);
+      return;
+    }
+    // 쓰는 사이 상품이 바뀌어 골라 둔 크기·예산이 지금 칸에 없을 때
+    if (!choice.ready) {
+      showAlert({
+        type: "warning",
+        title: choice.sizeDone ? "예산을 골라 주세요" : "크기를 골라 주세요",
+        message: "고른 뒤 다시 보내 주세요.",
+      });
+      stepHistory.backTo(5);
+      return;
+    }
+    setSending(true);
     const entry = entryPoint(draft.entry);
     const target = quoteTargetProps(draft);
     trackEvent("request_quote_request", {
@@ -343,7 +402,6 @@ function QuoteNewContent() {
       // 사진 보고 채우는 칸은 설명 하나(11-14부터): 채운 그대로 보내면 1
       auto_filled_count: isAutoFilled("description", draft, draft.autoFill) ? 1 : 0,
     });
-    const productId = quoteProductId(draft);
     create.mutate(
       {
         photos: draft.photos,
@@ -381,15 +439,14 @@ function QuoteNewContent() {
                 },
           ),
           description: draft.description.trim() || undefined,
-          size: draft.size,
+          ...quoteChoiceBody(choice),
           // 개수는 묻지 않는다(운영자 11-14). 단체 주문은 요청 사항·채팅으로
           quantity: 1,
           // 맛·크림은 묻지 않는다(운영자 11-14). 원하면 요청 사항에
-          budgetMin: draft.budgetMin,
-          budgetMax: draft.budgetMax >= QUOTE_LIMITS.BUDGET_MAX ? undefined : draft.budgetMax,
           requestNote: draft.requestNote.trim() || undefined,
           entry: (draft.entry === "PRODUCT" && !productId ? undefined : draft.entry) ?? undefined,
           productId,
+          productOptionsVersion: product?.optionsVersion,
           photoDetails: draft.photos.length
             ? draft.photos.map((p) => ({
                 designId: p.designId ?? null,
@@ -408,23 +465,30 @@ function QuoteNewContent() {
           sentRef.current = true;
           stepHistory.leave(() => {
             reset();
+            setSending(false);
             router.replace(PATHS.QUOTE.SENT(res.id));
           });
         },
-        onSettled: () => {
-          sendingRef.current = false;
-        },
-        onError: (error) => {
+        onError: async (error) => {
           trackEvent("fail_quote_request", {
             entry_point: entry,
             fail_reason: "api_error",
             ...target,
           });
+          // 쓰는 사이 사장님이 상품을 고쳤을 수 있다. 다시 읽어 바뀐 크기·값을 보고 고르게 한다
+          const refused = (error as { response?: { status?: number } }).response?.status === 400;
+          const latest = productId && refused ? await refetchProduct() : null;
+          setSending(false);
+          // 상품을 내린 것은 위 productGone에서 알린다
+          if (isGoneError(latest?.error)) return;
           showAlert({
             type: "error",
             title: "보내지 못했어요",
             message: getApiMessage.error(error),
           });
+          if (latest?.data && latest.data.optionsVersion !== product?.optionsVersion) {
+            stepHistory.backTo(5);
+          }
         },
       },
     );
@@ -473,9 +537,17 @@ function QuoteNewContent() {
         {current === 2 && <StepWhere />}
         {current === 3 && <StepStores />}
         {current === 4 && <StepCake />}
-        {current === 5 && <StepSizeBudget />}
+        {current === 5 && (
+          <StepSizeBudget product={product} loading={productLoading} choice={choice} />
+        )}
         {current === 6 && (
-          <StepConfirm now={now} onEdit={(s) => stepHistory.backTo(order.includes(s) ? s : 1)} />
+          <StepConfirm
+            now={now}
+            product={product}
+            loading={productLoading}
+            choice={choice}
+            onEdit={(s) => stepHistory.backTo(order.includes(s) ? s : 1)}
+          />
         )}
       </div>
       <FixedFooter>
@@ -483,10 +555,10 @@ function QuoteNewContent() {
           size="lg"
           className="w-full"
           disabled={!canNext}
-          loading={current === 6 && create.isPending}
+          loading={current === 6 && sending}
           onClick={next}
         >
-          {current === 6 ? (create.isPending ? "보내는 중…" : "견적 요청 보내기") : "다음"}
+          {current === 6 ? (sending ? "보내는 중…" : "견적 요청 보내기") : "다음"}
         </Button>
       </FixedFooter>
       <BottomSheet
@@ -571,6 +643,12 @@ function QuoteNewContent() {
                       ? { entry: "PRODUCT", productId: pendingInit?.productId }
                       : { entry: "DESIGN" },
                   );
+                  // 다른 상품으로 쓰던 것이면 채워 둔 설명의 상품 이름도 바꾼다(손님이 고쳐 쓴 글은 그대로)
+                  const untouched =
+                    !!product && draft.description === productDescription(product.name);
+                  if (fromProduct && untouched && pendingInit?.description) {
+                    update({ description: pendingInit.description });
+                  }
                 }
               }
               if (pendingStore && canAddPendingStore && !pendingStoreIn) {

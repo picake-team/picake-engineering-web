@@ -1,4 +1,5 @@
-import { expect, test, type Page } from "@playwright/test";
+import { expect, test, type Locator, type Page } from "@playwright/test";
+import { hydrated } from "./helpers/hydrated";
 import { reviewLogin } from "./helpers/review-login";
 
 /**
@@ -39,14 +40,16 @@ async function fillDraft(page: Page, step: number) {
         description: "하트 모양에 이름을 써 주세요",
         requestNote: "",
         size: "NO1",
+        productSizeId: null,
+        sizeText: null,
         budgetMin: 30_000,
         budgetMax: 50_000,
       };
       localStorage.setItem(
         key as string,
         JSON.stringify({
-          state: { step: at, started: true, touchedAt: Date.now(), draft },
-          version: 1,
+          state: { step: at, started: true, draft },
+          version: 2,
         }),
       );
     },
@@ -59,27 +62,27 @@ const atStep = (page: Page, n: number) =>
 const next = (page: Page) => page.getByRole("button", { name: "다음", exact: true }).click();
 const arrow = (page: Page) => page.getByRole("button", { name: "이전 단계" }).click();
 
-/** 홈의 "쓰던 견적 요청서" 칸. 기기에 있는 것이라 React가 붙은 뒤에 나타난다 */
-const resumeCard = (page: Page) => page.getByRole("link", { name: /쓰던 견적 요청서/ });
-
-/** 홈의 "이어 쓰기" → 쓰던 단계(같은 문서 안에서 옮겨 와 뒤로 갈 곳이 있게) */
-async function openFromHome(page: Page) {
-  if (!HOME.test(page.url())) await page.goto("/");
-  await resumeCard(page).click();
-  await expect(page).toHaveURL(/\/quote\/new/, FIRST_OPEN);
-}
-
-/** 홈의 디자인 카드로 들어오면 쓰던 요청서가 있다고 먼저 묻는다 */
-async function openFromDesign(page: Page) {
+/**
+ * 홈의 견적 입구 → "쓰던 요청서가 있어요" → 이어 쓰기 → 쓰던 단계.
+ * 준비된(React가 붙은) 링크를 눌러 같은 문서 안에서 옮겨 온다(뒤로 갈 곳이 있게)
+ */
+async function resumeFrom(page: Page, entry: Locator) {
   await page.goto("/");
-  // 화면이 준비된 뒤에 누른다(이어 쓰기 칸은 React가 붙은 뒤에 나타나고, 그때 아래 카드들이 밀린다)
-  await expect(resumeCard(page)).toBeVisible();
-  await page.locator('a[href^="/quote/new?"]').first().click();
+  await hydrated(entry);
+  await entry.click();
   await expect(page).toHaveURL(/\/quote\/new/, FIRST_OPEN);
   const ask = page.getByRole("dialog", { name: "쓰던 요청서가 있어요" });
   await ask.getByRole("button", { name: "이어 쓰기" }).click();
   await expect(ask).toBeHidden();
 }
+
+/** "이런 디자인" 줄 끝 견적 카드(쓰던 요청서에 더하는 것 없음) */
+const openFromHome = (page: Page) =>
+  resumeFrom(page, page.locator('a[href="/quote/new?entry=HOME"]').first());
+
+/** 디자인 카드(쓰던 요청서에 그 디자인 사진을 더한다) */
+const openFromDesign = (page: Page) =>
+  resumeFrom(page, page.locator('a[href^="/quote/new?"][href*="designId="]').first());
 
 test("뒤로 단추는 앞 단계로 가고, 첫 단계에서 들어온 화면으로 나간다", async ({ page }) => {
   await fillDraft(page, 1);
@@ -192,7 +195,7 @@ test("새 탭에서 바로 연 요청서는 닫으면 홈으로 간다", async (
 });
 
 // 12-21 앱 안 브라우저로 온 손님은 창이 닫혔다 열릴 때마다 홈에서 디자인부터 다시 골랐다
-test("쓰다 나온 요청서는 홈에서 쓰던 단계부터 이어 쓴다", async ({ page }) => {
+test("쓰다 나온 요청서는 다시 들어와 이어 쓰면 쓰던 단계부터다", async ({ page }) => {
   await fillDraft(page, 1);
   await openFromHome(page);
   await next(page);
@@ -200,8 +203,7 @@ test("쓰다 나온 요청서는 홈에서 쓰던 단계부터 이어 쓴다", a
   await next(page);
   await atStep(page, 4);
   await page.getByRole("textbox").first().fill("파란 바다 케이크");
-  await page.goto("/");
-  await resumeCard(page).click();
+  await openFromHome(page);
   await atStep(page, 4);
   await expect(page.getByRole("textbox").first()).toHaveValue("파란 바다 케이크");
 });

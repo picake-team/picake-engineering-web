@@ -115,6 +115,23 @@ describe("주문서 인쇄", () => {
     expect(m.texts).toEqual([{ label: "레터링", text: "생일 축하해" }]);
   });
 
+  it("견적으로 만든 예약은 손님이 직접 적은 크기·설명·요청 사항을 요청 칸에 싣는다", () => {
+    const quote = {
+      quoteRequestId: "q-1",
+      similarityLabel: "비슷하게",
+      memo: null,
+      quotePhotoUrls: [],
+      sizeText: "3호, 15명쯤 먹어요",
+      description: "강아지 모양으로",
+      requestNote: "초 두 개",
+      requestPhotoUrls: [],
+      contentHidden: false,
+    };
+    const items = [item({ requestMessage: undefined })];
+    const [s] = buildPrintSheets("2026-11-20", [order({ orderItems: items, quote })], []);
+    expect(s.request).toBe("크기: 3호, 15명쯤 먹어요\n강아지 모양으로\n초 두 개");
+  });
+
   it("옛 주문의 레터링(letteringMessage)도 싣는다", () => {
     const [s] = buildPrintSheets(
       "2026-11-20",

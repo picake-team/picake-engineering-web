@@ -73,9 +73,15 @@ export interface QuoteDraft {
   photos: QuoteDraftPhoto[];
   description: string;
   requestNote: string;
+  /** 크기: 셋 중 고른 것 하나만 값이 있다. 지금 고를 수 있는 값인지는 quoteChoice가 본다 */
   size: QuoteCakeSize | null;
-  budgetMin: number;
-  budgetMax: number;
+  /** 상품에서 연 요청에서 고른 크기(사장님이 적은 크기의 ID) */
+  productSizeId: string | null;
+  /** "다른 크기"에 적은 글(고르기만 했으면 빈 글) */
+  sizeText: string | null;
+  /** 예산(quote-budget.util의 칸). 안 골랐으면 둘 다 null */
+  budgetMin: number | null;
+  budgetMax: number | null;
   /** 사진 보고 마지막으로 채운 값(✦ 표시) */
   autoFill?: QuoteAutoFill;
   /** 상품 화면 "이 디자인으로 견적 받기"에서 연 요청의 상품(기획 I-01). 이 가게에만일 때만 보낸다 */
@@ -95,8 +101,10 @@ export const EMPTY_QUOTE_DRAFT: QuoteDraft = {
   description: "",
   requestNote: "",
   size: null,
-  budgetMin: 30_000,
-  budgetMax: 50_000,
+  productSizeId: null,
+  sizeText: null,
+  budgetMin: null,
+  budgetMax: null,
 };
 
 interface QuoteDraftState {
@@ -104,8 +112,6 @@ interface QuoteDraftState {
   step: number;
   /** 쓰기 시작했는지(이어 쓰기 묻기용) */
   started: boolean;
-  /** 마지막으로 고친 시각(홈 "이어 쓰기"를 며칠까지 보일지) */
-  touchedAt: number | null;
   update: (patch: Partial<QuoteDraft>) => void;
   setStep: (step: number) => void;
   start: (init?: Partial<QuoteDraft>) => void;
@@ -128,15 +134,24 @@ export function withAutoFill(draft: QuoteDraft): QuoteDraft {
   return { ...draft, ...patch, autoFill: auto };
 }
 
+/** 크기·예산을 고르는 단계 */
+const SIZE_BUDGET_STEP = 5;
+
 /**
- * 기기에 남은 옛 요청서를 지금 모양으로. 1: 직접 올린 사진이 0~2픽셀로 줄어 남은 것(12-23 새벽~아침)을 뺀다 —
- * 그대로 두면 고친 뒤에도 그 요청서는 "보내지 못했어요"만 나온다.
+ * 기기에 남은 옛 요청서를 지금 모양으로.
+ * 1: 직접 올린 사진이 0~2픽셀로 줄어 남은 것(12-23 새벽~아침)을 뺀다 — 그대로 두면 고친 뒤에도 "보내지 못했어요"만 나온다.
+ * 2: 예산 막대(손대지 않아도 3만~5만원)가 고르는 칸으로 바뀌었다(2027-01-02). 손님이 고른 값인지 알 수 없어 비우고,
+ *    확인 화면까지 간 요청서는 크기·예산부터 이어 쓴다.
  */
 export function migrateQuoteDraft(persisted: unknown, version: number): unknown {
-  const state = persisted as { draft?: QuoteDraft } | null | undefined;
-  if (version >= 1 || !state?.draft) return persisted;
-  const photos = (state.draft.photos ?? []).filter((p) => !isBrokenDraftPhoto(p));
-  return { ...state, draft: { ...state.draft, photos } };
+  const state = persisted as { draft?: QuoteDraft; step?: number } | null | undefined;
+  if (version >= 2 || !state?.draft) return persisted;
+  const photos = (state.draft.photos ?? []).filter((p) => version >= 1 || !isBrokenDraftPhoto(p));
+  return {
+    ...state,
+    step: Math.min(state.step ?? 1, SIZE_BUDGET_STEP),
+    draft: { ...EMPTY_QUOTE_DRAFT, ...state.draft, photos, budgetMin: null, budgetMax: null },
+  };
 }
 
 /**
@@ -149,23 +164,19 @@ export const useQuoteDraftStore = create<QuoteDraftState>()(
       draft: EMPTY_QUOTE_DRAFT,
       step: 1,
       started: false,
-      touchedAt: null,
-      update: (patch) =>
-        set((s) => ({ draft: { ...s.draft, ...patch }, started: true, touchedAt: Date.now() })),
+      update: (patch) => set((s) => ({ draft: { ...s.draft, ...patch }, started: true })),
       setStep: (step) => set({ step }),
       start: (init) =>
         set({
           draft: withAutoFill({ ...EMPTY_QUOTE_DRAFT, ...init }),
           step: 1,
           started: true,
-          touchedAt: Date.now(),
         }),
-      reset: () => set({ draft: EMPTY_QUOTE_DRAFT, step: 1, started: false, touchedAt: null }),
+      reset: () => set({ draft: EMPTY_QUOTE_DRAFT, step: 1, started: false }),
       setPhotos: (photos) =>
         set((s) => ({
           draft: withAutoFill({ ...s.draft, photos }),
           started: true,
-          touchedAt: Date.now(),
         })),
       updatePhotoRead: (id, patch) =>
         set((s) => ({
@@ -177,7 +188,7 @@ export const useQuoteDraftStore = create<QuoteDraftState>()(
     }),
     {
       name: QUOTE_DRAFT_STORAGE_KEY,
-      version: 1,
+      version: 2,
       migrate: (persisted, version) => migrateQuoteDraft(persisted, version) as QuoteDraftState,
       storage: createJSONStorage(() => ({
         getItem: (name) => window.localStorage.getItem(name),
