@@ -4,7 +4,7 @@
  * - 같은 묶음 안 줄 사이는 얇은 선(100), 묶음과 묶음 사이는 회색 띠 8(50)
  * - 흐리게(dimmed): 색만 바꾸고 크기·굵기는 그대로(이름 #686864, 0건 숫자 #8C8C88)
  */
-import React from "react";
+import React, { useState } from "react";
 import { Link, type LinkProps } from "react-router-dom";
 import { cx } from "@/apps/web-seller/common/ui/cx";
 import { Icon } from "@/apps/web-seller/common/ui/icons";
@@ -93,6 +93,42 @@ export function ListRow({ className, ...props }: RowContentProps & { className?:
   return (
     <div className={cx(rowClass(props), className)}>
       <RowContent {...props} />
+    </div>
+  );
+}
+
+/** 접어 둔 줄: 누르면 그 아래로 펼쳐진다(오른쪽 아래 화살표가 뒤집힘) */
+export function FoldRow({
+  title,
+  description,
+  children,
+}: {
+  title: React.ReactNode;
+  description?: React.ReactNode;
+  children: React.ReactNode;
+}) {
+  const [open, setOpen] = useState(false);
+  return (
+    <div className="flex flex-col">
+      <button
+        type="button"
+        aria-expanded={open}
+        onClick={() => setOpen((v) => !v)}
+        className={cx(rowClass({ title }), "active:bg-ink-50")}
+      >
+        <RowContent
+          title={title}
+          description={description}
+          trailing={
+            <span
+              className={cx("shrink-0 text-ink-400 transition-transform", open && "rotate-180")}
+            >
+              <Icon name="chevronDown" size={18} strokeWidth={2} />
+            </span>
+          }
+        />
+      </button>
+      {open ? <div className="flex flex-col gap-6 pb-2 pt-4">{children}</div> : null}
     </div>
   );
 }

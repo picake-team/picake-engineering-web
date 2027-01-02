@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { euRo, eunNeun, withEulReul } from "@/apps/web-seller/common/utils/josa.util";
+import { euRo, eunNeun, iGa, withEulReul } from "@/apps/web-seller/common/utils/josa.util";
 
 describe("withEulReul", () => {
   it("받침이 있으면 을, 없으면 를", () => {
@@ -27,6 +27,13 @@ describe("eunNeun", () => {
     expect(eunNeun("1호")).toBe("는");
     expect(eunNeun("레터링 문구")).toBe("는");
     expect(eunNeun("초코 맛")).toBe("은");
+  });
+});
+
+describe("iGa", () => {
+  it("받침이 있으면 이, 없으면 가", () => {
+    expect(iGa("월요일")).toBe("이");
+    expect(iGa("21시")).toBe("가");
   });
 });
 

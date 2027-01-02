@@ -1,8 +1,9 @@
-import type { OrderStatisticsOverviewQueryParams } from "@/apps/web-seller/features/statistics/types/statistics.dto";
+import type { StatisticsPeriodParams } from "@/apps/web-seller/features/statistics/types/statistics.dto";
+
+export type StatisticsQueryName = "overview" | "orderInsights" | "visitors" | "visitorSummary";
 
 export const statisticsQueryKeys = {
   all: ["statistics"] as const,
-  overview: (
-    params: Pick<OrderStatisticsOverviewQueryParams, "storeId" | "startDate" | "endDate">,
-  ) => ["statistics", "overview", params.storeId, params.startDate, params.endDate] as const,
+  period: (name: StatisticsQueryName, params: StatisticsPeriodParams) =>
+    ["statistics", name, params.storeId, params.startDate, params.endDate] as const,
 } as const;

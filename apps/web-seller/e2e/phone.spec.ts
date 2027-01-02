@@ -82,6 +82,35 @@ test("휴대폰 캘린더에서도 그날만 영업 바꾸기", async () => {
   await expectNoSideScroll(page);
 });
 
+// 통계(기획 I-119): 홈 "이번 주 통계" 줄 → 손님 탭. 접어 둔 줄을 펼치고 기간을 바꿔도 가로로 넘치지 않는다
+test("휴대폰 통계: 홈 줄에서 열고, 손님·주문 탭과 기간을 바꾼다", async () => {
+  await openTab("홈");
+  const row = page.getByRole("link", { name: /^방문한 손님/ });
+  const visitors = (await row.innerText()).match(/[\d,]+명/)![0];
+  await row.click();
+  await expect(page.getByRole("heading", { name: "통계", exact: true })).toBeVisible();
+  await expect(page.getByText(visitors, { exact: true }).first()).toBeVisible();
+  for (const name of [/^언제 많이 보는지/, /^문의한 손님/]) {
+    const fold = page.getByRole("button", { name });
+    await fold.click();
+    await expect(fold).toHaveAttribute("aria-expanded", "true");
+  }
+  await expect(page.getByRole("img", { name: /^시간대별 방문한 손님/ })).toBeVisible();
+  await expectNoSideScroll(page);
+
+  await page.getByRole("button", { name: "최근 90일" }).click();
+  await expect(page).toHaveURL(/range=recent90/);
+  await page.getByRole("tab", { name: "주문", exact: true }).click();
+  await expect(page).toHaveURL(/range=recent90/);
+  await expect(page.getByText("픽업 완료한 주문만, 주문받은 날 기준으로 세어요")).toBeVisible();
+  await expectNoSideScroll(page);
+
+  // 상품 목록 값 아래 최근 30일 조회와 좋아요
+  await openTab("상품");
+  await expect(page.getByText(/^조회 [\d,]+회 \(30일\) · 좋아요 [\d,]+개$/).first()).toBeVisible();
+  await expectNoSideScroll(page);
+});
+
 // 스토어 정보 "손님 연락 채널"(운영자 2026-11-20 시안 B): 채널마다 한 줄, 누르면 아래 창에서 적는다.
 // 저장은 하지 않는다(심사용 가게 값을 바꾸지 않게) — 빈 전화번호는 화면이 먼저 막는다
 test("스토어 정보: 연락 채널 줄을 눌러 적고, 전화번호가 비면 그 줄과 창에 고칠 곳", async () => {

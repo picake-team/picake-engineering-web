@@ -1,5 +1,5 @@
 /**
- * 휴대폰 홈 (SC-70, 디자인 1-A · A70e): 주간 달력 → 고른 날 픽업 + 주문 적기 → 처리할 주문 → 이번 주 매출.
+ * 휴대폰 홈 (SC-70, 디자인 1-A · A70e): 주간 달력 → 고른 날 픽업 + 주문 적기 → 처리할 주문 → 이번 주 통계(방문한 손님·매출).
  * 홈은 무엇을 할지(숫자와 한 줄 안내), 주문 탭은 주문을 보고 처리하는 곳이다(운영자 결정).
  * 고른 날 픽업은 주간 달력 바로 아래(날짜를 누르면 그 자리에서 바뀜, 기획 I-42 11-17). 직접 적은 주문도
  * 같은 달력(회색 점)·목록(시각 순)·매출에 섞는다.
@@ -9,7 +9,7 @@ import { Link, useNavigate, useParams } from "react-router-dom";
 import { useQueryClient } from "@tanstack/react-query";
 import { AppScreen, HomeHeader } from "@/apps/web-seller/common/ui/Screen";
 import { Button } from "@/apps/web-seller/common/ui/Button";
-import { GrayBand, GroupTitle } from "@/apps/web-seller/common/ui/List";
+import { GrayBand, GroupTitle, ListRowLink, RowCount } from "@/apps/web-seller/common/ui/List";
 
 import { PullToRefresh } from "@/apps/web-seller/common/ui/PullToRefresh";
 import { Icon } from "@/apps/web-seller/common/ui/icons";
@@ -31,7 +31,11 @@ import { useDateParam } from "@/apps/web-seller/common/hooks/useDateParam";
 
 import { mergeDayPickups } from "@/apps/web-seller/features/manual-order/utils/day-pickups.util";
 
-import { useStatisticsOverviewQuery } from "@/apps/web-seller/features/statistics/hooks/queries/useStatisticsOverviewQuery";
+import {
+  useStatisticsOverviewQuery,
+  useVisitorSummaryQuery,
+} from "@/apps/web-seller/features/statistics/hooks/queries/useStatisticsQuery";
+import { formatCount } from "@/apps/web-seller/features/statistics/utils/statistics-view.util";
 import { useProductList } from "@/apps/web-seller/features/product/hooks/queries/useProductQuery";
 import { useStoreDetail } from "@/apps/web-seller/features/store/hooks/queries/useStoreQuery";
 import { useMyStores } from "@/apps/web-seller/features/store/hooks/queries/useMyStores";
@@ -92,12 +96,10 @@ export const StoreDetailHomeMobilePage: React.FC = () => {
     [byDay, manualByDay, selectedKey],
   );
 
-  // 이번 주 매출: 주문 통계와 같은 기준(이번 주 월요일부터 오늘까지 접수한 주문 중 픽업 완료)
-  const sales = useStatisticsOverviewQuery({
-    storeId,
-    startDate: mondayOfKey(todayKey),
-    endDate: todayKey,
-  });
+  // 이번 주 통계: 통계 화면과 같은 기준(이번 주 월요일부터 오늘까지. 매출은 그사이 접수한 주문 중 픽업 완료)
+  const thisWeek = { storeId, startDate: mondayOfKey(todayKey), endDate: todayKey };
+  const visitors = useVisitorSummaryQuery(thisWeek).data;
+  const sales = useStatisticsOverviewQuery(thisWeek);
 
   const prefs = useNotificationPreferences(storeId);
   // 앱에서 처음이면 처음 사용 안내(SC-69)로(PC 홈과 같이 씀)
@@ -118,7 +120,7 @@ export const StoreDetailHomeMobilePage: React.FC = () => {
   // 불러오는 동안은 건수를 비운다("0건"으로 보이면 픽업이 없는 줄 안다)
   const dayLoaded = week.loaded;
   const dayCount = dayLoaded ? `${dayPickups.length}건` : "";
-  // 이번 주 매출: Picake(픽업 완료) + 직접 적은 주문(픽업 날이 지난, 금액 적은 주문)
+  // 매출: Picake(픽업 완료) + 직접 적은 주문(픽업 날이 지난, 금액 적은 주문)
   const manualSales = sales.data?.manual;
   const salesTotal = sales.data ? sales.data.totalSales + (manualSales?.totalSales ?? 0) : null;
   const salesOrders = sales.data ? sales.data.totalOrders + (manualSales?.totalOrders ?? 0) : null;
@@ -216,32 +218,48 @@ export const StoreDetailHomeMobilePage: React.FC = () => {
         </div>
 
         <GrayBand />
-        <GroupTitle>이번 주 매출</GroupTitle>
-        <Link
-          to={`${ROUTES.STORE_DETAIL_STATISTICS_ORDERS(storeId)}?range=week`}
-          aria-label={`이번 주 매출 ${salesTotal !== null ? formatWon(salesTotal) : ""}, 주문 통계 보기`}
-          className="-mt-3 flex flex-col active:bg-ink-50"
-        >
-          <span className="flex min-h-13 items-center gap-3">
-            <span className="min-w-0 flex-1 text-sub text-ink-600">
-              픽업 완료 {salesOrders !== null ? salesOrders.toLocaleString("ko-KR") : "–"}건 ·
-              월요일부터 오늘까지
-            </span>
-            <span className="shrink-0 text-heading font-bold tabular-nums text-ink-900">
-              {salesTotal !== null ? formatWon(salesTotal) : "–"}
-            </span>
-            <span className="shrink-0 text-ink-400">
-              <Icon name="chevronRight" size={18} strokeWidth={2} />
-            </span>
-          </span>
-          {/* 직접 적은 주문이 있을 때만 나눠 보인다(기획 I-42) */}
-          {sales.data && manualSales && manualSales.totalOrders > 0 ? (
-            <span className="-mt-2 pb-2 text-sub tabular-nums text-ink-600">
-              Picake {formatWon(sales.data.totalSales)} · 직접 적음{" "}
-              {formatWon(manualSales.totalSales)}
-            </span>
-          ) : null}
-        </Link>
+        <GroupTitle>이번 주 통계</GroupTitle>
+        <div className="-mt-3">
+          <ListRowLink
+            to={`${ROUTES.STORE_DETAIL_STATISTICS_ORDERS(storeId)}?tab=visitors&range=week`}
+            tall
+            dimmed={visitors?.visitors === 0}
+            title="방문한 손님"
+            description={`상품 조회 ${visitors ? formatCount(visitors.productViews, "회") : "–"} · 새 좋아요 ${visitors ? formatCount(visitors.newLikes, "개") : "–"}`}
+            trailing={
+              <RowCount
+                value={visitors ? formatCount(visitors.visitors, "명") : "–"}
+                dimmed={visitors?.visitors === 0}
+              />
+            }
+          />
+          <ListRowLink
+            to={`${ROUTES.STORE_DETAIL_STATISTICS_ORDERS(storeId)}?tab=orders&range=week`}
+            tall
+            divider={false}
+            dimmed={salesTotal === 0}
+            title="매출"
+            description={
+              <>
+                픽업 완료 {salesOrders !== null ? formatCount(salesOrders, "건") : "–"} · 월요일부터
+                오늘까지
+                {/* 직접 적은 주문이 있을 때만 나눠 보인다(기획 I-42) */}
+                {sales.data && manualSales && manualSales.totalOrders > 0 ? (
+                  <span className="mt-0.5 block tabular-nums">
+                    Picake {formatWon(sales.data.totalSales)} · 직접 적음{" "}
+                    {formatWon(manualSales.totalSales)}
+                  </span>
+                ) : null}
+              </>
+            }
+            trailing={
+              <RowCount
+                value={salesTotal !== null ? formatWon(salesTotal) : "–"}
+                dimmed={salesTotal === 0}
+              />
+            }
+          />
+        </div>
       </PullToRefresh>
 
       <StoreSwitchSheet

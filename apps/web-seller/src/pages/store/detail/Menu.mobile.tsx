@@ -149,8 +149,8 @@ export const StoreDetailMenuMobilePage: React.FC = () => {
         />
         <ListRowLink
           to={ROUTES.STORE_DETAIL_STATISTICS_ORDERS(storeId)}
-          title="주문 통계"
-          description="매출·주문 수·잘 팔리는 상품"
+          title="통계"
+          description="방문한 손님·매출·잘 팔린 상품"
           divider={false}
         />
         <ListRowButton

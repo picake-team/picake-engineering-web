@@ -45,6 +45,11 @@ export function eunNeun(word: string): string {
   return finalSoundOf(word) === "none" ? "는" : "은";
 }
 
+/** 이/가만 돌려준다("월요일"이, "21시"가) */
+export function iGa(word: string): string {
+  return finalSoundOf(word) === "none" ? "가" : "이";
+}
+
 /** 으로/로만 돌려준다(받침이 없거나 ㄹ 받침이면 "로": "'케이크'로", "'딸기 롤'로", "'초코 맛'으로") */
 export function euRo(word: string): string {
   return finalSoundOf(word) === "other" ? "으로" : "로";
