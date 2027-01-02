@@ -10,16 +10,23 @@ import {
   CustomOptionType,
 } from "@/apps/web-user/features/product/types/product.type";
 import {
+  findMissingRequiredOption,
   hasSelectionValue,
   type OptionSelection,
   type OptionSelections,
 } from "@/apps/web-user/features/product/utils/custom-option.util";
-import { sizeNote, sizeOptionLabel } from "@/apps/web-user/features/product/utils/cake-size.util";
+import {
+  sizeChoiceNote,
+  sizeOptionLabel,
+  sizePriceLabel,
+} from "@/apps/web-user/features/product/utils/cake-size.util";
 import { CustomOptionField } from "./CustomOptionField";
 import type { OptionsFieldKey } from "./types";
 
 interface ReservationOptionsViewProps {
   selectedDate: Date | null;
+  /** 판매가. 사이즈 목록에 더한 값을 보인다(상품 상세 표와 같게) */
+  salePrice: number;
   /** 노출 중인 사이즈·추가 옵션(맛 등) */
   sizeOptions: CakeSizeOption[];
   customOptions: CustomOption[];
@@ -46,6 +53,7 @@ const REQUIRED_OPTION_ERROR = "필수 옵션이에요.";
 
 export function ReservationOptionsView({
   selectedDate,
+  salePrice,
   sizeOptions,
   customOptions,
   selectedSizeId,
@@ -67,6 +75,8 @@ export function ReservationOptionsView({
   const sizeRef = useRef<HTMLDivElement>(null);
   const optionRefs = useRef<Record<string, HTMLDivElement | null>>({});
   const [sizeOpenSignal, setSizeOpenSignal] = useState(0);
+  // 저절로 열 옵션 목록(다음에 꼭 골라야 하는 것)
+  const [openOption, setOpenOption] = useState({ id: "", signal: 0 });
   const isFirstSizePickRef = useRef(false);
 
   const scrollToRef = (ref: RefObject<HTMLDivElement | null>) => {
@@ -82,17 +92,31 @@ export function ReservationOptionsView({
     }
   };
 
-  // 날짜 선택 → 사이즈 → 첫 추가 옵션(맛 등) 순서로 다음 입력으로 안내.
-  // 사이즈가 없는 상품(사이즈 칸을 그리지 않음)은 바로 첫 추가 옵션으로
+  // 아직 안 고른 첫 옵션으로. 꼭 골라야 하는 목록이면 사이즈 목록처럼 열어 준다(열리면 Select가 끝까지 보이게 올린다)
+  const goToOption = (next: CustomOption | undefined) => {
+    if (next?.required && next.type === CustomOptionType.SINGLE_SELECT) {
+      setOpenOption((prev) => ({ id: next.id, signal: prev.signal + 1 }));
+    } else {
+      scrollToOption(next);
+    }
+  };
+  const firstUntouchedOption = () => customOptions.find((option) => !selections[option.id]);
+
+  // 날짜 선택 → 사이즈 → 첫 추가 옵션(맛 등) 순서로 다음 입력으로 안내
   useEffect(() => {
     if (dateSelectionSignal === 0) return;
-    if (sizeOptions.length === 0) {
-      scrollToOption(customOptions.find((option) => !selections[option.id]));
+    if (sizeOptions.length > 0 && !selectedSizeId) {
+      setSizeOpenSignal((prev) => prev + 1);
       return;
     }
-    if (!selectedSizeId) {
-      scrollToRef(sizeRef);
-      setSizeOpenSignal((prev) => prev + 1);
+    // 고를 사이즈가 없는 상품(사이즈가 없거나 하나뿐이라 미리 골라 둠)은 바로 첫 추가 옵션으로.
+    // 달력에 다시 다녀온 때는 빠뜨린 필수 옵션이 있을 때만(다 고른 뒤 글 칸으로 가면 키보드가 뜬다)
+    if (sizeOptions.length <= 1) {
+      goToOption(
+        dateSelectionSignal === 1
+          ? firstUntouchedOption()
+          : findMissingRequiredOption(customOptions, selections),
+      );
     }
     // 날짜를 고른 신호에만 반응
   }, [dateSelectionSignal, selectedSizeId]);
@@ -107,7 +131,7 @@ export function ReservationOptionsView({
     // 뿐이라 옮기지 않는다(글 칸으로 가면 키보드가 뜨고, 비어 있는 날짜를 지나친다)
     if (!isFirstSizePickRef.current) return;
     isFirstSizePickRef.current = false;
-    scrollToOption(customOptions.find((option) => !selections[option.id]));
+    goToOption(firstUntouchedOption());
   }, [selectedSizeId]);
 
   // '선택완료'에서 막혔을 때 처음 비어 있는 항목으로 이동
@@ -166,8 +190,8 @@ export function ReservationOptionsView({
               ...sizeOptions.map((size) => ({
                 value: size.id,
                 label: sizeOptionLabel(size),
-                note: sizeNote(size),
-                subLabel: size.price > 0 ? `+${size.price.toLocaleString()}원` : undefined,
+                note: sizeChoiceNote(size),
+                subLabel: sizePriceLabel(salePrice, size),
               })),
             ]}
           />
@@ -186,6 +210,7 @@ export function ReservationOptionsView({
             selectedSizeId={selectedSizeId}
             selection={selections[option.id]}
             onChange={(selection) => onOptionChange(option.id, selection)}
+            openSignal={openOption.id === option.id ? openOption.signal : undefined}
             error={optionError(option)}
           />
         </div>
@@ -198,7 +223,12 @@ export function ReservationOptionsView({
         }
         value={requestMessage}
         onChange={setRequestMessage}
-        placeholder="요청사항을 입력해주세요."
+        // 글자 칸을 따로 두지 않은 상품은 케이크에 넣을 문구를 적을 곳이 여기뿐이다
+        placeholder={
+          customOptions.some((option) => option.type === CustomOptionType.TEXT)
+            ? "요청사항을 입력해주세요."
+            : "케이크에 넣을 문구나 바라는 점을 적어주세요"
+        }
         maxLength={200}
         showCount
       />

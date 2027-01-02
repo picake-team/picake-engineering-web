@@ -95,13 +95,16 @@ export function useReservationBottomSheet({
   const [editingIndex, setEditingIndex] = useState<number | null>(null);
   const [isAddingFromConfirm, setIsAddingFromConfirm] = useState(false);
   const [isEditingFromConfirm, setIsEditingFromConfirm] = useState(false);
+  // 0 날짜를 안 고름, 1 처음 고른 직후, 2 이상 그 뒤(달력을 다시 열었거나 날짜를 바꿈)
   const [dateSelectionSignal, setDateSelectionSignal] = useState(0);
 
   // ========================================
   // 현재 편집 중인 상품 옵션
   // (options 뷰에서 사용자가 선택하는 값들)
   // ========================================
-  const [selectedSizeId, setSelectedSizeId] = useState("");
+  const [pickedSizeId, setSelectedSizeId] = useState("");
+  // 사이즈가 하나뿐이면 고를 것이 없으니 골라 둔 것으로 본다(운영자 2027-01-02). 칸은 그대로 보여 무엇을 사는지 알게 한다
+  const selectedSizeId = pickedSizeId || (sizeOptions.length === 1 ? sizeOptions[0].id : "");
   const [selections, setSelections] = useState<OptionSelections>({});
   const [requestMessage, setRequestMessage] = useState("");
   // 새로 담을 수량. 늘 1개이고, 수량까지 정해 준 주소(AI)로 열면 그 수량
@@ -253,6 +256,7 @@ export function useReservationBottomSheet({
     } else {
       setTempSelectedTime(null);
     }
+    setDateSelectionSignal((prev) => (prev > 0 ? prev + 1 : 0));
     setView("calendar");
   };
 

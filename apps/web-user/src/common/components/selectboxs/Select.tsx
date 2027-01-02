@@ -108,9 +108,16 @@ export const Select = <T extends string | number = string>({
     lastOpenSignalRef.current = openSignal;
     if (!disabled) {
       setIsOpen(true);
-      triggerRef.current?.focus();
+      // 초점이 옮겨지며 생기는 스크롤이 아래의 부드러운 스크롤을 끊지 않게 한다
+      triggerRef.current?.focus({ preventScroll: true });
     }
   }, [openSignal, disabled]);
+
+  // 화면(창) 아래쪽 칸을 열면 목록이 가려진 곳에 펼쳐진다 — 목록 끝까지 보일 만큼만 올린다
+  useEffect(() => {
+    if (!isOpen) return;
+    containerRef.current?.scrollIntoView({ behavior: "smooth", block: "nearest" });
+  }, [isOpen]);
 
   const handleToggle = () => {
     if (!disabled) {
@@ -124,7 +131,7 @@ export const Select = <T extends string | number = string>({
   };
 
   return (
-    <div className="w-full" ref={containerRef}>
+    <div className="w-full scroll-my-[16px]" ref={containerRef}>
       {label && (
         <label className="block mb-[10px] text-sm font-bold text-gray-900">
           {label} {optional && <span className="font-normal text-gray-300">(선택)</span>}

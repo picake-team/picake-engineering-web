@@ -11,7 +11,9 @@ import {
   calculateOptionsPrice,
   choicePriceForSize,
   choicePriceLabel,
+  choicePrompt,
   findMissingRequiredOption,
+  formatOrderItemSummary,
   formatPreviewOptionValue,
   formatSelectedOptionValue,
   getVisibleCustomOptions,
@@ -248,5 +250,39 @@ describe("getVisibleCustomOptions", () => {
     ]);
     expect(visible).toHaveLength(1);
     expect(visible[0].choices).toEqual([]);
+  });
+});
+
+describe("choicePrompt", () => {
+  it("받침에 맞춰 을/를을 붙인다", () => {
+    expect(choicePrompt("맛")).toBe("맛을 선택해주세요");
+    expect(choicePrompt("초")).toBe("초를 선택해주세요");
+  });
+
+  it("이름이 '선택'으로 끝나면 한 번만 쓴다", () => {
+    expect(choicePrompt("보석함 디자인 선택")).toBe("보석함 디자인을 선택해주세요");
+    expect(choicePrompt("선택")).toBe("선택을 선택해주세요");
+  });
+});
+
+describe("formatOrderItemSummary", () => {
+  const taste = (label: string, price: number) => ({
+    optionId: "taste",
+    type: CustomOptionType.SINGLE_SELECT,
+    name: "맛",
+    price,
+    choices: [{ id: "c", label, price }],
+  });
+
+  it("추가금이 있는 것만 금액을 붙인다", () => {
+    expect(
+      formatOrderItemSummary({
+        sizeDisplayName: "1호",
+        sizePrice: 5000,
+        selectedOptions: [taste("초코", 0), taste("큰초", 1000)],
+      }),
+    ).toBe("1호(+5,000원) / 초코 / 큰초(+1,000원)");
+    expect(formatOrderItemSummary({ sizeDisplayName: "1호", sizePrice: 0 })).toBe("1호");
+    expect(formatOrderItemSummary({})).toBe("");
   });
 });

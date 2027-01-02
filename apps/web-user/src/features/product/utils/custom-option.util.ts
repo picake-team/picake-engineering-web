@@ -1,3 +1,4 @@
+import { withEulReul } from "@/apps/web-user/common/utils/josa.util";
 import {
   CustomOptionType,
   VisibleStatus,
@@ -96,6 +97,15 @@ export function choicePriceLabel(
   const highest = Math.max(...prices);
   if (highest <= 0) return undefined;
   return `+${lowest.toLocaleString()}원${lowest === highest ? "" : "~"}`;
+}
+
+/**
+ * 아직 안 고른 목록에 보이는 글: "맛을 선택해주세요".
+ * 사장님이 이름을 "보석함 디자인 선택"처럼 적으면 "선택을 선택해주세요"가 되므로 끝의 "선택"은 뺀다
+ */
+export function choicePrompt(optionName: string): string {
+  const name = optionName.trim();
+  return `${withEulReul(name.replace(/\s+선택$/, ""))} 선택해주세요`;
 }
 
 /** 추가 옵션 금액 합계 (1개 기준). 서버 normalizeSelectedOptions와 같은 계산입니다. */
@@ -238,7 +248,7 @@ export function getFirstOptionImageUrl(selectedOptions: SelectedOption[] | undef
 }
 
 /**
- * 주문 항목 한 줄 요약: "1호(+5,000원) / 초코(+0원) / 큰초(+1,000원)"
+ * 주문 항목 한 줄 요약: "1호(+5,000원) / 초코 / 큰초(+1,000원)". 추가금이 없으면 이름만 쓴다
  * 사이즈와 고르는 옵션값(맛 등)만 넣는다 (문구·사진은 길어서 상세에서만 표시)
  */
 export function formatOrderItemSummary(item: {
@@ -247,7 +257,7 @@ export function formatOrderItemSummary(item: {
   selectedOptions?: SelectedOption[];
 }): string {
   const withPrice = (label: string, price?: number) =>
-    `${label}(+${(price ?? 0).toLocaleString()}원)`;
+    price ? `${label}(+${price.toLocaleString()}원)` : label;
   const choiceLabels = (item.selectedOptions ?? []).flatMap((option) =>
     (option.choices ?? []).map((choice) => withPrice(choice.label, choice.price)),
   );
