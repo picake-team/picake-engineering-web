@@ -15,6 +15,7 @@ import { useStoreDetail } from "@/apps/web-seller/features/store/hooks/queries/u
 import {
   Bars,
   ColumnChart,
+  PeriodNumbers,
   StatCard,
 } from "@/apps/web-seller/features/statistics/components/StatisticsCharts";
 import { useVisitorOverviewQuery } from "@/apps/web-seller/features/statistics/hooks/queries/useStatisticsQuery";
@@ -139,7 +140,11 @@ function WhenFold({ data }: { data: VisitorOverviewResponseDto }) {
   return (
     <FoldRow
       title="언제 많이 보는지"
-      description={topHour ? `${topHour.name}에 가장 많이 봐요` : "요일별·시간대별 방문"}
+      description={
+        topHour
+          ? `${topHour.name}에 가장 많이 봐요`
+          : `${overAWeek ? "요일별·시간대별" : "시간대별"} 방문`
+      }
     >
       {overAWeek ? (
         <ColumnChart title="요일별 방문한 손님" columns={weekdayColumns(data.weekdayVisitors)} />
@@ -173,7 +178,6 @@ function InquiryFold({ inquiries }: { inquiries: VisitorOverviewResponseDto["inq
 }
 
 export function VisitorStatisticsTab(period: StatisticsPeriodParams) {
-  const { storeId, startDate, endDate } = period;
   const q = useVisitorOverviewQuery(period);
   const data = q.data;
   const today = useKstTodayKey();
@@ -181,7 +185,7 @@ export function VisitorStatisticsTab(period: StatisticsPeriodParams) {
   const caption = (
     <p className="text-caption leading-normal text-ink-600">
       같은 손님은 한 번만 세고, 사장님이 로그인하고 본 것은 빼요
-      {data && startDate < data.countedFrom ? (
+      {data && data.startDate < data.countedFrom ? (
         <>
           <br />
           방문과 상품 조회는 {formatKstMonthDay(data.countedFrom)}부터 셌어요
@@ -197,9 +201,8 @@ export function VisitorStatisticsTab(period: StatisticsPeriodParams) {
       </>
     );
   }
-  const previousLabel = previousPeriodLabel(startDate, endDate);
   return (
-    <>
+    <PeriodNumbers loading={q.isPlaceholderData}>
       {caption}
       <div className="grid grid-cols-2 gap-3">
         {TOTALS.map(({ key, label, unit }) => {
@@ -210,7 +213,9 @@ export function VisitorStatisticsTab(period: StatisticsPeriodParams) {
               label={label}
               value={data ? formatCount(data.totals[key], unit) : "–"}
               sub={
-                typeof before === "number" ? `${previousLabel} ${formatCount(before, unit)}` : null
+                data && typeof before === "number"
+                  ? `${previousPeriodLabel(data.startDate, data.endDate)} ${formatCount(before, unit)}`
+                  : null
               }
             />
           );
@@ -219,8 +224,8 @@ export function VisitorStatisticsTab(period: StatisticsPeriodParams) {
       {data ? (
         <>
           {/* 지난 기간은 지금 링크를 보내도 바뀌지 않으니 오늘이 들어간 기간에만 */}
-          {data.totals.visitors === 0 && endDate === today ? (
-            <SendLinkCard storeId={storeId} />
+          {data.totals.visitors === 0 && data.endDate === today ? (
+            <SendLinkCard storeId={period.storeId} />
           ) : null}
           {data.chart.points.length > 1 ? (
             <ColumnChart
@@ -239,6 +244,6 @@ export function VisitorStatisticsTab(period: StatisticsPeriodParams) {
       ) : (
         <span className="block h-40 animate-pulse rounded-card bg-ink-50" aria-busy="true" />
       )}
-    </>
+    </PeriodNumbers>
   );
 }

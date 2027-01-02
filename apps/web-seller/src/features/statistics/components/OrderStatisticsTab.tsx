@@ -15,6 +15,7 @@ import { MANUAL_ORDER_SOURCE_LABEL } from "@/apps/web-seller/features/manual-ord
 import {
   Bars,
   ColumnChart,
+  PeriodNumbers,
   StatCard,
 } from "@/apps/web-seller/features/statistics/components/StatisticsCharts";
 import {
@@ -83,6 +84,7 @@ function SourceGroup({ data }: { data: OrderStatisticsOverviewResponseDto }) {
       <Bars
         rows={rows.map((r) => ({ key: r.key, label: `${r.label} ${r.orders}건`, value: r.sales }))}
         format={formatWon}
+        topKey={rows[0].key}
       />
     </>
   );
@@ -236,7 +238,7 @@ export function OrderStatisticsTab(period: StatisticsPeriodParams) {
     );
   }
   return (
-    <>
+    <PeriodNumbers loading={q.isPlaceholderData || insights.isPlaceholderData}>
       {caption}
       <div className="grid grid-cols-2 gap-3">
         <StatCard
@@ -275,6 +277,6 @@ export function OrderStatisticsTab(period: StatisticsPeriodParams) {
       ) : (
         <Skeleton />
       )}
-    </>
+    </PeriodNumbers>
   );
 }

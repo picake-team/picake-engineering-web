@@ -13,6 +13,7 @@ import { cx } from "@/apps/web-seller/common/ui/cx";
 import { Icon, TabIcon, type TabIconName } from "@/apps/web-seller/common/ui/icons";
 import { HeaderIconButton } from "@/apps/web-seller/common/ui/Button";
 import { useKeyboardOpen } from "@/apps/web-seller/common/hooks/useKeyboardOpen";
+import { canGoBackInApp } from "@/apps/web-seller/common/hooks/useLeaveAfterSave";
 import { ROUTES } from "@/apps/web-seller/common/constants/route-paths.constant";
 import { useSellerChatUnread } from "@/apps/web-seller/features/chat/hooks/useChat";
 import {
@@ -130,7 +131,7 @@ export function BackHeader({
   noBack = false,
 }: {
   title: React.ReactNode;
-  /** 없으면 브라우저 뒤로 */
+  /** 없으면 브라우저 뒤로. 앞 화면이 없으면(휴대폰 알림으로 바로 열림) 홈으로 */
   onBack?: () => void;
   actions?: React.ReactNode;
   backLabel?: string;
@@ -143,7 +144,8 @@ export function BackHeader({
   // PC 나란히 보기의 한 칸(주문 상세·채팅방)이 목록 옆에 있으면 뒤로가 필요 없다(기획 I-54)
   const pane = usePane();
   const hideBack = noBack || Boolean(pane?.besideList);
-  const back = pane?.onBack ?? onBack ?? (() => navigate(-1));
+  const goBack = () => (canGoBackInApp() ? navigate(-1) : navigate(ROUTES.ROOT, { replace: true }));
+  const back = pane?.onBack ?? onBack ?? goBack;
   return (
     <div className={cx("flex h-12 items-center", hideBack && pane ? "px-3" : "px-2")}>
       {hideBack ? null : (

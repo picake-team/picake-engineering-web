@@ -2,6 +2,7 @@
  * 통계 화면 부품: 숫자 칸, 가로 막대(Bars), 세로 막대(ColumnChart).
  * 주황은 가장 많은 것에만(같이 가장 많으면 함께), 나머지는 회색(주황은 뜻이 있는 곳에만).
  */
+import type { ReactNode } from "react";
 import { cx } from "@/apps/web-seller/common/ui/cx";
 import { iGa } from "@/apps/web-seller/common/utils/josa.util";
 import {
@@ -28,9 +29,28 @@ export function StatCard({
   );
 }
 
+/** 기간을 바꿔 불러오는 동안은 앞 기간의 숫자를 흐리게 둔다 */
+export function PeriodNumbers({ loading, children }: { loading: boolean; children: ReactNode }) {
+  return (
+    <div className={cx("flex flex-col gap-3", loading && "opacity-50")} aria-busy={loading}>
+      {children}
+    </div>
+  );
+}
+
 /** 많은 순으로 넘긴다 */
-export function Bars({ rows, format }: { rows: BarRow[]; format: (value: number) => string }) {
+export function Bars({
+  rows,
+  format,
+  topKey,
+}: {
+  rows: BarRow[];
+  format: (value: number) => string;
+  /** 막대 길이가 아닌 것으로 순서를 매겼을 때의 1등 */
+  topKey?: string;
+}) {
   const max = Math.max(1, ...rows.map((r) => r.value));
+  const isTop = (row: BarRow) => (topKey ? row.key === topKey : row.value === max);
   return (
     <div className="flex flex-col gap-3">
       {rows.map((r) => (
@@ -41,7 +61,7 @@ export function Bars({ rows, format }: { rows: BarRow[]; format: (value: number)
           </span>
           <span className="block h-2 overflow-hidden rounded-check bg-ink-50" aria-hidden="true">
             <span
-              className={cx("block h-full", r.value === max ? "bg-brand" : "bg-ink-200")}
+              className={cx("block h-full", isTop(r) ? "bg-brand" : "bg-ink-200")}
               style={{ width: `${(r.value / max) * 100}%` }}
             />
           </span>

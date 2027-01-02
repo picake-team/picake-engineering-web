@@ -98,8 +98,23 @@ test("휴대폰 통계: 홈 줄에서 열고, 손님·주문 탭과 기간을 �
   await expect(page.getByRole("img", { name: /^시간대별 방문한 손님/ })).toBeVisible();
   await expectNoSideScroll(page);
 
+  // 불러오는 동안은 앞 기간의 숫자를 흐리게 두고, 견주는 글도 그 기간으로 남긴다
+  const overview = "**/v1/seller/statistics/visitors/overview?*";
+  let answer = () => {};
+  const held = new Promise<void>((resolve) => (answer = resolve));
+  await page.route(overview, async (route) => {
+    await held;
+    await route.continue();
+  });
   await page.getByRole("button", { name: "최근 90일" }).click();
   await expect(page).toHaveURL(/range=recent90/);
+  const numbers = page.locator("[aria-busy=true]");
+  await expect(numbers).toContainText(visitors);
+  await expect(numbers).not.toContainText("이전 90일");
+  answer();
+  await expect(page.getByText(/^이전 90일/).first()).toBeVisible();
+  await expect(numbers).toHaveCount(0);
+  await page.unroute(overview);
   await page.getByRole("tab", { name: "주문", exact: true }).click();
   await expect(page).toHaveURL(/range=recent90/);
   await expect(page.getByText("픽업 완료한 주문만, 주문받은 날 기준으로 세어요")).toBeVisible();
@@ -109,6 +124,16 @@ test("휴대폰 통계: 홈 줄에서 열고, 손님·주문 탭과 기간을 �
   await openTab("상품");
   await expect(page.getByText(/^조회 [\d,]+회 \(30일\) · 좋아요 [\d,]+개$/).first()).toBeVisible();
   await expectNoSideScroll(page);
+});
+
+test("주간 통계 알림으로 바로 연 화면에서도 뒤로를 누르면 홈으로 간다", async () => {
+  await page.goto(
+    `/stores/${storeId}/statistics/orders?tab=visitors&start=2026-12-21&end=2026-12-27`,
+  );
+  await expect(page.getByRole("button", { name: "기간 고르기" })).toContainText("12월 21일");
+  await page.getByRole("button", { name: "뒤로" }).click();
+  await expect(tabs()).toBeVisible();
+  await expect(page).toHaveURL(new RegExp(`/stores/${storeId}$`));
 });
 
 // 스토어 정보 "손님 연락 채널"(운영자 2026-11-20 시안 B): 채널마다 한 줄, 누르면 아래 창에서 적는다.
