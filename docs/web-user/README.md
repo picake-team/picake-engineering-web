@@ -32,7 +32,7 @@ Picake 플랫폼을 위한 Next.js 기반 사용자 웹 애플리케이션입니
 - **반응형 UI**: 모바일 우선 반응형 디자인 (앱 웹뷰 환경 최적화)
 - **디자인 기준**: 화면을 만들거나 고칠 때 [손님 앱 디자인 기준](손님%20앱%20디자인%20기준.md)(지금 있는 부품에 맞추기, 누름 효과·스크롤 자리 등 동작, 다시 꺼내지 않을 것)을 먼저 봅니다.
 - **디자인 값**: 색·글자 크기·모서리·움직임은 공통 패키지 `@picake/design-tokens`의 손님 화면 preset(web-info와 같이 씀, `tailwind.config.ts`의 `presets`). 값과 tailwind 이름은 Storybook "Common/디자인 값"(`yarn web-user:storybook`)에서 보고, 새 화면은 숫자·색 코드를 클래스에 직접 쓰지 않고 이 이름을 씁니다([공통 디자인 값](../common/structure/프로젝트%20구조%20-%20가이드.md#공통-디자인-값-packagesdesign-tokens-2026-11-08))
-- **SEO 최적화**: Next.js 메타데이터 API 활용
+- **SEO 최적화**: Next.js 메타데이터 API 활용. 사이트맵(`src/app/sitemap.ts`)은 가게·상품·디자인 주소를 1시간마다 새로 만들고, 가게·상품이 올라오거나 바뀌거나 내려가면 서버가 10분 안에 그 주소를 네이버에 알린다(기획 I-116, backend `modules/search-notify`, 2027-01-02). 이 앱이 맡는 것은 상용 배포가 만드는 확인용 파일(`/<열쇠>.txt`, `deploy-web.yml`) 하나다
 
 ### 🔄 개발 중
 
