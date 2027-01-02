@@ -2,8 +2,10 @@
  * 휴대폰(390): PC 작업 뒤에도 휴대폰 화면이 그대로인지(아래 탭, 왼쪽 메뉴 없음, 아래 창은 아래에서) + 휴대폰에 새로 넣은
  * "그날만 영업 바꾸기"(운영자 결정 2026-11-19 "휴대폰에도"). 탭 하나에서 아래 탭·버튼을 눌러 옮겨 다닌다.
  */
+import { createHash } from "node:crypto";
 import { expect, test, type BrowserContext, type Page } from "@playwright/test";
 import {
+  API,
   dayButton,
   dayInMonthsFromToday,
   expectNoSideScroll,
@@ -208,4 +210,67 @@ test("스토어 만들기: 칸 하나를 고쳐도 다른 고칠 곳은 남는�
     page.locator("#section-store-contact").getByText("전화번호를 입력해 주세요."),
   ).toBeVisible();
   await page.unroute("**/v1/seller/business/validate");
+});
+
+test("AI 연결: 허락한 AI가 설정에 보이고, 끊으면 바로 막힌다", async () => {
+  const callback = "https://claude.ai/api/mcp/auth_callback";
+  await context.route("https://claude.ai/**", (route) => route.fulfill({ body: "" }));
+  const { request } = context;
+  const today = (accessToken: string) =>
+    request.post("/mcp", {
+      headers: {
+        Accept: "application/json, text/event-stream",
+        Authorization: `Bearer ${accessToken}`,
+      },
+      data: {
+        jsonrpc: "2.0",
+        id: 1,
+        method: "tools/call",
+        params: { name: "get_today", arguments: {} },
+      },
+    });
+  const oauth = `${API}/v1/ai/seller/oauth`;
+  const { client_id } = await (
+    await request.post(`${oauth}/register`, { data: { redirect_uris: [callback] } })
+  ).json();
+
+  const code_verifier = "e2e-verifier".padEnd(43, "0");
+  const ask = new URLSearchParams({
+    response_type: "code",
+    client_id,
+    redirect_uri: callback,
+    code_challenge: createHash("sha256").update(code_verifier).digest("base64url"),
+    code_challenge_method: "S256",
+  });
+  await page.goto(`/ai/connect?${ask}`);
+  await expect(
+    page.getByRole("heading", { name: "Claude에 내 스토어를 연결할까요?" }),
+  ).toBeVisible();
+  await expectNoSideScroll(page);
+  await page.getByRole("button", { name: "동의하고 연결하기" }).click();
+  await page.waitForURL(/^https:\/\/claude\.ai\/.*[?&]code=/);
+  const code = new URL(page.url()).searchParams.get("code")!;
+  const { access_token } = await (
+    await request.post(`${oauth}/token`, {
+      form: {
+        grant_type: "authorization_code",
+        code,
+        code_verifier,
+        client_id,
+        redirect_uri: callback,
+      },
+    })
+  ).json();
+  expect(await (await today(access_token)).text()).toContain("오늘 픽업");
+
+  await page.goto(`/stores/${storeId}`);
+  await expect(tabs()).toBeVisible();
+  await openTab("스토어");
+  await page.getByRole("button", { name: "설정", exact: true }).click();
+  await page.getByRole("link", { name: /^AI 연결/ }).click();
+  await expectNoSideScroll(page);
+  await page.getByRole("button", { name: "연결 끊기" }).click();
+  await page.getByRole("dialog").getByRole("button", { name: "연결 끊기" }).click();
+  await expect(page.getByText("연결된 AI")).toHaveCount(0);
+  expect((await today(access_token)).status()).toBe(401);
 });
