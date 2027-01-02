@@ -144,7 +144,9 @@ export const createQuoteRequestLink = defineTool({
     const designIds = (input.design_ids ?? []).map(designIdFrom);
     const unknownDesigns = designIds.filter((id) => !getDesign(id));
     const size = input.size?.trim();
-    const preset = QUOTE_SIZE_OPTIONS.find((o) => o.label === size)?.value;
+    const preset = QUOTE_SIZE_OPTIONS.find(
+      (o) => size === o.label || size === `${o.label} ${o.people}`,
+    )?.value;
 
     // 한글이 들어가는 칸은 뒤에 둔다 — 한글에서 주소를 끊는 앱에서도 날짜·크기·예산은 남는다
     const href = buildQuoteNewHref("AI", {

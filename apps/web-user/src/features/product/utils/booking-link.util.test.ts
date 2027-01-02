@@ -159,6 +159,20 @@ describe("resolveBooking", () => {
     });
   });
 
+  it('AI 안내 글에 보이는 "이름 [번호]"를 그대로 적어도 된다', () => {
+    const query = new URLSearchParams({
+      size: "2호 [s2]",
+      "opt.맛 [flavor]": "우유 [milk]",
+      "opt.토핑": "딸기 [딸기], 무화과",
+    });
+    const { item } = resolveBooking(readBookingLink(query)!, PRODUCT, CALENDAR, NOW);
+    expect(item.sizeId).toBe("s2");
+    expect(item.selections).toMatchObject({
+      flavor: { choiceIds: ["milk"] },
+      topping: { choiceIds: ["딸기", "무화과"] },
+    });
+  });
+
   it("같은 옵션을 두 번 적어도 모두 담는다", () => {
     const booking = resolve(`${FULL}&opt.topping=딸기&opt.토핑=블루베리`);
     expect(booking.issues).toEqual([]);

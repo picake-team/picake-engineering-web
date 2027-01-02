@@ -466,6 +466,7 @@ describe("견적 요청서 링크", () => {
     expect(size).toContain('"4호"은(는) 고를 수 없어요');
     expect(urlIn(size).searchParams.get("size")).toBeNull();
     expect(size).toContain("- 예산: 3만원까지, 3만~5만원");
+    expect(await ask({ size: "2호 4~6명" })).toContain("- 크기: 2호");
   });
 
   it("견적 상품이면 그 가게에만, 그 상품으로", async () => {
