@@ -62,6 +62,7 @@ export function DualThumbRangeSlider({
   const trackRef = useRef<HTMLDivElement>(null);
   const [trackWidth, setTrackWidth] = useState(0);
   const dragRef = useRef<{
+    pointerId: number;
     thumb: "min" | "max";
     startX: number;
     startY: number;
@@ -113,7 +114,13 @@ export function DualThumbRangeSlider({
     if (e.button !== 0) return;
     const thumb = thumbAt(e.clientX);
     const dragging = e.pointerType === "mouse";
-    dragRef.current = { thumb, startX: e.clientX, startY: e.clientY, dragging };
+    dragRef.current = {
+      pointerId: e.pointerId,
+      thumb,
+      startX: e.clientX,
+      startY: e.clientY,
+      dragging,
+    };
     if (!dragging) return;
     e.preventDefault();
     e.currentTarget.setPointerCapture(e.pointerId);
@@ -123,7 +130,7 @@ export function DualThumbRangeSlider({
   const onPointerMove = (e: React.PointerEvent) => {
     e.stopPropagation();
     const drag = dragRef.current;
-    if (!drag) return;
+    if (drag?.pointerId !== e.pointerId) return;
     if (!drag.dragging) {
       const dx = Math.abs(e.clientX - drag.startX);
       const dy = Math.abs(e.clientY - drag.startY);
@@ -140,13 +147,14 @@ export function DualThumbRangeSlider({
   const onPointerUp = (e: React.PointerEvent) => {
     e.stopPropagation();
     const drag = dragRef.current;
+    if (drag?.pointerId !== e.pointerId) return;
     dragRef.current = null;
-    if (drag && !drag.dragging) moveTo(drag.thumb, e.clientX);
+    if (!drag.dragging) moveTo(drag.thumb, e.clientX);
   };
 
   const onPointerCancel = (e: React.PointerEvent) => {
     e.stopPropagation();
-    dragRef.current = null;
+    if (dragRef.current?.pointerId === e.pointerId) dragRef.current = null;
   };
 
   const fillLeft = ((valueMin - min) / (max - min)) * 100;

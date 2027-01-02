@@ -62,6 +62,8 @@ export interface CreateQuoteRequestBody {
   size?: QuoteCakeSize;
   productSizeId?: string;
   sizeText?: string;
+  /** 크기·값을 볼 때의 상품 optionsVersion. 그 뒤 사장님이 고쳤으면 서버가 400으로 다시 확인하게 한다 */
+  productOptionsVersion?: number;
   quantity: number;
   creams?: QuoteCream[];
   flavorNote?: string;

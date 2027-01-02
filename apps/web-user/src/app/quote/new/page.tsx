@@ -147,14 +147,17 @@ function readInit(params: URLSearchParams): Partial<QuoteDraft> | null {
         },
       ];
     }
-    const productName = cutText(params.get("productName")?.trim() ?? "", 50) || undefined;
-    if (productName) init.description = `${productName}${PRODUCT_DESCRIPTION_END}`;
+    const description = productDescription(params.get("productName") ?? "");
+    if (description) init.description = description;
   }
   return init;
 }
 
-/** 상품 화면에서 열면 설명을 "{상품 이름} 디자인으로 부탁드려요."로 채워 둔다 */
-const PRODUCT_DESCRIPTION_END = " 디자인으로 부탁드려요.";
+/** 상품 화면에서 열면 채워 두는 설명 */
+const productDescription = (productName: string) => {
+  const name = cutText(productName.trim(), 50);
+  return name && `${name} 디자인으로 부탁드려요.`;
+};
 
 /** 상품 화면에서 온 사진의 번호 앞부분(그 상품이 사라지면 이 사진만 골라 뺀다) */
 const productPhotoIdPrefix = (productId: string) => `product-${productId}-`;
@@ -287,18 +290,21 @@ function QuoteNewContent() {
     });
   }, [initDone, pendingInit, productId, productGone]);
 
+  // 누른 때부터 요청서를 비울 때까지(거절되면 알릴 때까지). 그 사이 또 눌러도 요청이 두 개 생기지 않게
+  const [sending, setSending] = useState(false);
   const only = draft.onlyDesignatedStores;
   const order = useMemo(() => (only ? [1, 4, 5, 6] : [1, 2, 3, 4, 5, 6]), [only]);
   const position = Math.max(0, order.indexOf(step));
   const current = order[position] ?? 1;
 
+  const hasCake = draft.photos.length > 0 || draft.description.trim().length > 0;
   const canNext = (() => {
     if (current === 1)
       return !!draft.pickupDate && !!pickupWindow(draft.pickupDate, draft.hourFrom, now);
     if (current === 2) return !!draft.area;
-    if (current === 4) return draft.photos.length > 0 || draft.description.trim().length > 0;
+    if (current === 4) return hasCake;
     if (current === 5) return !productLoading && choice.ready;
-    if (current === 6) return !productLoading && !create.isPending;
+    if (current === 6) return !productLoading && !sending;
     return true;
   })();
 
@@ -342,11 +348,8 @@ function QuoteNewContent() {
     });
   };
 
-  // 보내기를 빠르게 두 번 눌러도 요청이 두 개 생기지 않게
-  const sendingRef = useRef(false);
-
   const send = () => {
-    if (sendingRef.current) return;
+    if (sending) return;
     if (!isAuthenticated) {
       openLoginSheet("quote_request");
       return;
@@ -366,6 +369,16 @@ function QuoteNewContent() {
       stepHistory.backTo(1);
       return;
     }
+    // 쓰는 사이 상품이 내려가 그 상품 사진만 넣은 요청서가 비었을 때
+    if (!hasCake) {
+      showAlert({
+        type: "warning",
+        title: "사진이나 설명을 넣어 주세요",
+        message: "넣은 뒤 다시 보내 주세요.",
+      });
+      stepHistory.backTo(4);
+      return;
+    }
     // 쓰는 사이 상품이 바뀌어 골라 둔 크기·예산이 지금 칸에 없을 때
     if (!choice.ready) {
       showAlert({
@@ -376,7 +389,7 @@ function QuoteNewContent() {
       stepHistory.backTo(5);
       return;
     }
-    sendingRef.current = true;
+    setSending(true);
     const entry = entryPoint(draft.entry);
     const target = quoteTargetProps(draft);
     trackEvent("request_quote_request", {
@@ -389,7 +402,6 @@ function QuoteNewContent() {
       // 사진 보고 채우는 칸은 설명 하나(11-14부터): 채운 그대로 보내면 1
       auto_filled_count: isAutoFilled("description", draft, draft.autoFill) ? 1 : 0,
     });
-    const sizeBudget = quoteChoiceBody(choice);
     create.mutate(
       {
         photos: draft.photos,
@@ -427,13 +439,14 @@ function QuoteNewContent() {
                 },
           ),
           description: draft.description.trim() || undefined,
-          ...sizeBudget,
+          ...quoteChoiceBody(choice),
           // 개수는 묻지 않는다(운영자 11-14). 단체 주문은 요청 사항·채팅으로
           quantity: 1,
           // 맛·크림은 묻지 않는다(운영자 11-14). 원하면 요청 사항에
           requestNote: draft.requestNote.trim() || undefined,
           entry: (draft.entry === "PRODUCT" && !productId ? undefined : draft.entry) ?? undefined,
           productId,
+          productOptionsVersion: product?.optionsVersion,
           photoDetails: draft.photos.length
             ? draft.photos.map((p) => ({
                 designId: p.designId ?? null,
@@ -452,11 +465,9 @@ function QuoteNewContent() {
           sentRef.current = true;
           stepHistory.leave(() => {
             reset();
+            setSending(false);
             router.replace(PATHS.QUOTE.SENT(res.id));
           });
-        },
-        onSettled: () => {
-          sendingRef.current = false;
         },
         onError: async (error) => {
           trackEvent("fail_quote_request", {
@@ -464,9 +475,10 @@ function QuoteNewContent() {
             fail_reason: "api_error",
             ...target,
           });
-          // 보내는 사이 사장님이 상품을 고쳤을 수 있다. 다시 읽어 바뀐 크기로 고르게 한다
+          // 쓰는 사이 사장님이 상품을 고쳤을 수 있다. 다시 읽어 바뀐 크기·값을 보고 고르게 한다
           const refused = (error as { response?: { status?: number } }).response?.status === 400;
           const latest = productId && refused ? await refetchProduct() : null;
+          setSending(false);
           // 상품을 내린 것은 위 productGone에서 알린다
           if (isGoneError(latest?.error)) return;
           showAlert({
@@ -474,8 +486,9 @@ function QuoteNewContent() {
             title: "보내지 못했어요",
             message: getApiMessage.error(error),
           });
-          const again = latest?.data && quoteChoiceBody(quoteChoice(draft, latest.data));
-          if (again && again.productSizeId !== sizeBudget.productSizeId) stepHistory.backTo(5);
+          if (latest?.data && latest.data.optionsVersion !== product?.optionsVersion) {
+            stepHistory.backTo(5);
+          }
         },
       },
     );
@@ -542,10 +555,10 @@ function QuoteNewContent() {
           size="lg"
           className="w-full"
           disabled={!canNext}
-          loading={current === 6 && create.isPending}
+          loading={current === 6 && sending}
           onClick={next}
         >
-          {current === 6 ? (create.isPending ? "보내는 중…" : "견적 요청 보내기") : "다음"}
+          {current === 6 ? (sending ? "보내는 중…" : "견적 요청 보내기") : "다음"}
         </Button>
       </FixedFooter>
       <BottomSheet
@@ -632,7 +645,7 @@ function QuoteNewContent() {
                   );
                   // 다른 상품으로 쓰던 것이면 채워 둔 설명의 상품 이름도 바꾼다(손님이 고쳐 쓴 글은 그대로)
                   const untouched =
-                    draft.productId && draft.description.endsWith(PRODUCT_DESCRIPTION_END);
+                    !!product && draft.description === productDescription(product.name);
                   if (fromProduct && untouched && pendingInit?.description) {
                     update({ description: pendingInit.description });
                   }

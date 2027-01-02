@@ -108,6 +108,8 @@ describe("상품에서 연 요청서", () => {
       budgetMin: 200_000,
       budgetMax: 250_000,
     });
+    const long = quoteChoice(fromProduct({ sizeText: "가".repeat(51) }), ONE_SIZE);
+    expect(quoteChoiceBody(long)).toEqual({ sizeText: "가".repeat(50) });
   });
 
   it("예산 첫 칸·마지막 칸은 한쪽만 보낸다", () => {

@@ -2,7 +2,10 @@ import { VisibleStatus, type Product } from "@/apps/web-user/features/product/ty
 import type { CakeSizeOption } from "@/apps/web-user/features/product/types/product.type";
 import { sizeOptionLabel } from "@/apps/web-user/features/product/utils/cake-size.util";
 import { formatProductPrice } from "@/apps/web-user/features/product/utils/product-price.util";
-import { QUOTE_SIZE_OPTIONS } from "@/apps/web-user/features/quote/constants/quote.constant";
+import {
+  QUOTE_LIMITS,
+  QUOTE_SIZE_OPTIONS,
+} from "@/apps/web-user/features/quote/constants/quote.constant";
 import type { QuoteDraft } from "@/apps/web-user/features/quote/store/quote-draft.store";
 import type { CreateQuoteRequestBody } from "@/apps/web-user/features/quote/types/quote.type";
 import {
@@ -94,7 +97,9 @@ export function quoteChoiceBody({
   return {
     size: size?.kind === "preset" ? size.option.value : undefined,
     productSizeId: size?.kind === "product" ? size.option.id : undefined,
-    sizeText: size?.kind === "other" ? size.text.trim() : undefined,
+    // 사파리는 한글을 조합하는 동안 칸의 글자 수 제한을 한 글자 넘긴다
+    sizeText:
+      size?.kind === "other" ? size.text.trim().slice(0, QUOTE_LIMITS.SIZE_TEXT_MAX) : undefined,
     budgetMin: budget?.min ?? undefined,
     budgetMax: budget?.max ?? undefined,
   };
