@@ -141,3 +141,46 @@ describe("sanitizeEvent — 다른 웹에서 온 주소·자동 수집·열지�
     });
   });
 });
+
+// 2027-01-02 검토: 로그아웃하면 posthog.reset()이 전역 속성까지 지워, 화면을 새로 열 때까지의 기록에 어느 웹·환경인지가 없었다
+describe("syncPostHogUser — 로그아웃", () => {
+  afterEach(() => {
+    vi.doUnmock("posthog-js");
+    vi.unstubAllGlobals();
+    vi.unstubAllEnvs();
+    vi.resetModules();
+  });
+
+  it("회원 묶음을 끊은 뒤에도 app·environment가 남는다", async () => {
+    vi.stubEnv("VITE_PUBLIC_POSTHOG_KEY", "phc_test");
+    vi.stubEnv("VITE_PUBLIC_NODE_ENV", "production");
+    vi.stubGlobal("window", { location: { pathname: "/" } });
+    // posthog-js처럼 reset이 회원 번호와 전역 속성을 모두 지우는 대역
+    let stored: Record<string, unknown> = {};
+    const posthog = {
+      init: (_key: string, options: { loaded: (ph: unknown) => void }) => options.loaded(posthog),
+      register: (properties: Record<string, unknown>) => Object.assign(stored, properties),
+      get_distinct_id: () => stored.distinct_id,
+      get_property: (name: string) => stored[name],
+      identify: (id: string) =>
+        Object.assign(stored, { distinct_id: id, $user_state: "identified" }),
+      reset: vi.fn(() => {
+        stored = { distinct_id: "anonymous-2" };
+      }),
+    };
+    vi.doMock("posthog-js", () => ({ default: posthog }));
+    vi.resetModules();
+    const { syncPostHogUser } = await import("@/apps/web-seller/common/config/posthog.config");
+
+    syncPostHogUser(`x.${btoa(JSON.stringify({ sub: "member-1" }))}.y`);
+    await vi.waitFor(() => expect(stored.distinct_id).toBe("member-1"));
+    syncPostHogUser(null);
+    await vi.waitFor(() => expect(posthog.reset).toHaveBeenCalledOnce());
+
+    expect(stored).toEqual({
+      distinct_id: "anonymous-2",
+      app: "web-seller",
+      environment: "production",
+    });
+  });
+});
