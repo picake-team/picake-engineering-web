@@ -17,6 +17,7 @@ import { OrderDateHeader } from "./OrderDateHeader";
 import { OrderActionButtons } from "./OrderActionButtons";
 import { OrderStatusBadge } from "@/apps/web-user/features/order/components/OrderStatusBadge";
 import { Icon } from "@/apps/web-user/common/components/icons";
+import { ExtraPriceLine } from "@/apps/web-user/features/order/components/ExtraPriceNote";
 import { OrderStatusNotice } from "./OrderStatusNotice";
 import { NavigationBottomSheet } from "@/apps/web-user/common/components/bottom-sheets/NavigationBottomSheet";
 import { StoreInquiryBottomSheet } from "@/apps/web-user/common/components/bottom-sheets/StoreInquiryBottomSheet";
@@ -140,6 +141,7 @@ function UpcomingOrderItem({ order, isLast }: { order: OrderResponse; isLast: bo
               </div>
             );
           })}
+          <ExtraPriceLine order={order} />
           {hasMore && (
             <button
               type="button"
