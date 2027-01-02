@@ -1,5 +1,5 @@
 /**
- * 휴대폰 홈 (SC-70, 디자인 1-A · A70e): 주간 달력 → 고른 날 픽업 + 주문 적기 → 처리할 주문 → 이번 주 통계(방문한 손님·매출).
+ * 휴대폰 홈 (SC-70, 디자인 1-A · A70e): 주간 달력 → 고른 날 픽업 + 주문 적기 → 처리할 주문 → 이번 주 통계(방문한 손님·매출·지금 뜨는 케이크).
  * 홈은 무엇을 할지(숫자와 한 줄 안내), 주문 탭은 주문을 보고 처리하는 곳이다(운영자 결정).
  * 고른 날 픽업은 주간 달력 바로 아래(날짜를 누르면 그 자리에서 바뀜, 기획 I-42 11-17). 직접 적은 주문도
  * 같은 달력(회색 점)·목록(시각 순)·매출에 섞는다.
@@ -33,6 +33,7 @@ import { mergeDayPickups } from "@/apps/web-seller/features/manual-order/utils/d
 
 import {
   useStatisticsOverviewQuery,
+  useTrendsQuery,
   useVisitorSummaryQuery,
 } from "@/apps/web-seller/features/statistics/hooks/queries/useStatisticsQuery";
 import { formatCount } from "@/apps/web-seller/features/statistics/utils/statistics-view.util";
@@ -100,6 +101,9 @@ export const StoreDetailHomeMobilePage: React.FC = () => {
   const thisWeek = { storeId, startDate: mondayOfKey(todayKey), endDate: todayKey };
   const visitors = useVisitorSummaryQuery(thisWeek).data;
   const sales = useStatisticsOverviewQuery(thisWeek);
+  // 네이버 검색 1위. 서버가 아직 받지 못했으면(빈 목록) 줄을 보이지 않는다
+  const trends = useTrendsQuery().data;
+  const topTrend = trends ? trends.rising.items[0]?.label : "–";
 
   const prefs = useNotificationPreferences(storeId);
   // 앱에서 처음이면 처음 사용 안내(SC-69)로(PC 홈과 같이 씀)
@@ -236,7 +240,7 @@ export const StoreDetailHomeMobilePage: React.FC = () => {
           <ListRowLink
             to={`${ROUTES.STORE_DETAIL_STATISTICS_ORDERS(storeId)}?tab=orders&range=week`}
             tall
-            divider={false}
+            divider={!!topTrend}
             dimmed={salesTotal === 0}
             title="매출"
             description={
@@ -259,6 +263,18 @@ export const StoreDetailHomeMobilePage: React.FC = () => {
               />
             }
           />
+          {topTrend ? (
+            <ListRowLink
+              to={`${ROUTES.STORE_DETAIL_STATISTICS_ORDERS(storeId)}?tab=trend`}
+              tall
+              divider={false}
+              title="지금 뜨는 케이크"
+              description="네이버 검색 기준"
+              trailing={
+                <span className="shrink-0 text-body font-bold text-ink-900">{topTrend}</span>
+              }
+            />
+          ) : null}
         </div>
       </PullToRefresh>
 

@@ -10,8 +10,10 @@ import {
   soleTopIndex,
   sourceBars,
   topSourceText,
+  trendBasisLabel,
   visitorColumns,
   weekdayColumns,
+  weekOfMonthLabel,
 } from "@/apps/web-seller/features/statistics/utils/statistics-view.util";
 import type { VisitorOverviewResponseDto } from "@/apps/web-seller/features/statistics/types/statistics.dto";
 
@@ -171,5 +173,22 @@ describe("취소한 이유", () => {
       { key: "unpaid", label: "입금 안 됨", value: 0 },
       { key: "unconfirmed", label: "예약 확인 안 됨", value: 0 },
     ]);
+  });
+});
+
+describe("유행 탭 날짜", () => {
+  it("그 주를 몇 월 몇째 주로. 달이 걸치면 목요일이 든 달로 센다", () => {
+    expect(weekOfMonthLabel("2027-02-01")).toBe("2월 첫째 주");
+    expect(weekOfMonthLabel("2027-02-08")).toBe("2월 둘째 주");
+    // 3월 29일(월) ~ 4월 4일(일): 목요일이 4월 1일
+    expect(weekOfMonthLabel("2027-03-29")).toBe("4월 첫째 주");
+    // 4월 26일(월) ~ 5월 2일(일): 목요일이 4월 29일
+    expect(weekOfMonthLabel("2027-04-26")).toBe("4월 다섯째 주");
+    expect(weekOfMonthLabel("2026-12-28")).toBe("12월 다섯째 주");
+    expect(weekOfMonthLabel("2027-01-04")).toBe("1월 첫째 주");
+  });
+  it("순위를 매긴 날", () => {
+    expect(trendBasisLabel("2027-01-01")).toBe("1.1 기준");
+    expect(trendBasisLabel("2026-12-31")).toBe("12.31 기준");
   });
 });

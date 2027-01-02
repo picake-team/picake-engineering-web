@@ -1,5 +1,5 @@
 /**
- * 통계 조회(매출·주문, 손님). 기간·스토어마다 쿼리 키 분리, 같은 스토어에서 기간만 바꿀 때는 이전 데이터 유지.
+ * 통계 조회(매출·주문, 손님, 유행). 기간·스토어마다 쿼리 키 분리, 같은 스토어에서 기간만 바꿀 때는 이전 데이터 유지.
  * 그동안 보이는 숫자는 고른 기간의 것이 아니므로 숫자마다 그 기간을 함께 준다("이전 7일"을 "이전 90일"이라고 하지 않게).
  */
 import { useQuery } from "@tanstack/react-query";
@@ -40,3 +40,10 @@ export const useVisitorOverviewQuery = (params: StatisticsPeriodParams) =>
 
 export const useVisitorSummaryQuery = (params: StatisticsPeriodParams) =>
   usePeriodQuery("visitorSummary", statisticsApi.getVisitorSummary, params);
+
+/** 네이버 검색 유행(홈 한 줄·"유행" 탭). 기간이 없다 */
+export const useTrendsQuery = () =>
+  useQuery({
+    queryKey: statisticsQueryKeys.trends,
+    queryFn: statisticsApi.getTrends,
+  });

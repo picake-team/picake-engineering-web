@@ -93,6 +93,20 @@ export type VisitorSource =
   | "SAVED"
   | "OTHER";
 
+/** 어제 순위와 비교: 올랐음 · 내렸음 · 그대로 · 새로 듦 */
+export type TrendChange = "up" | "down" | "same" | "new";
+
+/** GET `/v1/seller/statistics/trends` (기획 I-119, 통계 "유행" 탭·홈). 네이버에서 받지 못했으면 빈 목록 */
+export interface TrendsResponseDto {
+  /** 곧 많이 찾을 케이크(먼저 오는 순). peakWeekStart는 가장 많이 찾을 주의 월요일 */
+  upcoming: { label: string; peakWeekStart: string }[];
+  /** 지금 뜨는 케이크(손님 화면의 요즘 뜨는 검색어와 같은 순위) */
+  rising: {
+    basedOn: string | null;
+    items: { rank: number; label: string; change: TrendChange }[];
+  };
+}
+
 /** GET `/v1/seller/statistics/visitors/summary` (기획 I-119, 홈 한 줄) */
 export interface VisitorSummaryResponseDto {
   visitors: number;

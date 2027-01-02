@@ -136,6 +136,56 @@ test("주간 통계 알림으로 바로 연 화면에서도 뒤로를 누르면 
   await expect(page).toHaveURL(new RegExp(`/stores/${storeId}$`));
 });
 
+// 통계 유행 탭(기획 I-119). 네이버에서 받은 목록은 시험 서버에 없어 답을 정해 두고 본다
+test("휴대폰 통계 유행 탭: 홈 줄에서 열고, 두 목록이 보인다", async () => {
+  const trends = "**/v1/seller/statistics/trends";
+  const answer = (upcoming: object[], rising: { basedOn: string | null; items: object[] }) =>
+    page.route(trends, (route) =>
+      route.fulfill({ json: { success: true, data: { upcoming, rising } } }),
+    );
+  const row = page.getByRole("link", { name: /^지금 뜨는 케이크/ });
+
+  // 서버가 아직 받지 못했으면 홈에 줄이 없고, 탭은 다시 시도
+  await answer([], { basedOn: null, items: [] });
+  await page.goto(`/stores/${storeId}`);
+  await expect(page.getByRole("link", { name: /^매출/ })).toBeVisible();
+  await expect(row).toHaveCount(0);
+  await page.goto(`/stores/${storeId}/statistics/orders?tab=trend`);
+  await expect(page.getByText("불러오지 못했어요")).toBeVisible();
+
+  await page.unroute(trends);
+  await answer(
+    [
+      { label: "설날 떡케이크", peakWeekStart: "2027-02-01" },
+      { label: "졸업 케이크", peakWeekStart: "2027-02-08" },
+    ],
+    {
+      basedOn: "2027-01-01",
+      items: [
+        { rank: 1, label: "신년 케이크", change: "same" },
+        { rank: 2, label: "딸기 케이크", change: "new" },
+      ],
+    },
+  );
+  await page.getByRole("button", { name: "다시 시도" }).click();
+  await expect(page.getByText("2월 첫째 주에 가장 많이 찾아요")).toBeVisible();
+
+  await page.goto(`/stores/${storeId}`);
+  await expect(row).toContainText("신년 케이크");
+  await row.click();
+  await expect(page.getByRole("tab", { name: "유행", exact: true })).toHaveAttribute(
+    "aria-selected",
+    "true",
+  );
+  await expect(page.getByText("2월 첫째 주에 가장 많이 찾아요")).toBeVisible();
+  await expect(page.getByText("새로 들었어요")).toBeAttached();
+  await expect(page.getByText("1.1 기준 · 네이버 검색")).toBeVisible();
+  // 유행에는 기간이 없다
+  await expect(page.getByRole("button", { name: "기간 고르기" })).toHaveCount(0);
+  await expectNoSideScroll(page);
+  await page.unroute(trends);
+});
+
 // 스토어 정보 "손님 연락 채널"(운영자 2026-11-20 시안 B): 채널마다 한 줄, 누르면 아래 창에서 적는다.
 // 저장은 하지 않는다(심사용 가게 값을 바꾸지 않게) — 빈 전화번호는 화면이 먼저 막는다
 test("스토어 정보: 연락 채널 줄을 눌러 적고, 전화번호가 비면 그 줄과 창에 고칠 곳", async () => {

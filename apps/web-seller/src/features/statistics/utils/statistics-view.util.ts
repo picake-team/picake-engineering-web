@@ -183,3 +183,17 @@ export function cancelText(cancels: OrderInsightsResponseDto["cancels"]): string
     .map((bar) => `${bar.label} ${formatCount(bar.value, "건")}`)
     .join(" · ");
 }
+
+const WEEK_ORDINALS = ["첫째", "둘째", "셋째", "넷째", "다섯째"];
+
+/** 그 월요일이 든 주("2월 첫째 주"). 달이 걸친 주는 목요일이 든 달로 센다 */
+export function weekOfMonthLabel(mondayKey: string): string {
+  const [, month, day] = addDaysToKey(mondayKey, 3).split("-").map(Number);
+  return `${month}월 ${WEEK_ORDINALS[Math.ceil(day / 7) - 1]} 주`;
+}
+
+/** 순위를 매긴 날("2027-01-01" → "1.1 기준") */
+export function trendBasisLabel(basedOn: string): string {
+  const [, month, day] = basedOn.split("-").map(Number);
+  return `${month}.${day} 기준`;
+}
