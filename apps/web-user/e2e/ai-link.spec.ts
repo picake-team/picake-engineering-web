@@ -1,9 +1,11 @@
+import { createHash } from "node:crypto";
 import { expect, test, type APIRequestContext, type Page } from "@playwright/test";
 import { findFixtureProductId } from "./helpers/fixture-product";
+import { reviewLogin } from "./helpers/review-login";
 
 /**
- * AI가 채워 준 주소(기획 I-110). AI 연결(/mcp)이 만든 링크를 손님이 열면 고른 것이 그대로 있고 마지막 단추만 남는다.
- * 여는 것만으로는 아무것도 보내지 않는다.
+ * AI가 채워 준 주소와 계정 연결(기획 I-110). AI 연결(/mcp)이 만든 링크를 손님이 열면 고른 것이 그대로 있고 마지막 단추만
+ * 남는다. 여는 것만으로는 아무것도 보내지 않는다.
  */
 test.describe.configure({ timeout: 60_000 });
 /** 개발 서버는 처음 여는 화면을 그때 만든다 */
@@ -144,4 +146,69 @@ test("연결 없이 안내 글(/llms.txt)만 보고 만든 견적 주소도 이�
   await expect(page.getByText("이대로 보낼까요?")).toBeVisible(FIRST_OPEN);
   await expect(quoteRow(page, "연남동 3km 안")).toBeVisible();
   await expect(quoteRow(page, "5만~7만원")).toBeVisible();
+});
+
+test("계정 연결: 손님이 허락한 AI만 내 예약을 보고, 설정에서 끊으면 바로 막힌다", async ({
+  page,
+  context,
+  request,
+}) => {
+  const callback = "https://claude.ai/api/mcp/auth_callback";
+  await context.route("https://claude.ai/**", (route) => route.fulfill({ body: "" }));
+  const myBookings = (accessToken?: string) =>
+    request.post("/mcp", {
+      headers: {
+        Accept: "application/json, text/event-stream",
+        ...(accessToken && { Authorization: `Bearer ${accessToken}` }),
+      },
+      data: {
+        jsonrpc: "2.0",
+        id: 1,
+        method: "tools/call",
+        params: { name: "list_my_bookings", arguments: {} },
+      },
+    });
+  // 로그인 없이 부르면 어디서 허락받는지 알려 준다
+  const refused = await myBookings();
+  expect(refused.status()).toBe(401);
+  expect(refused.headers()["www-authenticate"]).toContain("/.well-known/oauth-protected-resource");
+  const server = await (await request.get("/.well-known/oauth-authorization-server")).json();
+  const { client_id } = await (
+    await request.post(server.registration_endpoint, { data: { redirect_uris: [callback] } })
+  ).json();
+
+  await reviewLogin(page);
+  const code_verifier = "e2e-verifier".padEnd(43, "0");
+  const ask = new URLSearchParams({
+    response_type: "code",
+    client_id,
+    redirect_uri: callback,
+    code_challenge: createHash("sha256").update(code_verifier).digest("base64url"),
+    code_challenge_method: "S256",
+  });
+  await page.goto(`/ai/connect?${ask}`);
+  await expect(
+    page.getByRole("heading", { name: "Claude에 내 픽케이크 계정을 연결할까요?" }),
+  ).toBeVisible(FIRST_OPEN);
+  await page.getByRole("button", { name: "동의하고 연결하기" }).click();
+  await page.waitForURL(/^https:\/\/claude\.ai\/.*[?&]code=/);
+  const code = new URL(page.url()).searchParams.get("code")!;
+  const { access_token } = await (
+    await request.post(server.token_endpoint, {
+      form: {
+        grant_type: "authorization_code",
+        code,
+        code_verifier,
+        client_id,
+        redirect_uri: callback,
+      },
+    })
+  ).json();
+  expect(await (await myBookings(access_token)).text()).toContain("예약");
+
+  await page.goto("/mypage/setting/ai");
+  await page.getByRole("button", { name: "연결 끊기" }).click(FIRST_OPEN);
+  await page.getByRole("dialog").getByRole("button", { name: "연결 끊기" }).click();
+  await expect(page.getByText("연결된 AI")).toHaveCount(0);
+  expect((await myBookings(access_token)).status()).toBe(401);
 });

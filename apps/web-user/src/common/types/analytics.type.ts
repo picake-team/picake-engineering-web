@@ -56,7 +56,8 @@ export type LoginEntryPoint =
   | "like_button"
   | "session_expired"
   | "quote_request"
-  | "chat";
+  | "chat"
+  | "ai_connect";
 
 /** 소셜 로그인 제공자 */
 export type OAuthProvider = "kakao" | "naver" | "google" | "apple";

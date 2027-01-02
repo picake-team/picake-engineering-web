@@ -67,7 +67,7 @@ function linkGuide(date: string): string {
   const sizes = QUOTE_SIZE_OPTIONS.map((o) => `${o.label}(${o.people})`).join(", ");
   return sections(
     `## AI가 손님을 도울 때
-- 연결(MCP, Streamable HTTP, 로그인 없음): ${MCP_URL} — 케이크·가게·디자인 찾기, 자세히 보기, 견적·예약 링크 만들기.
+- 연결(MCP, Streamable HTTP): ${MCP_URL} — 케이크·가게·디자인 찾기와 견적·예약 링크 만들기는 로그인 없이 돼요. 손님이 계정을 연결하면(OAuth) 견적 요청과 예약을 보내고, 내 예약·견적·채팅을 보고 바꿀 수 있어요.
 - 연결을 쓸 수 없으면 아래 형식으로 내용을 채운 주소를 만들어 손님에게 주세요. 주소만으로는 아무것도 보내거나 예약하지 않아요. 손님이 열어서 확인하고 로그인한 뒤 직접 눌러요.
 - 값은 모두 선택이에요. 빠졌거나 맞지 않는 값은 그 칸만 비고 손님이 골라요. 이름·전화번호 같은 개인정보는 넣지 마세요.`,
     `### 견적 요청서 주소
