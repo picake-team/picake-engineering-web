@@ -105,6 +105,7 @@ Picake 프로젝트의 web-user, web-seller, web-admin, web-info 애플리케이
 | `VERCEL_PROJECT_ID_WEB_INFO_STAGING`      | picake-webinfo-staging 프로젝트 ID      |
 | `VERCEL_PROJECT_ID_WEB_INFO_PRODUCTION`   | picake-webinfo-production 프로젝트 ID   |
 | `DISCORD_WEBHOOK_URL_WEB_FE`              | 배포 결과 Discord 알림 웹훅             |
+| `INDEXNOW_KEY`                            | 네이버 알림 열쇠(backend와 같은 값)     |
 
 > production 환경으로 배포하려면 해당 프로젝트의 `_PRODUCTION` Secret이 설정돼 있어야 합니다.
 > 미설정 상태로 production 태그를 푸시하면 워크플로가 명확한 에러와 함께 중단됩니다.
@@ -126,7 +127,7 @@ Picake 프로젝트의 web-user, web-seller, web-admin, web-info 애플리케이
 
 1. 태그에서 프로젝트명·환경 추출 및 검증
 2. 모노레포 의존성 설치 (`yarn install`)
-3. `vercel pull` → `vercel build` → `vercel deploy` (배포 완료까지 대기)
+3. `vercel pull` → (손님 웹 상용만) IndexNow 확인용 파일 만들기 → `vercel build` → `vercel deploy` (배포 완료까지 대기)
 4. Discord에 성공/실패, 배포 URL, GitHub Actions 로그 링크, Vercel 빌드 로그 일부 전송
 
 자세한 워크플로 내용은 `.github/workflows/deploy-web.yml` 파일을 참고하세요.

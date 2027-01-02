@@ -147,6 +147,19 @@ jobs:
           jq '.installCommand = "true"' .vercel/project.json > .vercel/project.json.tmp
           mv .vercel/project.json.tmp .vercel/project.json
 
+      # 서버가 새 가게·상품 주소를 네이버에 알릴 때(IndexNow, backend modules/search-notify) 우리 사이트가 맞는지
+      # 네이버가 확인하는 파일(https://picakes.com/<열쇠>.txt). 열쇠는 우리와 검색엔진만 알아야 해서 공개 레포에 두지 않는다
+      - name: Write IndexNow key file
+        if: steps.extract-project.outputs.project == 'web-user' && steps.extract-project.outputs.environment == 'production'
+        env:
+          INDEXNOW_KEY: ${{ secrets.INDEXNOW_KEY }}
+        run: |
+          if [ -n "$INDEXNOW_KEY" ]; then
+            printf '%s' "$INDEXNOW_KEY" > "apps/web-user/public/$INDEXNOW_KEY.txt"
+          else
+            echo "⚠️ INDEXNOW_KEY is not set — skipped"
+          fi
+
       - name: Build with Vercel
         id: vercel-build
         env:
