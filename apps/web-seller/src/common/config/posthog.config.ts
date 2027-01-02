@@ -225,6 +225,9 @@ export function syncPostHogUser(accessToken: string | null): void {
       if (posthog.get_distinct_id() !== userId) posthog.identify(userId, { role: "seller" });
     } else if (posthog.get_property("$user_state") === "identified") {
       posthog.reset();
+      // reset은 처음에 붙인 전역 속성까지 지운다. 다시 붙이지 않으면 화면을 새로 열 때까지의 기록에
+      // 어느 웹·환경인지(app·environment)가 빠져 방문 집계에서 세지 못한다(2027-01-02 검토)
+      posthog.register(SUPER_PROPERTIES);
     }
   });
 }
