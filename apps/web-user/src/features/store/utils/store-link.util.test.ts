@@ -3,6 +3,7 @@ import {
   STORE_LINK_REMEMBER_MS,
   getLinkVisitorKey,
   getStoreLinkEntrySource,
+  getStoreVisitorKey,
   isStoreLinkSearch,
   rememberStoreLinkEntry,
 } from "@/apps/web-user/features/store/utils/store-link.util";
@@ -34,6 +35,14 @@ describe("링크 효과 — 손님 기기 기록 (I-45)", () => {
     const a = getLinkVisitorKey(storage);
     expect(a).toMatch(/^[0-9a-f-]{36}$/);
     expect(getLinkVisitorKey(storage)).toBe(a);
+  });
+
+  it("방문 기록은 링크 기록과 다른 값을 쓴다(둘을 이을 수 없게)", () => {
+    const storage = memoryStorage();
+    const visitor = getStoreVisitorKey(storage);
+    expect(visitor).toMatch(/^[0-9a-f-]{36}$/);
+    expect(getStoreVisitorKey(storage)).toBe(visitor);
+    expect(getLinkVisitorKey(storage)).not.toBe(visitor);
   });
 
   it("링크로 온 가게는 30일 동안 예약에 STORE_LINK를 붙이고, 다른 가게에는 붙이지 않는다", () => {

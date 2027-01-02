@@ -6,13 +6,13 @@ import type {
   StoreVisitInput,
 } from "@/apps/web-user/features/store/types/store-visit.type";
 import {
-  getLinkVisitorKey,
+  getStoreVisitorKey,
   isStoreLinkSearch,
 } from "@/apps/web-user/features/store/utils/store-link.util";
 
 /**
  * 사장님 통계(기획 I-119): 손님이 스토어·상품을 보거나 예약·견적·문의를 누른 것을 서버에 남긴다.
- * 기기 임의 값(링크 효과와 같은 것)만 보내고, 사장님 본인·검색 로봇은 서버가 세지 않는다.
+ * 기기 임의 값만 보내고, 사장님 본인·검색 로봇은 서버가 세지 않는다.
  */
 
 /** 서버가 같은 일을 한 번으로 세는 칸(30분). 같은 칸에서는 다시 보내지 않는다 */
@@ -105,7 +105,7 @@ export function recordStoreVisit(storeId: string, visit: StoreVisitInput): void 
   void storeApi
     .recordVisit(storeId, {
       ...visit,
-      visitorKey: getLinkVisitorKey(),
+      visitorKey: getStoreVisitorKey(),
       ...(isOwnStoreBrowser(storeId, document.cookie) ? { ownDevice: true } : {}),
     })
     .catch(() => sent.delete(key));
