@@ -13,6 +13,12 @@ export const SITE_OG_IMAGE = {
   type: "image/png",
 } as const;
 
+/**
+ * 다음 웹마스터도구가 사이트 주인을 확인하는 줄. 상용 robots.txt 맨 아래에 그대로 나간다(누구나 보는 글이라 비밀이 아니다).
+ * PIN을 다시 받으면 이 줄도 바뀐다 — 동의한 날부터 24개월마다. 지우면 등록이 풀린다.
+ */
+export const DAUM_WEBMASTER_LINE = "";
+
 /** 검색 결과·공유 미리보기에 보이는 이름. 사람들이 검색하는 한글 이름으로 쓰고 영문 Picake는 설명·구조화 데이터에 같이 둔다(정보 사이트와 같은 표기) */
 export const SITE_NAME = "픽케이크";
 
