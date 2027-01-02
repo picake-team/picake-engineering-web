@@ -48,7 +48,6 @@ import { HomeTrendBand } from "@/apps/web-user/features/search-trend/components/
 import { useSearchTrends } from "@/apps/web-user/features/search-trend/hooks/queries/useSearchTrends";
 import type { SearchTrends } from "@/apps/web-user/features/search-trend/types/search-trend.type";
 import { visibleTrendItems } from "@/apps/web-user/features/search-trend/utils/search-trend.util";
-import { QuoteDraftCard } from "@/apps/web-user/features/quote/components/entry/QuoteDraftCard";
 import type { StoreListResponse } from "@/apps/web-user/features/store/types/store.type";
 
 /** 상품·디자인을 보고 뒤로 오면 보던 탭 그대로(새로 들어오면 "홈") */
@@ -154,9 +153,6 @@ export default function HomeScreen({
                 <HomeSearchBox />
               </div>
               {trendItems.length > 0 && <HomeTrendBand items={trendItems} />}
-              <QuoteDraftCard
-                className={trendItems.length > 0 ? "mb-[14px] mt-[6px]" : "mt-[20px]"}
-              />
               <div className={trendItems.length > 0 ? "pt-[6px]" : "pt-[24px]"}>
                 <CategoryTiles seasons={seasons} />
               </div>
