@@ -26,7 +26,7 @@ export function HomeSkeleton() {
   return (
     <div className="w-full pb-[110px]">
       {/* 배너 */}
-      <Skeleton className="w-full h-[280px]" />
+      <Skeleton className="w-full h-[300px]" />
       {/* 검색 + 카테고리 */}
       <div className="w-full relative -mt-[30px] pt-[20px] pb-[56px] px-[24px] z-10 rounded-t-4xl bg-white">
         <Skeleton className="w-full h-[48px] rounded-xl mb-[20px]" />
