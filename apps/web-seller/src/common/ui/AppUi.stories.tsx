@@ -181,8 +181,8 @@ export const 배지와_고르기: Story = {
               },
               {
                 value: "custom",
-                label: "직접 정하기",
-                desc: "날짜와 환불 내용을 직접 적어요",
+                label: "직접 적기",
+                desc: "쓰던 규정을 붙여 넣어도 돼요",
               },
             ]}
           />

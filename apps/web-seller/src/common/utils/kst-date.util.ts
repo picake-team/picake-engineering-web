@@ -115,6 +115,18 @@ export function addDaysToKey(key: string, days: number): string {
   return utcToKey(d);
 }
 
+/** 두 날짜 사이 일수. 뒤 날짜가 더 늦으면 양수, 같은 날이면 0 */
+export function daysBetweenKeys(fromKey: string, toKey: string): number {
+  return Math.round((keyToUtc(toKey).getTime() - keyToUtc(fromKey).getTime()) / 86_400_000);
+}
+
+/** 시작일부터 종료일까지 날짜 키(두 날 포함). 종료일이 더 빠르면 빈 목록 */
+export function dateKeysBetween(startKey: string, endKey: string): string[] {
+  const keys: string[] = [];
+  for (let key = startKey; key <= endKey; key = addDaysToKey(key, 1)) keys.push(key);
+  return keys;
+}
+
 /** 0 = 일요일 */
 export function weekdayOfKey(key: string): number {
   return keyToUtc(key).getUTCDay();

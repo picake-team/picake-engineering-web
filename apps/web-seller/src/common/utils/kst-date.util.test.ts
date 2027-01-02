@@ -1,6 +1,8 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import {
   addDaysToKey,
+  dateKeysBetween,
+  daysBetweenKeys,
   formatKeyMonthDayWeek,
   formatKstMonthDay,
   formatKstMonthDayTime,
@@ -47,6 +49,20 @@ describe("한국 시간 날짜", () => {
     expect(mondayOfKey("2026-11-12")).toBe("2026-11-09");
     expect(mondayOfKey("2026-11-08")).toBe("2026-11-02"); // 일요일이면 지난 월요일
     expect(formatKeyMonthDayWeek("2026-11-10")).toBe("11월 10일(화)");
+  });
+
+  it("두 날짜 사이 일수와 그 사이 날짜들: 달·해를 넘겨도", () => {
+    expect(daysBetweenKeys("2026-12-30", "2027-01-02")).toBe(3);
+    expect(daysBetweenKeys("2027-01-02", "2027-01-02")).toBe(0);
+    expect(daysBetweenKeys("2027-01-02", "2026-12-30")).toBe(-3);
+    expect(dateKeysBetween("2026-12-30", "2027-01-02")).toEqual([
+      "2026-12-30",
+      "2026-12-31",
+      "2027-01-01",
+      "2027-01-02",
+    ]);
+    expect(dateKeysBetween("2027-01-02", "2027-01-02")).toEqual(["2027-01-02"]);
+    expect(dateKeysBetween("2027-01-02", "2027-01-01")).toEqual([]);
   });
 
   it("올해가 아닌 날짜는 해를 붙인다(작년 주문·내년 픽업)", () => {

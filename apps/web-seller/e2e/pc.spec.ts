@@ -157,6 +157,11 @@ test("주문: 환불대기 취소환불 완료", async () => {
   const target = (await ordersNow()).find((o) => o.orderStatus === "CANCEL_REFUND_PENDING")!;
   await openOrderDetail(target.orderNumber);
   const dialog = await startAction("취소환불 완료", "환불을 마쳤나요?");
+  // 손님이 요청한 환불: 예약할 때 동의한 규정과 며칠 전에 취소했는지를 같이 본다(2027-01-02)
+  await expect(dialog.getByText("손님이 동의한 환불 규정")).toBeVisible();
+  await expect(dialog.getByText(/^픽업 (\d+일 전|당일)에 취소했어요$/)).toBeVisible();
+  await expect(dialog.getByText(/전액 환불/)).toBeVisible();
+  await expect(dialog.getByText(/결제 금액 [\d,]+원/)).toBeVisible();
   await dialog.getByRole("button", { name: "취소환불 완료" }).click();
   await expect(dialog).toHaveCount(0);
   // 서버에 다시 묻지 않고(같은 경로 1분 100번 한도) 처리한 뒤 띠로 확인한다

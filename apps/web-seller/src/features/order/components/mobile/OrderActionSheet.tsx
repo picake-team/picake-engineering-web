@@ -20,6 +20,7 @@ import {
   type UpdateOrderStatusRequestDto,
 } from "@/apps/web-seller/features/order/types/order.dto";
 import { OrderSummaryBox } from "@/apps/web-seller/features/order/components/mobile/OrderCards";
+import { RefundBasisBox } from "@/apps/web-seller/features/order/components/mobile/RefundBasisBox";
 import { formatWon } from "@/apps/web-seller/common/utils/won.util";
 import { storeBankLabel } from "@/apps/web-seller/features/store/constants/store.constants";
 import { NO_REPLAY } from "@/apps/web-seller/common/constants/replay.constant";
@@ -245,6 +246,8 @@ export function OrderActionSheet({
         </Field>
       ) : null}
 
+      {target === OrderStatus.CANCEL_REFUND_COMPLETED ? <RefundBasisBox order={order} /> : null}
+
       {target === OrderStatus.CANCEL_REFUND_COMPLETED ? (
         <div className="flex flex-col gap-1 rounded-control border border-ink-100 p-4">
           <span className="text-caption text-ink-600">환불 계좌</span>
@@ -272,7 +275,7 @@ export function OrderActionSheet({
             {order.refundAccountHolderName?.trim()
               ? `예금주 ${order.refundAccountHolderName.trim()} · `
               : ""}
-            {formatWon(order.totalPrice)}
+            결제 금액 {formatWon(order.totalPrice)}
           </span>
         </div>
       ) : null}

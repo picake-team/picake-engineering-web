@@ -3,6 +3,12 @@ import type {
   RefundRuleItemDto,
 } from "@/apps/web-seller/features/store/types/store.dto";
 
+/** 직접 적는 글의 최대 글자 수(서버 STORE_REFUND_POLICY_TEXT_MAX_LENGTH와 같게) */
+export const REFUND_TEXT_MAX = 1000;
+
+/** "직접 적기" 카드 */
+export const REFUND_CUSTOM = "custom";
+
 function emptyPolicy(): RefundCancellationPolicyDto {
   return { rules: [{ daysBeforePickup: 0, refundDescription: "" }] };
 }
@@ -23,7 +29,7 @@ function normalizeRuleItem(raw: unknown): RefundRuleItemDto | null {
   };
 }
 
-/** API 응답 → 폼용 (`rules` 또는 단일 필드 레거시) */
+/** API 응답 → 폼용 (`text` · `rules` · 단일 필드 레거시) */
 export function normalizeRefundPolicyFromApi(
   raw:
     | RefundCancellationPolicyDto
@@ -34,6 +40,8 @@ export function normalizeRefundPolicyFromApi(
   if (!raw) return emptyPolicy();
 
   const asAny = raw as Record<string, unknown>;
+  const text = typeof asAny.text === "string" ? asAny.text.trim() : "";
+  if (text) return { rules: [], text };
   if (Array.isArray(asAny.rules) && asAny.rules.length > 0) {
     const rules: RefundRuleItemDto[] = [];
     for (const item of asAny.rules) {
@@ -53,50 +61,6 @@ export function normalizeRefundPolicyFromApi(
   }
 
   return emptyPolicy();
-}
-
-export function appendRefundRule(policy: RefundCancellationPolicyDto): RefundCancellationPolicyDto {
-  if (policy.rules.length >= 30) return policy;
-  // 위에서부터 날짜가 가까워지게: 앞 줄보다 하루 가까운 날(0보다 작아지지 않게)
-  const last = policy.rules[policy.rules.length - 1]?.daysBeforePickup ?? 1;
-  return {
-    rules: [
-      ...policy.rules,
-      {
-        daysBeforePickup: Math.max(0, (Number.isInteger(last) ? last : 1) - 1),
-        refundDescription: "",
-      },
-    ],
-  };
-}
-
-export function removeRefundRuleAt(
-  policy: RefundCancellationPolicyDto,
-  index: number,
-): RefundCancellationPolicyDto {
-  if (policy.rules.length <= 1) return policy;
-  return { rules: policy.rules.filter((_, i) => i !== index) };
-}
-
-export function updateRefundRuleAt(
-  policy: RefundCancellationPolicyDto,
-  index: number,
-  patch: Partial<RefundRuleItemDto>,
-): RefundCancellationPolicyDto {
-  const rules = policy.rules.map((r, i) => (i === index ? { ...r, ...patch } : r));
-  return { rules };
-}
-
-/**
- * 보낼 때 조건 글의 앞뒤 공백을 지운다. 검사는 공백을 지우고 500자를 세는데 보낼 때 그대로 두면,
- * 끝에 공백이 붙은 글이 서버(원문 그대로 500자)에서 막혀 "일시적인 오류"가 났다(12-23 검토)
- */
-export function trimRefundPolicyForSave(
-  policy: RefundCancellationPolicyDto,
-): RefundCancellationPolicyDto {
-  return {
-    rules: policy.rules.map((r) => ({ ...r, refundDescription: r.refundDescription.trim() })),
-  };
 }
 
 /**
@@ -134,12 +98,6 @@ export const REFUND_PRESETS: readonly {
   },
 ];
 
-/** 아직 아무것도 안 적은 처음 상태(빈 줄 하나) — 카드도 고르지 않은 것으로 본다 */
-export function isRefundPolicyBlank(policy: RefundCancellationPolicyDto): boolean {
-  const [first, ...rest] = policy.rules ?? [];
-  return !first || (rest.length === 0 && !first.refundDescription.trim());
-}
-
 /** 지금 규정이 자주 쓰는 규정 그대로인지(고른 카드 표시). 한 글자라도 고쳤으면 "" */
 export function matchRefundPreset(policy: RefundCancellationPolicyDto): string {
   const same = REFUND_PRESETS.find(
@@ -159,46 +117,69 @@ export function applyRefundPreset(value: string): RefundCancellationPolicyDto | 
   return preset ? { rules: preset.rules.map((rule) => ({ ...rule })) } : null;
 }
 
-export interface RefundRuleProblem {
-  /** 몇 번째 줄(0부터). 줄 탓이 아니면 null */
-  index: number | null;
-  field: "days" | "description" | null;
-  message: string;
+/** 내용을 적은 줄만(앞뒤 공백은 지움). 손님 화면도 빈 줄은 빼고 보인다 */
+export function filledRefundRules(policy: RefundCancellationPolicyDto): RefundRuleItemDto[] {
+  return (policy.rules ?? [])
+    .map((rule) => ({ ...rule, refundDescription: rule.refundDescription.trim() }))
+    .filter((rule) => rule.refundDescription !== "");
 }
 
-/** 처음 고칠 곳. 어느 줄의 어느 칸인지까지(그 칸을 주황으로 표시하고 커서를 보낸다) */
-export function findRefundRuleProblem(
+/** "픽업 당일" · "픽업 3일 전" — 손님 화면의 규정 표와 같은 말 */
+export function refundDayLabel(daysBeforePickup: number): string {
+  return daysBeforePickup === 0 ? "픽업 당일" : `픽업 ${daysBeforePickup}일 전`;
+}
+
+/**
+ * 글 칸에 보일 규정. 날짜마다 정한 규정은 한 줄씩 이어 적는다.
+ * 카드의 "이날까지 취소하면 전액 환불"은 "픽업 7일 전까지 취소하면 전액 환불"로.
+ */
+export function refundPolicyToText(policy: RefundCancellationPolicyDto): string {
+  if (policy.text !== undefined) return policy.text;
+  return filledRefundRules(policy)
+    .map(({ daysBeforePickup, refundDescription }) => {
+      const day = refundDayLabel(daysBeforePickup);
+      return /^이날(까지|부터)/.test(refundDescription)
+        ? refundDescription.replace(/^이날/, day)
+        : `${day}: ${refundDescription}`;
+    })
+    .join("\n");
+}
+
+/** 지금 고른 카드. 아직 아무것도 안 골랐으면 "". 카드와 다르게 정해 둔 규정은 "직접 적기" */
+export function refundChoiceOf(policy: RefundCancellationPolicyDto): string {
+  if (policy.text !== undefined) return REFUND_CUSTOM;
+  return matchRefundPreset(policy) || (filledRefundRules(policy).length > 0 ? REFUND_CUSTOM : "");
+}
+
+/** 카드에서 채운 글을 아직 고치지 않았는지 */
+export function isRefundPresetText(text: string): boolean {
+  return REFUND_PRESETS.some(
+    ({ rules }) => refundPolicyToText({ rules: [...rules] }) === text.trim(),
+  );
+}
+
+/**
+ * 저장할 때 보낼 규정. 글 칸을 고치지 않았으면 날짜마다 정한 줄을 그대로 보낸다
+ * (스토어 정보의 다른 칸만 고쳐 저장해도 손님에게 보이던 표가 바뀌지 않게).
+ */
+export function refundPolicyForSave(
   policy: RefundCancellationPolicyDto,
-): RefundRuleProblem | null {
-  if (!policy.rules?.length) {
-    return { index: null, field: null, message: "환불·취소 규칙을 1개 이상 적어 주세요" };
-  }
-  if (policy.rules.length > 30) {
-    return { index: null, field: null, message: "환불·취소 규칙은 30개까지 적을 수 있어요" };
-  }
-  for (let index = 0; index < policy.rules.length; index++) {
-    const { daysBeforePickup, refundDescription } = policy.rules[index];
-    if (!Number.isInteger(daysBeforePickup) || daysBeforePickup < 0 || daysBeforePickup > 999) {
-      return { index, field: "days", message: "0~999 사이 숫자로 적어 주세요(0은 픽업 당일)" };
-    }
-    const desc = refundDescription?.trim() ?? "";
-    if (!desc) {
-      return {
-        index,
-        field: "description",
-        message: "얼마를 돌려드리는지 적어 주세요 (예: 전액 환불)",
-      };
-    }
-    if (desc.length > 500) {
-      return { index, field: "description", message: "500자까지 적을 수 있어요" };
-    }
-  }
-  return null;
+): RefundCancellationPolicyDto {
+  if (policy.text !== undefined) return { rules: [], text: policy.text.trim() };
+  return { rules: filledRefundRules(policy) };
 }
 
-/** 폼 검증: 오류 메시지 또는 null */
+/** 폼 검증: 고칠 곳 문구 또는 null */
 export function validateRefundCancellationPolicy(
   policy: RefundCancellationPolicyDto,
 ): string | null {
-  return findRefundRuleProblem(policy)?.message ?? null;
+  if (policy.text === undefined) {
+    return filledRefundRules(policy).length > 0 ? null : "환불 규정을 하나 골라 주세요";
+  }
+  const text = policy.text.trim();
+  if (!text) return "환불 규정을 적어 주세요";
+  if (text.length > REFUND_TEXT_MAX) {
+    return `${REFUND_TEXT_MAX.toLocaleString("ko-KR")}자까지 적을 수 있어요`;
+  }
+  return null;
 }

@@ -1,5 +1,6 @@
 /**
- * 모든 상품에 같은 안내(2027-01-02): 보관·픽업·취소처럼 상품마다 되풀이하던 글을 한 번만 적는다.
+ * 모든 상품에 같은 안내(2027-01-02): 보관·픽업처럼 상품마다 되풀이하던 글을 한 번만 적는다.
+ * 취소·환불은 여기서 말하지 않는다 — 스토어의 환불·취소 규정과 두 곳에 다르게 적히지 않게.
  * 누르면 창이 열리고 저장하면 바로 모든 상품에 보인다(손님 상품 화면의 "주문 안내"). 상품 저장과는 따로다.
  * 상품 등록·수정과 네이버 상품 한꺼번에 가져오기가 같이 쓴다.
  */
@@ -38,7 +39,7 @@ export function ProductGuideRow({
           guide ? (
             <span className="line-clamp-2 whitespace-pre-line leading-normal">{guide}</span>
           ) : (
-            "보관·픽업·취소 안내를 한 번만 적어요"
+            "보관·픽업 안내를 한 번만 적어요"
           )
         }
         onClick={() => setOpen(true)}
@@ -68,7 +69,7 @@ export function ProductGuideRow({
           </Button>
         }
       >
-        <Field counter={`${text.length}/${GUIDE_MAX.toLocaleString("ko-KR")}`}>
+        <Field counter={`${text.length}/${GUIDE_MAX.toLocaleString("ko-KR")}자`}>
           {({ id, describedBy }) => (
             <TextArea
               id={id}
