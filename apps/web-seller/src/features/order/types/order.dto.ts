@@ -6,6 +6,7 @@
  */
 
 import type { ListResponseDto } from "@/apps/web-seller/common/types/api.dto";
+import type { RefundCancellationPolicyDto } from "@/apps/web-seller/features/store/types/store.dto";
 
 export enum OrderStatus {
   RESERVATION_REQUESTED = "RESERVATION_REQUESTED",
@@ -135,6 +136,10 @@ export interface OrderResponseDto {
   sellerNoShowReason?: string | null;
   refundRequestReason?: string | null;
   sellerCancelRefundPendingReason?: string | null;
+  /** 취소한 시각. 2026-11-16 전에 취소한 예약은 null */
+  canceledAt?: Date | string | null;
+  /** 예약할 때 남긴 가게 환불 규정(가게가 나중에 규정을 바꿔도 이 예약은 그대로) */
+  storeRefundCancellationPolicy?: RefundCancellationPolicyDto | null;
   refundBankName?: string | null;
   refundBankAccountNumber?: string | null;
   refundAccountHolderName?: string | null;

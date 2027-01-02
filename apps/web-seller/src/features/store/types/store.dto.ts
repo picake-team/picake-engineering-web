@@ -65,9 +65,10 @@ export interface RefundRuleItemDto {
   refundDescription: string;
 }
 
-/** 환불·취소 규정 (`rules` 배열, 백엔드 JSON과 동일) */
+/** 환불·취소 규정 (백엔드 JSON과 동일). 날짜마다 정했으면 `rules`, 직접 적었으면 `text`(rules는 빈 배열) */
 export interface RefundCancellationPolicyDto {
   rules: RefundRuleItemDto[];
+  text?: string;
 }
 
 /** 스토어 상품 대표이미지 (상품당 1장) */

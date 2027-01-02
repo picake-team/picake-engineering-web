@@ -11,6 +11,8 @@ export interface RefundRuleItem {
 /** 환불·취소 규정 (Store, Product 상세, Order 상세 응답에 포함) */
 export interface RefundCancellationPolicy {
   rules: RefundRuleItem[];
+  /** 사장님이 직접 적은 글(2027-01-02). 있으면 이 글이 규정이고 rules는 비어 있다 */
+  text?: string;
 }
 
 /**
@@ -19,6 +21,11 @@ export interface RefundCancellationPolicy {
  */
 export function visibleRefundRules(policy?: RefundCancellationPolicy | null): RefundRuleItem[] {
   return (policy?.rules ?? []).filter((rule) => (rule.refundDescription ?? "").trim() !== "");
+}
+
+/** 사장님이 직접 적은 규정 글. 날짜마다 정한 규정이거나 비었으면 "" */
+export function refundPolicyText(policy?: RefundCancellationPolicy | null): string {
+  return policy?.text?.trim() ?? "";
 }
 
 /** "픽업 당일" / "픽업 N일 전" 라벨 */
