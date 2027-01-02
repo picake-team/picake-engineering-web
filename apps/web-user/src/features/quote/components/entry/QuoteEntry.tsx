@@ -4,9 +4,7 @@ import { useEffect, useState } from "react";
 import { createPortal } from "react-dom";
 import Link from "next/link";
 import { BottomSheet } from "@/apps/web-user/common/components/bottom-sheets/BottomSheet";
-import { PATHS } from "@/apps/web-user/common/constants/paths.constant";
 import { cn } from "@/apps/web-user/common/lib/utils";
-import type { QuoteRequestEntry } from "@/apps/web-user/features/quote/types/quote.type";
 
 /**
  * 견적 요청 입구(기획 I-46 SC-12·13). 홈은 "이런 디자인" 카드 줄 끝 카드(HomeParts QuoteEndCard, 11-15).
@@ -19,18 +17,6 @@ const EYEBROW = "#B7791F";
 
 /** 카드 사진: 지금 홈 배너(MK-13)와 같은 Unsplash 사진. 운영자가 고르면 바꾼다 */
 const QUOTE_CARD_PHOTOS = ["/images/quote/cake-lettering.jpg", "/images/quote/cake-bento.jpg"];
-
-/** 요청서 주소. 가게 화면·지도에서 들어오면 그 가게를 넣고, "이 가게에만"이면 only=1 */
-export function buildQuoteNewHref(
-  entry: QuoteRequestEntry,
-  extra: Record<string, string | number | undefined | null> = {},
-): string {
-  const params = new URLSearchParams({ entry });
-  for (const [k, v] of Object.entries(extra)) {
-    if (v !== undefined && v !== null && v !== "") params.set(k, String(v));
-  }
-  return `${PATHS.QUOTE.NEW}?${params}`;
-}
 
 function TiltedPhotos({ size }: { size: number }) {
   return (

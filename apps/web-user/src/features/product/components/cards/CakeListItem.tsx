@@ -2,9 +2,10 @@
 
 import { formatProductPrice } from "@/apps/web-user/features/product/utils/product-price.util";
 import { FadeInImage } from "@/apps/web-user/common/components/motion/FadeInImage";
-import { useRouter } from "next/navigation";
+import Link from "next/link";
 import { Product, SalesStatus } from "@/apps/web-user/features/product/types/product.type";
 import { Icon } from "@/apps/web-user/common/components/icons";
+import { CardLink } from "@/apps/web-user/common/components/links/CardLink";
 import { formatAddress } from "@/apps/web-user/common/utils/address.util";
 import { PATHS } from "@/apps/web-user/common/constants/paths.constant";
 import { usePrefetchOnVisible } from "@/apps/web-user/common/hooks/usePrefetchOnVisible";
@@ -18,27 +19,13 @@ interface CakeListItemProps {
 }
 
 export function CakeListItem({ product, href }: CakeListItemProps) {
-  const router = useRouter();
   const cardRef = usePrefetchOnVisible<HTMLDivElement>(href);
-
-  const handleStoreClick = (e: React.MouseEvent) => {
-    e.stopPropagation();
-    router.push(PATHS.STORE.DETAIL(product.storeId));
-  };
 
   return (
     <div
       ref={cardRef}
-      role="link"
-      tabIndex={0}
-      aria-label={product.name}
-      onClick={() => router.push(href)}
-      onKeyDown={(e) => {
-        // 카드 안 하트·가게 버튼에서 누른 Enter는 그 버튼 몫이다
-        if (e.key === "Enter" && e.target === e.currentTarget) router.push(href);
-      }}
       // 최소 폭 164를 두지 않는다 — 폭 320에서 두 줄 격자 한 칸이 136이라 옆 카드와 겹쳤다(2027-01-02)
-      className="press min-w-0 bg-white cursor-pointer"
+      className="press relative min-w-0 bg-white"
     >
       <div className="w-full aspect-square relative overflow-hidden rounded-xl bg-gray-50">
         {product.images && product.images.length > 0 ? (
@@ -67,7 +54,9 @@ export function CakeListItem({ product, href }: CakeListItemProps) {
       </div>
       <div className="mb-[10px] pt-2">
         <div className="mb-[2px] text-sm text-gray-900">
-          <p>{product.name}</p>
+          <p>
+            <CardLink href={href}>{product.name}</CardLink>
+          </p>
           <p className="font-bold">{formatProductPrice(product)}</p>
         </div>
         {product.totalReviewCount > 0 && (
@@ -82,10 +71,10 @@ export function CakeListItem({ product, href }: CakeListItemProps) {
           </div>
         )}
       </div>
-      <button
-        type="button"
-        onClick={handleStoreClick}
-        className="inline-flex items-center gap-1 py-1 px-2 text-2xs font-bold text-gray-700 bg-gray-50 rounded-full max-w-full"
+      <Link
+        href={PATHS.STORE.DETAIL(product.storeId)}
+        prefetch={false}
+        className="relative z-[2] inline-flex items-center gap-1 py-1 px-2 text-2xs font-bold text-gray-700 bg-gray-50 rounded-full max-w-full"
       >
         {/* 가게 이름은 storeName(전에는 상품정보고시의 "제조사" 칸을 보여 줘, 제조사에 상호를 적거나 비운 가게는
             다른 이름·빈칸으로 보였다 — 12-23 검토). 길면 칸 끝에서 줄인다 */}
@@ -93,7 +82,7 @@ export function CakeListItem({ product, href }: CakeListItemProps) {
           {formatAddress(product.pickupAddress)} · {product.storeName}
         </span>
         <Icon name="arrow" width={16} height={16} className="shrink-0 text-gray-700 rotate-90" />
-      </button>
+      </Link>
     </div>
   );
 }

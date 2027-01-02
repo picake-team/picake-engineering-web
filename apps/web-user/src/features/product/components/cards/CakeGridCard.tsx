@@ -1,7 +1,7 @@
 "use client";
 
-import { useRouter } from "next/navigation";
 import { Icon } from "@/apps/web-user/common/components/icons";
+import { CardLink } from "@/apps/web-user/common/components/links/CardLink";
 import { FadeInImage } from "@/apps/web-user/common/components/motion/FadeInImage";
 import { usePrefetchOnVisible } from "@/apps/web-user/common/hooks/usePrefetchOnVisible";
 import { formatAddress } from "@/apps/web-user/common/utils/address.util";
@@ -19,23 +19,11 @@ import { smallPhotoUrl } from "@/apps/web-user/common/utils/photo-url.util";
  * 가게로 가는 알약 버튼은 두지 않는다(작은 카드 안 두 번째 누름 칸은 잘못 누르기 쉬워서, 가게는 상세에서).
  */
 export function CakeGridCard({ product, href }: { product: Product; href: string }) {
-  const router = useRouter();
   const cardRef = usePrefetchOnVisible<HTMLDivElement>(href);
   const discountRate = getProductDiscountRate(product.originalPrice, product.salePrice);
 
   return (
-    <div
-      ref={cardRef}
-      role="link"
-      tabIndex={0}
-      aria-label={product.name}
-      onClick={() => router.push(href)}
-      onKeyDown={(e) => {
-        // 카드 안 하트에서 누른 Enter는 하트 몫이다
-        if (e.key === "Enter" && e.target === e.currentTarget) router.push(href);
-      }}
-      className="press min-w-0 cursor-pointer bg-white"
-    >
+    <div ref={cardRef} className="press relative min-w-0 bg-white">
       <div className="relative aspect-square w-full overflow-hidden rounded-[10px] bg-gray-50">
         {product.images && product.images.length > 0 ? (
           <FadeInImage
@@ -63,7 +51,7 @@ export function CakeGridCard({ product, href }: { product: Product; href: string
         />
       </div>
       <p className="mt-2 line-clamp-2 break-keep text-2sm leading-[18px] text-gray-900">
-        {product.name}
+        <CardLink href={href}>{product.name}</CardLink>
       </p>
       {/* 좁은 폭(320)에서 "25% 30,000원~"이 넘치면 할인율이 한 줄 위로 */}
       <p className="flex flex-wrap gap-x-[3px] text-2sm font-bold leading-[19px] text-gray-900">

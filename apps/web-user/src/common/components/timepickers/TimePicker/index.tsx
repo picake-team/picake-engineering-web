@@ -187,6 +187,7 @@ export const TimePicker: React.FC<TimePickerProps> = ({
                 type="button"
                 onClick={() => handleTimeClick(slot)}
                 disabled={isDisabled}
+                aria-pressed={isSelected}
                 className={cn(
                   "flex-shrink-0 whitespace-nowrap transition-all duration-base",
                   "outline-none",

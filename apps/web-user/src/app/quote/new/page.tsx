@@ -2,9 +2,9 @@
 
 import { Suspense, useEffect, useMemo, useRef, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
-import { cutText } from "@/apps/web-user/common/utils/cut-text.util";
 import { Icon } from "@/apps/web-user/common/components/icons";
 import { Button } from "@/apps/web-user/common/components/buttons/Button";
+import { Spinner } from "@/apps/web-user/common/components/spinners/Spinner";
 import { BottomSheet } from "@/apps/web-user/common/components/bottom-sheets/BottomSheet";
 import { PATHS } from "@/apps/web-user/common/constants/paths.constant";
 import { isGoneError } from "@/apps/web-user/common/utils/keep-placeholder.util";
@@ -19,13 +19,8 @@ import { QUOTE_LIMITS } from "@/apps/web-user/features/quote/constants/quote.con
 import {
   useQuoteDraftStore,
   type QuoteDraft,
-  type QuoteDraftStore,
 } from "@/apps/web-user/features/quote/store/quote-draft.store";
-import {
-  designImageSrc,
-  designPhotos,
-  getDesign,
-} from "@/apps/web-user/features/design/utils/design.util";
+import { designImageSrc, getDesign } from "@/apps/web-user/features/design/utils/design.util";
 import { isAutoFilled } from "@/apps/web-user/features/design/utils/design-fill.util";
 import type { QuoteRequestEntry } from "@/apps/web-user/features/quote/types/quote.type";
 import { FixedFooter } from "@/apps/web-user/features/quote/components/form/QuoteFormParts";
@@ -40,7 +35,6 @@ import {
 import { useCreateQuoteRequest } from "@/apps/web-user/features/quote/hooks/useQuoteRequests";
 import { useQuoteProduct } from "@/apps/web-user/features/quote/hooks/useQuoteProduct";
 import { useQuoteStepHistory } from "@/apps/web-user/features/quote/hooks/useQuoteStepHistory";
-import { quoteLocalApi } from "@/apps/web-user/features/quote/apis/quote.api";
 import {
   quoteChoice,
   quoteChoiceBody,
@@ -52,22 +46,27 @@ import {
   quoteProductId,
   quoteTargetProps,
 } from "@/apps/web-user/features/quote/utils/quote-draft.util";
+import {
+  firstEmptyStep,
+  keptQuery,
+  productLine,
+  productPhotoIdPrefix,
+  quoteLinkFromDraft,
+  readQuoteLink,
+  type QuoteLink,
+} from "@/apps/web-user/features/quote/utils/quote-link.util";
+import {
+  lookUpArea,
+  lookUpQuoteLink,
+  needsLookup,
+} from "@/apps/web-user/features/quote/utils/quote-link-lookup.util";
+import { setLoginResumePath } from "@/apps/web-user/features/auth/utils/login-bounce.util";
 
 /** 쓰던 요청서 한 줄: "11월 15일(일) 픽업 · 성수동2가 요청서를 쓰고 있었어요" */
 function draftSummary(draft: QuoteDraft): string {
   const headline = draftHeadline(draft);
   return headline ? `${headline} 요청서를 쓰고 있었어요` : "쓰던 내용이 이 휴대폰에 남아 있어요";
 }
-
-const ENTRIES: QuoteRequestEntry[] = [
-  "HOME",
-  "SEARCH",
-  "MAP",
-  "STORE",
-  "MYPAGE",
-  "DESIGN",
-  "PRODUCT",
-];
 
 const STEP_NAMES: Record<number, QuoteStepName> = {
   1: "when",
@@ -78,92 +77,24 @@ const STEP_NAMES: Record<number, QuoteStepName> = {
   6: "confirm",
 };
 
-const entryPoint = (entry: QuoteRequestEntry | null): QuoteEntryPoint =>
-  entry ? (entry.toLowerCase() as QuoteEntryPoint) : "direct";
-
-/** 입구에서 넘겨준 값(?entry=STORE&only=1&storeId=… 또는 kakaoPlaceId=…&name=…, ?q=검색어) */
-function readInit(params: URLSearchParams): Partial<QuoteDraft> | null {
-  const entry = params.get("entry") as QuoteRequestEntry | null;
-  if (!entry || !ENTRIES.includes(entry)) return null;
-  const init: Partial<QuoteDraft> = { entry };
-  const storeId = params.get("storeId");
-  const placeId = params.get("kakaoPlaceId");
-  const name = params.get("name");
-  const num = (k: string) => (params.get(k) ? Number(params.get(k)) : undefined);
-  let store: QuoteDraftStore | null = null;
-  if (storeId && name) {
-    store = {
-      key: `store:${storeId}`,
-      storeId,
-      name,
-      isPicakeStore: true,
-      address: params.get("address") ?? undefined,
-      latitude: num("lat"),
-      longitude: num("lng"),
-    };
-  } else if (placeId && name) {
-    store = {
-      key: `place:${placeId}`,
-      kakaoPlaceId: placeId,
-      name,
-      isPicakeStore: false,
-      address: params.get("address") ?? undefined,
-      latitude: num("lat"),
-      longitude: num("lng"),
-      phone: params.get("phone") ?? undefined,
-      placeUrl: params.get("placeUrl") ?? undefined,
-    };
-  }
-  if (store) init.stores = [store];
-  if (store && params.get("only") === "1") init.onlyDesignatedStores = true;
-  const q = params.get("q");
-  if (q) init.description = q;
-  // 디자인 모음에서 "이 디자인으로 견적 받기"(?entry=DESIGN&designId=…)
-  const designIds = (params.get("designId") ?? "").split(",").filter(Boolean);
-  // 디자인 상세 "무엇을 가져갈까요?"에서 고른 것(없으면 전체)
-  const PARTS = ["SHAPE", "COLOR", "DECORATION", "LETTERING"] as const;
-  const parts = (params.get("parts") ?? "")
-    .split(",")
-    .filter((x): x is (typeof PARTS)[number] => (PARTS as readonly string[]).includes(x));
-  const photos = designPhotos(designIds, parts.length ? parts : ["ALL"]).slice(
-    0,
-    QUOTE_LIMITS.MAX_PHOTOS,
-  );
-  if (photos.length) init.photos = photos;
-  // 상품 화면 "이 디자인으로 견적 받기"(기획 I-01): 그 가게에만, 그 상품 사진·이름으로 채운다
-  // (?entry=PRODUCT&storeId=…&name=…&only=1&productId=…&productName=…&photo=…)
-  const productId = params.get("productId");
-  if (entry === "PRODUCT" && productId && store?.storeId && init.onlyDesignatedStores) {
-    init.productId = productId;
-    const photo = params.get("photo");
-    // 우리 사진 주소(상품 사진이 올라가는 곳)만 받는다 — 꾸민 주소로 바깥 그림이 요청서에 뜨지 않게
-    if (photo && PRODUCT_PHOTO_URL.test(photo)) {
-      init.photos = [
-        {
-          id: `${productPhotoIdPrefix(productId)}${Date.now()}`,
-          dataUrl: photo,
-          remoteUrl: photo,
-          parts: ["ALL"],
-        },
-      ];
-    }
-    const description = productDescription(params.get("productName") ?? "");
-    if (description) init.description = description;
-  }
-  return init;
-}
-
-/** 상품 화면에서 열면 채워 두는 설명 */
-const productDescription = (productName: string) => {
-  const name = cutText(productName.trim(), 50);
-  return name && `${name} 디자인으로 부탁드려요.`;
+/** 주소의 내용을 다 담지 못했을 때(QuoteLink.issue) */
+const LINK_ISSUES: Record<NonNullable<QuoteLink["issue"]>, { title: string; message: string }> = {
+  targetFailed: {
+    title: "가게를 불러오지 못했어요",
+    message: "링크를 다시 열어 주세요. 이대로 보내면 고른 동네의 가게들이 받아요.",
+  },
+  targetClosed: {
+    title: "지금은 주문을 받지 않아요",
+    message: "링크에 있던 가게는 뺐어요. 이대로 보내면 고른 동네의 가게들이 받아요.",
+  },
+  notMoved: {
+    title: "옮겨 오지 못한 것이 있어요",
+    message: "직접 올린 사진과 두 번째 가게부터는 다시 넣어 주세요.",
+  },
 };
 
-/** 상품 화면에서 온 사진의 번호 앞부분(그 상품이 사라지면 이 사진만 골라 뺀다) */
-const productPhotoIdPrefix = (productId: string) => `product-${productId}-`;
-
-/** 상품 사진이 올라가는 주소(next.config images와 같은 곳) */
-const PRODUCT_PHOTO_URL = /^https:\/\/static(-staging|-production)?\.picakes\.com\//;
+const entryPoint = (entry: QuoteRequestEntry | null): QuoteEntryPoint =>
+  entry ? (entry.toLowerCase() as QuoteEntryPoint) : "direct";
 
 function QuoteNewContent() {
   const router = useRouter();
@@ -174,10 +105,11 @@ function QuoteNewContent() {
   const { showAlert } = useAlertStore();
   const create = useCreateQuoteRequest();
   const [hydrated, setHydrated] = useState(false);
-  const [pendingInit, setPendingInit] = useState<Partial<QuoteDraft> | null>(null);
-  const [pendingProductName, setPendingProductName] = useState<string | null>(null);
-  // 동네 화면에서 고른 동네("서울 마포구"). 받을 동네를 그곳으로 채운다
-  const areaQueryRef = useRef<string | null>(null);
+  // 쓰던 요청서가 있을 때 들어온 주소(이어 쓸지 새로 쓸지 묻는 동안)
+  const [pendingLink, setPendingLink] = useState<QuoteLink | null>(null);
+  const pendingInit = pendingLink?.init ?? null;
+  // 주소에 번호·이름만 온 상품·가게·동네를 찾는 중
+  const [isLookingUp, setIsLookingUp] = useState(false);
   const [now, setNow] = useState(() => new Date());
 
   useEffect(() => {
@@ -203,46 +135,62 @@ function QuoteNewContent() {
   const [initDone, setInitDone] = useState(false);
   useEffect(() => {
     if (!hydrated) return;
-    setInitDone(true);
-    const init = readInit(new URLSearchParams(params.toString()));
-    if (!init) return;
-    areaQueryRef.current = params.get("area")?.trim() || null;
-    if (hadDraftRef.current) {
-      setPendingInit(init);
-      // 아래에서 주소를 지우므로 이어 쓰기 창에 보일 상품 이름은 지금 담아 둔다
-      setPendingProductName(cutText(params.get("productName")?.trim() ?? "", 50) || null);
-    } else {
-      start(init);
-      fillArea(init);
+    const search = new URLSearchParams(params.toString());
+    const link = readQuoteLink(search, new Date());
+    if (!link) {
+      setInitDone(true);
+      return;
     }
-    // 화면을 다시 받지 않고 주소만 짧게(router.replace는 그 칸에 적어 둔 단계를 지운다 — useQuoteStepHistory)
-    window.history.replaceState(null, "", PATHS.QUOTE.NEW);
+    if (!needsLookup(link)) {
+      openLink(link, search);
+      return;
+    }
+    // 찾는 동안 손님이 뒤로 갔으면 열지 않는다
+    let isLeft = false;
+    setIsLookingUp(true);
+    void lookUpQuoteLink(link).then((found) => {
+      if (isLeft) return;
+      openLink(found, search);
+      setIsLookingUp(false);
+    });
+    return () => {
+      isLeft = true;
+    };
     // 처음 한 번만
   }, [hydrated]);
+
+  /** 쓰던 요청서가 있으면 묻고, 없으면 주소대로 채운다. AI가 채운 그대로 둔 요청서는 AI가 새로 만든 주소로 바꾼다 */
+  function openLink(link: QuoteLink, search: URLSearchParams) {
+    // 화면을 다시 받지 않고 주소만 짧게(router.replace는 그 칸에 적어 둔 단계를 지운다 — useQuoteStepHistory).
+    // 다 찾은 뒤에 줄인다 — 찾는 동안 새로 고쳐도 채울 내용이 주소에 남아 있게
+    window.history.replaceState(null, "", `${PATHS.QUOTE.NEW}${keptQuery(search)}`);
+    if (link.issue) showAlert({ type: "warning", ...LINK_ISSUES[link.issue] });
+    const isNewerFill = link.init.entry === "AI" && useQuoteDraftStore.getState().isLinkFilled;
+    if (hadDraftRef.current && !isNewerFill) setPendingLink(link);
+    else begin(link);
+    setInitDone(true);
+  }
+
+  function begin(link: QuoteLink) {
+    start(link.init, { step: firstEmptyStep(link), isLinkFilled: link.init.entry === "AI" });
+    fillArea(link);
+  }
 
   /**
    * 받을 동네를 미리 채운다(손님이 바꿀 수 있음): "다른 가게에도 물어보기"로 들어오면 그 가게 위치,
    * 동네 화면의 "마포구 가게에 견적 물어보기"로 들어오면 고른 동네. 이미 고른 동네가 있으면 그대로 둔다
    */
-  function fillArea(init: Partial<QuoteDraft>) {
-    const store = init.stores?.[0];
-    const areaQuery = areaQueryRef.current;
-    const lookUp = () => {
-      if (init.onlyDesignatedStores) return null;
-      if (store?.latitude && store?.longitude)
-        return quoteLocalApi.areaFromCoords(store.latitude, store.longitude);
-      if (areaQuery)
-        return quoteLocalApi
-          .searchAreas(areaQuery)
-          .then((areas) => areas.find((a) => a.fullName.startsWith(areaQuery)) ?? null);
-      return null;
-    };
-    lookUp()
-      ?.then((area) => {
-        if (area && !useQuoteDraftStore.getState().draft.area) update({ area });
-      })
-      .catch(() => undefined);
+  function fillArea(link: QuoteLink) {
+    void lookUpArea(link).then((area) => {
+      if (area && !useQuoteDraftStore.getState().draft.area) update({ area }, false);
+    });
   }
+
+  // 앱 안 브라우저에서 로그인이 튕기면(ChatGPT 아이폰) 쓰던 내용을 담은 주소를 Safari에서 열게 한다
+  useEffect(() => {
+    setLoginResumePath(() => quoteLinkFromDraft(useQuoteDraftStore.getState().draft));
+    return () => setLoginResumePath(null);
+  }, []);
 
   const pendingDesign = getDesign(pendingInit?.photos?.[0]?.designId);
   // 이어 쓰기로 그 가게를 받는 가게에 더할 수 있는지. "이 가게에만" 요청서는 가게 하나만 보낼 수 있어(서버도 막음)
@@ -263,7 +211,7 @@ function QuoteNewContent() {
   const pendingProduct = pendingProductPhoto
     ? {
         photo: pendingProductPhoto,
-        name: pendingProductName || "이 상품",
+        name: pendingLink?.productName || "이 상품",
       }
     : null;
   // 상품 화면에서 연 요청서면 그 상품의 크기·값으로 묻는다
@@ -510,6 +458,13 @@ function QuoteNewContent() {
   }
 
   if (!hydrated) return null;
+  if (isLookingUp) {
+    return (
+      <div className="flex min-h-screen items-center justify-center bg-white supports-[height:100dvh]:min-h-dvh">
+        <Spinner size={24} className="text-gray-300" />
+      </div>
+    );
+  }
 
   return (
     // 세로로 채우는 틀: 4단계 설명 칸이 남는 높이를 채운다(운영자 11-14)
@@ -563,7 +518,7 @@ function QuoteNewContent() {
       </FixedFooter>
       <BottomSheet
         isOpen={pendingInit !== null}
-        onClose={() => setPendingInit(null)}
+        onClose={() => setPendingLink(null)}
         title="쓰던 요청서가 있어요"
       >
         <p className="px-[20px] pt-[4px] text-sm text-gray-500">{draftSummary(draft)}</p>
@@ -599,9 +554,8 @@ function QuoteNewContent() {
             size="lg"
             className="flex-1"
             onClick={() => {
-              start(pendingInit ?? undefined);
-              if (pendingInit) fillArea(pendingInit);
-              setPendingInit(null);
+              if (pendingLink) begin(pendingLink);
+              setPendingLink(null);
             }}
           >
             새로 쓰기
@@ -637,15 +591,13 @@ function QuoteNewContent() {
                 }
                 if (room > 0) {
                   setPhotos([...draft.photos, ...extraPhotos.slice(0, room)]);
-                  // 디자인(상품)을 보고 이어 쓴 요청은 들어온 곳을 디자인(상품)으로(기획 I-112·I-01 숫자)
-                  update(
-                    fromProduct
-                      ? { entry: "PRODUCT", productId: pendingInit?.productId }
-                      : { entry: "DESIGN" },
-                  );
+                  // 디자인(상품)을 보고 이어 쓴 요청은 들어온 곳을 디자인(상품)으로(기획 I-112·I-01 숫자), AI가 준 주소면 AI로
+                  update({
+                    entry: pendingInit?.entry === "AI" ? "AI" : fromProduct ? "PRODUCT" : "DESIGN",
+                    ...(fromProduct ? { productId: pendingInit?.productId } : {}),
+                  });
                   // 다른 상품으로 쓰던 것이면 채워 둔 설명의 상품 이름도 바꾼다(손님이 고쳐 쓴 글은 그대로)
-                  const untouched =
-                    !!product && draft.description === productDescription(product.name);
+                  const untouched = !!product && draft.description === productLine(product.name);
                   if (fromProduct && untouched && pendingInit?.description) {
                     update({ description: pendingInit.description });
                   }
@@ -654,8 +606,10 @@ function QuoteNewContent() {
               if (pendingStore && canAddPendingStore && !pendingStoreIn) {
                 update({ stores: [...draft.stores, pendingStore] });
               }
-              if (areaQueryRef.current && !draft.onlyDesignatedStores) fillArea({});
-              setPendingInit(null);
+              if (!draft.onlyDesignatedStores && (pendingLink?.areaQuery || pendingInit?.area)) {
+                fillArea({ ...pendingLink!, init: { area: pendingInit?.area } });
+              }
+              setPendingLink(null);
             }}
           >
             {pendingDesign || pendingProduct ? "이 사진 더해 이어 쓰기" : "이어 쓰기"}

@@ -36,6 +36,20 @@ describe("sentryInitOptions.beforeSend — 서버 오류의 요청 정보(12-23)
     expect(query("q=케이크")).toBe("q=케이크");
   });
 
+  it("채운 견적 요청서 주소의 손님 글과, 보낸 내용(AI 연결 /mcp)은 남기지 않는다", () => {
+    const { request } = send({
+      request: {
+        url: "https://picakes.com/quote/new",
+        query_string: `entry=AI&q=${encodeURIComponent("지수야 생일 축하해")}&size=NO1`,
+        data: '{"params":{"arguments":{"description":"지수야 생일 축하해"}}}',
+      },
+    });
+    expect(request).toEqual({
+      url: "https://picakes.com/quote/new",
+      query_string: "entry=AI&q=[글]&size=NO1",
+    });
+  });
+
   it("바깥으로 부른 요청 기록은 ? 뒤를 뺀다", () => {
     const { breadcrumbs } = send({
       breadcrumbs: [

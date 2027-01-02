@@ -9,7 +9,9 @@ export function hasDraftContent(d: QuoteDraft): boolean {
 }
 
 /** 상품 화면에서 연 요청의 상품(기획 I-01). 서버는 "이 가게에만" 그 상품의 가게 하나일 때만 받는다 */
-export function quoteProductId(d: QuoteDraft): string | undefined {
+export function quoteProductId(
+  d: Pick<QuoteDraft, "onlyDesignatedStores" | "stores" | "productId">,
+): string | undefined {
   return (d.onlyDesignatedStores && d.stores.length === 1 && d.productId) || undefined;
 }
 

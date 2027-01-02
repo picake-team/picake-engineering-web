@@ -10,7 +10,9 @@ export type QuoteRequestEntry =
   | "MYPAGE"
   | "DESIGN"
   /** 상품 화면 "이 디자인으로 견적 받기"(견적 받기 상품, 기획 I-01) */
-  | "PRODUCT";
+  | "PRODUCT"
+  /** 챗GPT·클로드 같은 AI가 내용을 채워 준 주소(기획 I-110) */
+  | "AI";
 
 /** 사진에서 가져올 것(기획 I-112) */
 export type QuotePhotoPart = "ALL" | "SHAPE" | "COLOR" | "DECORATION" | "LETTERING";

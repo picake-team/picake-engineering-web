@@ -13,7 +13,7 @@ import {
   type OptionSelection,
   type OptionSelections,
 } from "@/apps/web-user/features/product/utils/custom-option.util";
-import { sizeOptionLabel } from "@/apps/web-user/features/product/utils/cake-size.util";
+import { buildOrderItem } from "@/apps/web-user/features/product/utils/booking-link.util";
 import { useMypageProfile } from "@/apps/web-user/features/mypage/hooks/queries/useMypageProfile";
 import { trackEvent } from "@/apps/web-user/common/utils/analytics.util";
 import type { ReservationDraft } from "@/apps/web-user/features/product/utils/reservation-draft.util";
@@ -104,6 +104,8 @@ export function useReservationBottomSheet({
   const [selectedSizeId, setSelectedSizeId] = useState("");
   const [selections, setSelections] = useState<OptionSelections>({});
   const [requestMessage, setRequestMessage] = useState("");
+  // 새로 담을 수량. 늘 1개이고, 수량까지 정해 준 주소(AI)로 열면 그 수량
+  const [newItemQuantity, setNewItemQuantity] = useState(1);
   // '선택완료'를 눌렀는데 비어 있는 항목이 있으면 오류 표시 + 해당 위치로 스크롤
   const [showValidationErrors, setShowValidationErrors] = useState(false);
   const [invalidFieldSignal, setInvalidFieldSignal] = useState(0);
@@ -153,6 +155,7 @@ export function useReservationBottomSheet({
       setSelectedSizeId("");
       setSelections({});
       setRequestMessage("");
+      setNewItemQuantity(1);
       setShowValidationErrors(false);
       setIsAddingFromConfirm(false);
       setIsEditingFromConfirm(false);
@@ -180,6 +183,13 @@ export function useReservationBottomSheet({
       // 적어 둔 칸은 그대로 두고, 빈 칸만 아래에서 가입 정보로 채운다(이름만 적고 로그인하면 번호가 비던 것)
       setReserverName(initialDraft.reserverName);
       setReserverPhone(initialDraft.reserverPhone);
+    }
+    const { openItem } = initialDraft;
+    if (openItem) {
+      setSelectedSizeId(openItem.sizeId);
+      setSelections(openItem.selections);
+      setRequestMessage(openItem.requestMessage);
+      setNewItemQuantity(openItem.quantity);
     }
     setView(initialDraft.orderItems.length > 0 ? "confirm" : "options");
   }, [isOpen, initialDraft]);
@@ -212,6 +222,7 @@ export function useReservationBottomSheet({
     setSelectedSizeId("");
     setSelections({});
     setRequestMessage("");
+    setNewItemQuantity(1);
     setShowValidationErrors(false);
     setEditingIndex(null);
   };
@@ -325,15 +336,13 @@ export function useReservationBottomSheet({
     }
     trackEvent("request_option_complete", { duration_ms: durationMs, product_id: productId });
 
-    const newItem: OrderItem = {
-      sizeId: selectedSizeOption?.id ?? "",
-      sizeName: selectedSizeOption ? sizeOptionLabel(selectedSizeOption) : "",
-      sizePrice: selectedSizeOption?.price ?? 0,
+    const newItem = buildOrderItem({
+      size: selectedSizeOption,
+      options: visibleCustomOptions,
       selections,
-      optionsPrice: calculateOptionsPrice(visibleCustomOptions, selections, selectedSizeOption?.id),
       requestMessage,
-      quantity: 1,
-    };
+      quantity: newItemQuantity,
+    });
 
     if (editingIndex !== null) {
       setOrderItems((prev) =>
@@ -430,11 +439,13 @@ export function useReservationBottomSheet({
   const totalPrice = orderItems.reduce((sum, item) => sum + getItemPrice(item) * item.quantity, 0);
 
   // 현재 선택 중인 옵션의 가격 계산 (options 뷰에서 사용)
-  const currentOptionPrice = calculateItemPrice({
-    basePrice: price,
-    sizePrice: selectedSizeOption?.price,
-    optionsPrice: calculateOptionsPrice(visibleCustomOptions, selections, selectedSizeOption?.id),
-  });
+  const currentOptionPrice =
+    newItemQuantity *
+    calculateItemPrice({
+      basePrice: price,
+      sizePrice: selectedSizeOption?.price,
+      optionsPrice: calculateOptionsPrice(visibleCustomOptions, selections, selectedSizeOption?.id),
+    });
 
   const isCalendarValid = tempSelectedDate && tempSelectedTime;
 
@@ -492,6 +503,7 @@ export function useReservationBottomSheet({
     setIsDateChangeModalOpen,
 
     // Computed
+    newItemQuantity,
     currentOptionPrice,
     getItemPrice,
     totalQuantity,

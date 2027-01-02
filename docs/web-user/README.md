@@ -32,6 +32,7 @@ Picake 플랫폼을 위한 Next.js 기반 사용자 웹 애플리케이션입니
 - **반응형 UI**: 모바일 우선 반응형 디자인 (앱 웹뷰 환경 최적화)
 - **디자인 기준**: 화면을 만들거나 고칠 때 [손님 앱 디자인 기준](손님%20앱%20디자인%20기준.md)(지금 있는 부품에 맞추기, 누름 효과·스크롤 자리 등 동작, 다시 꺼내지 않을 것)을 먼저 봅니다.
 - **디자인 값**: 색·글자 크기·모서리·움직임은 공통 패키지 `@picake/design-tokens`의 손님 화면 preset(web-info와 같이 씀, `tailwind.config.ts`의 `presets`). 값과 tailwind 이름은 Storybook "Common/디자인 값"(`yarn web-user:storybook`)에서 보고, 새 화면은 숫자·색 코드를 클래스에 직접 쓰지 않고 이 이름을 씁니다([공통 디자인 값](../common/structure/프로젝트%20구조%20-%20가이드.md#공통-디자인-값-packagesdesign-tokens-2026-11-08))
+- **AI 연결**(기획 I-110): 챗GPT·클로드 같은 AI가 픽케이크를 설명하고, 케이크·가게·디자인을 찾고, 내용을 채운 견적·예약 링크를 만든다. 주소·도구·규칙은 아래 [AI 연결](#-ai-연결-기획-i-110)
 - **SEO 최적화**: Next.js 메타데이터 API 활용. 사이트맵(`src/app/sitemap.ts`)은 가게·상품·디자인 주소를 1시간마다 새로 만들고, 가게·상품이 올라오거나 바뀌거나 내려가면 서버가 10분 안에 그 주소를 네이버에 알린다(기획 I-116, backend `modules/search-notify`, 2027-01-02). 이 앱이 맡는 것은 상용 배포가 만드는 확인용 파일(`/<열쇠>.txt`, `deploy-web.yml`) 하나다
 
 ### 🔄 개발 중
@@ -95,3 +96,24 @@ Picake 플랫폼을 위한 Next.js 기반 사용자 웹 애플리케이션입니
 ### 개발 서버
 
 - **로컬 개발**: http://localhost:3001
+
+## 🤖 AI 연결 (기획 I-110)
+
+AI는 찾고 설명하고 링크를 채우는 데까지 한다. 로그인·동의·보내기·예약신청은 늘 손님이 픽케이크에서 누른다(주소를 여는 것만으로는 아무것도 보내지 않는다).
+
+| 주소                                                              | 쓰는 곳                                                          | 내용                                                                                                                                                 |
+| ----------------------------------------------------------------- | ---------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `/mcp`                                                            | 연결을 받는 AI(클로드·챗GPT·카카오 PlayMCP·뮤즈·퍼플렉시티·그록) | MCP 서버(Streamable HTTP, 로그인·세션 없음, `features/ai/mcp`). 사람이 브라우저로 열면 `/llms.txt`로 보낸다                                          |
+| `/llms.txt`                                                       | 글만 읽는 AI                                                     | 서비스 설명, 주문 방법, 채운 주소 만드는 법, 지금 파는 가게·케이크와 디자인. 홈·가게·상품·디자인 화면의 보이지 않는 한 줄(`OrderingNote`)이 가리킨다 |
+| `/quote/new?entry=AI&date=…&area=…&q=…`                           | AI가 손님에게 주는 견적 링크                                     | 다 찼으면 확인 단계, 아니면 빈 첫 단계부터 연다. 받는 값의 정본은 `quote-link.util`                                                                  |
+| `/product/:productId?entry_point=ai&pickup=…&size=…&opt.<옵션>=…` | AI가 손님에게 주는 예약 링크                                     | 다 찼으면 예약 확인, 아니면 빠진 것만 비운 옵션 창. 받는 값의 정본은 `booking-link.util`                                                             |
+
+- **도구 8개**: `get_ordering_guide`(서비스와 주문 방법), `search_cakes`, `get_cake_details`, `search_shops`, `get_shop_details`, `search_designs`, `create_quote_request_link`, `create_booking_link`. 모두 읽기만 한다. 답은 손님에게 옮길 한국어, 도구 설명은 AI가 읽는 영어로 쓴다
+- **정책을 바꾸면 같이 고칠 곳**: 주문 방법 글은 `features/ai/constants/service-guide.constant.ts` 하나가 `/llms.txt`와 `get_ordering_guide`에 같이 나간다. 예약·견적 정책(입금 기한, 사진 수, 예산 범위 등)을 바꾸면 여기도 고친다
+- **주지 않는 것**: 가게 전화·카카오톡·인스타(가게 화면의 문의 버튼으로 안내), 손님·주문 정보. 확인용 가게(`TEST_STORE_IDS`)는 목록에서 뺀다
+- **손님이 적은 글**: 채운 주소의 설명·요청 사항·동네·옵션은 연 뒤 주소에서 지우고, PostHog·Sentry로 보내기 전에도 지운다(`link-token.util`)
+- **한도**: 한 곳(IP)에서 1분 50번(`call-limit.util`). 서버의 1분 100번 한도를 상품·가게 화면과 같이 쓰기 때문
+- **저장해 두지 않음**: 가게·상품·값은 물을 때마다 새로 받는다(값이나 판매 상태가 옛것이면 안 됨). 동네 이름표만 1시간 둔다. 서버가 답하지 않으면 `/llms.txt`에 "지금은 목록을 불러오지 못했어요"라고 적는다
+- **못 채운 것**: 링크의 가게를 못 찾거나 주문을 받지 않으면 요청서가 알림으로 말한다 — 모르고 보내면 근처 가게들로 가기 때문(`app/quote/new/page.tsx`의 `LINK_ISSUES`). 상품 화면도 예약 창을 못 열면 까닭을 알린다
+- **이용 기록**: PostHog `request_ai_tool`(어느 AI·어떤 도구·됐는지만, `app: "ai"`). 링크에는 `utm_source`로 AI 이름이 붙어 매일 방문 리포트 "들어온 길"에 보인다. 예약·견적 요청에는 `AI`로 남는다
+- **확인**: `npx @modelcontextprotocol/inspector --cli http://localhost:3001/mcp --transport http --method tools/list`. 자동 검사는 `app/mcp/route.test.ts`와 `e2e/ai-link.spec.ts`

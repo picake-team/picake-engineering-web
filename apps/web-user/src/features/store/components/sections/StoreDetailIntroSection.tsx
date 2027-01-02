@@ -127,6 +127,7 @@ export function StoreDetailIntroSection({
           type="button"
           onClick={handleLikeToggle}
           disabled={isLikeLoading}
+          aria-label={`${isLiked ? "저장 취소" : "저장"} ${store.likeCount}`}
           className={`flex items-center gap-1 px-[8px] py-[6px] border border-gray-100 rounded-md ${isLikeLoading ? "opacity-50" : ""}`}
         >
           <LikePop liked={isLiked}>

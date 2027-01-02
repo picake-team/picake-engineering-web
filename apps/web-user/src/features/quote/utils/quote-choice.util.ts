@@ -1,6 +1,8 @@
+import { cutText } from "@/apps/web-user/common/utils/cut-text.util";
 import { VisibleStatus, type Product } from "@/apps/web-user/features/product/types/product.type";
 import type { CakeSizeOption } from "@/apps/web-user/features/product/types/product.type";
 import { sizeOptionLabel } from "@/apps/web-user/features/product/utils/cake-size.util";
+import { findNamed } from "@/apps/web-user/features/product/utils/find-named.util";
 import { formatProductPrice } from "@/apps/web-user/features/product/utils/product-price.util";
 import {
   QUOTE_LIMITS,
@@ -9,10 +11,18 @@ import {
 import type { QuoteDraft } from "@/apps/web-user/features/quote/store/quote-draft.store";
 import type { CreateQuoteRequestBody } from "@/apps/web-user/features/quote/types/quote.type";
 import {
+  budgetFor,
   budgetOptions,
   type QuoteBudget,
 } from "@/apps/web-user/features/quote/utils/quote-budget.util";
 import { quoteProductId } from "@/apps/web-user/features/quote/utils/quote-draft.util";
+
+type PickedChoice = Pick<
+  QuoteDraft,
+  "size" | "productSizeId" | "sizeText" | "budgetMin" | "budgetMax"
+>;
+/** 크기·예산을 정하는 데 보는 칸 */
+type ChoiceDraft = PickedChoice & Parameters<typeof quoteProductId>[0];
 
 /** 고른 크기: 정해 둔 여섯 칸 · 그 상품에 사장님이 적은 크기 · "다른 크기"에 직접 적은 글 */
 export type QuoteSizePick =
@@ -34,7 +44,10 @@ export interface QuoteChoice {
   ready: boolean;
 }
 
-function pickSize(draft: QuoteDraft, productSizes: CakeSizeOption[]): QuoteSizePick | null {
+const visibleSizes = (product: Product | null) =>
+  (product?.cakeSizeOptions ?? []).filter((o) => o.visible === VisibleStatus.ENABLE);
+
+function pickSize(draft: PickedChoice, productSizes: CakeSizeOption[]): QuoteSizePick | null {
   if (productSizes.length === 0) {
     const option = QUOTE_SIZE_OPTIONS.find((o) => o.value === draft.size);
     return option ? { kind: "preset", option } : null;
@@ -56,10 +69,8 @@ export function productSizePrice(product: Product, size: CakeSizeOption): string
  * 요청서의 크기·예산. 고르는 화면·확인 화면·보내기가 모두 이것을 본다 — 상품이 바뀌었거나 사장님이 크기·값을 고쳐
  * 지금 칸에 없는 값이 기기에 남아 있으면 안 고른 것이다.
  */
-export function quoteChoice(draft: QuoteDraft, product: Product | null): QuoteChoice {
-  const productSizes = (product?.cakeSizeOptions ?? []).filter(
-    (o) => o.visible === VisibleStatus.ENABLE,
-  );
+export function quoteChoice(draft: ChoiceDraft, product: Product | null): QuoteChoice {
+  const productSizes = visibleSizes(product);
   const size = pickSize(draft, productSizes);
   const extra = size?.kind === "product" ? size.option.price : 0;
   const budgets = budgetOptions(product ? product.salePrice + extra : null);
@@ -76,6 +87,42 @@ export function quoteChoice(draft: QuoteDraft, product: Product | null): QuoteCh
     budgetOptional,
     ready: sizeDone && (budgetOptional || !!budget),
   };
+}
+
+/**
+ * 말로 한 크기("1호", 그 밖의 글)·예산을 화면의 칸으로 바꾼다(AI가 채운 주소, 기획 I-110).
+ * 상품이 있으면 그 상품의 크기에서 찾고, 없는 크기면 "다른 크기"에 적는다. 상품이 없으면 정해 둔 칸에 있을 때만 고른다
+ */
+export function choiceFor(
+  wish: { size: string; budget: QuoteBudget | null },
+  product: Product | null,
+): PickedChoice {
+  const productSizes = visibleSizes(product);
+  const picked: PickedChoice = {
+    size: null,
+    productSizeId: null,
+    sizeText: null,
+    budgetMin: null,
+    budgetMax: null,
+  };
+  let price = product?.salePrice ?? null;
+  if (productSizes.length === 0) {
+    picked.size =
+      QUOTE_SIZE_OPTIONS.find((o) => o.value === wish.size.toUpperCase() || o.label === wish.size)
+        ?.value ?? null;
+  } else {
+    const option = wish.size
+      ? findNamed(productSizes, wish.size, sizeOptionLabel)
+      : productSizes.length === 1
+        ? productSizes[0]
+        : undefined;
+    if (option) {
+      picked.productSizeId = option.id;
+      price = (price ?? 0) + option.price;
+    } else if (wish.size) picked.sizeText = cutText(wish.size, QUOTE_LIMITS.SIZE_TEXT_MAX);
+  }
+  const budget = wish.budget && budgetFor(budgetOptions(price), wish.budget);
+  return { ...picked, budgetMin: budget?.min ?? null, budgetMax: budget?.max ?? null };
 }
 
 /** 확인 화면의 크기 줄: "1호" · "1호 · 40,000원~" · "다른 크기 · 3호, 15명쯤 먹어요" */

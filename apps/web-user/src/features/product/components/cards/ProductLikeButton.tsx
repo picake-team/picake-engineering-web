@@ -12,7 +12,7 @@ import type { Product } from "@/apps/web-user/features/product/types/product.typ
 
 /**
  * 상품 사진 위 저장(하트). 누르자마자 바꾸고 서버 저장이 실패하면 되돌린다. 로그인 전이면 로그인 창.
- * 카드 전체가 상품으로 가는 링크라 누름이 카드로 번지지 않게 막는다. 자리·크기는 `className`으로(사진 위 absolute).
+ * 카드 전체를 덮은 링크(CardLink)보다 위에 둔다. 자리·크기는 `className`으로(사진 위 absolute).
  */
 export function ProductLikeButton({
   product,
@@ -30,8 +30,7 @@ export function ProductLikeButton({
   const { isAuthenticated } = useAuthStore();
   const openLoginSheet = useLoginSheetStore((s) => s.openLoginSheet);
 
-  const handleLikeClick = (e: React.MouseEvent) => {
-    e.stopPropagation();
+  const handleLikeClick = () => {
     if (!isAuthenticated) {
       openLoginSheet("like_button");
       return;
@@ -52,7 +51,7 @@ export function ProductLikeButton({
       disabled={isLikeLoading}
       aria-label={isLiked ? "저장 취소" : "저장"}
       aria-pressed={isLiked}
-      className={cn("absolute", className, isLikeLoading && "opacity-50")}
+      className={cn("absolute z-[2]", className, isLikeLoading && "opacity-50")}
     >
       <LikePop liked={isLiked}>
         <Icon

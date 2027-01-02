@@ -1,7 +1,7 @@
 "use client";
 
 import Image from "next/image";
-import { useRouter } from "next/navigation";
+import Link from "next/link";
 import { Product } from "@/apps/web-user/features/product/types/product.type";
 import { PATHS } from "@/apps/web-user/common/constants/paths.constant";
 import {
@@ -16,20 +16,16 @@ interface ProductDetailInfoSectionProps {
 }
 
 export function ProductDetailInfoSection({ product }: ProductDetailInfoSectionProps) {
-  const router = useRouter();
   const onSale = isProductOnSale(product.originalPrice, product.salePrice);
   const discountRate = getProductDiscountRate(product.originalPrice, product.salePrice);
-
-  const handleStoreClick = () => {
-    router.push(PATHS.STORE.DETAIL(product.storeId));
-  };
 
   return (
     <div className="flex flex-col gap-6 px-[20px] pt-[16px] pb-[34px]">
       <div>
         {/* 판매자명, 상품명, 가격 */}
-        <button
-          onClick={handleStoreClick}
+        <Link
+          href={PATHS.STORE.DETAIL(product.storeId)}
+          prefetch={false}
           className="inline-flex items-center gap-[4px] mb-[8px] px-[6px] py-[6px] rounded-full bg-gray-50 text-xs text-gray-900 font-bold hover:bg-gray-100 transition-colors cursor-pointer"
         >
           {product.storeLogoImageUrl ? (
@@ -44,7 +40,7 @@ export function ProductDetailInfoSection({ product }: ProductDetailInfoSectionPr
             <span className="w-[14px] h-[14px] rounded-full bg-primary" />
           )}
           {product.storeName}
-        </button>
+        </Link>
         <h1 className="text-xl font-bold text-gray-900">{product.name}</h1>
         <div className="flex flex-col">
           {onSale && (

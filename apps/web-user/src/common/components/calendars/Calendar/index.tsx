@@ -264,6 +264,8 @@ export const Calendar: React.FC<CalendarProps> = ({
               type="button"
               onClick={() => handleDateClick(date)}
               disabled={disabled || !isCurrentMonthDate}
+              // 색으로만 보이던 "고른 날"을 화면 읽기와 화면을 대신 누르는 AI도 알게(아래 시간 칸도 같다)
+              aria-pressed={isSelectedDate}
               className={cn(
                 "aspect-square text-sm font-normal leading-[22px] transition-colors",
                 isSelectedDate ? "rounded-full" : "rounded-md",

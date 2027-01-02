@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useEffect, useRef } from "react";
-import { useRouter, useSearchParams } from "next/navigation";
+import { useSearchParams } from "next/navigation";
 import { useProductDetail } from "@/apps/web-user/features/product/hooks/queries/useProductDetail";
 import { SalesStatus, type Product } from "@/apps/web-user/features/product/types/product.type";
 import { useProductReviews } from "@/apps/web-user/features/review/hooks/queries/useProductReviews";
@@ -19,6 +19,7 @@ import { LikePop } from "@/apps/web-user/common/components/motion/LikePop";
 import { usePresence } from "@/apps/web-user/common/hooks/usePresence";
 import { BOTTOM_SHEET_EXIT_MS } from "@/apps/web-user/common/components/bottom-sheets/BottomSheet";
 import { Button } from "@/apps/web-user/common/components/buttons/Button";
+import { ButtonLink } from "@/apps/web-user/common/components/buttons/ButtonLink";
 import {
   ReservationBottomSheet,
   preloadReservationBottomSheet,
@@ -27,8 +28,9 @@ import { ProductDetailSkeleton } from "@/apps/web-user/common/components/skeleto
 import { useStoreDetail } from "@/apps/web-user/features/store/hooks/queries/useStoreDetail";
 import { useStoreLinkVisit } from "@/apps/web-user/features/store/hooks/useStoreLinkVisit";
 import { StoreInquiryFab } from "@/apps/web-user/features/store/components/StoreInquiryFab";
-import { buildQuoteNewHref } from "@/apps/web-user/features/quote/components/entry/QuoteEntry";
+import { buildQuoteNewHref } from "@/apps/web-user/features/quote/utils/quote-href.util";
 import { useAuthStore } from "@/apps/web-user/common/store/auth.store";
+import { useAlertStore } from "@/apps/web-user/common/store/alert.store";
 import { useLoginSheetStore } from "@/apps/web-user/common/store/login-sheet.store";
 import { trackEvent } from "@/apps/web-user/common/utils/analytics.util";
 import {
@@ -36,6 +38,13 @@ import {
   type ReservationDraft,
 } from "@/apps/web-user/features/product/utils/reservation-draft.util";
 import { readProductEntryPoint } from "@/apps/web-user/features/product/utils/product-entry-point.util";
+import {
+  bookingToDraft,
+  readBookingLink,
+  resolveBooking,
+  withoutBooking,
+} from "@/apps/web-user/features/product/utils/booking-link.util";
+import { PATHS } from "@/apps/web-user/common/constants/paths.constant";
 import type { ProductTabName } from "@/apps/web-user/common/types/analytics.type";
 
 /** 탭 id → 텍소노미 tab_name 매핑 */
@@ -58,15 +67,20 @@ export default function ProductDetailScreen({
   initialProduct,
 }: ProductDetailScreenProps) {
   // 상품 상세로 온 곳(목록이 주소에 붙여 준다)
-  const entryPoint = readProductEntryPoint(useSearchParams().toString());
+  const search = useSearchParams().toString();
+  const entryPoint = readProductEntryPoint(search);
+  // AI가 예약 내용을 채워 준 주소인지(기획 I-110)
+  const [bookingLink] = useState(() => readBookingLink(new URLSearchParams(search)));
   const { data, isLoading, isPlaceholderData } = useProductDetail(productId, initialProduct);
   const { data: reviewData } = useProductReviews({ productId, silentError: true });
   const { mutate: addLike, isPending: isAddingLike } = useAddProductLike();
   const { mutate: removeLike, isPending: isRemovingLike } = useRemoveProductLike();
   // 예약 바텀시트 캘린더에서 휴무일 disable + 영업시간 노출용 영업 캘린더
-  const { data: storeDetail } = useStoreDetail(data?.storeId ?? "", undefined, {
-    silentError: true,
-  });
+  const { data: storeDetail, isFetched: isStoreFetched } = useStoreDetail(
+    data?.storeId ?? "",
+    undefined,
+    { silentError: true },
+  );
   // 사장님이 보낸 상품 링크(?from=link)로 왔으면 그 가게 방문으로 남긴다(I-45)
   useStoreLinkVisit(data?.storeId);
 
@@ -78,28 +92,13 @@ export default function ProductDetailScreen({
   const reservationSheet = usePresence(isBottomSheetOpen, BOTTOM_SHEET_EXIT_MS, null);
   const { isAuthenticated } = useAuthStore();
   const openLoginSheet = useLoginSheetStore((s) => s.openLoginSheet);
+  const showAlert = useAlertStore((s) => s.showAlert);
 
   // 로그인 없이도 예약 창을 연다. 다 고르고 "로그인하고 예약신청"을 누를 때 로그인한다(I-59 A)
   // 판매중지 상품은 목록에 그대로 두되(11-15 운영자) 예약 버튼을 막아 끝에서 막히지 않게 한다
   const isSalesStopped = data?.salesStatus === SalesStatus.DISABLE;
   // 견적 받기 상품(기획 I-01): 예약신청 대신 이 가게에만 견적 요청
   const isQuote = data?.orderMethod === "QUOTE";
-  const router = useRouter();
-
-  const handleQuoteClick = () => {
-    if (!data || isSalesStopped) return;
-    // 들어온 곳은 요청서 단계 이벤트(view_quote_step entry_point "product")로 센다
-    router.push(
-      buildQuoteNewHref("PRODUCT", {
-        storeId: data.storeId,
-        name: data.storeName,
-        only: 1,
-        productId: data.id,
-        productName: data.name,
-        photo: data.images[0],
-      }),
-    );
-  };
 
   const handleReservationClick = () => {
     if (!data || isSalesStopped) return;
@@ -115,6 +114,7 @@ export default function ProductDetailScreen({
     // 서버가 미리 받은 값(placeholder, 최대 5분 캐시)이 아니라 새로 받은 상품으로 판단한다
     if (
       !isAuthenticated ||
+      bookingLink ||
       optionsVersion === undefined ||
       isPlaceholderData ||
       checkedDraftRef.current
@@ -127,7 +127,48 @@ export default function ProductDetailScreen({
       setResumeDraft(draft);
       setIsBottomSheetOpen(true);
     });
-  }, [isAuthenticated, optionsVersion, productId, isSalesStopped, isQuote, isPlaceholderData]);
+  }, [
+    isAuthenticated,
+    optionsVersion,
+    productId,
+    isSalesStopped,
+    isQuote,
+    isPlaceholderData,
+    bookingLink,
+  ]);
+
+  // 채워 온 예약 내용으로 예약 창을 연다. 새로 받은 상품·영업시간으로 다시 보고, 주소에서는 내용을 지운다
+  // (새로 고쳐도 다시 열리지 않게). 동의와 예약신청은 손님이 누른다
+  useEffect(() => {
+    if (!bookingLink || !data || isPlaceholderData || !isStoreFetched || checkedDraftRef.current)
+      return;
+    checkedDraftRef.current = true;
+    const rest = withoutBooking(new URLSearchParams(window.location.search));
+    window.history.replaceState(null, "", `${PATHS.PRODUCT.DETAIL(productId)}${rest}`);
+    if (isSalesStopped || isQuote) {
+      showAlert({
+        type: "warning",
+        title: "예약 창을 열 수 없어요",
+        message: isSalesStopped
+          ? "지금은 판매를 멈춘 상품이에요."
+          : "지금은 견적을 받아 주문하는 상품이에요.",
+      });
+      return;
+    }
+    setResumeDraft(
+      bookingToDraft(resolveBooking(bookingLink, data, storeDetail?.businessCalendar), data),
+    );
+    setIsBottomSheetOpen(true);
+  }, [
+    bookingLink,
+    data,
+    isPlaceholderData,
+    isStoreFetched,
+    storeDetail,
+    isSalesStopped,
+    isQuote,
+    productId,
+  ]);
 
   // 예약 창을 연 사이 사장님이 견적 받기로 바꿨으면(새로 받은 값) 창을 닫는다 — 아래 버튼도 견적으로 바뀐다
   useEffect(() => {
@@ -259,6 +300,7 @@ export default function ProductDetailScreen({
             type="button"
             onClick={handleLikeToggle}
             disabled={isLikeLoading}
+            aria-label={`${isLiked ? "저장 취소" : "저장"} ${data.likeCount}`}
             className={`flex flex-col items-center justify-center w-[40px] h-[40px] ${isLikeLoading ? "opacity-50" : ""}`}
           >
             <LikePop liked={isLiked}>
@@ -272,20 +314,31 @@ export default function ProductDetailScreen({
             <span className="text-xs text-gray-900 font-bold">{data.likeCount}</span>
           </button>
           <span className="flex-1">
-            {isQuote ? (
-              // 견적 받기 상품(기획 I-01): 이 가게에만, 이 상품 사진으로 요청서를 연다
-              <Button onClick={handleQuoteClick} disabled={isSalesStopped}>
-                {isSalesStopped ? "판매중지된 상품이에요" : "이 디자인으로 견적 받기"}
-              </Button>
+            {isSalesStopped ? (
+              <Button disabled>판매중지된 상품이에요</Button>
+            ) : isQuote ? (
+              // 견적 받기 상품(기획 I-01): 이 가게에만, 이 상품 사진으로 요청서를 연다.
+              // 들어온 곳은 요청서 단계 이벤트(view_quote_step entry_point "product")로 센다
+              <ButtonLink
+                href={buildQuoteNewHref("PRODUCT", {
+                  storeId: data.storeId,
+                  name: data.storeName,
+                  only: 1,
+                  productId: data.id,
+                  productName: data.name,
+                  photo: data.images[0],
+                })}
+              >
+                이 디자인으로 견적 받기
+              </ButtonLink>
             ) : (
+              // 모든 상품이 예약신청 → 판매자 확인 순서로 진행되므로 문구를 통일
               <Button
                 onClick={handleReservationClick}
                 onMouseEnter={preloadReservationBottomSheet}
                 onTouchStart={preloadReservationBottomSheet}
-                disabled={isSalesStopped}
               >
-                {/* 모든 상품이 예약신청 → 판매자 확인 순서로 진행되므로 문구를 통일 */}
-                {isSalesStopped ? "판매중지된 상품이에요" : "예약신청"}
+                예약신청
               </Button>
             )}
           </span>
@@ -316,6 +369,7 @@ export default function ProductDetailScreen({
           productNoticeAddress={data.productNoticeAddress}
           storeName={data.storeName}
           storeId={data.storeId}
+          entryPoint={entryPoint}
           pickupAddress={data.pickupAddress}
           pickupRoadAddress={data.pickupRoadAddress}
           pickupDetailAddress={data.pickupDetailAddress}

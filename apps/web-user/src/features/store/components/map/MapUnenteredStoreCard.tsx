@@ -7,10 +7,8 @@ import { useAuthStore } from "@/apps/web-user/common/store/auth.store";
 import { useLoginSheetStore } from "@/apps/web-user/common/store/login-sheet.store";
 import { useRequestStoreEntry } from "@/apps/web-user/features/store/hooks/mutations/useRequestStoreEntry";
 import { useStoreEntryRequestExists } from "@/apps/web-user/features/store/hooks/queries/useStoreEntryRequestExists";
-import {
-  QuoteAskSheet,
-  buildQuoteNewHref,
-} from "@/apps/web-user/features/quote/components/entry/QuoteEntry";
+import { QuoteAskSheet } from "@/apps/web-user/features/quote/components/entry/QuoteEntry";
+import { buildQuoteNewHref } from "@/apps/web-user/features/quote/utils/quote-href.util";
 
 /** 지도에서 클릭한 미입점 스토어(카카오 장소) */
 export interface MapUnenteredStore {

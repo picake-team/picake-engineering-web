@@ -1,6 +1,9 @@
 import StoreDetailScreen from "@/apps/web-user/features/store/components/screens/StoreDetailScreen";
 import { fetchStoreForMetadata } from "@/apps/web-user/common/apis/metadata.api";
+import { kstWallNow } from "@/apps/web-user/common/utils/kst-wall.util";
 import { fetchConsumerApiResult } from "@/apps/web-user/common/utils/server-api.util";
+import { OrderingNote } from "@/apps/web-user/features/ai/components/OrderingNote";
+import { howToOrderFromShop } from "@/apps/web-user/features/ai/utils/ai-text.util";
 import {
   SortBy,
   type ProductListResponse,
@@ -30,10 +33,15 @@ export default async function StoreDetailPage({ params }: StoreDetailPageProps) 
     fetchConsumerApiResult<ProductListResponse>(`/products?${query}`, { revalidate: 60 }),
   ]);
   return (
-    <StoreDetailScreen
-      storeId={storeId}
-      initialStore={store.status === "ok" ? store.data : undefined}
-      initialProducts={products.status === "ok" ? products.data : undefined}
-    />
+    <>
+      <StoreDetailScreen
+        storeId={storeId}
+        initialStore={store.status === "ok" ? store.data : undefined}
+        initialProducts={products.status === "ok" ? products.data : undefined}
+      />
+      {store.status === "ok" && store.data.acceptsReservations !== false && (
+        <OrderingNote>{howToOrderFromShop(store.data, kstWallNow())}</OrderingNote>
+      )}
+    </>
   );
 }

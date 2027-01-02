@@ -200,6 +200,7 @@ export function MapStoreCardContent({
             type="button"
             onClick={handleLikeToggle}
             disabled={isLikeLoading}
+            aria-label={`${isLiked ? "저장 취소" : "저장"} ${likeCount}`}
             className={`flex items-center justify-center shrink-0 bg-white border border-gray-100 ${isLikeLoading ? "opacity-50" : ""}`}
             style={{ minWidth: 63, height: 32, borderRadius: 8, gap: 4 }}
           >

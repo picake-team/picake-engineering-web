@@ -112,9 +112,15 @@ interface QuoteDraftState {
   step: number;
   /** 쓰기 시작했는지(이어 쓰기 묻기용) */
   started: boolean;
-  update: (patch: Partial<QuoteDraft>) => void;
+  /**
+   * AI가 채워 준 그대로인지(기획 I-110). 손님이 고치지 않았으면 AI가 새로 만든 주소로 묻지 않고 바꾼다 —
+   * AI와 이야기하며 날짜·디자인을 바꿔 가며 여러 번 여는 일이 흔하다
+   */
+  isLinkFilled: boolean;
+  /** byCustomer = false면 화면이 채운 것(받을 동네 미리 채우기)이라 손님이 고친 것으로 치지 않는다 */
+  update: (patch: Partial<QuoteDraft>, byCustomer?: boolean) => void;
   setStep: (step: number) => void;
-  start: (init?: Partial<QuoteDraft>) => void;
+  start: (init?: Partial<QuoteDraft>, at?: { step?: number; isLinkFilled?: boolean }) => void;
   reset: () => void;
   /** 사진을 바꾸고(넣기·빼기·가져올 것·읽은 값) 그에 맞춰 칸을 다시 채운다 */
   setPhotos: (photos: QuoteDraftPhoto[]) => void;
@@ -164,19 +170,33 @@ export const useQuoteDraftStore = create<QuoteDraftState>()(
       draft: EMPTY_QUOTE_DRAFT,
       step: 1,
       started: false,
-      update: (patch) => set((s) => ({ draft: { ...s.draft, ...patch }, started: true })),
+      isLinkFilled: false,
+      update: (patch, byCustomer = true) =>
+        set((s) => ({
+          draft: { ...s.draft, ...patch },
+          started: true,
+          isLinkFilled: s.isLinkFilled && !byCustomer,
+        })),
       setStep: (step) => set({ step }),
-      start: (init) =>
+      start: (init, { step = 1, isLinkFilled = false } = {}) =>
         set({
           draft: withAutoFill({ ...EMPTY_QUOTE_DRAFT, ...init }),
-          step: 1,
+          step,
           started: true,
+          isLinkFilled,
         }),
-      reset: () => set({ draft: EMPTY_QUOTE_DRAFT, step: 1, started: false }),
+      reset: () =>
+        set({
+          draft: EMPTY_QUOTE_DRAFT,
+          step: 1,
+          started: false,
+          isLinkFilled: false,
+        }),
       setPhotos: (photos) =>
         set((s) => ({
           draft: withAutoFill({ ...s.draft, photos }),
           started: true,
+          isLinkFilled: false,
         })),
       updatePhotoRead: (id, patch) =>
         set((s) => ({

@@ -1,7 +1,7 @@
 "use client";
 
 import { createRequestIdKeeper } from "@/apps/web-user/common/utils/request-id.util";
-import { useCallback, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { isAxiosError } from "axios";
 import { useQueryClient } from "@tanstack/react-query";
 import { BottomSheet } from "@/apps/web-user/common/components/bottom-sheets/BottomSheet";
@@ -23,6 +23,11 @@ import { CustomOptionType } from "@/apps/web-user/features/product/types/product
 import { sizeOptionLabel } from "@/apps/web-user/features/product/utils/cake-size.util";
 import { toOrderItemOptionInputs } from "@/apps/web-user/features/product/utils/custom-option.util";
 import { saveReservationDraft } from "@/apps/web-user/features/product/utils/reservation-draft.util";
+import {
+  bookingLinkFromItem,
+  buildBookingHref,
+} from "@/apps/web-user/features/product/utils/booking-link.util";
+import { setLoginResumePath } from "@/apps/web-user/features/auth/utils/login-bounce.util";
 import { getStoreLinkEntrySource } from "@/apps/web-user/features/store/utils/store-link.util";
 import { useAuthStore } from "@/apps/web-user/common/store/auth.store";
 import { useLoginSheetStore } from "@/apps/web-user/common/store/login-sheet.store";
@@ -40,6 +45,7 @@ export function ReservationBottomSheet({
   optionsVersion,
   storeName,
   storeId,
+  entryPoint,
   pickupAddress,
   pickupRoadAddress,
   pickupDetailAddress,
@@ -115,6 +121,7 @@ export function ReservationBottomSheet({
     setIsDeleteModalOpen,
     totalQuantity,
     totalPrice,
+    newItemQuantity,
     currentOptionPrice,
     getItemPrice,
     isCalendarValid,
@@ -156,6 +163,19 @@ export function ReservationBottomSheet({
     setIsSavingDraft(false);
     openLoginSheet("reservation_button");
   };
+
+  // 앱 안 브라우저에서 로그인이 튕기면(ChatGPT 아이폰) 고른 내용을 담은 주소를 Safari에서 열게 한다 —
+  // 기기에 남긴 내용(saveReservationDraft)은 브라우저마다 따로다
+  const firstItem = orderItems[0];
+  useEffect(() => {
+    if (!firstItem) return;
+    setLoginResumePath(() =>
+      buildBookingHref(productId, bookingLinkFromItem(selectedDate, firstItem), {
+        entry_point: entryPoint,
+      }),
+    );
+    return () => setLoginResumePath(null);
+  }, [productId, selectedDate, firstItem, entryPoint]);
 
   // 모바일 키보드가 올라오면 옵션 선택 뷰의 하단 버튼(취소/선택완료) 숨김
   const isKeyboardOpen = useKeyboardOpen();
@@ -224,7 +244,9 @@ export function ReservationBottomSheet({
       );
 
       // 사장님이 보낸 링크로 이 가게에 왔으면(30일 안) 링크로 온 예약으로 센다(I-45)
-      const entrySource = storeId ? getStoreLinkEntrySource(storeId) : undefined;
+      // 챗GPT 같은 AI가 준 주소로 왔으면 AI로(기획 I-110)
+      const entrySource =
+        (storeId && getStoreLinkEntrySource(storeId)) || (entryPoint === "ai" ? "AI" : undefined);
 
       // API 요청 데이터 구성 (주문 시점의 정보 전달)
       const orderRequest: CreateOrderRequest = {
@@ -295,7 +317,9 @@ export function ReservationBottomSheet({
       return (
         <div className="px-[20px]">
           <div className="flex items-center justify-between pt-[14px]">
-            <span className="text-sm text-gray-700">총 금액</span>
+            <span className="text-sm text-gray-700">
+              총 금액{newItemQuantity > 1 && ` (${newItemQuantity}개)`}
+            </span>
             <span className="text-xl font-bold text-gray-900">
               {currentOptionPrice.toLocaleString()}원
             </span>

@@ -6,9 +6,9 @@ import { productHrefFrom } from "@/apps/web-user/features/product/utils/product-
 import { useEffect, useState } from "react";
 import Image from "next/image";
 import { FadeInImage } from "@/apps/web-user/common/components/motion/FadeInImage";
-import { useRouter } from "next/navigation";
 import { Product } from "@/apps/web-user/features/product/types/product.type";
 import { Icon } from "@/apps/web-user/common/components/icons";
+import { CardLink } from "@/apps/web-user/common/components/links/CardLink";
 import { LikePop } from "@/apps/web-user/common/components/motion/LikePop";
 import { useAddProductLike } from "@/apps/web-user/features/like/hooks/mutations/useAddProductLike";
 import { useRemoveProductLike } from "@/apps/web-user/features/like/hooks/mutations/useRemoveProductLike";
@@ -47,7 +47,6 @@ interface ProductItemProps {
 }
 
 function ProductItem({ product, likeDisabled, priority }: ProductItemProps) {
-  const router = useRouter();
   const [isLiked, setIsLiked] = useState(product.isLiked ?? false);
   // 목록을 새로 받으면(로그인 상태로) 하트도 그 값으로 맞춘다
   useEffect(() => {
@@ -64,12 +63,7 @@ function ProductItem({ product, likeDisabled, priority }: ProductItemProps) {
   const detailHref = productHrefFrom(product.id, "store");
   const cardRef = usePrefetchOnVisible<HTMLDivElement>(detailHref);
 
-  const handleProductClick = () => {
-    router.push(detailHref);
-  };
-
-  const handleLikeClick = (e: React.MouseEvent) => {
-    e.stopPropagation();
+  const handleLikeClick = () => {
     if (!isAuthenticated) {
       openLoginSheet("like_button");
       return;
@@ -84,18 +78,7 @@ function ProductItem({ product, likeDisabled, priority }: ProductItemProps) {
   };
 
   return (
-    <div
-      ref={cardRef}
-      role="link"
-      tabIndex={0}
-      aria-label={product.name}
-      onClick={handleProductClick}
-      onKeyDown={(e) => {
-        // 카드 안 하트·가게 버튼에서 누른 Enter는 그 버튼 몫이다
-        if (e.key === "Enter" && e.target === e.currentTarget) handleProductClick();
-      }}
-      className="press bg-white cursor-pointer"
-    >
+    <div ref={cardRef} className="press relative bg-white">
       {/* 상품 이미지 */}
       <div className="mb-[10px] w-full relative bg-gray-50">
         {product.images && product.images.length > 0 ? (
@@ -130,7 +113,7 @@ function ProductItem({ product, likeDisabled, priority }: ProductItemProps) {
           disabled={isLikeLoading}
           aria-label={isLiked ? "저장 취소" : "저장"}
           aria-pressed={isLiked}
-          className={`absolute bottom-3 right-3 h-[28px] w-[28px] ${isLikeLoading ? "opacity-50" : ""}`}
+          className={`absolute bottom-3 right-3 z-[2] h-[28px] w-[28px] ${isLikeLoading ? "opacity-50" : ""}`}
         >
           <LikePop liked={isLiked}>
             <Icon
@@ -146,7 +129,9 @@ function ProductItem({ product, likeDisabled, priority }: ProductItemProps) {
       {/* 상품 정보 */}
       <div>
         {/* 상품명 */}
-        <div className="text-sm text-gray-900 leading-tight">{product.name}</div>
+        <div className="text-sm text-gray-900 leading-tight">
+          <CardLink href={detailHref}>{product.name}</CardLink>
+        </div>
 
         {/* 가격 */}
         <div className="mb-[2px] text-sm font-bold text-gray-900">

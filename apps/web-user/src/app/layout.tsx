@@ -38,7 +38,6 @@ export const metadata: Metadata = {
     "디저트 주문",
     "픽케이크",
     "Picake",
-    "케이크 배달",
   ],
   authors: [{ name: SITE_NAME, url: SITE_BASE_URL }],
   creator: SITE_NAME,

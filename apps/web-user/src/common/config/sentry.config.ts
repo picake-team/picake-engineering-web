@@ -21,12 +21,16 @@ function scrubEvent(event: ErrorEvent): ErrorEvent {
   const { request } = event;
   if (request) {
     delete request.cookies;
+    // 보낸 내용에는 손님이 적은 글이 있다(AI 연결 /mcp의 케이크 설명 등)
+    delete request.data;
     for (const name of Object.keys(request.headers ?? {})) {
       if (!KEPT_REQUEST_HEADERS.has(name.toLowerCase())) delete request.headers![name];
     }
-    // 이 값은 앞에 "?"가 없어 첫 칸이 규칙에 걸리지 않는다
+    // 이 값은 앞에 주소와 "?"가 없어 그대로는 규칙(첫 칸, 채운 견적 요청서·예약 주소의 글)에 걸리지 않는다
     if (typeof request.query_string === "string") {
-      request.query_string = scrubLinkToken(`?${request.query_string}`).slice(1);
+      const path = request.url?.split(/[?#]/)[0] ?? "";
+      const scrubbed = scrubLinkToken(`${path}?${request.query_string}`);
+      request.query_string = scrubbed.slice(scrubbed.indexOf("?") + 1);
     }
   }
   scrubTexts(event.request);
