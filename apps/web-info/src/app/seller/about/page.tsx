@@ -319,9 +319,10 @@ export default function SellerAboutPage() {
             이에요
           </HeroLead>
           {/* 첫 화면 버튼은 PC만(운영자 2026-11-25: 휴대폰은 아래 고정 버튼 "입점 신청하기"·"앱 받기"만). 노랑 카카오톡 버튼은 뺌(위쪽 줄 "카카오톡 문의"·마무리 칸에 남음).
-              2026-11-29 App Store 버튼이 늘어 두 줄: 입점 신청하기 / App Store·Google Play·QR — 한 줄(688px)이면 1279 폭까지 버튼이 사진 위로 넘어갔다 */}
-          <div className="mt-9 hidden md:flex md:w-auto md:flex-col md:items-start md:gap-3">
-            <PrimaryLink id={HERO_CTA_ID} href={SELLER_SIGNUP_URL} width="hero">
+              한 줄: 입점 신청하기(맨 왼쪽)·App Store·Google Play·QR(운영자 2027-01-02, 2026-11-29부터는 입점 신청하기만 윗줄이었다).
+              200씩 한 줄(686px)이면 1279 폭까지 사진 위로 넘어가서 그 폭에서는 버튼을 좁힌다(`Buttons` WIDTH) */}
+          <div className="mt-9 hidden md:flex md:w-auto md:items-center md:gap-2.5">
+            <PrimaryLink id={HERO_CTA_ID} href={SELLER_SIGNUP_URL} width="heroMain">
               입점 신청하기
             </PrimaryLink>
             <SellerAppButtons cardSide="right" />

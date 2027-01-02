@@ -12,8 +12,15 @@ const BASE =
 /**
  * PC 넓이. `hero`는 첫 화면·앱 띠의 버튼 줄(운영자 2026-11-25 B2안: 사장님·손님 소개 첫 화면 버튼을 모두 200으로 맞춤 —
  * 손님 쪽 스토어 버튼 `AppDownloadButtons`도 같은 값). 노랑 카카오톡 버튼처럼 글이 긴 버튼은 240.
+ * `heroMain`·`heroStore`는 사장님 소개 첫 화면 한 줄(입점 신청하기·App Store·Google Play·QR, 운영자 2027-01-02): 넓은 PC(1280~)는
+ * 200 그대로, 768~1279 폭은 200씩이면 줄이 사진 위로 넘어가 좁힌다.
  */
-const WIDTH = { default: "md:w-[240px]", hero: "md:w-[200px]" } as const;
+const WIDTH = {
+  default: "md:w-[240px]",
+  hero: "md:w-[200px]",
+  heroMain: "md:w-[150px] md:px-3 xl:w-[200px]",
+  heroStore: "md:w-[128px] md:px-3 xl:w-[200px]",
+} as const;
 type Width = keyof typeof WIDTH;
 
 function linkProps(external?: boolean) {

@@ -40,13 +40,15 @@ export function SellerAppButtons({ cardSide }: { cardSide: "right" | "left" }) {
     };
   }, [open]);
 
-  // 첫 화면은 버튼 줄 오른쪽(손님 소개와 같음) — 다만 768~1023 폭은 오른쪽 자리가 모자라(카드 끝 778px) 버튼 줄 위로 연다.
+  // 첫 화면은 버튼 줄 오른쪽(손님 소개와 같음) — 다만 768~1023 폭은 오른쪽 자리가 모자라(카드 끝 794px) 버튼 줄 위로 연다.
   // 띠는 버튼 줄 왼쪽(띠가 화면 오른쪽 끝에 버튼을 둔다). 옆으로 열 때는 카드 높이 약 277px의 반만큼 위로 —
   // 움직임(popup-in)이 transform을 써서 위치는 margin으로
-  const position =
-    cardSide === "right"
-      ? "right-0 bottom-[calc(100%+12px)] lg:right-auto lg:bottom-auto lg:top-1/2 lg:left-[calc(100%+14px)] lg:-mt-[138px]"
-      : "top-1/2 right-[calc(100%+14px)] -mt-[138px]";
+  const inHero = cardSide === "right";
+  // 첫 화면은 왼쪽에 "입점 신청하기"까지 한 줄이라 768~1279 폭에서 좁은 넓이를 쓴다(`Buttons` WIDTH)
+  const width = inHero ? "heroStore" : "hero";
+  const position = inHero
+    ? "right-0 bottom-[calc(100%+12px)] lg:right-auto lg:bottom-auto lg:top-1/2 lg:left-[calc(100%+14px)] lg:-mt-[138px]"
+    : "top-1/2 right-[calc(100%+14px)] -mt-[138px]";
 
   return (
     <>
@@ -54,10 +56,10 @@ export function SellerAppButtons({ cardSide }: { cardSide: "right" | "left" }) {
         <LineLink href={SELLER_APP_DOWNLOAD_PATH}>앱 받기</LineLink>
       </div>
       <div ref={wrapRef} className="relative hidden items-center gap-2.5 md:flex">
-        <LineLink href={SELLER_APP_STORE_URL} external width="hero">
+        <LineLink href={SELLER_APP_STORE_URL} external width={width}>
           App Store
         </LineLink>
-        <LineLink href={SELLER_PLAY_STORE_URL} external width="hero">
+        <LineLink href={SELLER_PLAY_STORE_URL} external width={width}>
           Google Play
         </LineLink>
         <button
