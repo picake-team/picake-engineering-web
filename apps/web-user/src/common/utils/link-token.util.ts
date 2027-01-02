@@ -19,10 +19,18 @@ const LINK_TOKEN_PATTERNS: [RegExp, string][] = [
   [/(\/\/seller[^/\s"'<>]*\/[^\s"'<>]*?[?&]q=)[^&#\s"'<>]+/g, "$1[token]"],
 ];
 
+/**
+ * 내용을 채운 견적 요청서(/quote/new?…)·예약(/product/번호?…) 주소에 실린 손님이 적은 글과 받을 동네 — AI가 만든 것,
+ * 로그인이 튕겨 Safari로 넘기는 것. 요청서 이벤트에 "적은 글·동네는 보내지 않는다"는 규칙과 같게 지운다.
+ * q는 다른 화면에서는 검색어라 이 주소에서만. 예약의 opt.은 고른 옵션이나 케이크에 적을 글이다
+ */
+const FILLED_FORM_URL = /\/(?:quote\/new|product\/[^/?#\s"'<>]+)\?[^#\s"'<>]+/g;
+const FILLED_FORM_TEXT = /([?&](?:q|note|area|areaLat|areaLng|opt\.[^=&]+)=)[^&]+/g;
+
 export function scrubLinkToken(value: string): string {
   let out = value;
   for (const [re, to] of LINK_TOKEN_PATTERNS) out = out.replace(re, to);
-  return out;
+  return out.replace(FILLED_FORM_URL, (url) => url.replace(FILLED_FORM_TEXT, "$1[글]"));
 }
 
 /** 지금 화면이 견적 링크인지(녹화를 멈출 때) */

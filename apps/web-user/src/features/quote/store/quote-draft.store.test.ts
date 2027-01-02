@@ -1,12 +1,38 @@
 import { describe, expect, it, vi } from "vitest";
+import { EMPTY_QUOTE_DRAFT } from "@/apps/web-user/features/quote/utils/quote-draft.util";
 
 vi.stubGlobal("window", { localStorage: { getItem: () => null, setItem: () => undefined } });
 
-const { EMPTY_QUOTE_DRAFT, migrateQuoteDraft } =
+const { migrateQuoteDraft, useQuoteDraftStore } =
   await import("@/apps/web-user/features/quote/store/quote-draft.store");
 
 const good = { id: "good", dataUrl: `data:image/jpeg;base64,${"A".repeat(5000)}` };
 const design = { id: "design", dataUrl: "/images/designs/a-s.webp", designId: "a" };
+
+describe("isLinkFilled — AI가 채워 준 그대로인지", () => {
+  const store = () => useQuoteDraftStore.getState();
+  const fill = () => store().start({ description: "하트" }, { step: 5, isLinkFilled: true });
+
+  it("화면이 채운 것(받을 동네 미리 채우기)은 손님이 고친 것으로 치지 않는다", () => {
+    fill();
+    expect(store()).toMatchObject({ step: 5, isLinkFilled: true });
+    store().update({ distance: 5 }, false);
+    store().setStep(6);
+    expect(store().isLinkFilled).toBe(true);
+  });
+
+  it("손님이 글·사진을 고치거나 새로 시작하면 내려간다", () => {
+    fill();
+    store().update({ description: "하트 말고 별" });
+    expect(store().isLinkFilled).toBe(false);
+    fill();
+    store().setPhotos([]);
+    expect(store().isLinkFilled).toBe(false);
+    fill();
+    store().start();
+    expect(store()).toMatchObject({ step: 1, isLinkFilled: false });
+  });
+});
 
 describe("migrateQuoteDraft — 기기에 남은 옛 요청서", () => {
   it("0~2픽셀로 줄어 남은 사진만 빼고 나머지 내용은 그대로", () => {

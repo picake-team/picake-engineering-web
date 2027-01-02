@@ -1,6 +1,8 @@
 import HomeScreen from "@/apps/web-user/features/home/components/HomeScreen";
 import { seasonsOn } from "@/apps/web-user/common/constants/season.constant";
 import { fetchConsumerApi } from "@/apps/web-user/common/utils/server-api.util";
+import { OrderingNote } from "@/apps/web-user/features/ai/components/OrderingNote";
+import { SERVICE_SUMMARY } from "@/apps/web-user/features/ai/constants/service-guide.constant";
 import type { HomeBannerListResponse } from "@/apps/web-user/features/home-banner/types/home-banner.type";
 import type { SearchTrends } from "@/apps/web-user/features/search-trend/types/search-trend.type";
 import type { StoreListResponse } from "@/apps/web-user/features/store/types/store.type";
@@ -29,6 +31,7 @@ export default async function HomePage() {
       <JsonLd data={buildWebSiteJsonLd()} />
       {/* 홈은 제목 줄이 없어(동네·알림만) 화면 읽기·검색 로봇에게만 이름을 준다 */}
       <h1 className="sr-only">픽케이크 - 주문제작 케이크 예약</h1>
+      <OrderingNote>{SERVICE_SUMMARY}</OrderingNote>
       <HomeScreen
         initialBanners={banners?.data}
         initialTrends={trends}

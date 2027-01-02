@@ -5,7 +5,7 @@ import { EmptyState } from "@/apps/web-user/common/components/fallbacks/EmptySta
 import { ALL_REGIONS_RESULT, getQuoteRegion } from "@/apps/web-user/common/utils/region-label.util";
 import { useUserCurrentLocationStore } from "@/apps/web-user/common/store/user-current-location.store";
 import type { RegionEntryPoint } from "@/apps/web-user/common/types/analytics.type";
-import { buildQuoteNewHref } from "@/apps/web-user/features/quote/components/entry/QuoteEntry";
+import { buildQuoteNewHref } from "@/apps/web-user/features/quote/utils/quote-href.util";
 
 /**
  * 케이크 목록이 비었을 때. 홈 목록과 검색 화면(홈 동네 칸으로 들어온 케이크 목록)이 같이 쓴다.

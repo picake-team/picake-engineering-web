@@ -68,6 +68,7 @@ const ActAsEndedPage = lazyPage(
   () => import("@/apps/web-seller/pages/act-as/ActAs"),
   "ActAsEndedPage",
 );
+const AiConnectPage = lazyPage(() => import("@/apps/web-seller/pages/ai/Connect"), "AiConnectPage");
 
 // ---------- 휴대폰 화면(판매자 앱 I-48). PC도 같은 화면을 PC 틀 안에 쓰는 곳이 많다 ----------
 const RootMobilePage = lazyPage(
@@ -142,6 +143,10 @@ const MypagePhoneMobilePage = lazyPage(
 const MypageWithdrawMobilePage = lazyPage(
   () => import("@/apps/web-seller/pages/mypage/Withdraw.mobile"),
   "MypageWithdrawMobilePage",
+);
+const MypageAiMobilePage = lazyPage(
+  () => import("@/apps/web-seller/pages/mypage/Ai.mobile"),
+  "MypageAiMobilePage",
 );
 const StoreDetailProductListMobilePage = lazyPage(
   () => import("@/apps/web-seller/pages/store/detail/products/List.mobile"),
@@ -219,6 +224,8 @@ export const AUTH_ROUTE_CONFIG: AppRouteConfig[] = [
   // 운영자 대신 입력(기획 I-41): 출입증을 받기 전이라 로그인 확인 밖에 둔다
   { path: ROUTES.ACT_AS, mobile: ActAsEntryPage, desktop: SAME_SCREEN },
   { path: ROUTES.ACT_AS_ENDED, mobile: ActAsEndedPage, desktop: SAME_SCREEN },
+  // AI 앱이 여는 연결 화면(기획 I-110): 메뉴 없이 그리고, 로그인은 화면이 확인한다
+  { path: ROUTES.AI_CONNECT, mobile: AiConnectPage, desktop: SAME_SCREEN },
 ];
 
 // 로그인한 뒤의 경로 (휴대폰: MobileLayout 안, PC: DesktopLayout 안)
@@ -227,6 +234,7 @@ export const ADMIN_ROUTE_CONFIG: AppRouteConfig[] = [
   { path: ROUTES.MYPAGE, mobile: MypageIndexMobilePage, desktop: SAME_SCREEN },
   { path: ROUTES.MYPAGE_PHONE, mobile: MypagePhoneMobilePage, desktop: SAME_SCREEN },
   { path: ROUTES.MYPAGE_WITHDRAW, mobile: MypageWithdrawMobilePage, desktop: SAME_SCREEN },
+  { path: ROUTES.MYPAGE_AI, mobile: MypageAiMobilePage, desktop: SAME_SCREEN },
   { path: ROUTES.STORE_CREATE, mobile: StoreCreateMobilePage, desktop: SAME_SCREEN },
   {
     path: ROUTES.STORE_DETAIL_HOME(":storeId"),

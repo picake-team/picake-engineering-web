@@ -1,14 +1,13 @@
-import { describe, expect, it, vi } from "vitest";
+import { describe, expect, it } from "vitest";
 import type { Product } from "@/apps/web-user/features/product/types/product.type";
 import type { QuoteDraft } from "@/apps/web-user/features/quote/store/quote-draft.store";
-
-vi.stubGlobal("window", { localStorage: { getItem: () => null, setItem: () => undefined } });
-
-const { EMPTY_QUOTE_DRAFT } =
-  await import("@/apps/web-user/features/quote/store/quote-draft.store");
-const { quoteChoice, quoteChoiceBody, quoteSizeText } =
-  await import("@/apps/web-user/features/quote/utils/quote-choice.util");
-const { budgetText } = await import("@/apps/web-user/features/quote/utils/quote-budget.util");
+import { budgetText } from "@/apps/web-user/features/quote/utils/quote-budget.util";
+import {
+  quoteChoice,
+  quoteChoiceBody,
+  quoteSizeText,
+} from "@/apps/web-user/features/quote/utils/quote-choice.util";
+import { EMPTY_QUOTE_DRAFT } from "@/apps/web-user/features/quote/utils/quote-draft.util";
 
 const size = (id: string, displayName: string, price: number, over: object = {}) => ({
   id,

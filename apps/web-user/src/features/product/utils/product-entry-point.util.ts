@@ -14,6 +14,7 @@ const TAGGED_ENTRY_POINTS: readonly string[] = [
   "saved",
   "recent",
   "chat",
+  "ai",
 ] satisfies TaggedEntryPoint[];
 
 /** 어디서 왔는지 붙인 상품 주소. 상품으로 가는 길을 새로 만들면 이것을 쓴다(안 붙이면 direct로 세진다) */

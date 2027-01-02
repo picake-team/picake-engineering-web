@@ -7,6 +7,7 @@ import {
   similarDesigns,
 } from "@/apps/web-user/features/design/utils/design.util";
 import { buildShareMetadata } from "@/apps/web-user/common/utils/metadata.util";
+import { OrderingNote } from "@/apps/web-user/features/ai/components/OrderingNote";
 import { DesignDetailScreen } from "@/apps/web-user/features/design/components/DesignDetailScreen";
 
 interface Props {
@@ -39,6 +40,15 @@ export default async function DesignDetailPage({ params }: Props) {
   // 비슷한 디자인(계절 디자인은 기간에만)은 서버가 정해 넘긴다. 휴대폰에서 다시 계산하면
   // 미리 그린 페이지와 날짜가 달라 화면이 어긋날 수 있다(크리스마스가 지난 뒤)
   return (
-    <DesignDetailScreen designId={designId} similarIds={similarDesigns(design).map((d) => d.id)} />
+    <>
+      <DesignDetailScreen
+        designId={designId}
+        similarIds={similarDesigns(design).map((d) => d.id)}
+      />
+      <OrderingNote>
+        이 디자인으로 견적을 물어보면 동네 케이크 가게가 금액을 알려 줘요. 케이크는 가게에 가서
+        받아요.
+      </OrderingNote>
+    </>
   );
 }

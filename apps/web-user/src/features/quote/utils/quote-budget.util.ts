@@ -29,6 +29,15 @@ export function budgetOptions(price: number | null): QuoteBudget[] {
   ];
 }
 
+/** 말로 한 예산("6만원까지", "5만~8만원", "10만원 이상")이 드는 칸. 얼마까지인지를 먼저 본다 */
+export function budgetFor(
+  options: QuoteBudget[],
+  { min, max }: QuoteBudget,
+): QuoteBudget | undefined {
+  if (min === null && max === null) return undefined;
+  return options.find((o) => o.max === null || (max === null ? min! < o.max : max <= o.max));
+}
+
 const man = (won: number) => `${(won / MAN).toLocaleString("ko-KR")}만`;
 
 /** "5만원까지" · "5만~7만원" · "20만원 이상" · "안 정했어요"(보낸 뒤 서버가 주는 글과 같다) */

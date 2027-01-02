@@ -157,6 +157,7 @@ export function SearchStoreListSection({
                 </div>
                 <button
                   onClick={(e) => handleLike(e, store)}
+                  aria-label={`${storeLike.isLiked(store) ? "저장 취소" : "저장"} ${storeLike.likeCount(store)}`}
                   className="flex items-center gap-1 px-2 py-[6px] border border-gray-100 rounded-xl shrink-0"
                 >
                   <LikePop liked={storeLike.isLiked(store)}>

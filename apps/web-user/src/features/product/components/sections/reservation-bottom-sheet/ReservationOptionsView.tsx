@@ -67,7 +67,7 @@ export function ReservationOptionsView({
   const sizeRef = useRef<HTMLDivElement>(null);
   const optionRefs = useRef<Record<string, HTMLDivElement | null>>({});
   const [sizeOpenSignal, setSizeOpenSignal] = useState(0);
-  const prevSelectedSizeRef = useRef(selectedSizeId);
+  const isFirstSizePickRef = useRef(false);
 
   const scrollToRef = (ref: RefObject<HTMLDivElement | null>) => {
     ref.current?.scrollIntoView({ behavior: "smooth", block: "start" });
@@ -97,13 +97,17 @@ export function ReservationOptionsView({
     // 날짜를 고른 신호에만 반응
   }, [dateSelectionSignal, selectedSizeId]);
 
+  const handleSizeChange = (sizeId: string) => {
+    isFirstSizePickRef.current = !selectedSizeId;
+    setSelectedSizeId(sizeId);
+  };
+
   useEffect(() => {
-    // 예약한 옵션을 바꾸는 창은 고른 사이즈가 조금 뒤에 채워질 뿐이라 옮기지 않는다(글 칸으로 가면 키보드가 뜬다)
-    if (selectedSizeId && !prevSelectedSizeRef.current && !hideDatePicker) {
-      scrollToOption(customOptions.find((option) => !selections[option.id]));
-    }
-    prevSelectedSizeRef.current = selectedSizeId;
-    // 사이즈를 처음 고른 순간에만 동작 (selections 변경에는 반응하지 않음)
+    // 손님이 사이즈를 처음 고른 순간에만. 예약한 옵션을 바꾸는 창과 AI가 채운 주소는 고른 사이즈가 조금 뒤에 채워질
+    // 뿐이라 옮기지 않는다(글 칸으로 가면 키보드가 뜨고, 비어 있는 날짜를 지나친다)
+    if (!isFirstSizePickRef.current) return;
+    isFirstSizePickRef.current = false;
+    scrollToOption(customOptions.find((option) => !selections[option.id]));
   }, [selectedSizeId]);
 
   // '선택완료'에서 막혔을 때 처음 비어 있는 항목으로 이동
@@ -151,7 +155,7 @@ export function ReservationOptionsView({
           <Select
             label="사이즈 선택"
             value={selectedSizeId}
-            onChange={setSelectedSizeId}
+            onChange={handleSizeChange}
             openSignal={sizeOpenSignal}
             error={errorIf(
               sizeOptions.length > 0 && !sizeOptions.some((size) => size.id === selectedSizeId),

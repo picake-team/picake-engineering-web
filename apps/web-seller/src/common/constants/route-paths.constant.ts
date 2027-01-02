@@ -9,6 +9,10 @@ export const ROUTES = {
   MYPAGE_PHONE: "/mypage/phone",
   /** 회원 탈퇴(SC-95). PC도 같은 화면을 PC 틀 안에 */
   MYPAGE_WITHDRAW: "/mypage/withdraw",
+  /** AI 연결(기획 I-110): 연결하는 법과 연결된 AI 끊기 */
+  MYPAGE_AI: "/mypage/ai",
+  /** AI 앱이 여는 연결 화면(기획 I-110). 서버 `aiAddresses().connectPage`와 같아야 한다 */
+  AI_CONNECT: "/ai/connect",
   STORE_CREATE: "/store/create",
   STORE_DETAIL_HOME: (storeId: string) => `/stores/${storeId}`,
   STORE_DETAIL_PRODUCTS: (storeId: string) => `/stores/${storeId}/products`,

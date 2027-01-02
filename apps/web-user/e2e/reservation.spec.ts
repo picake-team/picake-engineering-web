@@ -45,6 +45,8 @@ async function fillReservation(page: Page, request: APIRequestContext): Promise<
     .getByRole("button", { name: /^(오전|오후) \d{1,2}:\d{2}$/ })
     .first()
     .click();
+  // 고른 날과 시각은 색만이 아니라 눌린 상태로도 알린다(화면 읽기·화면을 대신 누르는 AI)
+  await expect(sheet.getByRole("button", { pressed: true })).toHaveCount(2);
   await sheet.getByRole("button", { name: "선택완료" }).click();
 
   // 사이즈 선택 (fixture-seed.script.ts가 심는 옵션과 동일 라벨). 맛은 따로 없고 추가 옵션으로 받는다

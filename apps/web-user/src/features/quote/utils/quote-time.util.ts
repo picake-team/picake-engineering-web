@@ -39,6 +39,13 @@ export function todayKstYmd(now: Date): string {
   return `${p.year}-${pad(p.month)}-${pad(p.day)}`;
 }
 
+/** 고를 수 있는 마지막 픽업 날짜(오늘부터 1년) */
+export function lastPickupYmd(now: Date): string {
+  const last = fromYmd(todayKstYmd(now));
+  last.setDate(last.getDate() + QUOTE_LIMITS.MAX_AHEAD_DAYS);
+  return toYmd(last);
+}
+
 /** 한국 시각의 시(0~23) */
 export function kstHour(date: Date): number {
   return kstParts(date).hour;

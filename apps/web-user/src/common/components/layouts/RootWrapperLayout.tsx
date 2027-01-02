@@ -75,6 +75,10 @@ export default function RootWrapperLayout({ children }: RootWrapperLayoutProps) 
       return { variant: "back-title", title: "내 계정 정보", backFallbackPath: PATHS.MYPAGE };
     if (pathname === "/mypage/setting/notification")
       return { variant: "back-title", title: "알림 설정", backFallbackPath: PATHS.MYPAGE };
+    if (pathname === PATHS.SETTING_AI)
+      return { variant: "back-title", title: "AI 연결", backFallbackPath: PATHS.SETTING };
+    // AI 앱이 여는 연결 화면은 다른 화면으로 가지 않게 공통 헤더 없음
+    if (pathname === PATHS.AI_CONNECT) return { variant: "minimal" };
     if (pathname === "/qa") return { variant: "minimal" };
     // 앱 다운로드 진입점(/app) 하위는 QR로 직진입하는 단독 화면이라 공통 헤더 없음
     if (pathname?.startsWith("/app/")) return { variant: "minimal" };

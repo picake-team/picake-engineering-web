@@ -17,6 +17,14 @@ const NOINDEX_HEADERS =
     ? []
     : [{ key: "X-Robots-Tag", value: "noindex, nofollow" }];
 
+/**
+ * AI 앱이 로그인 방법을 알아내는 주소(기획 I-110, OAuth RFC 9728·8414). 글은 서버가 만들고 여기서는 넘기기만 한다.
+ * AI에는 `picakes.com/mcp`가 주소라, 이 글도 같은 주소 아래에 있어야 한다
+ */
+const AI_LOGIN_API =
+  process.env.NEXT_PUBLIC_API_DOMAIN &&
+  `${process.env.NEXT_PUBLIC_API_DOMAIN}/v1/ai/consumer/oauth`;
+
 const nextConfig: NextConfig = {
   poweredByHeader: false,
   // `next dev`가 앱 폴더에 AGENTS.md를 만들지 않게 한다(Next 16 기본값. 이 레포의 AI 규칙은 CLAUDE.md)
@@ -52,6 +60,19 @@ const nextConfig: NextConfig = {
   env: {
     /** GitHub Actions 빌드 커밋 SHA를 클라이언트에 주입합니다. */
     NEXT_PUBLIC_GITHUB_SHA: process.env.GITHUB_SHA ?? "",
+  },
+  async rewrites() {
+    if (!AI_LOGIN_API) return [];
+    return [
+      {
+        source: "/.well-known/oauth-protected-resource/:path(mcp)?",
+        destination: `${AI_LOGIN_API}/resource-metadata`,
+      },
+      {
+        source: "/.well-known/oauth-authorization-server",
+        destination: `${AI_LOGIN_API}/server-metadata`,
+      },
+    ];
   },
   async redirects() {
     return [

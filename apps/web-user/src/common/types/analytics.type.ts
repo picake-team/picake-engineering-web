@@ -3,7 +3,8 @@
  * 이벤트명·속성은 기획팀 데이터 이벤트 텍소노미 문서를 그대로 반영합니다.
  * 도메인이 추가될 때마다 이 맵에 이벤트를 추가합니다. (현재: 주문과정, 로그인/회원가입, 마이페이지, 홈/검색, 지도, 견적 요청 도메인)
  *
- * 모든 이벤트에 붙는 속성(posthog.config): app, environment, surface(app = 손님 앱 웹뷰, web = 브라우저)
+ * 모든 이벤트에 붙는 속성(posthog.config): app, environment, surface(app = 손님 앱 웹뷰, web = 브라우저).
+ * request_ai_tool만 서버가 보낸다(app = "ai", surface 없음, features/ai/utils/record-tool-call.util)
  *
  * 예외:
  * - fail_reservation_timeout(입금 시간 초과 자동취소)은 텍소노미 문서에 있지만 보내는 곳이 없습니다.
@@ -34,6 +35,8 @@ export type ProductEntryPoint =
   | "recent"
   | "chat"
   | "link"
+  /** 챗GPT·클로드 같은 AI가 준 주소(기획 I-110) */
+  | "ai"
   | "direct";
 
 /** 상품 상세 탭 메뉴 */
@@ -53,7 +56,8 @@ export type LoginEntryPoint =
   | "like_button"
   | "session_expired"
   | "quote_request"
-  | "chat";
+  | "chat"
+  | "ai_connect";
 
 /** 소셜 로그인 제공자 */
 export type OAuthProvider = "kakao" | "naver" | "google" | "apple";
@@ -123,6 +127,8 @@ export type QuoteEntryPoint =
   | "mypage"
   | "design"
   | "product"
+  /** 챗GPT·클로드 같은 AI가 내용을 채워 준 주소(기획 I-110) */
+  | "ai"
   | "direct";
 
 /** 케이크 디자인 모음(I-112)을 본 곳 */
@@ -499,6 +505,13 @@ export interface AnalyticsEventMap {
   };
   /** 고르지 못함(마감·다른 기기에서 바뀜 등 서버 오류) */
   fail_quote_choose: { quote_request_id: string; fail_reason: "api_error" };
+
+  // ── AI 연결(I-110) ──
+  /**
+   * 챗GPT·클로드 같은 AI가 MCP(/mcp) 도구를 부름. client는 어느 AI인지(링크의 utm_source와 같은 이름, 모르면 ai).
+   * is_success = false: 없는 상품·동네이거나 서버 오류. 손님이 물은 말은 보내지 않는다
+   */
+  request_ai_tool: { tool: string; client: string; is_success: boolean };
 
   // ── 견적 링크(I-46 SC-19, 입점 전 가게 사장님 — 로그인 없음) ──
   /** 사장님이 견적 링크를 엶(한 번). state = 이 가게 쪽 상태 */

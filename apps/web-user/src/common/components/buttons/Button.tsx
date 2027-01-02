@@ -7,7 +7,7 @@ import { Spinner } from "@/apps/web-user/common/components/spinners/Spinner";
  * - secondary: 보조 버튼 (배경: 회색, 텍스트: 검정)
  * - outline: 테두리 버튼 (배경: 흰색, 테두리: 회색)
  */
-type ButtonVariant = "primary" | "secondary" | "outline" | "red";
+export type ButtonVariant = "primary" | "secondary" | "outline" | "red";
 
 /**
  * 버튼 크기
@@ -15,7 +15,7 @@ type ButtonVariant = "primary" | "secondary" | "outline" | "red";
  * - md: 중간 버튼 (높이 48px) - 추후 디자인 작업 예정
  * - lg: 큰 버튼 (높이 52px) - 기본값
  */
-type ButtonSize = "sm" | "md" | "lg";
+export type ButtonSize = "sm" | "md" | "lg";
 
 interface ButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElement> {
   /** 버튼 스타일 variant (기본값: "primary") */
@@ -41,6 +41,11 @@ const sizeStyles: Record<ButtonSize, string> = {
   md: "h-[48px] text-base",
   lg: "h-[52px] text-base",
 };
+
+/** 버튼 모양(색·높이·둥글기). 링크 모양 버튼(ButtonLink)도 같은 것을 쓴다 */
+export function buttonClassName(variant: ButtonVariant, size: ButtonSize): string {
+  return `press w-full font-bold rounded-xl px-[10px] ${variantStyles[variant]} ${sizeStyles[size]}`;
+}
 
 /**
  * 공통 버튼 컴포넌트
@@ -83,9 +88,7 @@ export const Button: React.FC<ButtonProps> = ({
       disabled={disabled || loading}
       aria-busy={loading || undefined}
       className={`
-        press w-full font-bold rounded-xl px-[10px]
-        ${variantStyles[variant]}
-        ${sizeStyles[size]}
+        ${buttonClassName(variant, size)}
         ${loading ? "cursor-wait" : disabled ? "!bg-gray-200 !text-gray-300 cursor-not-allowed" : "cursor-pointer"}
         ${className}
       `

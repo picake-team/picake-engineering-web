@@ -2,10 +2,10 @@
 
 import { useEffect, useRef } from "react";
 import { InfoNotice } from "@/apps/web-user/common/components/notice/InfoNotice";
-import { BUSINESS_INFO } from "@/apps/web-user/common/constants/site.constants";
 import { LabeledInput } from "@/apps/web-user/common/components/inputs/LabeledInput";
 import { Checkbox } from "@/apps/web-user/common/components/inputs/Checkbox";
 import { fromAutofillPhone } from "@/apps/web-user/common/utils/phone-input.util";
+import { RESERVATION_NOTICE } from "@/apps/web-user/features/product/constants/reservation-notice.constant";
 import { RefundPolicyBox } from "@/apps/web-user/features/store/components/RefundPolicyBox";
 import type { RefundCancellationPolicy } from "@/apps/web-user/features/store/types/store.type";
 import { firstMissingContactField } from "@/apps/web-user/features/product/utils/reservation-contact.util";
@@ -156,14 +156,10 @@ export function ReservationContactAgreements({
         )}
 
         <div className="flex flex-col gap-5 mt-6 p-4 bg-gray-50 rounded-lg">
-          {/* 통신판매중개자 고지(전자상거래법 제20조 ①, 시행규칙 제11조의2 ①3: 청약 확인 절차에서 알림,
-              ②: 글씨는 계약 당사자(가게 이름 14px)보다 작지 않게 — 2026-11-29 운영자 결정) */}
+          {/* 글씨는 계약 당사자(가게 이름 14px)보다 작지 않게(시행규칙 제11조의2 ② — 2026-11-29 운영자 결정) */}
           <div>
             <h3 className="text-2sm font-bold text-gray-900 mb-1">거래 당사자</h3>
-            <p className="text-sm text-gray-900">
-              {BUSINESS_INFO.name}는 통신판매중개자로서 통신판매의 당사자가 아니에요. 예약한
-              케이크와 거래에 대한 책임은 가게에 있어요.
-            </p>
+            <p className="text-sm text-gray-900">{RESERVATION_NOTICE.PARTY}</p>
           </div>
           <div>
             <h3 className="text-2sm font-bold text-gray-900 mb-1">결제 안내</h3>
@@ -178,7 +174,7 @@ export function ReservationContactAgreements({
           </div>
           <div>
             <h3 className="text-2sm font-bold text-gray-900 mb-1">노쇼 정책</h3>
-            <p className="text-2sm text-gray-900">노쇼하면 서비스 이용이 제한될 수 있어요.</p>
+            <p className="text-2sm text-gray-900">{RESERVATION_NOTICE.NO_SHOW}</p>
           </div>
           <div>
             <h3 className="text-2sm font-bold text-gray-900 mb-1">
@@ -187,7 +183,7 @@ export function ReservationContactAgreements({
             <p className="text-2sm text-gray-900">
               {isQuote
                 ? "픽업 날짜는 예약신청 상태에서만 바꿀 수 있어요. 케이크 내용은 채팅으로 가게와 정해요."
-                : "픽업 날짜와 옵션은 예약신청 상태에서만 바꿀 수 있어요."}
+                : RESERVATION_NOTICE.CHANGE}
             </p>
             <p className="text-2sm text-gray-900">
               예약 상태: 예약신청 → 입금대기 → 입금완료 → 예약확정
