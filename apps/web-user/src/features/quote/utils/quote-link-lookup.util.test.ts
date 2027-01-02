@@ -14,7 +14,7 @@ vi.mock("@/apps/web-user/features/quote/apis/quote.api", () => ({
 
 const { readQuoteLink, firstEmptyStep } =
   await import("@/apps/web-user/features/quote/utils/quote-link.util");
-const { lookUpQuoteLink, needsLookup } =
+const { lookUpQuoteLink, lookUpWrittenStore, needsLookup } =
   await import("@/apps/web-user/features/quote/utils/quote-link-lookup.util");
 
 const NOW = new Date("2027-01-02T13:00:00+09:00");
@@ -48,6 +48,28 @@ describe("needsLookup", () => {
     expect(needsLookup(read("entry=AI&storeId=s1"))).toBe(true);
     expect(needsLookup(read("entry=AI&date=2027-01-10&area=연남동"))).toBe(true);
     expect(needsLookup(read("entry=AI&date=2027-01-10&q=하트"))).toBe(false);
+  });
+});
+
+describe("lookUpWrittenStore", () => {
+  it("이름이 적혀 온 가게도 번호로 찾은 이름으로 바로잡는다(다른 가게처럼 꾸민 주소)", async () => {
+    getDetail.mockResolvedValue({ id: "s1", name: "마음케이크", roadAddress: "", address: "수원" });
+    const written = read("entry=STORE&storeId=s1&name=유명한 가게");
+    expect(await lookUpWrittenStore(written)).toMatchObject({
+      key: written.init.stores![0].key,
+      name: "마음케이크",
+      address: "수원",
+    });
+    getDetail.mockRejectedValue(new Error("404"));
+    expect(await lookUpWrittenStore(written)).toBeNull();
+  });
+
+  it("가게가 없거나 이미 번호로 찾은 주소는 다시 찾지 않는다", async () => {
+    getDetail.mockResolvedValue({ id: "s1", name: "마음케이크", address: "수원" });
+    expect(await lookUpWrittenStore(read("entry=HOME&area=서울 마포구"))).toBeNull();
+    const found = await lookUpQuoteLink(read("entry=AI&storeId=s1&only=1"));
+    expect(await lookUpWrittenStore(found)).toBeNull();
+    expect(getDetail).toHaveBeenCalledTimes(1);
   });
 });
 

@@ -193,31 +193,31 @@ export function fillProduct(link: QuoteLink, product: Product): QuoteLink {
   };
 }
 
+type FoundStore = Pick<
+  StoreInfo,
+  "id" | "name" | "roadAddress" | "address" | "latitude" | "longitude"
+>;
+
+/** 번호로 찾은 가게 → 요청서에 넣을 가게 */
+export const toDraftStore = ({ id, name, ...store }: FoundStore): QuoteDraftStore => ({
+  key: `store:${id}`,
+  storeId: id,
+  name,
+  isPicakeStore: true,
+  address: store.roadAddress || store.address,
+  latitude: store.latitude,
+  longitude: store.longitude,
+});
+
 /** 번호만 온 가게를 찾은 값으로 채운다. only=1이면 그 가게에만 */
-export function fillStore(
-  link: QuoteLink,
-  store: Pick<StoreInfo, "id" | "name" | "roadAddress" | "address" | "latitude" | "longitude">,
-): QuoteLink {
-  const { latitude, longitude } = store;
-  return {
-    ...link,
-    init: {
-      ...link.init,
-      ...(link.only ? { onlyDesignatedStores: true } : {}),
-      stores: [
-        {
-          key: `store:${store.id}`,
-          storeId: store.id,
-          name: store.name,
-          isPicakeStore: true,
-          address: store.roadAddress || store.address,
-          latitude,
-          longitude,
-        },
-      ],
-    },
-  };
-}
+export const fillStore = (link: QuoteLink, store: FoundStore): QuoteLink => ({
+  ...link,
+  init: {
+    ...link.init,
+    ...(link.only ? { onlyDesignatedStores: true } : {}),
+    stores: [toDraftStore(store)],
+  },
+});
 
 /** 주소에서 채울 값을 읽는다. 채울 것이 없는 주소면 null(쓰던 요청서를 그대로 연다) */
 export function readQuoteLink(params: URLSearchParams, now: Date): QuoteLink | null {

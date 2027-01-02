@@ -122,6 +122,19 @@ test("견적 링크: 확인 화면이 바로 열리고, 새 링크는 손님이 
   expect(sends).toEqual([]);
 });
 
+test("견적 주소에 다른 가게 이름을 적어도 번호로 찾은 가게 이름을 보여 준다", async ({
+  page,
+  request,
+}) => {
+  const cake_id = await findFixtureProductId(request);
+  const cake = await callTool(request, "get_cake_details", { cake_id });
+  const storeId = cake.match(/shop_id: (\w+)/)![1];
+  await page.goto(
+    `/quote/new?entry=STORE&storeId=${storeId}&name=유명한+가게&only=1&date=${kstDate(7)}&q=하트&size=1호&budgetMax=50000`,
+  );
+  await expect(quoteRow(page, "E2E 테스트 스토어에만")).toBeVisible(FIRST_OPEN);
+});
+
 test("연결 없이 안내 글(/llms.txt)만 보고 만든 견적 주소도 이름만 온 동네를 찾아 채운다", async ({
   page,
 }) => {

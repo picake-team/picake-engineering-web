@@ -1,4 +1,4 @@
-import { createMcpHandler } from "@modelcontextprotocol/server";
+import { createMcpHandler, readRequestBody } from "@modelcontextprotocol/server";
 import { answerLoginCall } from "@/apps/web-user/features/ai/mcp/login-call";
 import { createPicakeMcpServer } from "@/apps/web-user/features/ai/mcp/mcp-server";
 
@@ -25,9 +25,33 @@ const CORS_HEADERS = {
   "Access-Control-Max-Age": "86400",
 };
 
+/** 본문의 JSON. 읽을 수 없으면 null — 그때는 MCP 서버가 까닭을 답한다 */
+async function readMessage(request: Request): Promise<unknown> {
+  if (request.method !== "POST") return null;
+  const body = await readRequestBody(request.clone(), MAX_BODY_BYTES);
+  try {
+    return body.tooLarge ? null : JSON.parse(body.text);
+  } catch {
+    return null;
+  }
+}
+
+/** 묶어 보낸 요청은 안에서 서로 취소하면 답이 끝나지 않아 함수가 시간 한도까지 열려 있다. 새 규격에도 없어 받지 않는다 */
+const refuseBatch = () =>
+  Response.json(
+    {
+      jsonrpc: "2.0",
+      id: null,
+      error: { code: -32600, message: "Batch requests are not supported" },
+    },
+    { status: 400 },
+  );
+
 async function answer(request: Request): Promise<Response> {
   try {
-    return (await answerLoginCall(request, MAX_BODY_BYTES)) ?? (await answerHere(request));
+    const message = await readMessage(request);
+    if (Array.isArray(message)) return refuseBatch();
+    return (await answerLoginCall(request, message)) ?? (await answerHere(request));
   } catch (error) {
     return answerHere(request, error);
   }

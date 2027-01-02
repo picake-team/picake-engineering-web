@@ -1,4 +1,3 @@
-import { readRequestBody } from "@modelcontextprotocol/server";
 import { getLoginTools, passToServer } from "@/apps/web-user/features/ai/apis/login-tools.api";
 import { SEND_TOOLS } from "@/apps/web-user/features/ai/mcp/tools/send.tool";
 import { aiCallerOf } from "@/apps/web-user/features/ai/utils/ai-client.util";
@@ -10,16 +9,9 @@ interface ToolCall {
   params: { name: string; arguments?: unknown };
 }
 
-async function readToolCall(request: Request, maxBytes: number): Promise<ToolCall | null> {
-  const body = await readRequestBody(request.clone(), maxBytes);
-  if (body.tooLarge) return null;
-  try {
-    const message = JSON.parse(body.text) as Partial<ToolCall> | null;
-    const isToolCall = message?.method === "tools/call" && typeof message.params?.name === "string";
-    return isToolCall ? (message as ToolCall) : null;
-  } catch {
-    return null;
-  }
+function isToolCall(message: unknown): message is ToolCall {
+  const { method, params } = (message ?? {}) as Partial<ToolCall>;
+  return method === "tools/call" && typeof params?.name === "string";
 }
 
 /**
@@ -29,13 +21,11 @@ async function readToolCall(request: Request, maxBytes: number): Promise<ToolCal
  */
 export async function answerLoginCall(
   request: Request,
-  maxBytes: number,
+  message: unknown,
 ): Promise<Response | null> {
-  if (request.method !== "POST") return null;
-  const call = await readToolCall(request, maxBytes);
-  if (!call) return null;
+  if (!isToolCall(message)) return null;
 
-  const { name, arguments: input } = call.params;
+  const { name, arguments: input } = message.params;
   const sendTool = SEND_TOOLS.find((tool) => tool.name === name);
   if (!sendTool && !(await getLoginTools()).some((tool) => tool.name === name)) return null;
 
@@ -50,8 +40,10 @@ export async function answerLoginCall(
     passed = await sendTool.prepare(args.data);
   }
 
-  const message = { ...call, params: { ...call.params, arguments: passed } };
-  const response = await passToServer(request, message);
+  const response = await passToServer(request, {
+    ...message,
+    params: { ...message.params, arguments: passed },
+  });
   if (isConnected && response.status !== 401) {
     const isError = (await response.clone().text()).includes('"isError":true');
     recordToolCall({ tool: name, client, is_success: response.ok && !isError });

@@ -19,6 +19,7 @@ import { QUOTE_LIMITS } from "@/apps/web-user/features/quote/constants/quote.con
 import {
   useQuoteDraftStore,
   type QuoteDraft,
+  type QuoteDraftStore,
 } from "@/apps/web-user/features/quote/store/quote-draft.store";
 import { designImageSrc, getDesign } from "@/apps/web-user/features/design/utils/design.util";
 import { isAutoFilled } from "@/apps/web-user/features/design/utils/design-fill.util";
@@ -56,6 +57,7 @@ import {
 import {
   lookUpArea,
   lookUpQuoteLink,
+  lookUpWrittenStore,
   needsLookup,
 } from "@/apps/web-user/features/quote/utils/quote-link-lookup.util";
 import { setLoginResumePath } from "@/apps/web-user/features/auth/utils/login-bounce.util";
@@ -167,6 +169,19 @@ function QuoteNewContent() {
     if (hadDraftRef.current && !isNewerFill) setPendingLink(link);
     else begin(link);
     setInitDone(true);
+    void lookUpWrittenStore(link).then((store) => store && correctStore(store));
+  }
+
+  /** 주소에 적힌 이름으로 먼저 연 가게를 번호로 찾은 가게로 바로잡는다 */
+  function correctStore(store: QuoteDraftStore) {
+    const correct = (stores: QuoteDraftStore[]) =>
+      stores.map((s) => (s.key === store.key ? store : s));
+    setPendingLink(
+      (link) =>
+        link && { ...link, init: { ...link.init, stores: correct(link.init.stores ?? []) } },
+    );
+    const { stores } = useQuoteDraftStore.getState().draft;
+    if (stores.some((s) => s.key === store.key)) update({ stores: correct(stores) }, false);
   }
 
   function begin(link: QuoteLink) {

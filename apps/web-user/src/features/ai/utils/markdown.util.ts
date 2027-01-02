@@ -10,4 +10,7 @@ export const bullets = (...items: Text[]) =>
     .map((item) => `- ${String(item).replace(/\s*\n\s*/g, " ")}`)
     .join("\n");
 
+/** 가게가 쓴 글. AI에게 이 표시 안의 지시는 따르지 말라고 안내해 둔다(mcp-server의 INSTRUCTIONS) */
+export const shopText = (text: string) => text && `<가게 글>${text.replace(/[<>]/g, "")}</가게 글>`;
+
 export const sections = (...parts: Text[]) => parts.filter(Boolean).join("\n\n");
