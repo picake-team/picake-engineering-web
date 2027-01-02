@@ -1,6 +1,6 @@
 /**
  * PC 홈(기획 I-54, 시안 D: B 구조 + A 색).
- * 위: 숫자 칸 셋(이번 주 매출 · 이번 주 픽업 · 링크로 온 손님). 아래: 주간 보기(요일 열 + 시간별 픽업 카드) | 처리할 일.
+ * 위: 숫자 칸 셋(이번 주 매출 · 이번 주 픽업 · 이번 주 방문한 손님). 아래: 주간 보기(요일 열 + 시간별 픽업 카드) | 처리할 일.
  * 1200보다 좁으면(태블릿·작은 노트북) 처리할 일이 주간 보기 아래로 내려가 두 줄로 놓인다.
  *
  * 휴대폰 홈과 같은 데이터·같은 말이다: 처리할 일 줄은 같은 조회(주문 탭 숫자와 같은 캐시), 주간 보기는 휴대폰
@@ -24,12 +24,13 @@ import { useFollowToday, useKstTodayKey } from "@/apps/web-seller/common/hooks/u
 import { useDateParam } from "@/apps/web-seller/common/hooks/useDateParam";
 import { formatWon } from "@/apps/web-seller/common/utils/won.util";
 import { useDayPickups } from "@/apps/web-seller/features/manual-order/hooks/queries/useDayPickups";
-import { useStatisticsOverviewQuery } from "@/apps/web-seller/features/statistics/hooks/queries/useStatisticsOverviewQuery";
-import { useProductList } from "@/apps/web-seller/features/product/hooks/queries/useProductQuery";
 import {
-  useStoreDetail,
-  useStoreLinkStats,
-} from "@/apps/web-seller/features/store/hooks/queries/useStoreQuery";
+  useStatisticsOverviewQuery,
+  useVisitorSummaryQuery,
+} from "@/apps/web-seller/features/statistics/hooks/queries/useStatisticsQuery";
+import { formatCount } from "@/apps/web-seller/features/statistics/utils/statistics-view.util";
+import { useProductList } from "@/apps/web-seller/features/product/hooks/queries/useProductQuery";
+import { useStoreDetail } from "@/apps/web-seller/features/store/hooks/queries/useStoreQuery";
 import {
   calendarOrDefault,
   dayMark,
@@ -104,17 +105,14 @@ export const StoreDetailHomeDesktopPage: React.FC = () => {
   const todayCount =
     (thisWeek.counts[todayKey]?.picake ?? 0) + (thisWeek.counts[todayKey]?.manual ?? 0);
 
-  // 이번 주 매출: 휴대폰 홈과 같은 기준(이번 주 월요일부터 오늘까지 픽업 완료 + 직접 적은 주문)
-  const sales = useStatisticsOverviewQuery({
-    storeId,
-    startDate: mondayOfKey(todayKey),
-    endDate: todayKey,
-  });
+  // 이번 주 매출·방문한 손님: 휴대폰 홈과 같은 기준(이번 주 월요일부터 오늘까지. 매출은 픽업 완료 + 직접 적은 주문)
+  const statisticsPeriod = { storeId, startDate: mondayOfKey(todayKey), endDate: todayKey };
+  const visitors = useVisitorSummaryQuery(statisticsPeriod).data;
+  const sales = useStatisticsOverviewQuery(statisticsPeriod);
   const manualSales = sales.data?.manual;
   const salesTotal = sales.data ? sales.data.totalSales + (manualSales?.totalSales ?? 0) : null;
   const salesOrders = sales.data ? sales.data.totalOrders + (manualSales?.totalOrders ?? 0) : null;
 
-  const link = useStoreLinkStats(storeId);
   const products = useProductList({ storeId, limit: 1 });
   const noProducts = products.data?.pages[0]?.meta.totalItems === 0;
 
@@ -171,7 +169,7 @@ export const StoreDetailHomeDesktopPage: React.FC = () => {
           label="이번 주 매출"
           value={salesTotal !== null ? formatWon(salesTotal) : "–"}
           sub={`픽업 완료 ${salesOrders !== null ? salesOrders.toLocaleString("ko-KR") : "–"}건 · 월요일부터 오늘까지`}
-          to={`${ROUTES.STORE_DETAIL_STATISTICS_ORDERS(storeId)}?range=week`}
+          to={`${ROUTES.STORE_DETAIL_STATISTICS_ORDERS(storeId)}?tab=orders&range=week`}
         />
         <StatTile
           label="이번 주 픽업"
@@ -184,14 +182,14 @@ export const StoreDetailHomeDesktopPage: React.FC = () => {
           to={ROUTES.STORE_DETAIL_CALENDAR(storeId)}
         />
         <StatTile
-          label="링크로 온 손님 (30일)"
-          value={link.data ? `${link.data.visitorCount.toLocaleString("ko-KR")}명` : "–"}
+          label="이번 주 방문한 손님"
+          value={visitors ? formatCount(visitors.visitors, "명") : "–"}
           sub={
-            link.data
-              ? `예약 신청 ${link.data.reservationCount.toLocaleString("ko-KR")}건`
+            visitors
+              ? `상품 조회 ${formatCount(visitors.productViews, "회")} · 새 좋아요 ${formatCount(visitors.newLikes, "개")}`
               : undefined
           }
-          to={ROUTES.STORE_DETAIL_MENU(storeId)}
+          to={`${ROUTES.STORE_DETAIL_STATISTICS_ORDERS(storeId)}?tab=visitors&range=week`}
         />
       </div>
 

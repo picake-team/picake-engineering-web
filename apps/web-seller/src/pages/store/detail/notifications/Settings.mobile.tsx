@@ -1,5 +1,5 @@
 /**
- * 휴대폰 알림 설정 (SC-93, 디자인 A93). 스토어마다: 주문 알림 받기(끌 때 한 번 묻기), 아침 요약.
+ * 휴대폰 알림 설정 (SC-93, 디자인 A93). 스토어마다: 주문 알림 받기(끌 때 한 번 묻기), 채팅, 아침 요약, 주간 통계(기획 I-119).
  * "주문 알림 소리"(앱을 켜 둔 동안의 화면 안 소리)와 브라우저 알림은 PC 틀에서만 "이 컴퓨터" 묶음에 둔다(기획 I-54).
  * 휴대폰은 휴대폰 알림 소리에 맡긴다(운영자 17차).
  * 아래 묶음 "테스트 알림 보내기"로 내 휴대폰에 오는지 확인하고(심사관도 이 버튼으로 확인), 안 오면 "알림이 안 와요"를 편다.
@@ -121,13 +121,28 @@ export const StoreDetailNotificationSettingsMobilePage: React.FC = () => {
           <ListRow
             title="아침 요약 알림"
             description="매일 아침 8시, 오늘 픽업이 있을 때만"
-            divider={false}
+            divider={typeof prefs.weeklySummaryEnabled === "boolean"}
             trailing={
               <Switch
                 label="아침 요약 알림"
                 disabled={!loaded}
                 checked={prefs.morningSummaryEnabled}
                 onChange={(next) => update.mutate({ morningSummaryEnabled: next })}
+              />
+            }
+          />
+        ) : null}
+        {typeof prefs.weeklySummaryEnabled === "boolean" ? (
+          <ListRow
+            title="주간 통계 알림"
+            description="매주 월요일 오전 10시, 지난주에 온 손님이 있을 때만"
+            divider={false}
+            trailing={
+              <Switch
+                label="주간 통계 알림"
+                disabled={!loaded}
+                checked={prefs.weeklySummaryEnabled}
+                onChange={(next) => update.mutate({ weeklySummaryEnabled: next })}
               />
             }
           />

@@ -47,7 +47,7 @@ test("왼쪽 메뉴와 홈(숫자 칸·주간 보기·처리할 일)", async () 
 
   await expect(pageTitle("홈")).toBeVisible();
   await expect(page.getByText("이번 주 매출")).toBeVisible();
-  await expect(page.getByText("링크로 온 손님 (30일)")).toBeVisible();
+  await expect(page.getByText("이번 주 방문한 손님")).toBeVisible();
   await expect(page.getByRole("list", { name: "이번 주 픽업" }).getByRole("listitem")).toHaveCount(
     7,
   );
@@ -549,6 +549,34 @@ test("아래 창은 PC에서 화면 가운데 창으로 열리고 Esc로 닫힌�
   expect(box.width).toBeLessThanOrEqual(480);
   await page.keyboard.press("Escape");
   await expect(dialog).toHaveCount(0);
+});
+
+// 통계(기획 I-119): 홈 숫자 칸에서 그 기간의 손님 탭으로, 기간은 주문 탭에도 이어진다
+test("통계: 홈에서 이번 주 손님 통계로, 기간은 두 탭이 함께 쓴다", async () => {
+  await openMenu("홈");
+  const tile = page.getByRole("link", { name: /이번 주 방문한 손님/ });
+  const visitors = (await tile.innerText()).match(/[\d,]+명/)![0];
+  await tile.click();
+  await expect(page).toHaveURL(/tab=visitors&range=week$/);
+  const tab = (name: string) => page.getByRole("tab", { name, exact: true });
+  await expect(tab("손님")).toHaveAttribute("aria-selected", "true");
+  await expect(page.getByRole("button", { name: "이번 주", exact: true })).toHaveAttribute(
+    "aria-pressed",
+    "true",
+  );
+  // 홈과 통계가 같은 수를 보인다
+  await expect(page.getByText(visitors, { exact: true }).first()).toBeVisible();
+  for (const title of ["예약까지", "많이 본 상품", "어디서 왔는지"]) {
+    await expect(page.getByRole("heading", { name: title })).toBeVisible();
+  }
+
+  await tab("주문").click();
+  await expect(page).toHaveURL(/tab=orders/);
+  await expect(page).toHaveURL(/range=week/);
+  await expect(page.getByRole("heading", { name: "많이 고른 크기·맛" })).toBeVisible();
+  await page.getByRole("button", { name: /^취소한 이유/ }).click();
+  await expect(page.getByText("예약 확인 안 됨", { exact: true })).toBeVisible();
+  await expectNoSideScroll(page);
 });
 
 test("왼쪽 메뉴로 모든 화면이 열리고 가로로 넘치지 않는다", async () => {

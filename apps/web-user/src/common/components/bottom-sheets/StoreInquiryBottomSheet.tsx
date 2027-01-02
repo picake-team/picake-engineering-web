@@ -13,6 +13,7 @@ import { Icon } from "@/apps/web-user/common/components/icons";
 import { PATHS } from "@/apps/web-user/common/constants/paths.constant";
 import { trackEvent } from "@/apps/web-user/common/utils/analytics.util";
 import { getNextStoreOpenLabel } from "@/apps/web-user/features/store/utils/store-business-calendar.util";
+import { recordStoreVisit } from "@/apps/web-user/features/store/utils/store-visit.util";
 
 interface StoreInquiryBottomSheetProps {
   isOpen: boolean;
@@ -111,6 +112,7 @@ export function StoreInquiryBottomSheet({
               label: "카카오톡 채널",
               onClick: () => {
                 if (kakaoUrl) {
+                  if (storeId) recordStoreVisit(storeId, { kind: "INQUIRY_KAKAO" });
                   open(kakaoUrl, {
                     copyText: kakaoUrl.replace(/\/chat$/, ""),
                     message: "카카오톡 채널 주소를 복사했어요",
@@ -125,6 +127,7 @@ export function StoreInquiryBottomSheet({
               label: "인스타그램",
               onClick: () => {
                 if (instaUrl) {
+                  if (storeId) recordStoreVisit(storeId, { kind: "INQUIRY_INSTAGRAM" });
                   open(instaUrl, {
                     copyText: instaUrl.replace(/^https:\/\/instagram\.com\//, ""),
                     message: "인스타그램 아이디를 복사했어요",
@@ -139,6 +142,7 @@ export function StoreInquiryBottomSheet({
               label: "전화 문의",
               onClick: () => {
                 if (phone) {
+                  if (storeId) recordStoreVisit(storeId, { kind: "INQUIRY_PHONE" });
                   open(`tel:${phone.replace(/[^0-9+]/g, "")}`, {
                     copyText: phone,
                     message: "전화번호를 복사했어요",

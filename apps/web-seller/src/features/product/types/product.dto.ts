@@ -205,6 +205,8 @@ export interface ProductResponseDto {
   productNoticeImportNotice: string;
   productNoticeCustomerService: string;
   likeCount: number;
+  /** 최근 30일 조회 수(기획 I-119). 상품 목록 응답에만 있다 */
+  recentViewCount?: number;
   isLiked?: boolean | null;
   averageRating: number;
   totalReviewCount: number;
