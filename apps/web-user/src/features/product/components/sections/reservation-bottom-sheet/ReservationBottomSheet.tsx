@@ -365,6 +365,7 @@ export function ReservationBottomSheet({
   const renderOptionsView = () => (
     <ReservationOptionsView
       selectedDate={selectedDate}
+      salePrice={price}
       sizeOptions={sizeOptions}
       customOptions={visibleCustomOptions}
       selectedSizeId={selectedSizeId}
@@ -374,7 +375,8 @@ export function ReservationBottomSheet({
       requestMessage={requestMessage}
       setRequestMessage={setRequestMessage}
       handleOpenCalendar={handleOpenCalendar}
-      dateSelectionSignal={dateSelectionSignal}
+      // 담은 상품을 고치러 온 때는 날짜를 바꿔도 다음 칸으로 데려가지 않는다(글 칸으로 가면 키보드가 뜬다)
+      dateSelectionSignal={isEditingFromConfirm ? 0 : dateSelectionSignal}
       isAddingFromConfirm={isAddingFromConfirm && orderItems.length > 0}
       isEditingFromConfirm={isEditingFromConfirm && orderItems.length > 1}
       showValidationErrors={showValidationErrors}

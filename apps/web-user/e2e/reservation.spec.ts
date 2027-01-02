@@ -4,7 +4,7 @@ import { findFixtureProductId, pickTomorrow } from "./helpers/fixture-product";
 import { reviewLogin } from "./helpers/review-login";
 
 /**
- * 사이즈 Select는 픽업날짜를 고르면 자동으로 열리는
+ * 목록은 앞 칸을 고르면 자동으로 열리는
  * UX가 있어(ReservationOptionsView의 openSignal 이펙트) 이미 열려 있을 수도, 아닐 수도 있다.
  * 열려 있지 않을 때만 트리거를 클릭해 두 경우 모두 안전하게 처리한다.
  */
@@ -47,8 +47,9 @@ async function fillReservation(page: Page, request: APIRequestContext): Promise<
     .click();
   await sheet.getByRole("button", { name: "선택완료" }).click();
 
-  // 사이즈 선택 (fixture-seed.script.ts가 심는 옵션과 동일 라벨). 맛은 따로 없고 추가 옵션으로 받는다
-  await selectDropdownOption(sheet, "사이즈 선택", "미니");
+  // 사이즈가 하나뿐이면(fixture-seed.script.ts의 "미니") 골라져 있고, 다음에 꼭 고를 맛 목록이 저절로 열린다
+  await expect(sheet.getByRole("button", { name: "사이즈 선택" })).toContainText("30,000원");
+  await expect(sheet.getByRole("listitem").filter({ hasText: "바닐라" })).toBeVisible();
 
   // 필수 추가 옵션(맛·레터링 문구)을 비운 채 넘어가면 막고 오류를 보여준다
   await sheet.getByRole("button", { name: "선택완료" }).click();

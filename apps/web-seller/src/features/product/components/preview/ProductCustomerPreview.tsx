@@ -2,7 +2,7 @@
  * 상품 등록·수정 중 손님 화면 미리보기(PC에만, 기획 I-54, 운영자 결정 2026-11-19).
  * 스마트스토어 "미리보기는 PC만"·쿠팡이츠 "손님에게 보이는 메뉴를 보며 편집" 근거.
  * 넓은 PC 화면 오른쪽에 손님 앱 상품 화면을 줄여 그린다: 대표 사진 · 스토어 · 상품 이름 · 가격(할인, 뒤 물결) · 분류 ·
- * 사이즈(인원·추가금) · 추가 옵션 · 상세 설명 · 주문 안내 · 아래 버튼(예약신청 / 견적 받기 상품이면 "이 디자인으로 견적 받기", 기획 I-01).
+ * 사이즈(인원·그 사이즈로 사면 내는 값) · 추가 옵션 · 상세 설명 · 주문 안내 · 아래 버튼(예약신청 / 견적 받기 상품이면 "이 디자인으로 견적 받기", 기획 I-01).
  * 입력하는 대로 바로 바뀐다(저장 전 값).
  */
 import { cx } from "@/apps/web-seller/common/ui/cx";
@@ -51,6 +51,7 @@ export function ProductCustomerPreview({
   const hidden = form.visibilityStatus === EnableStatus.DISABLE;
   const off = form.salesStatus === EnableStatus.DISABLE;
   const fromPrice = showsFromPrice(form);
+  const quote = form.orderMethod === "QUOTE";
 
   return (
     <aside
@@ -117,8 +118,12 @@ export function ProductCustomerPreview({
                   {sizePeopleLabel(s) ? (
                     <span className="text-ink-600"> {sizePeopleLabel(s)}</span>
                   ) : null}
-                  {s.price > 0 ? (
-                    <span className="text-ink-600"> +{formatWon(s.price)}</span>
+                  {sale ? (
+                    <span className="text-ink-600">
+                      {" "}
+                      {formatWon(sale + (s.price ?? 0))}
+                      {quote ? "~" : ""}
+                    </span>
                   ) : null}
                 </span>
               ))}

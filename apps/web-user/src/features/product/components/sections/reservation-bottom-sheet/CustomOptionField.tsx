@@ -1,7 +1,6 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState } from "react";
-import { withEulReul } from "@/apps/web-user/common/utils/josa.util";
 import { Icon } from "@/apps/web-user/common/components/icons";
 import { Select } from "@/apps/web-user/common/components/selectboxs/Select";
 import { TextArea } from "@/apps/web-user/common/components/textareas/TextArea";
@@ -14,6 +13,7 @@ import {
 } from "@/apps/web-user/features/product/types/product.type";
 import {
   choicePriceLabel,
+  choicePrompt,
   getImageCount,
   type OptionSelection,
 } from "@/apps/web-user/features/product/utils/custom-option.util";
@@ -25,6 +25,8 @@ interface CustomOptionFieldProps {
   selectedSizeId: string;
   selection: OptionSelection | undefined;
   onChange: (selection: OptionSelection) => void;
+  /** 값이 바뀌면 목록을 연다(선택형만) */
+  openSignal?: number;
   /** 필수 옵션을 비워 둔 채 '선택완료'를 눌렀을 때 표시 */
   error?: string;
 }
@@ -41,6 +43,7 @@ export function CustomOptionField({
   selectedSizeId,
   selection,
   onChange,
+  openSignal,
   error,
 }: CustomOptionFieldProps) {
   const priceLabel = (choice: CustomOptionChoice) =>
@@ -60,11 +63,12 @@ export function CustomOptionField({
         optional={!option.required}
         value={selection?.choiceIds?.[0] ?? ""}
         onChange={(value) => onChange({ choiceIds: value ? [value] : [] })}
+        openSignal={openSignal}
         error={error}
         options={[
           {
             value: "",
-            label: option.required ? `${withEulReul(option.name)} 선택해주세요` : "선택 안 함",
+            label: option.required ? choicePrompt(option.name) : "선택 안 함",
           },
           ...choices.map((choice) => ({
             value: choice.id,
@@ -151,7 +155,7 @@ function ImageOptionField({
   selection,
   onChange,
   error,
-}: Omit<CustomOptionFieldProps, "sizes" | "selectedSizeId">) {
+}: Omit<CustomOptionFieldProps, "sizes" | "selectedSizeId" | "openSignal">) {
   const fileInputRef = useRef<HTMLInputElement | null>(null);
   const maxCount = option.maxCount ?? 3;
   const existingUrls = selection?.imageUrls ?? [];
