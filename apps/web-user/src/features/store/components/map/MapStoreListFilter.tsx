@@ -372,7 +372,6 @@ export function MapStoreListFilter({
 
                 <section
                   className={`${styles.sectionContent} ${styles.sectionBlock}`}
-                  style={{ touchAction: "none" }}
                   onTouchStart={(e) => e.stopPropagation()}
                   onTouchMove={(e) => e.stopPropagation()}
                   onTouchEnd={(e) => e.stopPropagation()}
