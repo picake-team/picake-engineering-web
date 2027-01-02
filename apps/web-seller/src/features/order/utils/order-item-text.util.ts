@@ -56,17 +56,26 @@ export function itemTexts(item: OrderItemResponseDto): { label: string; text: st
   return texts;
 }
 
-/** 엑셀·주문서 한 칸: 항목마다 "사이즈 · 수량 · 옵션 · 레터링" */
+/** 예약을 확인하며 더한 금액: "추가 금액 8,000원 · 장미 다섯 송이 추가" */
+export function extraPriceLine(
+  order: Pick<OrderResponseDto, "extraPrice" | "extraPriceReason">,
+): string | null {
+  if (!order.extraPrice) return null;
+  return [`추가 금액 ${formatWon(order.extraPrice)}`, order.extraPriceReason?.trim()]
+    .filter(Boolean)
+    .join(" · ");
+}
+
+/** 엑셀 한 칸: 항목마다 "사이즈 · 수량 · 옵션 · 레터링", 더한 금액이 있으면 끝에 */
 export function orderItemsDetailText(order: OrderResponseDto): string {
-  return order.orderItems
-    .map((item) => {
-      const parts = [
-        item.sizeDisplayName?.trim(),
-        `${item.quantity}개`,
-        optionLine(item),
-        ...itemTexts(item).map((t) => `${t.label} "${t.text}"`),
-      ].filter(Boolean);
-      return parts.join(" · ");
-    })
-    .join(" / ");
+  const items = order.orderItems.map((item) => {
+    const parts = [
+      item.sizeDisplayName?.trim(),
+      `${item.quantity}개`,
+      optionLine(item),
+      ...itemTexts(item).map((t) => `${t.label} "${t.text}"`),
+    ].filter(Boolean);
+    return parts.join(" · ");
+  });
+  return [...items, extraPriceLine(order)].filter(Boolean).join(" / ");
 }

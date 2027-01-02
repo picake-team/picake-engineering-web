@@ -16,6 +16,7 @@ import {
   mergeDayPickups,
 } from "@/apps/web-seller/features/manual-order/utils/day-pickups.util";
 import {
+  extraPriceLine,
   itemTexts,
   optionLine,
   referenceImages,
@@ -32,7 +33,7 @@ export interface PrintSheet {
   /** "14:30", 직접 적은 주문에 시각이 없으면 "미정" */
   time: string;
   title: string;
-  /** 사이즈·수량·옵션 줄(항목마다) */
+  /** 사이즈·수량·옵션 줄(항목마다). 예약을 확인하며 더한 금액이 있으면 끝에 */
   lines: string[];
   /** 레터링 등 손님이 적은 글(크게 인쇄) */
   texts: { label: string; text: string }[];
@@ -60,6 +61,7 @@ function orderSheet(order: OrderResponseDto): PrintSheet {
       ? order.quote.requestPhotoUrls
       : order.orderItems.flatMap((item) => referenceImages(item));
   const sizeText = order.quote?.sizeText?.trim();
+  const extraLine = extraPriceLine(order);
   const request =
     [
       ...order.orderItems.map((item) => item.requestMessage?.trim()),
@@ -73,11 +75,15 @@ function orderSheet(order: OrderResponseDto): PrintSheet {
     key: `order-${order.id}`,
     time: kstTime(order.pickupDate),
     title: order.productName,
-    lines: order.orderItems.map((item) =>
-      [item.sizeDisplayName?.trim(), `${item.quantity}개`, optionLine(item)]
-        .filter(Boolean)
-        .join(" · "),
-    ),
+    lines: [
+      ...order.orderItems.map((item) =>
+        [item.sizeDisplayName?.trim(), `${item.quantity}개`, optionLine(item)]
+          .filter(Boolean)
+          .join(" · "),
+      ),
+      // 꽃·도안 추가처럼 만들 때 알아야 하는 내용이라 주방에서 보는 줄에
+      ...(extraLine ? [extraLine] : []),
+    ],
     texts: order.orderItems.flatMap((item) => itemTexts(item)),
     request,
     photos: Array.from(new Set(photos)),

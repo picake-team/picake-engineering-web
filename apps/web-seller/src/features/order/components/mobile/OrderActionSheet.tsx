@@ -21,6 +21,12 @@ import {
 } from "@/apps/web-seller/features/order/types/order.dto";
 import { OrderSummaryBox } from "@/apps/web-seller/features/order/components/mobile/OrderCards";
 import { RefundBasisBox } from "@/apps/web-seller/features/order/components/mobile/RefundBasisBox";
+import { ConfirmAmountBox } from "@/apps/web-seller/features/order/components/mobile/ConfirmAmountBox";
+import {
+  extraPriceState,
+  NO_EXTRA_PRICE,
+  type ExtraPriceInput,
+} from "@/apps/web-seller/features/order/utils/extra-price.util";
 import { formatWon } from "@/apps/web-seller/common/utils/won.util";
 import { storeBankLabel } from "@/apps/web-seller/features/store/constants/store.constants";
 import { NO_REPLAY } from "@/apps/web-seller/common/constants/replay.constant";
@@ -104,14 +110,18 @@ export function OrderActionSheet({
   const [cancelReason, setCancelReason] = useState<string>("");
   const [detail, setDetail] = useState("");
   const [reasonText, setReasonText] = useState("");
+  const [extra, setExtra] = useState<ExtraPriceInput>(NO_EXTRA_PRICE);
+  // 창을 연 때 본 예약. 그 뒤 손님이 바꾸면 화면은 실시간으로 새 내용이 되지만, 이 값을 보내 서버가 막고 다시 보게 한다
+  const [seenUpdatedAt, setSeenUpdatedAt] = useState<OrderResponseDto["updatedAt"]>();
 
   const open = Boolean(order && target);
+  // 닫을 때도 비운다 — 다시 연 첫 순간에 지난번에 적은 금액이 비치지 않게
   useEffect(() => {
-    if (open) {
-      setCancelReason("");
-      setDetail("");
-      setReasonText("");
-    }
+    setCancelReason("");
+    setDetail("");
+    setReasonText("");
+    setExtra(NO_EXTRA_PRICE);
+    setSeenUpdatedAt(order?.updatedAt);
   }, [open, target]);
 
   if (!order || !target) return null;
@@ -120,11 +130,17 @@ export function OrderActionSheet({
 
   const isCancel = target === OrderStatus.CANCEL_COMPLETED;
   const needsText = Boolean(copy.reasonLabel);
+  // 금액 더하기를 모르는 옛 서버(응답에 extraPrice가 없음)에는 새 칸을 보내지 않는다 — 모르는 칸이 오면 통째로 거절한다
+  const isConfirmWithPrice =
+    target === OrderStatus.PAYMENT_PENDING && order.extraPrice !== undefined;
+  // 견적으로 만든 예약은 견적 금액 그대로(P-88)
+  const canAddPrice = isConfirmWithPrice && !order.quote;
+  const extraState = canAddPrice ? extraPriceState(extra) : "none";
   const canSubmit = isCancel
     ? Boolean(cancelReason)
     : needsText
       ? Boolean(reasonText.trim())
-      : true;
+      : extraState === "none" || extraState === "ready";
   const pending = mutation.isPending;
 
   const submit = () => {
@@ -138,6 +154,12 @@ export function OrderActionSheet({
       request.sellerNoShowReason = reasonText.trim();
     } else if (target === OrderStatus.CANCEL_REFUND_PENDING) {
       request.sellerCancelRefundPendingReason = reasonText.trim();
+    } else if (isConfirmWithPrice) {
+      request.expectedUpdatedAt = new Date(seenUpdatedAt ?? order.updatedAt).toISOString();
+      if (extraState === "ready") {
+        request.extraPrice = extra.price;
+        request.extraPriceReason = extra.reason.trim();
+      }
     }
     mutation.mutate(
       { orderId: order.id, request, meta: { fromStatus: order.orderStatus, fromList } },
@@ -172,6 +194,10 @@ export function OrderActionSheet({
       }
     >
       <OrderSummaryBox order={order} />
+
+      {canAddPrice ? (
+        <ConfirmAmountBox basePrice={order.totalPrice} value={extra} onChange={setExtra} />
+      ) : null}
 
       {target === OrderStatus.CONFIRMED && order.orderStatus === OrderStatus.PAYMENT_PENDING ? (
         <WarningBox className="rounded-control">

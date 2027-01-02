@@ -132,6 +132,22 @@ describe("주문서 인쇄", () => {
     expect(s.request).toBe("크기: 3호, 15명쯤 먹어요\n강아지 모양으로\n초 두 개");
   });
 
+  it("예약을 확인하며 더한 금액과 내용은 사이즈·옵션 다음 줄에", () => {
+    const [s] = buildPrintSheets(
+      "2026-11-20",
+      [order({ totalPrice: 50000, extraPrice: 8000, extraPriceReason: "장미 다섯 송이 추가" })],
+      [],
+    );
+    expect(s.lines).toEqual(["1호 · 1개 · 맛 초코", "추가 금액 8,000원 · 장미 다섯 송이 추가"]);
+    expect(s.price).toBe("50,000원");
+    const [none] = buildPrintSheets(
+      "2026-11-20",
+      [order({ extraPrice: 0, extraPriceReason: null })],
+      [],
+    );
+    expect(none.lines).toEqual(["1호 · 1개 · 맛 초코"]);
+  });
+
   it("옛 주문의 레터링(letteringMessage)도 싣는다", () => {
     const [s] = buildPrintSheets(
       "2026-11-20",
@@ -157,6 +173,25 @@ describe("엑셀 내려받기", () => {
     expect(lines[2]).toContain("42000,0,");
     expect(csv).not.toContain("1234");
     expect(csv).not.toContain("2231");
+  });
+
+  it("예약을 확인하며 더한 금액은 금액·매출에 들어가고, 내용은 사이즈·옵션 칸 끝에", () => {
+    const csv = buildOrdersCsv(
+      [
+        order({
+          orderStatus: OrderStatus.PICKUP_COMPLETED,
+          totalPrice: 50000,
+          extraPrice: 8000,
+          extraPriceReason: '장미 "다섯" 송이, 도안',
+        }),
+      ],
+      [],
+    );
+    const row = csv.split("\r\n")[1];
+    expect(row).toContain(
+      '"1호 · 1개 · 맛 초코 · 레터링 ""엄마 생신 축하해요"" / 추가 금액 8,000원 · 장미 ""다섯"" 송이, 도안"',
+    );
+    expect(row).toContain(",1,50000,50000,");
   });
 
   it("쉼표·따옴표·줄바꿈은 감싸고, 수식으로 읽히는 첫 글자는 막는다", () => {

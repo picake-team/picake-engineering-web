@@ -532,6 +532,19 @@ export const StoreDetailOrderDetailMobilePage: React.FC = () => {
       />
       <InfoRow label="주문일시" value={formatKstMonthDayWeekTime(order.createdAt)} />
       <InfoRow label="총 수량" value={`${order.totalQuantity}개`} />
+      {order.extraPrice ? (
+        <InfoRow
+          label="추가 금액"
+          value={
+            <>
+              <span>{formatWon(order.extraPrice)}</span>
+              <span className="text-caption font-normal text-ink-600">
+                {order.extraPriceReason}
+              </span>
+            </>
+          }
+        />
+      ) : null}
       <InfoRow
         label="총 금액"
         value={<span className="text-group font-bold">{formatWon(order.totalPrice)}</span>}
