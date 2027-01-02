@@ -59,9 +59,11 @@ function orderSheet(order: OrderResponseDto): PrintSheet {
     order.quote?.requestPhotoUrls?.length && !order.quote.contentHidden
       ? order.quote.requestPhotoUrls
       : order.orderItems.flatMap((item) => referenceImages(item));
+  const sizeText = order.quote?.sizeText?.trim();
   const request =
     [
       ...order.orderItems.map((item) => item.requestMessage?.trim()),
+      sizeText && `크기: ${sizeText}`,
       order.quote?.description?.trim(),
       order.quote?.requestNote?.trim(),
     ]

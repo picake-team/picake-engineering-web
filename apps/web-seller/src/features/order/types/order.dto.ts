@@ -81,7 +81,8 @@ export interface OrderQuoteInfo {
   /** 사장님 견적 메모·사진 */
   memo: string | null;
   quotePhotoUrls: string[];
-  /** 손님 요청서 글·사진(픽업 24시간 뒤에는 서버가 가림) */
+  /** 손님 요청서 글·사진(픽업 24시간 뒤에는 서버가 가림). sizeText는 직접 적은 크기(옛 서버는 없음) */
+  sizeText?: string | null;
   description: string | null;
   requestNote: string | null;
   requestPhotoUrls: string[];

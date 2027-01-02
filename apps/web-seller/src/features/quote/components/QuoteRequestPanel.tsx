@@ -1,5 +1,5 @@
 import { useLayoutEffect, useRef, useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import { ROUTES } from "@/apps/web-seller/common/constants/route-paths.constant";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { Button, ButtonPair } from "@/apps/web-seller/common/ui/Button";
@@ -9,6 +9,7 @@ import { Field, TextArea, TextInput } from "@/apps/web-seller/common/ui/Field";
 import { BottomSheet } from "@/apps/web-seller/common/ui/Sheet";
 import { Icon } from "@/apps/web-seller/common/ui/icons";
 import { InfoRow } from "@/apps/web-seller/common/ui/List";
+import { Thumb } from "@/apps/web-seller/common/ui/Surface";
 import { cx } from "@/apps/web-seller/common/ui/cx";
 import getApiMessage from "@/apps/web-seller/common/utils/getApiMessage";
 import { useAlertStore } from "@/apps/web-seller/common/store/alert.store";
@@ -27,6 +28,8 @@ const surfaceNow = () =>
 import type {
   QuoteDeclineReason,
   QuoteRequestForShop,
+  QuoteRequestProduct,
+  QuoteRequestSize,
   QuoteSimilarity,
   QuoteTargetState,
 } from "@/apps/web-seller/features/quote/types/quote.type";
@@ -68,6 +71,7 @@ const STATE_TEXT: Record<QuoteTargetState, { tone: "turn" | "wait" | "done"; tex
 };
 
 const digits = (v: string) => Number(v.replace(/[^0-9]/g, "")) || 0;
+const wonFrom = (v: number) => `${v.toLocaleString("ko-KR")}원~`;
 const MEMO_MAX = 200;
 const PHOTOS_MAX = 3;
 
@@ -289,6 +293,36 @@ function QuoteSendSheet({
   );
 }
 
+/** 어느 상품의 견적인지(상품 화면에서 연 요청, 운영자 2027-01-02). 누르면 그 상품을 연다 */
+function ProductLine({ storeId, product }: { storeId: string; product: QuoteRequestProduct }) {
+  const body = (
+    <>
+      <Thumb size={64} src={product.imageUrl} />
+      <span className="flex min-w-0 flex-1 flex-col gap-0.5 text-sub text-ink-900">
+        <span className="line-clamp-2 font-semibold">{product.name}</span>
+        {product.price !== null ? (
+          <span className="font-bold">{wonFrom(product.price)}</span>
+        ) : null}
+      </span>
+    </>
+  );
+  const className = "mb-2 flex items-center gap-3";
+  if (!product.id) return <div className={className}>{body}</div>;
+  return (
+    <Link
+      to={ROUTES.STORE_DETAIL_PRODUCTS_DETAIL(storeId, product.id)}
+      className={cx(className, "rounded-control active:bg-ink-50")}
+    >
+      {body}
+      <Icon name="chevronRight" size={18} strokeWidth={2} className="shrink-0 text-ink-400" />
+    </Link>
+  );
+}
+
+/** "1호" · "1호 · 40,000원~" · "다른 크기 · 3호, 15명쯤 먹어요" */
+const sizeText = (size: QuoteRequestSize) =>
+  [size.label, size.price !== null ? wonFrom(size.price) : size.text].filter(Boolean).join(" · ");
+
 /**
  * 채팅방 안 손님 견적 요청서 카드(판매자 앱에서 받기 A안, 운영자 결정 2026-11-12).
  * 요청서(손님 이름·연락처는 보낼 때 안내를 본 요청에만, 11-13)와 이 가게 쪽 상태, [어려워요] [견적 보내기].
@@ -368,9 +402,11 @@ export function QuoteRequestPanel({ storeId, requestId }: { storeId: string; req
     }
   };
 
-  // 손님 사진·글은 화면 녹화에서 가린다(채팅 말풍선과 같게)
+  // 손님 사진·글은 화면 녹화에서 가린다(채팅 말풍선과 같게). 붙인 사진이 상품 사진 하나뿐이면 위 상품 줄에 이미 보인다
+  const onlyProductPhoto =
+    view.photoUrls.length === 1 && view.photoUrls[0] === view.product?.imageUrl;
   const photosRow =
-    view.photoUrls.length > 0 ? (
+    view.photoUrls.length > 0 && !onlyProductPhoto ? (
       <div className={cx(CHAT_NO_REPLAY, "flex gap-1.5 overflow-x-auto")}>
         {view.photoUrls.map((url, i) => {
           // 사진이 여러 장이면 번호만(설명의 "1번 사진처럼"과 맞춤. 가져올 것은 설명 글에 있어 사진 밑에는 쓰지 않는다, 운영자 11-14)
@@ -440,10 +476,23 @@ export function QuoteRequestPanel({ storeId, requestId }: { storeId: string; req
         <span className="text-body font-bold text-ink-900">손님 견적 요청</span>
         <StatusPill tone={state.tone}>{state.text}</StatusPill>
       </div>
+      {view.product ? <ProductLine storeId={storeId} product={view.product} /> : null}
       {photosRow}
       <div className="mt-1">
         <InfoRow important={false} className="min-h-9" label="픽업" value={view.pickup} />
-        <InfoRow important={false} className="min-h-9" label="케이크" value={view.cake} />
+        {view.product && view.size ? (
+          // 직접 적은 크기는 손님 글이라 녹화에서 가린다
+          <div className={view.size.text ? CHAT_NO_REPLAY : undefined}>
+            <InfoRow
+              important={false}
+              className="min-h-9"
+              label="크기"
+              value={sizeText(view.size)}
+            />
+          </div>
+        ) : (
+          <InfoRow important={false} className="min-h-9" label="케이크" value={view.cake} />
+        )}
         <InfoRow important={false} className="min-h-9" label="예산" value={view.budget} />
         {view.area ? (
           <InfoRow important={false} className="min-h-9" label="동네" value={`${view.area} 근처`} />
