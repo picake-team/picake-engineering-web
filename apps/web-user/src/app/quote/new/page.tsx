@@ -35,10 +35,8 @@ import {
 import { useCreateQuoteRequest } from "@/apps/web-user/features/quote/hooks/useQuoteRequests";
 import { useQuoteProduct } from "@/apps/web-user/features/quote/hooks/useQuoteProduct";
 import { useQuoteStepHistory } from "@/apps/web-user/features/quote/hooks/useQuoteStepHistory";
-import {
-  quoteChoice,
-  quoteChoiceBody,
-} from "@/apps/web-user/features/quote/utils/quote-choice.util";
+import { quoteChoice } from "@/apps/web-user/features/quote/utils/quote-choice.util";
+import { quoteRequestBody } from "@/apps/web-user/features/quote/utils/quote-request-body.util";
 import { pickupWindow } from "@/apps/web-user/features/quote/utils/quote-time.util";
 import {
   draftHeadline,
@@ -302,8 +300,9 @@ function QuoteNewContent() {
       openLoginSheet("quote_request");
       return;
     }
-    if (!draft.pickupDate) return;
-    if (!pickupWindow(draft.pickupDate, draft.hourFrom, new Date())) {
+    const { pickupDate } = draft;
+    if (!pickupDate) return;
+    if (!pickupWindow(pickupDate, draft.hourFrom, new Date())) {
       showAlert({
         type: "warning",
         title: "시간을 다시 골라 주세요",
@@ -353,55 +352,7 @@ function QuoteNewContent() {
     create.mutate(
       {
         photos: draft.photos,
-        body: {
-          pickupDate: draft.pickupDate,
-          pickupHourFrom: draft.hourFrom ?? undefined,
-          pickupHourTo: draft.hourTo ?? undefined,
-          onlyDesignatedStores: draft.onlyDesignatedStores,
-          // 보내기 화면에 "받는 가게에 이름·휴대폰 번호가 전달돼요" 안내가 있다(운영자 결정 11-13)
-          shareContact: true,
-          ...(draft.onlyDesignatedStores || !draft.area
-            ? {}
-            : {
-                areaName: draft.area.name,
-                areaSido: draft.area.sido,
-                // 신월동처럼 같은 이름의 동이 여러 곳이라 운영자가 어디인지 알게 전체 이름도 보낸다
-                ...(draft.area.fullName ? { areaFullName: draft.area.fullName.slice(0, 60) } : {}),
-                areaLatitude: draft.area.latitude,
-                areaLongitude: draft.area.longitude,
-                ...(draft.distance === "SIDO"
-                  ? { wholeSido: true }
-                  : { distanceKm: draft.distance }),
-              }),
-          stores: draft.stores.map((s) =>
-            s.storeId
-              ? { storeId: s.storeId }
-              : {
-                  kakaoPlaceId: s.kakaoPlaceId,
-                  name: s.name,
-                  address: s.address,
-                  latitude: s.latitude,
-                  longitude: s.longitude,
-                  phone: s.phone,
-                  placeUrl: s.placeUrl,
-                },
-          ),
-          description: draft.description.trim() || undefined,
-          ...quoteChoiceBody(choice),
-          // 개수는 묻지 않는다(운영자 11-14). 단체 주문은 요청 사항·채팅으로
-          quantity: 1,
-          // 맛·크림은 묻지 않는다(운영자 11-14). 원하면 요청 사항에
-          requestNote: draft.requestNote.trim() || undefined,
-          entry: (draft.entry === "PRODUCT" && !productId ? undefined : draft.entry) ?? undefined,
-          productId,
-          productOptionsVersion: product?.optionsVersion,
-          photoDetails: draft.photos.length
-            ? draft.photos.map((p) => ({
-                designId: p.designId ?? null,
-                parts: p.parts?.length ? p.parts : ["ALL"],
-              }))
-            : undefined,
-        },
+        body: quoteRequestBody({ ...draft, pickupDate }, product ?? null),
       },
       {
         onSuccess: (res) => {

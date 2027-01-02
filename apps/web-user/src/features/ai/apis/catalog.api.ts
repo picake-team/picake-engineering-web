@@ -7,12 +7,13 @@ import {
   fetchConsumerApiResult,
   type ServerApiResult,
 } from "@/apps/web-user/common/utils/server-api.util";
-import type {
-  Product,
-  ProductCategoryType,
-  ProductListResponse,
-  ProductOrderMethod,
-  SortBy,
+import {
+  SalesStatus,
+  type Product,
+  type ProductCategoryType,
+  type ProductListResponse,
+  type ProductOrderMethod,
+  type SortBy,
 } from "@/apps/web-user/features/product/types/product.type";
 import { searchKakaoAreas } from "@/apps/web-user/features/quote/apis/kakao-local.api";
 import type { QuoteAreaOption } from "@/apps/web-user/features/quote/types/quote.type";
@@ -114,6 +115,28 @@ export async function getShop(idOrUrl: string): Promise<StoreInfo> {
     await fetchConsumerApiResult<StoreInfo>(`/store/${idFrom(idOrUrl, "store")}`, FRESH),
     "그 가게를 찾지 못했어요. search_shops로 다시 찾아 주세요.",
   );
+}
+
+/** 지금 주문을 받는 가게 */
+export async function getOpenShop(id: string): Promise<StoreInfo> {
+  const shop = await getShop(id);
+  if (shop.acceptsReservations === false) {
+    throw new AiToolError(
+      `${shop.name}은(는) 지금 주문을 받지 않는 가게예요. 다른 가게를 찾아 주세요.`,
+    );
+  }
+  return shop;
+}
+
+/** 지금 팔고 있는 상품 */
+export async function getCakeOnSale(id: string): Promise<Product> {
+  const cake = await getCake(id);
+  if (cake.salesStatus !== SalesStatus.ENABLE) {
+    throw new AiToolError(
+      `${cake.name}은(는) 지금 판매를 멈춘 상품이라 주문할 수 없어요. 다른 케이크를 찾아 주세요.`,
+    );
+  }
+  return cake;
 }
 
 /** 견적을 받을 동네 후보("연남동", "강남역"). 찾지 못하면 빈 목록 */

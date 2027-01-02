@@ -2,9 +2,11 @@ import { kstWallNow } from "@/apps/web-user/common/utils/kst-wall.util";
 import {
   choicesText,
   openDaysText,
+  refundRulesText,
   sizeChoices,
 } from "@/apps/web-user/features/ai/utils/ai-text.util";
 import { bullets, sections } from "@/apps/web-user/features/ai/utils/markdown.util";
+import { RESERVATION_NOTICE } from "@/apps/web-user/features/product/constants/reservation-notice.constant";
 import {
   CustomOptionType,
   type Product,
@@ -37,16 +39,23 @@ import type { StoreBusinessCalendar } from "@/apps/web-user/features/store/types
 import { getEffectiveSeoulDayOpenMinuteRange } from "@/apps/web-user/features/store/utils/store-business-calendar.util";
 
 /**
- * AI가 만든 주문 링크에 붙는 글: 링크, 채운 것, 손님에게 더 물어볼 것.
+ * AI가 만든 주문 링크에 붙는 글: 링크, 채운 것, 손님에게 더 물어볼 것(다 채웠으면 대신 보내는 법).
  * 아직 아무것도 보내지 않았다는 말이 맨 앞이다 — AI가 "주문했어요"라고 잘못 전하지 않게
  */
-function linkText(intro: string, url: string, filled: string, todo: string[]): string {
+function linkText(
+  intro: string,
+  url: string,
+  filled: string,
+  todo: string[],
+  whenReady: string,
+): string {
   return sections(
     intro,
     url,
     `## 채운 내용\n${filled || "- 없음"}`,
-    todo.length &&
-      `## 더 정할 것\n손님에게 물어보고 링크를 다시 만들거나, 손님이 링크에서 직접 골라요.\n${bullets(...todo)}`,
+    todo.length
+      ? `## 더 정할 것\n손님에게 물어보고 링크를 다시 만들거나, 손님이 링크에서 직접 골라요.\n${bullets(...todo)}`
+      : whenReady,
   );
 }
 
@@ -143,6 +152,8 @@ export function quoteLinkText(
     url,
     filled,
     todo,
+    `## 대신 보내려면
+손님이 위 내용을 보고 보내 달라고 하면 send_quote_request에 이 링크를 넣어 주세요(픽케이크 계정 연결이 필요해요). 보내면 요청을 받는 가게에 이름·휴대폰 번호가 전달돼요(견적·주문 상담용).`,
   );
 }
 
@@ -189,6 +200,19 @@ function pickupText(at: Date): string {
   return `${year}${formatPickupDate(toYmd(at))} ${formatBookingPickup(at).slice(11)}`;
 }
 
+/** 예약 창의 "필수 동의 항목" 아래 글(ReservationContactAgreements)과 같은 내용 */
+function bookingNotes(cake: Product): string {
+  const rules = refundRulesText(cake.storeRefundCancellationPolicy).replace(/^/gm, "  ").trimEnd();
+  return `## 예약 전에 알려 드릴 것
+- 거래 당사자: ${RESERVATION_NOTICE.PARTY}
+- 결제: 계좌이체로 해요. 가게가 예약을 확인하면 입금 정보를 알려 드려요.
+- 가게의 환불·취소 규정: ${rules ? `\n${rules}` : "등록된 규정이 없어요."}
+- ${RESERVATION_NOTICE.NO_SHOW}
+- ${RESERVATION_NOTICE.CHANGE}
+- 예약 연락을 위해 가입한 이름과 휴대폰 번호가 가게에 전달돼요.
+- 원재료·소비기한 같은 상품 정보는 위 링크의 상품 화면에 있어요.`;
+}
+
 /** 예약 링크 */
 export function bookingLinkText(
   url: string,
@@ -220,5 +244,10 @@ export function bookingLinkText(
     url,
     filled,
     issues.map((issue) => issueText(issue, link, cake, calendar)),
+    sections(
+      bookingNotes(cake),
+      `## 대신 보내려면
+손님이 채운 내용과 "예약 전에 알려 드릴 것"을 모두 보고 예약해 달라고 하면 book_cake에 이 링크와 금액(${totalPrice})을 넣어 주세요(픽케이크 계정 연결이 필요해요).`,
+    ),
   );
 }

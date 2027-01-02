@@ -1,13 +1,14 @@
-import { describe, expect, it, vi } from "vitest";
+import { describe, expect, it } from "vitest";
 import type { Product } from "@/apps/web-user/features/product/types/product.type";
 import type { QuoteDraft } from "@/apps/web-user/features/quote/store/quote-draft.store";
-
-vi.stubGlobal("window", { localStorage: { getItem: () => null, setItem: () => undefined } });
-
-const { EMPTY_QUOTE_DRAFT } =
-  await import("@/apps/web-user/features/quote/store/quote-draft.store");
-const { fillProduct, firstEmptyStep, keptQuery, quoteLinkFromDraft, readQuoteLink } =
-  await import("@/apps/web-user/features/quote/utils/quote-link.util");
+import { EMPTY_QUOTE_DRAFT } from "@/apps/web-user/features/quote/utils/quote-draft.util";
+import {
+  fillProduct,
+  firstEmptyStep,
+  keptQuery,
+  quoteLinkFromDraft,
+  readQuoteLink,
+} from "@/apps/web-user/features/quote/utils/quote-link.util";
 
 /** 2027-01-02(토) 오후 1시 */
 const NOW = new Date("2027-01-02T13:00:00+09:00");

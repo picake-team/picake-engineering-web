@@ -6,7 +6,10 @@ const fetchConsumerApiResult = vi.fn();
 const searchKakaoAreas = vi.fn();
 const after = vi.fn();
 vi.mock("next/server", () => ({ after }));
-vi.mock("@/apps/web-user/common/utils/server-api.util", () => ({ fetchConsumerApiResult }));
+vi.mock("@/apps/web-user/common/utils/server-api.util", () => ({
+  fetchConsumerApiResult,
+  getConsumerApiOrigin: () => "https://api.test",
+}));
 vi.mock("@/apps/web-user/features/quote/apis/kakao-local.api", () => ({ searchKakaoAreas }));
 
 const { GET, OPTIONS, POST } = await import("@/apps/web-user/app/mcp/route");
@@ -109,6 +112,36 @@ function serve(overrides: Record<string, unknown> = {}) {
   });
 }
 
+/** backend가 알려 주는 로그인 도구 목록 */
+const LOGIN_TOOL = {
+  name: "list_my_bookings",
+  title: "내 예약 보기",
+  description: "The user's own bookings.",
+  inputSchema: {
+    $schema: "https://json-schema.org/draft/2020-12/schema",
+    type: "object",
+    properties: { past: { type: "boolean" } },
+    additionalProperties: false,
+  },
+  annotations: { readOnlyHint: true, destructiveHint: false, openWorldHint: false },
+  _meta: { securitySchemes: [{ type: "oauth2", scopes: ["consumer"] }] },
+};
+const serverFetch = vi.fn<typeof fetch>();
+/** backend: 도구 목록과, 부른 것에 대한 답 */
+function serveLogin(answer: () => Response | Promise<Response>) {
+  vi.stubGlobal("fetch", serverFetch);
+  serverFetch.mockImplementation(async (url) =>
+    String(url).endsWith("/tools") ? Response.json({ tools: [LOGIN_TOOL] }) : answer(),
+  );
+}
+/** 마지막으로 backend에 넘긴 요청 */
+function passed() {
+  const [url, init] = serverFetch.mock.calls
+    .filter(([to]) => !String(to).endsWith("/tools"))
+    .pop()!;
+  return { url, headers: new Headers(init!.headers), message: JSON.parse(init!.body as string) };
+}
+
 let caller = 0;
 async function rpc(method: string, params: unknown, headers: Record<string, string> = {}) {
   const response = await POST(
@@ -140,6 +173,7 @@ beforeEach(() => {
   vi.useFakeTimers({ now: new Date("2027-01-02T13:00:00+09:00"), toFake: ["Date"] });
   caller += 1;
   serve();
+  serveLogin(() => Response.error());
   searchKakaoAreas.mockResolvedValue([area("경기 수원시 장안구")]);
 });
 afterEach(() => {
@@ -150,7 +184,7 @@ afterEach(() => {
 });
 
 describe("연결", () => {
-  it("로그인 없이 이어지고, 무엇을 하는 곳인지와 아직 주문된 게 아니라는 것을 알려 준다", async () => {
+  it("로그인 없이 이어지고, 무엇을 하는 곳인지와 링크만으로는 보내지 않는다는 것을 알려 준다", async () => {
     const { response, result } = await rpc("initialize", {
       protocolVersion: "2025-06-18",
       capabilities: {},
@@ -159,35 +193,56 @@ describe("연결", () => {
     expect(response.status).toBe(200);
     expect(response.headers.get("Access-Control-Allow-Origin")).toBe("*");
     expect(result.serverInfo).toMatchObject({ name: "picake", title: "Picake(픽케이크)" });
-    expect(result.instructions).toContain("Nothing is sent, booked or paid until the user opens");
+    expect(result.instructions).toContain("A link sends nothing by itself");
     // "바뀌면 알려 달라"는 연결은 함수를 열어 둔 채 기다리게 해서 받지 않는다
     expect(result.capabilities.tools).toEqual({ listChanged: false });
   });
 
+  const PUBLIC_TOOLS = [
+    "get_ordering_guide",
+    "search_cakes",
+    "get_cake_details",
+    "search_shops",
+    "get_shop_details",
+    "search_designs",
+    "create_quote_request_link",
+    "create_booking_link",
+  ];
+  const SEND_TOOLS = ["send_quote_request", "book_cake"];
+
   it("도구마다 클로드·챗GPT·PlayMCP 등록 기준을 지킨다", async () => {
     const { result } = await rpc("tools/list", {});
     expect(result.tools.map((t: { name: string }) => t.name)).toEqual([
-      "get_ordering_guide",
-      "search_cakes",
-      "get_cake_details",
-      "search_shops",
-      "get_shop_details",
-      "search_designs",
-      "create_quote_request_link",
-      "create_booking_link",
+      ...PUBLIC_TOOLS,
+      ...SEND_TOOLS,
+      LOGIN_TOOL.name,
     ]);
-    for (const tool of result.tools) {
+    for (const tool of result.tools.slice(0, 10)) {
+      const isPublic = PUBLIC_TOOLS.includes(tool.name);
       expect(tool.name).toMatch(/^[a-z_]{1,64}$/);
       expect(tool.description).toContain("Picake(픽케이크)");
       expect(tool.description.length).toBeLessThanOrEqual(1024);
-      expect(tool.annotations).toEqual({
-        title: tool.title,
-        readOnlyHint: true,
+      expect(tool.annotations).toMatchObject({
+        readOnlyHint: isPublic,
         destructiveHint: false,
-        idempotentHint: true,
-        openWorldHint: false,
+        openWorldHint: !isPublic,
       });
+      expect(tool._meta.securitySchemes).toEqual([
+        isPublic ? { type: "noauth" } : { type: "oauth2", scopes: ["consumer"] },
+      ]);
     }
+    // backend의 도구는 받은 그대로 보인다
+    expect(result.tools.at(-1)).toMatchObject(LOGIN_TOOL);
+  });
+
+  it("backend가 답하지 않아도 로그인 없는 도구는 그대로 쓴다", async () => {
+    serverFetch.mockRejectedValue(new TypeError("fetch failed"));
+    const { result } = await rpc("tools/list", {});
+    expect(result.tools.map((t: { name: string }) => t.name)).toEqual([
+      ...PUBLIC_TOOLS,
+      ...SEND_TOOLS,
+    ]);
+    expect((await call("search_cakes")).isError).toBe(false);
   });
 
   it("사람이 브라우저로 열면 안내 글로, 그 밖의 GET은 받지 않는다", async () => {
@@ -197,7 +252,8 @@ describe("연결", () => {
     expect(browser.status).toBe(302);
     expect(browser.headers.get("Location")).toBe("https://picakes.com/llms.txt");
     expect((await open("text/event-stream")).status).toBe(405);
-    expect(OPTIONS().headers.get("Access-Control-Allow-Headers")).toBe("*");
+    // "*"에는 Authorization이 들지 않는다
+    expect(OPTIONS().headers.get("Access-Control-Allow-Headers")).toBe("Authorization, *");
   });
 
   it("한 곳에서 너무 많이 부르면 잠깐 멈추고, 멈춘 것은 기록하지 않는다", async () => {
@@ -214,11 +270,9 @@ describe("연결", () => {
 describe("이용 기록", () => {
   it("어느 AI가 어떤 도구를 불렀는지만 남기고, 손님이 물은 말은 남기지 않는다", async () => {
     vi.stubEnv("NEXT_PUBLIC_POSTHOG_KEY", "key");
-    const fetch = vi.fn();
-    vi.stubGlobal("fetch", fetch);
     await call("search_cakes", { query: "비밀 생일 파티" });
     await after.mock.calls[0][0]();
-    const { event, properties } = JSON.parse(fetch.mock.calls[0][1].body);
+    const { event, properties } = JSON.parse(serverFetch.mock.lastCall![1]!.body as string);
     expect(event).toBe("request_ai_tool");
     expect(properties).toEqual({
       tool: "search_cakes",
@@ -353,6 +407,7 @@ describe("견적 요청서 링크", () => {
     expect(text).toContain("- 물어볼 곳: 서울 마포구 연남동 · 서울 전체");
     expect(text).toContain("- 크기: 1호\n- 예산: 3만~5만원");
     expect(text).not.toContain("더 정할 것");
+    expect(text).toContain("보내면 요청을 받는 가게에 이름·휴대폰 번호가 전달돼요");
     const link = readQuoteLink(urlIn(text).searchParams, new Date())!;
     // 한글에서 주소를 끊는 앱에서도 날짜·크기·예산은 남게 한글 칸은 맨 뒤에
     expect([...urlIn(text).searchParams.keys()].slice(-3)).toEqual(["area", "q", "note"]);
@@ -386,6 +441,7 @@ describe("견적 요청서 링크", () => {
     expect(text).toContain("2026-12-01은(는) 고를 수 없어요");
     expect(text).toContain("없는 디자인 번호라 넣지 않았어요: nope");
     expect(text).toContain("- 크기: 도시락(1명)");
+    expect(text).not.toContain("send_quote_request");
     expect(urlIn(text).searchParams.get("area")).toBeNull();
   });
 
@@ -461,6 +517,11 @@ describe("예약 링크", () => {
     expect(nextYear.text).toContain("- 픽업: 2028년 1월 10일(월) 14:30");
     expect(text).toContain("- 금액: 190,000원");
     expect(text).not.toContain("더 정할 것");
+    // 예약 창에서 동의를 받는 내용이 AI로 예약할 때도 모두 보인다
+    expect(text).toMatch(
+      /## 예약 전에 알려 드릴 것[\s\S]*통신판매중개자[\s\S]*등록된 규정이 없어요/,
+    );
+    expect(text).toContain("book_cake에 이 링크와 금액(190000)을");
     expect(readBookingLink(urlIn(text).searchParams)).toEqual({
       pickup: "2027-01-10T14:30",
       size: "size2",
@@ -480,6 +541,7 @@ describe("예약 링크", () => {
         { option: "맛", value: "초코" },
       ],
     });
+    expect(text).not.toContain("book_cake");
     expect(text).toContain("- 금액: 70,000원부터");
     expect(text).toContain("픽업 시각이 이미 지났어요");
     expect(text).toContain('크기("9호"는 없어요): 1호 70,000원, 2호 90,000원');
@@ -492,5 +554,199 @@ describe("예약 링크", () => {
     expect((await call("create_booking_link", { cake_id: "p2" })).text).toContain(
       "create_quote_request_link(cake_id)",
     );
+  });
+});
+
+describe("손님 계정으로 하는 일", () => {
+  const TOKEN = { Authorization: "Bearer token-1" };
+  const DONE = { content: [{ type: "text", text: "보냈어요." }] };
+  const done = () => Response.json({ jsonrpc: "2.0", id: 1, result: DONE });
+  const bookingArgs = {
+    cake_id: "p1",
+    pickup_at: "2027-01-10T14:30",
+    size: "2호",
+    options: [{ option: "색", value: "민트" }],
+    note: "초 3개",
+  };
+  const bookingLink = async (args: object = bookingArgs) =>
+    urlIn((await call("create_booking_link", { ...args })).text).href;
+  const quoteLink = async (args: object) =>
+    urlIn((await call("create_quote_request_link", { ...args })).text).href;
+  const send = async (name: string, args: object) => {
+    const { response, result } = await rpc("tools/call", { name, arguments: args }, TOKEN);
+    return { status: response.status, result, text: result.content[0].text as string };
+  };
+
+  it("연결하지 않았으면 backend의 401을 그대로 돌려줘 AI가 연결 창을 띄운다", async () => {
+    vi.stubEnv("NEXT_PUBLIC_POSTHOG_KEY", "key");
+    const challenge = 'Bearer resource_metadata="https://picakes.com/.well-known/x"';
+    serveLogin(() =>
+      Response.json({}, { status: 401, headers: { "WWW-Authenticate": challenge, Secret: "1" } }),
+    );
+    for (const name of ["list_my_bookings", "book_cake"]) {
+      const { response } = await rpc("tools/call", { name, arguments: { link: "x" } });
+      expect(response.status).toBe(401);
+      expect(response.headers.get("WWW-Authenticate")).toBe(challenge);
+      expect(response.headers.get("Secret")).toBeNull();
+      expect(response.headers.get("Access-Control-Allow-Origin")).toBe("*");
+    }
+    expect(after).not.toHaveBeenCalled();
+  });
+
+  it("출입증과 부른 내용을 그대로 넘기고, 쿠키·손님 주소는 넘기지 않는다", async () => {
+    vi.stubEnv("NEXT_PUBLIC_POSTHOG_KEY", "key");
+    serveLogin(done);
+    const call = { name: "list_my_bookings", arguments: { past: true } };
+    const { result } = await rpc("tools/call", call, {
+      ...TOKEN,
+      "Mcp-Protocol-Version": "2025-06-18",
+      Cookie: "a=b",
+    });
+    expect(result).toEqual(DONE);
+    const { url, headers, message } = passed();
+    expect(url).toBe("https://api.test/v1/ai/consumer/mcp");
+    expect(message).toEqual({ jsonrpc: "2.0", id: 1, method: "tools/call", params: call });
+    expect(Object.fromEntries(headers)).toEqual({
+      accept: "application/json, text/event-stream",
+      authorization: "Bearer token-1",
+      "content-type": "application/json",
+      "mcp-protocol-version": "2025-06-18",
+      "user-agent": "Claude-User",
+    });
+    await after.mock.calls[0][0]();
+    const { properties } = JSON.parse(serverFetch.mock.lastCall![1]!.body as string);
+    expect(properties).toMatchObject({ tool: "list_my_bookings", is_success: true });
+  });
+
+  it("예약 링크를 예약 창이 보내는 것과 같은 내용으로 바꿔 넘긴다", async () => {
+    serveLogin(done);
+    const link = await bookingLink();
+    const input = { link, agreed_total: 95_000, user_agreed: true };
+    expect((await send("book_cake", input)).text).toBe("보냈어요.");
+    expect(passed().message.params).toEqual({
+      name: "book_cake",
+      arguments: {
+        body: {
+          pickupDate: "2027-01-10T05:30:00.000Z",
+          productId: "p1",
+          productName: "앙금 꽃 케이크",
+          productImages: CAKE.images,
+          productOptionsVersion: 1,
+          totalQuantity: 1,
+          totalPrice: 95_000,
+          storeName: "마음케이크",
+          pickupAddress: CAKE.pickupAddress,
+          pickupRoadAddress: CAKE.pickupRoadAddress,
+          pickupLatitude: 37.29,
+          pickupLongitude: 127.01,
+          items: [
+            {
+              sizeId: "size2",
+              sizeDisplayName: "2호",
+              sizeLengthCm: 18,
+              sizeDescription: "",
+              sizePrice: 20_000,
+              options: [{ optionId: "color", choiceIds: ["mint"] }],
+              requestMessage: "초 3개",
+              quantity: 1,
+            },
+          ],
+        },
+      },
+    });
+  });
+
+  it("금액이 바뀌었거나 덜 채운 링크, 다른 주소는 보내지 않고 까닭을 알려 준다", async () => {
+    serveLogin(done);
+    const agreed = { agreed_total: 95_000, user_agreed: true };
+    const link = await bookingLink();
+    const incomplete = await bookingLink({ cake_id: "p1" });
+    const wrongPrice = await send("book_cake", { ...agreed, link, agreed_total: 90_000 });
+    expect(wrongPrice).toMatchObject({ status: 200, result: { isError: true } });
+    expect(wrongPrice.text).toContain("지금 금액은 95,000원이에요");
+    expect((await send("book_cake", { ...agreed, link: incomplete })).result.isError).toBe(true);
+    for (const wrong of ["https://picakes.com/mypage", "https://picakes.com/product/p1", "%"]) {
+      const { text } = await send("book_cake", { ...agreed, link: wrong });
+      expect(text).toContain("create_booking_link가 준 링크를 그대로");
+    }
+    // 손님이 동의하지 않았으면 입력 칸에서 막힌다
+    const notAgreed = await rpc(
+      "tools/call",
+      { name: "book_cake", arguments: { ...agreed, link, user_agreed: false } },
+      TOKEN,
+    );
+    expect(JSON.stringify(notAgreed.result)).toContain("user_agreed");
+    expect(serverFetch.mock.calls.every(([url]) => String(url).endsWith("/tools"))).toBe(true);
+  });
+
+  it("견적 링크를 요청서 화면이 보내는 것과 같은 내용으로 바꿔 넘긴다", async () => {
+    serveLogin(done);
+    searchKakaoAreas.mockResolvedValue([area("서울 마포구 연남동")]);
+    const link = await quoteLink({
+      area: "연남동",
+      distance: "5",
+      pickup_date: "2027-01-10",
+      pickup_hour_from: 14,
+      pickup_hour_to: 17,
+      design_ids: ["heart-pink-number"],
+      description: "하트 케이크",
+      size: "1호",
+      budget_max: 50_000,
+    });
+    expect((await send("send_quote_request", { link, share_contact: true })).text).toBe(
+      "보냈어요.",
+    );
+    const { body, photos } = passed().message.params.arguments;
+    expect(photos).toEqual([
+      { design_id: "heart-pink-number", file: expect.stringMatching(/\.(webp|jpg|png)$/) },
+    ]);
+    expect(body).toMatchObject({
+      pickupDate: "2027-01-10",
+      pickupHourFrom: 14,
+      pickupHourTo: 17,
+      onlyDesignatedStores: false,
+      shareContact: true,
+      areaName: "연남동",
+      areaFullName: "서울 마포구 연남동",
+      distanceKm: 5,
+      stores: [],
+      description: "하트 케이크",
+      size: "NO1",
+      budgetMin: 30_000,
+      budgetMax: 50_000,
+      quantity: 1,
+    });
+  });
+
+  it("상품에서 연 견적은 그 가게에만, 상품 사진을 그대로 쓴다", async () => {
+    serveLogin(done);
+    const link = await quoteLink({ cake_id: "p2", pickup_date: "2027-01-10", size: "2호" });
+    await send("send_quote_request", { link, share_contact: true });
+    const { body, photos } = passed().message.params.arguments;
+    expect(photos).toEqual([{ url: CAKE.images[0] }]);
+    expect(body).toMatchObject({
+      productId: "p2",
+      productOptionsVersion: 1,
+      productSizeId: "size2",
+      onlyDesignatedStores: true,
+      stores: [{ storeId: "s1" }],
+    });
+    expect(body).not.toHaveProperty("areaName");
+  });
+
+  it("덜 채운 견적 링크는 보내지 않는다", async () => {
+    serveLogin(done);
+    const link = await quoteLink({ area: "수원", pickup_date: "2027-01-10" });
+    const { text, result } = await send("send_quote_request", { link, share_contact: true });
+    expect(result.isError).toBe(true);
+    expect(text).toContain("create_quote_request_link로 링크를 다시 만들고");
+  });
+
+  it("backend에 닿지 않으면 잠시 뒤에 하라고 답한다", async () => {
+    serveLogin(() => Promise.reject(new TypeError("fetch failed")));
+    const { status, result, text } = await send("list_my_bookings", {});
+    expect(status).toBe(200);
+    expect(result.isError).toBe(true);
+    expect(text).toContain("잠시 뒤 다시");
   });
 });

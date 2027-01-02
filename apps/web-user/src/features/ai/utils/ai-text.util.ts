@@ -140,12 +140,16 @@ function optionText(option: CustomOption, sizes: Product["cakeSizeOptions"]): st
 }
 
 /** 사장님이 직접 적은 글이 있으면 그 글이 규정이고, 없으면 날짜마다 정한 줄 */
-function refundText(policy: RefundCancellationPolicy | undefined): string {
+export function refundRulesText(policy: RefundCancellationPolicy | undefined): string {
   const rules = visibleRefundRules(policy).map(
     (r) => `${formatRefundRulePeriodLabel(r.daysBeforePickup)}: ${r.refundDescription.trim()}`,
   );
-  const lines = bullets(refundPolicyText(policy)) || bullets(...rules);
-  return lines && `## 입금한 뒤 취소·환불 (가게 규정)\n${lines}`;
+  return bullets(refundPolicyText(policy)) || bullets(...rules);
+}
+
+function refundText(policy: RefundCancellationPolicy | undefined): string {
+  const rules = refundRulesText(policy);
+  return rules && `## 입금한 뒤 취소·환불 (가게 규정)\n${rules}`;
 }
 
 /** 상품 하나: 가격·크기·옵션(번호까지)·설명·규정과 주문하는 법 */

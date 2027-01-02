@@ -4,8 +4,8 @@ import {
   AiToolError,
   designIdFrom,
   findAreas,
-  getCake,
-  getShop,
+  getCakeOnSale,
+  getOpenShop,
 } from "@/apps/web-user/features/ai/apis/catalog.api";
 import { defineTool } from "@/apps/web-user/features/ai/mcp/define-tool";
 import { cakeId, date, shopId } from "@/apps/web-user/features/ai/mcp/tools/inputs";
@@ -17,7 +17,6 @@ import {
 } from "@/apps/web-user/features/ai/utils/ai-order-text.util";
 import { isQuoteCake } from "@/apps/web-user/features/ai/utils/ai-text.util";
 import { getDesign } from "@/apps/web-user/features/design/utils/design.util";
-import { SalesStatus, type Product } from "@/apps/web-user/features/product/types/product.type";
 import {
   bookingLinkFromItem,
   buildBookingHref,
@@ -37,30 +36,9 @@ import {
   fillStore,
   readQuoteLink,
 } from "@/apps/web-user/features/quote/utils/quote-link.util";
-import type { StoreInfo } from "@/apps/web-user/features/store/types/store.type";
 
 const NO_PERSONAL_DATA =
   "Do not include names, phone numbers or addresses; the user gives contact details on Picake";
-
-async function getOpenShop(id: string): Promise<StoreInfo> {
-  const shop = await getShop(id);
-  if (shop.acceptsReservations === false) {
-    throw new AiToolError(
-      `${shop.name}은(는) 지금 주문을 받지 않는 가게예요. 다른 가게를 찾아 주세요.`,
-    );
-  }
-  return shop;
-}
-
-async function getCakeOnSale(id: string): Promise<Product> {
-  const cake = await getCake(id);
-  if (cake.salesStatus !== SalesStatus.ENABLE) {
-    throw new AiToolError(
-      `${cake.name}은(는) 지금 판매를 멈춘 상품이라 주문할 수 없어요. 다른 케이크를 찾아 주세요.`,
-    );
-  }
-  return cake;
-}
 
 /** 동네 이름을 한 곳으로 정한다. 못 정하면 왜인지 알려 주고 링크에서는 비워 둔다 */
 async function settleArea(

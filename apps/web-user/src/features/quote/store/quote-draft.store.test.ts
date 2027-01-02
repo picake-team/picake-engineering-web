@@ -1,8 +1,9 @@
 import { describe, expect, it, vi } from "vitest";
+import { EMPTY_QUOTE_DRAFT } from "@/apps/web-user/features/quote/utils/quote-draft.util";
 
 vi.stubGlobal("window", { localStorage: { getItem: () => null, setItem: () => undefined } });
 
-const { EMPTY_QUOTE_DRAFT, migrateQuoteDraft, useQuoteDraftStore } =
+const { migrateQuoteDraft, useQuoteDraftStore } =
   await import("@/apps/web-user/features/quote/store/quote-draft.store");
 
 const good = { id: "good", dataUrl: `data:image/jpeg;base64,${"A".repeat(5000)}` };

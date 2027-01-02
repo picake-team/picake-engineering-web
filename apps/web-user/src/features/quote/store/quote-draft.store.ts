@@ -3,23 +3,24 @@
 import { create } from "zustand";
 import { createJSONStorage, persist } from "zustand/middleware";
 import {
-  QUOTE_DEFAULT_DISTANCE,
   QUOTE_DRAFT_STORAGE_KEY,
   type QuoteDistance,
 } from "@/apps/web-user/features/quote/constants/quote.constant";
 import type { DesignPart } from "@/apps/web-user/features/design/types/design.type";
-import {
-  applyDesignFill,
-  buildDesignFill,
-  type FillSource,
-  type QuoteAutoFill,
+import type {
+  FillSource,
+  QuoteAutoFill,
 } from "@/apps/web-user/features/design/utils/design-fill.util";
-import { getDesign } from "@/apps/web-user/features/design/utils/design.util";
 import type {
   QuoteAreaOption,
   QuoteCakeSize,
   QuoteRequestEntry,
 } from "@/apps/web-user/features/quote/types/quote.type";
+import {
+  EMPTY_QUOTE_DRAFT,
+  newQuoteDraft,
+  withAutoFill,
+} from "@/apps/web-user/features/quote/utils/quote-draft.util";
 import { isBrokenDraftPhoto } from "@/apps/web-user/features/quote/utils/quote-photo.util";
 import { PERSONAL_DRAFTS_CLEARED_EVENT } from "@/apps/web-user/common/utils/personal-drafts.util";
 
@@ -88,25 +89,6 @@ export interface QuoteDraft {
   productId?: string | null;
 }
 
-export const EMPTY_QUOTE_DRAFT: QuoteDraft = {
-  entry: null,
-  pickupDate: null,
-  hourFrom: null,
-  hourTo: null,
-  onlyDesignatedStores: false,
-  area: null,
-  distance: QUOTE_DEFAULT_DISTANCE,
-  stores: [],
-  photos: [],
-  description: "",
-  requestNote: "",
-  size: null,
-  productSizeId: null,
-  sizeText: null,
-  budgetMin: null,
-  budgetMax: null,
-};
-
 interface QuoteDraftState {
   draft: QuoteDraft;
   step: number;
@@ -126,18 +108,6 @@ interface QuoteDraftState {
   setPhotos: (photos: QuoteDraftPhoto[]) => void;
   /** AI가 읽은 결과·읽는 상태만 바꾼다 */
   updatePhotoRead: (id: string, patch: Pick<QuoteDraftPhoto, "read" | "readState">) => void;
-}
-
-/** 사진들로 칸을 채운 결과(손님이 고친 칸은 그대로) */
-export function withAutoFill(draft: QuoteDraft): QuoteDraft {
-  const next = buildDesignFill(
-    draft.photos.map((p) => ({
-      design: p.designId ? getDesign(p.designId) : (p.read ?? null),
-      parts: p.parts ?? ["ALL"],
-    })),
-  );
-  const { patch, auto } = applyDesignFill(draft, draft.autoFill, next);
-  return { ...draft, ...patch, autoFill: auto };
 }
 
 /** 크기·예산을 고르는 단계 */
@@ -180,7 +150,7 @@ export const useQuoteDraftStore = create<QuoteDraftState>()(
       setStep: (step) => set({ step }),
       start: (init, { step = 1, isLinkFilled = false } = {}) =>
         set({
-          draft: withAutoFill({ ...EMPTY_QUOTE_DRAFT, ...init }),
+          draft: newQuoteDraft(init),
           step,
           started: true,
           isLinkFilled,

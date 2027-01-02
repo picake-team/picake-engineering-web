@@ -20,8 +20,7 @@ import { useUploadFile } from "@/apps/web-user/features/upload/hooks/mutations/u
 import { trackEvent } from "@/apps/web-user/common/utils/analytics.util";
 import { productQueryKeys } from "@/apps/web-user/features/product/constants/productQueryKeys.constant";
 import { CustomOptionType } from "@/apps/web-user/features/product/types/product.type";
-import { sizeOptionLabel } from "@/apps/web-user/features/product/utils/cake-size.util";
-import { toOrderItemOptionInputs } from "@/apps/web-user/features/product/utils/custom-option.util";
+import { toOrderItemRequest } from "@/apps/web-user/features/product/utils/order-item-request.util";
 import { saveReservationDraft } from "@/apps/web-user/features/product/utils/reservation-draft.util";
 import {
   bookingLinkFromItem,
@@ -219,27 +218,7 @@ export function ReservationBottomSheet({
             );
           }
 
-          const sizeOption = sizeOptions.find((option) => option.id === item.sizeId);
-
-          return {
-            // 사이즈 (이름·가격은 서버가 ID 기준으로 다시 계산). 맛은 추가 옵션으로 options에 들어간다
-            ...(sizeOption && {
-              sizeId: sizeOption.id,
-              sizeDisplayName: sizeOptionLabel(sizeOption),
-              sizeLengthCm: sizeOption.lengthCm,
-              sizeDescription: sizeOption.description,
-              sizePrice: sizeOption.price,
-            }),
-            options: toOrderItemOptionInputs(
-              visibleCustomOptions,
-              item.selections,
-              uploadedImageUrls,
-            ),
-            ...(item.requestMessage && {
-              requestMessage: item.requestMessage,
-            }),
-            quantity: item.quantity,
-          };
+          return toOrderItemRequest(item, sizeOptions, visibleCustomOptions, uploadedImageUrls);
         }),
       );
 

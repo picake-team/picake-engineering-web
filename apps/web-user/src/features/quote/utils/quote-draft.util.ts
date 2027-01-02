@@ -1,6 +1,47 @@
 import type { QuoteTargetProps } from "@/apps/web-user/common/types/analytics.type";
+import {
+  applyDesignFill,
+  buildDesignFill,
+} from "@/apps/web-user/features/design/utils/design-fill.util";
+import { getDesign } from "@/apps/web-user/features/design/utils/design.util";
+import { QUOTE_DEFAULT_DISTANCE } from "@/apps/web-user/features/quote/constants/quote.constant";
 import type { QuoteDraft } from "@/apps/web-user/features/quote/store/quote-draft.store";
 import { formatPickupDate } from "@/apps/web-user/features/quote/utils/quote-time.util";
+
+export const EMPTY_QUOTE_DRAFT: QuoteDraft = {
+  entry: null,
+  pickupDate: null,
+  hourFrom: null,
+  hourTo: null,
+  onlyDesignatedStores: false,
+  area: null,
+  distance: QUOTE_DEFAULT_DISTANCE,
+  stores: [],
+  photos: [],
+  description: "",
+  requestNote: "",
+  size: null,
+  productSizeId: null,
+  sizeText: null,
+  budgetMin: null,
+  budgetMax: null,
+};
+
+/** 사진들로 칸을 채운 결과(손님이 고친 칸은 그대로) */
+export function withAutoFill(draft: QuoteDraft): QuoteDraft {
+  const next = buildDesignFill(
+    draft.photos.map((p) => ({
+      design: p.designId ? getDesign(p.designId) : (p.read ?? null),
+      parts: p.parts ?? ["ALL"],
+    })),
+  );
+  const { patch, auto } = applyDesignFill(draft, draft.autoFill, next);
+  return { ...draft, ...patch, autoFill: auto };
+}
+
+/** 채워 온 값으로 새 요청서를 시작한다(디자인 사진이 있으면 설명까지) */
+export const newQuoteDraft = (init?: Partial<QuoteDraft>): QuoteDraft =>
+  withAutoFill({ ...EMPTY_QUOTE_DRAFT, ...init });
 
 /** 손님이 고르거나 적은 것이 하나라도 있는지 */
 export function hasDraftContent(d: QuoteDraft): boolean {

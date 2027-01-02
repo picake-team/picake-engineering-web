@@ -1,12 +1,11 @@
-import { describe, expect, it, vi } from "vitest";
+import { describe, expect, it } from "vitest";
 import type { QuoteDraft } from "@/apps/web-user/features/quote/store/quote-draft.store";
-
-vi.stubGlobal("window", { localStorage: { getItem: () => null, setItem: () => undefined } });
-
-const { EMPTY_QUOTE_DRAFT } =
-  await import("@/apps/web-user/features/quote/store/quote-draft.store");
-const { draftHeadline, quoteProductId, quoteTargetProps } =
-  await import("@/apps/web-user/features/quote/utils/quote-draft.util");
+import {
+  draftHeadline,
+  EMPTY_QUOTE_DRAFT,
+  quoteProductId,
+  quoteTargetProps,
+} from "@/apps/web-user/features/quote/utils/quote-draft.util";
 
 const area = {
   name: "연남동",
